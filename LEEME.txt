@@ -1,59 +1,109 @@
-APEX v7.315 — TRADING DESK
+APEX v7.316 — TRADING DESK
 =========================
 
-Apex 7.315 — nada fijo: tus pares mandan en todas partes
+APEX 7.316  +  WORKER 5.307   —   15 de noviembre
+«mi sistema debe funcionar en cualquier par y mercado»
 
-LO QUE PEDISTE
-«En mi sistema nada puede ser definitivo ni fijo.» Y había tres sitios
-donde tus pares estaban ESCRITOS A MANO.
+═══════════════════════════════════════════════════════════════════════════════
+LO QUE TE CAMBIA EL DINERO
+═══════════════════════════════════════════════════════════════════════════════
 
-QUÉ TE PASABA, Y LLEVABA PASÁNDOTE
-Desde que metiste USD/JPY, cada vez que registrabas una operación de ese
-par el selector te la mandaba a «Otro» y tenías que escribir el nombre a
-mano. Lo mismo en el gatillo. Nadie lo cantó.
-La razón: el selector del diario y el del gatillo decían «EUR/USD» y
-«GBP/USD» escritos dentro del código, y cualquier otro par caía en «Otro».
+La app ya no SUPONE cómo es un pip: se lo pregunta al instrumento.
 
-QUÉ CAMBIA
-Los tres selectores —el del gatillo, el del diario y el de la calculadora—
-se construyen ahora DESDE TU LISTA DE PARES. Pongas los que pongas, sean
-dos o sean seis, los botones siguen a tu lista. Y si cambias los pares con
-la app abierta, los botones cambian con ella: ya no hace falta reiniciar.
-Y si estabas a medio apuntar una operación del par que acabas de quitar, tu
-par NO se pierde: pasa a «Otro» con el nombre escrito dentro.
+Antes había dos reglas escritas a mano:
+    el tamaño del pip   =  ¿tiene «JPY» en el nombre? 0,01 : 0,0001
+    el valor del pip    =  10 dólares, salvo en los pares que empiezan por USD
 
-Y LO SEGUNDO, QUE ERA LA RAÍZ DEL LÍO DEL 11-11
-«Mis pares» y «el filtro de noticias del calendario» eran DOS cosas
-distintas compartiendo UN solo cajón, y a la nube viajaba la unión de las
-dos. Por eso quitabas un par, guardabas, y volvía por detrás.
-Ahora son dos campos de verdad:
-  · tus PARES SEGUIDOS   → el Puente, el gráfico, el análisis
-  · el FILTRO DE NOTICIAS → el aviso de noticias y el plan semanal
-Si no tienes nada en el filtro, usa tus pares, así que el primer día no
-cambia nada para ti. Y guardar tus pares ya NO te pisa un filtro que hayas
-puesto a mano: si lo tocaste tú, no se toca.
+Medido contra TU broker (FundedNext, con order_calc_profit del propio terminal MT5):
 
-NECESITA EL WORKER 5.306
-La app ya manda los dos campos. Hasta que subas el worker 5.306, un worker
-viejo solo se queda con tus pares y usa esos también para las noticias —
-que es justo lo que hacía antes, así que no pierdes nada mientras tu filtro
-sea igual o más pequeño que tus pares.
+    instrumento                la app decía   tu broker dice   tu lotaje salía
+    EUR/USD · GBP/USD              $10,00         $10,00        correcto
+    USD/JPY · USD/CAD · USD/CHF    correcto       correcto      correcto
+    AUD/JPY · EUR/JPY · GBP/JPY    $10,00         $ 6,26        al 62,6%
+    XAU/USD  (oro)                 $10,00         $ 1,00        al 10%
 
-UNA CORRECCIÓN DE LA ENTREGA ANTERIOR
-La 7.314 decía que con tres pares el Puente baja «del 97% al 69,5%». Ese
-número era del 27-10 y se volvió a medir el 13-11 en tu propio registro:
-con tres pares estaba al 98,6% (3.076 vueltas). Entre medias se arreglaron
-el ciclo de 8 segundos y la penitencia, y la mejora ya estaba cobrada. Lo
-que sigue siendo cierto es la RAM: cada par es otra pestaña de TradingView,
-y quitar una liberó 330 MB.
+Los dos pares que operas hoy estaban BIEN. Lo que estaba mal eran los cruces de
+yen y todo lo que no es forex. Y no daba ningún error: daba un número plausible y
+equivocado, que es lo peor que puede hacer algo que calcula tu lote.
 
-PROBADO
-Dos bancos nuevos, 29 comprobaciones, ejecutando las funciones de verdad de
-la app y del worker:
-  · test-dos-campos-pares-y-noticias (15) — incluye el fallo exacto del
-    11-11, y que un worker viejo no pueda borrarte el filtro
-  · test-los-selectores-de-par-no-estan-escritos (14) — falla si alguien
-    vuelve a escribir un par a mano en cualquiera de los tres selectores
+Ahora sale de una sola ley, verificada contra tu terminal en los 43 instrumentos
+que cotizan en dólares con CERO desviaciones:
+
+    $/pip por lote  =  pip × contrato × conversión de divisa
+
+═══════════════════════════════════════════════════════════════════════════════
+Y TU CUENTA NO TIENE 11 PARES: TIENE 96
+═══════════════════════════════════════════════════════════════════════════════
+
+El selector de la calculadora tenía 11 pares de forex escritos a mano. Tu cuenta
+de FundedNext da:
+
+    48 forex          EUR/USD, USD/JPY, los cruces, los exóticos...
+    14 índices        US30, NDX100, SPX500, GER30, JP225, UK100, HK50...
+     9 criptos        BTC, ETH, XRP, ADA, DOGE, LTC, XLM, XMR, LINK
+     5 materias       oro, plata, platino y dos petróleos
+    20 acciones       NVDA, TSLA, AAPL, MSFT, META, AMZN, GOOG...
+
+Los 96 están ahora en la calculadora, AGRUPADOS POR MERCADO, y TUS PARES SALEN
+PRIMEROS en su propio grupo «⭐ Mis pares». «Otro» sigue ahí: quitártelo sería
+decidir por ti.
+
+Con cada uno sabe su pip, su contrato, su moneda y sus decimales. Así que:
+
+  · el lotaje del oro cuenta 100 ONZAS por lote, no 100.000 unidades
+  · el del BTC cuenta 1 BTC
+  · el del US30 cuenta 10 contratos
+  · los decimales del precio salen del instrumento (5 en EUR/USD, 3 en los yenes,
+    2 en el oro, 0 en el Nikkei)
+  · el precio solo te lo pide cuando de verdad hace falta (los USD/XXX). En los
+    cruces ya no, porque ahí no cambia el valor del pip.
+
+El campo «Valor pip $» a mano sigue mandando sobre todo esto. Nada es fijo.
+
+═══════════════════════════════════════════════════════════════════════════════
+WORKER 5.307 — UN AGUJERO DE SEGURIDAD QUE NO CANTABA
+═══════════════════════════════════════════════════════════════════════════════
+
+El worker sacaba las monedas de un instrumento de las TRES LETRAS de su nombre.
+Medido:
+
+    EUR/USD  ->  EUR, USD          bien
+    US30     ->  (lista vacía)     MAL
+    JP225    ->  (lista vacía)     MAL
+    UK100    ->  (lista vacía)     MAL
+    GER30    ->  «GER»             esa moneda no existe
+    NVDA     ->  «NVD»             tampoco
+
+Esas monedas son las que usa el VETO DE NOTICIAS del Ejecutor. Con la lista vacía
+el veto nunca casa: en el US30 habría pasado por encima de un NFP sin frenar y sin
+avisarte. Hoy no te muerde porque el Ejecutor está apagado y operas forex — pero
+es la clase de fallo que no se nota hasta el día que importa.
+
+Ahora las monedas salen del instrumento (base + cotizada, leídas de tu terminal):
+GER30 -> EUR+USD, JP225 -> JPY+USD, UK100 -> GBP+USD, oro/cripto/acciones -> USD.
+Y si llega algo que no está en el mapa, hace EXACTAMENTE lo que hacía antes.
+
+PARA TUS DOS PARES DE HOY EL RESULTADO ES IDÉNTICO AL DE ANTES: EUR, USD, JPY.
+Esto no te mueve nada hoy. Te tapa el agujero para el día que operes un índice.
+
+═══════════════════════════════════════════════════════════════════════════════
+LO QUE NO SE HA TOCADO
+═══════════════════════════════════════════════════════════════════════════════
+
+  · TU INDICADOR: ni una línea. Solo leído. La propuesta para el pipValue fijo
+    está escrita en PROPUESTA-INDICADOR-pipValue-15-11.md y espera tu palabra.
+  · El Ejecutor sigue apagado (rey-off).
+  · Tus alarmas y tu gráfico: sin tocar.
+  · Tus 19 avisos y tu configuración: intactos.
+
+═══════════════════════════════════════════════════════════════════════════════
+BANCOS NUEVOS
+═══════════════════════════════════════════════════════════════════════════════
+
+  test-cualquier-par-y-cualquier-mercado.cjs             31 comprobaciones
+      ejecuta el motor del pip y lo compara contra los números que dio TU terminal
+  test-el-veto-de-noticias-conoce-todos-los-mercados.cjs 23 comprobaciones
+      ninguno de los 96 puede devolver lista vacía ni una moneda inventada
 
 NOVEDADES v7.18  (🕵️ COMPROBÉ LA AUDITORÍA DE ROBERTO)
 ========================================================

@@ -2951,7 +2951,19 @@ function estadoStopHTML(p){
       .map(x=>{ const d=String(x).split(".")[1]; return d?d.length:0; });
     const dec=Math.max.apply(null,decs.concat(0));
     const dif=Math.abs(act-ent);
-    const cuanto = dec>=4 ? (Math.round(dif/0.0001*10)/10+" pips")
+    /* 🌍 15-11 — y si el instrumento está en el catálogo, no hace falta adivinar nada:
+       el pip de ESE mercado lo dice el instrumento (oro 0,1 · US30 1 · BTC 1). La cuenta
+       por decimales se queda como respaldo para lo que él escriba a mano. */
+    /* ⚠️ 15-11 — con `instrumento(...)` a pelo, esta función pasaba a DEPENDER de que
+       esa otra exista. Y si no existiera, el catch de abajo se la tragaría y la tarjeta
+       del stop se quedaría MUDA sin decir nada — justo lo que esta tarjeta viene a
+       impedir ([[apex-lo-que-corre-solo-falla-callado]]). El banco del estado del stop
+       lo cantó. Se pregunta primero si existe: sin catálogo sigue contando por
+       decimales, que es lo que hacía antes y nunca se calla. */
+    const iSt = (typeof instrumento === "function") ? instrumento(p && p.sym) : null;
+    const cuanto = (iSt && isFinite(iSt.p) && iSt.p>0)
+                 ? (Math.round(dif/iSt.p*10)/10+" pips")
+                 : dec>=4 ? (Math.round(dif/0.0001*10)/10+" pips")
                  : dec>=2 ? (Math.round(dif/0.01*10)/10+" pips")
                  : (dif.toFixed(Math.max(dec,2))+" de precio");
     return caja("🛡️ Stop en "+sl+" — <b>todavía por detrás de tu entrada</b>. El precio va "
@@ -10578,7 +10590,7 @@ function viewRiesgo(){
   const calc=el("div","card");
   calc.innerHTML=`<div class="card-h"><span class="ic">🧮</span><h2>Calculadora de lotaje</h2></div>
     <p class="desc">Elige el par y mete balance, % de riesgo y pips de SL. El valor del pip se calcula por par; en pares con USD de base (JPY, CAD...) mete el precio actual y afina exacto.</p>
-    <div class="row"><div class="l" style="min-width:88px">Par</div><select class="inp" id="cPar" style="max-width:56%">${[...new Set([...(Array.isArray(PARES)?PARES:[]), ...PARES_CALC])].map(p=>`<option ${p===(BAL.par||parPorDefecto())?"selected":""}>${p}</option>`).join("")}</select></div>
+    <div class="row"><div class="l" style="min-width:88px">Par</div><select class="inp" id="cPar" style="max-width:56%">${opcionesDeInstrumento(BAL.par||parPorDefecto())}</select></div>
     <div class="row"><div class="l" style="min-width:88px">Cuenta<small>de quién es este riesgo</small></div><select class="inp" id="cCta" style="max-width:56%">${ctaOpts}</select></div>
     <div class="row"><div class="l" style="min-width:88px">Balance $</div><input class="inp" id="cBal" type="number" inputmode="decimal" value="${BAL.bal}"></div>
     <div class="row"><div class="l" style="min-width:88px">% riesgo</div><input class="inp" id="cPct" type="number" inputmode="decimal" step="0.05" value="${BAL.pct}"></div>
@@ -10819,7 +10831,7 @@ function onCtaCalc(){
 }
 
 function calcLotaje(){
-  const par=$("#cPar")?.value||"EUR/USD";
+  const par=$("#cPar")?.value||parPorDefecto();
   const b=parseFloat($("#cBal")?.value)||0;
   const p=parseFloat($("#cPct")?.value)||0;
   const s=parseFloat($("#cPips")?.value)||0;
@@ -10836,7 +10848,7 @@ function calcLotaje(){
   const dinero=b*(p/100);
   const lotes= (s>0 && pv>0) ? dinero/(s*pv) : 0;
   out.innerHTML=`<div class="t">Riesgo: $${r2(dinero)} · ${r2(lotes)} lotes</div>
-    <div class="s">${(lotes*100000).toFixed(0)} unidades · $${r2(pv)}/pip por lote · ${esc(par)}</div>`;
+    <div class="s">${(lotes*contratoDe(par)).toFixed(2).replace(/[.]00$/,"")} ${nombreUnidad(par)} · $${r2(pv)}/pip por lote · ${esc(par)}</div>`;
 
   /* 🧮 v7.305 — Y AQUÍ ES DONDE DEJA DE SER UNA CALCULADORA SUELTA:
      el % que acaba de elegir se guarda EN SU CUENTA, que es el único sitio desde el que
@@ -10854,8 +10866,8 @@ function calcLotaje(){
 }
 /* Muestra/oculta el precio y refresca el valor pip al cambiar de par */
 function onParCalc(){
-  const par=$("#cPar")?.value||"EUR/USD";
-  const necesitaPrecio = /^USD\//i.test(par) || /JPY/i.test(par);
+  const par=$("#cPar")?.value||parPorDefecto();
+  const necesitaPrecio = necesitaPrecioPar(par);
   const pr=$("#cPriceRow"); if(pr) pr.style.display = necesitaPrecio ? "" : "none";
   const pv=$("#cPv"); if(pv) pv.dataset.manual="";   // vuelve a modo automático
   calcLotaje();
@@ -10866,18 +10878,106 @@ function onParCalc(){
    ============================================================ */
 let GAT = { dir:"Compra", arm:{sweep:false,mss:false,zona:false,bias:false} };
 
-function pipSize(par){ return /JPY/i.test(par||"") ? 0.01 : 0.0001; }
+/* ══════════════════════════════════════════════════════════════════════════════════
+   🌍 EL PIP SALE DEL INSTRUMENTO — v7.316, «cualquier par y cualquier mercado»
+   ----------------------------------------------------------------------------------
+   Lo que había aquí hasta el 15-11:
+       pipSize  = /JPY/ ? 0.01 : 0.0001
+       pipValue = 10 para todo lo que no fuera USD/XXX
+   Medido contra SU PROPIO broker (FundedNext, order_calc_profit del terminal):
+       · AUD/JPY, EUR/JPY, GBP/JPY → decía $10 y valen $6,26   → lotaje al 62,6%
+       · XAU/USD (oro)             → decía $10 y vale  $1,00   → lotaje al 10%
+   Y su cuenta tiene 96 instrumentos, no 11: 14 índices, 9 criptos, 20 acciones.
+   Ninguno de esos fallos daba error: daba un número plausible y equivocado, que es
+   lo peor que puede hacer algo que calcula dinero ([[apex-roberto-no-inventa]]).
+
+   AHORA LO DICE EL INSTRUMENTO, con la ley verificada en los 43 que cotizan en USD
+   con cero desviaciones:   $/pip = pip * contrato / (unidades de la cotizada por USD)
+   El catálogo vive en data.js y se edita; y el campo «Valor pip $» a mano sigue
+   mandando sobre todo esto, porque nada aquí es fijo.
+   ══════════════════════════════════════════════════════════════════════════════════ */
+function simNorm(par){ return String(par||"").toUpperCase().replace(/[^A-Z0-9]/g,""); }
+function instrumento(par){
+  try{
+    if(typeof INSTRUMENTOS!=="object" || !INSTRUMENTOS) return null;
+    return INSTRUMENTOS[simNorm(par)] || null;
+  }catch(_){ return null; }
+}
+function tasaPorUSD(mon){
+  try{
+    if(typeof TASAS_POR_USD!=="object" || !TASAS_POR_USD) return 0;
+    const t=TASAS_POR_USD[String(mon||"").toUpperCase()];
+    return (isFinite(t) && t>0) ? t : 0;
+  }catch(_){ return 0; }
+}
+function pipSize(par){
+  const i=instrumento(par);
+  if(i && isFinite(i.p) && i.p>0) return i.p;
+  return /JPY/i.test(par||"") ? 0.01 : 0.0001;   /* último recurso: forex a mano */
+}
 const pairPip = pipSize;
-/* Valor del pip por LOTE ESTÁNDAR (100k unidades), en USD.
-   - XXX/USD (EUR/USD, GBP/USD...): $10 exacto.
-   - USD/XXX (USD/JPY, USD/CAD...): pip*100000/precio.
-   - Cruces (EUR/GBP, GBP/JPY...): aproxima a $10; usa el campo manual para exactitud. */
+/* los decimales con los que se escribe ese precio: 5 en EUR/USD, 3 en los yenes,
+   2 en el oro y en los índices, 0 en el Nikkei */
+function decimalesDe(par){
+  const i=instrumento(par);
+  if(i && isFinite(i.d) && i.d>=0) return i.d;
+  return pipSize(par)===0.01 ? 3 : 5;
+}
+/* cuántas unidades mueve UN lote: 100.000 en forex, 100 onzas en oro, 1 BTC, 10 en índices */
+function contratoDe(par){
+  const i=instrumento(par);
+  return (i && isFinite(i.k) && i.k>0) ? i.k : 100000;
+}
+function nombreUnidad(par){
+  const i=instrumento(par);
+  if(!i) return "unidades";
+  if(i.c==="metal" || i.c==="materia") return i.k===100 ? "onzas" : "unidades";
+  if(i.c==="indice" || i.c==="cripto" || i.c==="accion") return "contratos";
+  return "unidades";
+}
+/* true solo cuando hace falta QUE ÉL ESCRIBA el precio: los USD/XXX, donde el propio
+   precio ES la tasa de cambio. En los cruces no: ahí la tasa sale del catálogo. */
+function necesitaPrecioPar(par){
+  const i=instrumento(par);
+  if(i) return i.q!=="USD" && i.b==="USD";
+  return /^USD\//i.test(par||"") || /JPY/i.test(par||"");
+}
 function pipValueUSD(par, price){
+  const i=instrumento(par);
+  if(i){
+    const enCotizada = i.p * i.k;                 /* el pip de un lote, en la moneda cotizada */
+    if(i.q==="USD") return enCotizada;            /* exacto, y sin necesitar el precio */
+    if(i.b==="USD" && price>0) return enCotizada/price;   /* USD/XXX: el precio ES la tasa */
+    const t=tasaPorUSD(i.q);
+    if(t>0) return enCotizada/t;                  /* cruces, DAX, Nikkei, FTSE... */
+  }
+  /* no está en el catálogo porque lo escribió a mano: la regla vieja, que solo sabe forex */
   par=(par||"").toUpperCase().trim();
-  const pip=pairPip(par);
+  const pip=pipSize(par);
   if(/\/USD$/.test(par)) return 10;
   if(/^USD\//.test(par)) return price>0 ? pip*100000/price : 10;
   return 10;
+}
+/* las opciones del selector de instrumento: SUS PARES delante, y detrás los 96 de su
+   cuenta agrupados por mercado. «Otro» se queda porque quitárselo sería decidir por él. */
+function opcionesDeInstrumento(sel){
+  const GR=[["Forex","forex"],["Metales","metal"],["Energía","materia"],
+            ["Índices","indice"],["Cripto","cripto"],["Acciones","accion"]];
+  const mios=(Array.isArray(PARES)?PARES.slice():[]);
+  const op=(n)=>'<option '+(n===sel?"selected":"")+'>'+esc(n)+'</option>';
+  let h="";
+  if(mios.length) h+='<optgroup label="⭐ Mis pares">'+mios.map(op).join("")+'</optgroup>';
+  try{
+    for(const g of GR){
+      const lista=Object.keys(INSTRUMENTOS)
+        .filter(s=>INSTRUMENTOS[s].c===g[1])
+        .map(s=>INSTRUMENTOS[s].n)
+        .filter(n=>mios.indexOf(n)<0);
+      if(lista.length) h+='<optgroup label="'+esc(g[0])+'">'+lista.map(op).join("")+'</optgroup>';
+    }
+  }catch(_){}
+  h+='<optgroup label="A mano">'+op("Otro")+'</optgroup>';
+  return h;
 }
 function ventanaActiva(){
   const ny=horaNY();
@@ -10981,7 +11081,7 @@ function refreshArm(kz){
 }
 function calcGatillo(){
   const par=$("#gPar")?.value||parPorDefecto();
-  const ps=pipSize(par), dg=ps===0.01?3:5;
+  const ps=pipSize(par), dg=decimalesDe(par);
   const hi=parseFloat($("#gHi")?.value), lo=parseFloat($("#gLo")?.value);
   const sl=parseFloat($("#gSl")?.value), tp=parseFloat($("#gTp")?.value);
   const bal=parseFloat($("#gBal")?.value)||0, pctv=parseFloat($("#gPct")?.value)||0;
@@ -11022,7 +11122,7 @@ function calcGatillo(){
 }
 function cargarGatilloDiario(){
   const par=$("#gPar")?.value||parPorDefecto();
-  const ps=pipSize(par), dg=ps===0.01?3:5;
+  const ps=pipSize(par), dg=decimalesDe(par);
   const hi=parseFloat($("#gHi")?.value), lo=parseFloat($("#gLo")?.value);
   const ent=(isFinite(hi)&&isFinite(lo))?(hi+lo)/2:NaN;
   const slv=($("#gSl")?.value||"").trim(), tpv=($("#gTp")?.value||"").trim();
