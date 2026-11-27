@@ -1,109 +1,165 @@
-APEX v7.316 — TRADING DESK
+APEX v7.317 — TRADING DESK
 =========================
 
-APEX 7.316  +  WORKER 5.307   —   15 de noviembre
-«mi sistema debe funcionar en cualquier par y mercado»
+NOVEDADES 7.317 — ROBERTO YA VE LO QUE TIENES VIVO, Y EL CIERRE SE CIERRA SOLO
 
-═══════════════════════════════════════════════════════════════════════════════
-LO QUE TE CAMBIA EL DINERO
-═══════════════════════════════════════════════════════════════════════════════
+Hoy me dijiste que Roberto te pidió datos que ya tenías, que tuviste que parar la moto
+para cerrar a mano tu EUR/USD de Londres, y que no evoluciona. Leí la conversación entera
+desde tu teléfono y me fui al código a buscar por qué. No era su cabeza.
 
-La app ya no SUPONE cómo es un pip: se lo pregunta al instrumento.
 
-Antes había dos reglas escritas a mano:
-    el tamaño del pip   =  ¿tiene «JPY» en el nombre? 0,01 : 0,0001
-    el valor del pip    =  10 dólares, salvo en los pares que empiezan por USD
+LO QUE ENCONTRÉ, MEDIDO EN TU TELÉFONO MIENTRAS TENÍAS LA POSICIÓN ABIERTA
 
-Medido contra TU broker (FundedNext, con order_calc_profit del propio terminal MT5):
+    HOY_MT5   -> tus posiciones y órdenes leídas de TU MT5 por el Puente, con precio,
+                 P/L, R actual, lote, SL, TP y pips. Sin depender del robot.
+                 Se usaba en UN solo sitio de toda la app: el HTML de la pestaña "Hoy".
+                 A Roberto NO LE LLEGABA NUNCA.
 
-    instrumento                la app decía   tu broker dice   tu lotaje salía
-    EUR/USD · GBP/USD              $10,00         $10,00        correcto
-    USD/JPY · USD/CAD · USD/CHF    correcto       correcto      correcto
-    AUD/JPY · EUR/JPY · GBP/JPY    $10,00         $ 6,26        al 62,6%
-    XAU/USD  (oro)                 $10,00         $ 1,00        al 10%
+    su único ojo -> iaPosicionesVivas(), que lee EJEC_CACHE.d.live, o sea el ojo del
+                 EJECUTOR. Y tu Ejecutor está apagado por ti desde el 02-10:
+                 medido hoy -> on:false · vivo:false · swMotivo:"rey-off" · live:null
 
-Los dos pares que operas hoy estaban BIEN. Lo que estaba mal eran los cruces de
-yen y todo lo que no es forex. Y no daba ningún error: daba un número plausible y
-equivocado, que es lo peor que puede hacer algo que calcula tu lote.
+Así que con tu operación viva y yéndose a +1,9R, lo que Roberto leía era:
 
-Ahora sale de una sola ley, verificada contra tu terminal en los 43 instrumentos
-que cotizan en dólares con CERO desviaciones:
+    [POSICIONES ABIERTAS AHORA: ninguna]
 
-    $/pip por lote  =  pip × contrato × conversión de divisa
+No es que no quisiera deducir: LE DIJERON QUE NO HABÍA NADA. Te pidió el precio porque
+era el único sitio de donde podía salir. Apex veía tu posición en la pantalla y él no.
 
-═══════════════════════════════════════════════════════════════════════════════
-Y TU CUENTA NO TIENE 11 PARES: TIENE 96
-═══════════════════════════════════════════════════════════════════════════════
+Y había tres cosas más, todas mecánicas:
 
-El selector de la calculadora tenía 11 pares de forex escritos a mano. Tu cuenta
-de FundedNext da:
+    1. el cuadre con MT5 corre cada 10 min y trae el precio de salida, el neto y el R
+       medido... pero se saltaba A PROPÓSITO las operaciones abiertas (`!t.abierta`).
+       Justo las únicas que necesitan ese precio.
+    2. la mano cerrar_entrada exigía el precio COMO PARÁMETRO y no miraba ni el registro
+       ni tu MT5. Su mensaje de error decía "Dime el precio al que cerraste": o sea que
+       le ORDENABA preguntarte.
+    3. la prueba de que no era su inteligencia: el 16-11 le dijiste "ciérrala en break
+       even" y lo hizo en UN mensaje. Porque BE es 0, y el 0 cabía en el hueco del
+       parámetro. Hoy dijiste "en ganancias" y el hueco se quedó vacío.
 
-    48 forex          EUR/USD, USD/JPY, los cruces, los exóticos...
-    14 índices        US30, NDX100, SPX500, GER30, JP225, UK100, HK50...
-     9 criptos        BTC, ETH, XRP, ADA, DOGE, LTC, XLM, XMR, LINK
-     5 materias       oro, plata, platino y dos petróleos
-    20 acciones       NVDA, TSLA, AAPL, MSFT, META, AMZN, GOOG...
 
-Los 96 están ahora en la calculadora, AGRUPADOS POR MERCADO, y TUS PARES SALEN
-PRIMEROS en su propio grupo «⭐ Mis pares». «Otro» sigue ahí: quitártelo sería
-decidir por ti.
+LO QUE CAMBIA
 
-Con cada uno sabe su pip, su contrato, su moneda y sus decimales. Así que:
+  1. DOS OJOS NUEVOS, en cada mensaje
 
-  · el lotaje del oro cuenta 100 ONZAS por lote, no 100.000 unidades
-  · el del BTC cuenta 1 BTC
-  · el del US30 cuenta 10 contratos
-  · los decimales del precio salen del instrumento (5 en EUR/USD, 3 en los yenes,
-    2 en el oro, 0 en el Nikkei)
-  · el precio solo te lo pide cuando de verdad hace falta (los USD/XXX). En los
-    cruces ya no, porque ahí no cambia el valor del pip.
+     [LO QUE REY TIENE VIVO EN SU MT5]  — tus posiciones y tus órdenes esperando, con el
+     precio de AHORA, tu P/L, a cuántos R vas, tu stop, tu objetivo, los pips y lo que
+     pierdes si toca el stop. Leído de TU cuenta, no del robot. Y lo pide él mismo cada
+     vez que te contesta: antes solo se refrescaba con la pestaña "Hoy" abierta, que es
+     justo lo que no está cuando hablas con él. Si la lectura es vieja, lo dice.
 
-El campo «Valor pip $» a mano sigue mandando sobre todo esto. Nada es fijo.
+     [LO QUE ACABA DE CERRARSE EN SU MT5]  — lo que salió en las últimas 30 horas con el
+     precio de salida, el dinero neto, el R medido con TU stop y los trozos del parcial.
 
-═══════════════════════════════════════════════════════════════════════════════
-WORKER 5.307 — UN AGUJERO DE SEGURIDAD QUE NO CANTABA
-═══════════════════════════════════════════════════════════════════════════════
+     Y el bloque del robot ya no te miente: cuando el Ejecutor está apagado lo dice y
+     avisa de que eso NO significa que tú no tengas nada abierto.
 
-El worker sacaba las monedas de un instrumento de las TRES LETRAS de su nombre.
-Medido:
+  2. EL CIERRE SE CIERRA SOLO
 
-    EUR/USD  ->  EUR, USD          bien
-    US30     ->  (lista vacía)     MAL
-    JP225    ->  (lista vacía)     MAL
-    UK100    ->  (lista vacía)     MAL
-    GER30    ->  «GER»             esa moneda no existe
-    NVDA     ->  «NVD»             tampoco
+     Cuando tu MT5 dice que la posición salió, el registro del Diario se cierra con los
+     números de verdad: el precio de salida ponderado por volumen, el R medido con TU
+     stop, el parcial, la comisión y el neto. Y pide la captura del cierre.
 
-Esas monedas son las que usa el VETO DE NOTICIAS del Ejecutor. Con la lista vacía
-el veto nunca casa: en el US30 habría pasado por encima de un NFP sin frenar y sin
-avisarte. Hoy no te muerde porque el Ejecutor está apagado y operas forex — pero
-es la clase de fallo que no se nota hasta el día que importa.
+     CON DOS SEGUROS, y si falla uno NO se toca nada:
+        · que no siga viva en tu MT5 ahora mismo;
+        · que haya salido TODO el volumen. Tu configuración cierra el 50% en el parcial,
+          así que una posición medio cerrada SIGUE ABIERTA: sin esta cuenta, tu parcial
+          del 50% parecería un cierre y te cerraría el registro a mitad de camino.
 
-Ahora las monedas salen del instrumento (base + cotizada, leídas de tu terminal):
-GER30 -> EUR+USD, JP225 -> JPY+USD, UK100 -> GBP+USD, oro/cripto/acciones -> USD.
-Y si llega algo que no está en el mapa, hace EXACTAMENTE lo que hacía antes.
+     Y SIN R DE VERDAD NO SE CIERRA. Cerrarla con el 0 con el que nace la dejaría
+     contando como break-even en todas tus métricas. Si no hay R, se queda abierta y te
+     lo digo en el parte, con su nombre.
 
-PARA TUS DOS PARES DE HOY EL RESULTADO ES IDÉNTICO AL DE ANTES: EUR, USD, JPY.
-Esto no te mueve nada hoy. Te tapa el agujero para el día que operes un índice.
+     Todo esto te lo cuenta la tarjeta "Ver qué cambió": los cierres automáticos salen
+     primero, con el precio, la hora, el motivo y los R.
 
-═══════════════════════════════════════════════════════════════════════════════
-LO QUE NO SE HA TOCADO
-═══════════════════════════════════════════════════════════════════════════════
+  3. LA MANO DE CERRAR MIRA ANTES DE PEDIR
 
-  · TU INDICADOR: ni una línea. Solo leído. La propuesta para el pipValue fijo
-    está escrita en PROPUESTA-INDICADOR-pipValue-15-11.md y espera tu palabra.
-  · El Ejecutor sigue apagado (rey-off).
-  · Tus alarmas y tu gráfico: sin tocar.
-  · Tus 19 avisos y tu configuración: intactos.
+     Con "ciérrala" basta. La mano busca el número en este orden: lo que tú digas
+     explícito -> el R que midió tu MT5 -> el precio de salida del registro -> el precio
+     VIVO de tu MT5 -> y tus propios niveles si dijiste por dónde salió (TP/SL/BE).
+     "En ganancias" con el precio en tu objetivo ya es suficiente.
+     Si la operación ya se cerró sola, no te dice "no encontré nada": te dice que ya está
+     hecho, con el número.
+     Y cuando saca el R solo, te dice de dónde lo sacó.
 
-═══════════════════════════════════════════════════════════════════════════════
-BANCOS NUEVOS
-═══════════════════════════════════════════════════════════════════════════════
+  4. DOS ARREGLOS QUE APARECIERON DE PASO
 
-  test-cualquier-par-y-cualquier-mercado.cjs             31 comprobaciones
-      ejecuta el motor del pip y lo compara contra los números que dio TU terminal
-  test-el-veto-de-noticias-conoce-todos-los-mercados.cjs 23 comprobaciones
-      ninguno de los 96 puede devolver lista vacía ni una moneda inventada
+     · cerrar_entrada escribía "Ganado"/"Perdido" y TODO el resto de Apex usa
+       "Win"/"Loss"/"BE" (tu cierre a mano, el color de la fila del Diario, los botones de
+       la ficha). Una operación cerrada por Roberto salía sin color y con la ficha sin
+       marcar. Ahora se normaliza.
+     · y ponía abierta:false en vez de QUITAR la marca, al contrario de tu cierre a mano:
+       el respaldo sólo se lleva ese campo cuando es true, así que un false se arrastraba
+       para siempre.
+
+
+LO QUE NO SE TOCÓ
+
+  Nada de MT5: la posición en el broker la sigues cerrando tú. Ni el Ejecutor, ni el
+  indicador, ni el gráfico, ni tus estadísticas hacia atrás. Lo que tú edites a mano
+  sigue mandando y no se te vuelve a pisar. Lo que borraste, borrado se queda.
+
+
+  5. Y LO QUE TU SISTEMA NO MEDÍA: RIESGO DE RUINA, CONFIANZA Y ROI
+
+     Me pasaste el marco de un trader que sigues: ROI = f(Win Rate, Riesgo de Ruina,
+     Bankroll). Fui a mirar qué medía Apex de eso:
+
+         Win Rate .............. SÍ, bien
+         Bankroll .............. a medias
+         Riesgo de Ruina ....... CERO cálculo en toda la app
+         ROI de tu trading ..... las 171 coincidencias de "ROI" en app.js eran... "android".
+                                 El único ROI de verdad estaba en evaluar_negocio: Apex sabía
+                                 decirte si te renta un local ajeno y NO si te renta un
+                                 examen de 49 USD
+         solidez de tu muestra . nada: ni intervalo ni "cuántas operaciones faltan"
+
+     Ahora Apex calcula las tres que faltaban, con TUS operaciones y las reglas REALES de
+     cada cuenta (capital, DD total, DD diario, objetivo, tu split, lo que te costó). No
+     supone ningún win-rate ni ninguna campana: remuestrea TUS resultados en R 1.500 veces.
+     Si tú tienes cinco break-even seguidos, la simulación también los tiene.
+
+     SIEMPRE EN DOS ESCENARIOS, y esto es lo importante: con tu ventaja medida y con el
+     SUELO de tu intervalo del 95%. Con 17 operaciones los dos números son muy distintos, y
+     darte sólo el bueno sería venderte una tranquilidad que tu muestra no sostiene.
+
+     Lo tienes en tres sitios:
+       · una tarjeta ARRIBA del todo en 🛡️ Riesgo, con tu acierto, tu R por operación, tu
+         intervalo y, por cuenta, cuántos stops te quedan y la probabilidad de perderla;
+       · en los ojos de Roberto, en cada mensaje, con la orden de avisarte ÉL cuando el
+         escenario malo pase del 30% o te queden menos de 3 stops — sin que preguntes;
+       · y una mano nueva, riesgo_de_ruina, para los "¿y si subo al 1,5%?": te lo recalcula
+         con ese supuesto y te dice que es un supuesto. Con roi:true te saca la tabla de
+         cuánto paga y cuánto mata cada nivel de riesgo.
+
+     Y el guardián de riesgo ya no te habla sólo en porcentaje: donde decía "queda 1,3%"
+     ahora dice además "= 2,6 stops completos", que es la unidad en la que decides tú.
+
+     LO QUE SALIÓ AL CORRERLO CON TUS DATOS (y es lo urgente):
+
+         tu cuenta FONDEADA está a 77,93 USD del suelo = 2,85 stops
+         probabilidad de perderla antes de recuperar los 6.000:
+              0,7%  si tu ventaja medida (+0,50R) es la verdadera
+             69,2%  si la verdadera es el suelo de tu intervalo (+0,04R)
+
+     Nada en Apex te decía de qué lado estás, ni que la pregunta existía. Ahora sí.
+     Si falta un dato (el % de riesgo de una cuenta, su DD máximo, lo que te costó el
+     examen), NO se inventa: te dice exactamente qué falta.
+
+
+PROBADO, CON TU OPERACIÓN DE HOY
+
+  21 comprobaciones sobre los datos REALES de tu EUR/USD de las 03:54 (posición
+  298124274, salida en dos trozos de 0,5 lotes a 1.09669 y 1.0965, neto +106,50):
+  cierra con +1,92R, salida 1.096595 (el precio ponderado, no el del TP), motivo
+  "TP — llegó al objetivo tras su parcial del 50%", pide la captura y entra tu freno
+  anti-tilt igual que si la cerraras tú.
+  Y los seguros: con sólo el 50% fuera NO la cierra; con tu MT5 listándola viva, NO la
+  cierra; sin stop apuntado, NO la cierra y te lo dice.
+  Dos bancos de la regresión se pusieron rojos con esto y los dos tenían razón: los
+  actualicé reforzándolos — ahora uno vigila además que el ojo nuevo te llegue de verdad.
 
 NOVEDADES v7.18  (🕵️ COMPROBÉ LA AUDITORÍA DE ROBERTO)
 ========================================================

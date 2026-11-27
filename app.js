@@ -1322,10 +1322,21 @@ function guardiaHuecos(){
        lo tocara y tiene derecho a saberlo antes de analizar nada con ellos. */
     if(!quitada("mt5cambios")){
       const p = (typeof mt5CambiosPendientes==="function") ? mt5CambiosPendientes() : null;
-      if(p) out.push({ id:"mt5cambios", urg:2,
-        tit:"Apex te corrigió "+p.det.length+" dato(s) del Diario"+(p.nue.length?(" y metió "+p.nue.length+" operación(es)"):""),
-        txt:"Lo cuadré con tu MT5 y cambió cosas que tú habías escrito. **Míralo antes de analizar con esos números** — y si alguno no te cuadra, cámbialo: lo que tú edites manda y no se te vuelve a pisar.",
-        acc:"mt5cambios", bot:"🧾 Ver qué cambió" });
+      /* 🔚 v7.317 — el título dice lo que de verdad pasó. Con los cierres automáticos ya no
+         sirve hablar siempre de «datos corregidos»: si le cerré una operación sola, ESO es
+         el titular, y si no pude, también. */
+      if(p){
+        const nCer = (p.cer||[]).length, nSin = (p.sinR||[]).length;
+        const tit = nCer ? ("Te cerré "+nCer+" operación(es) sola(s) leyendo tu MT5")
+          : (nSin && !p.det.length && !p.nue.length)
+            ? (nSin+" operación(es) salieron en tu MT5 y siguen abiertas en tu Diario")
+            : ("Apex te corrigió "+p.det.length+" dato(s) del Diario"+(p.nue.length?(" y metió "+p.nue.length+" operación(es)"):""));
+        out.push({ id:"mt5cambios", urg:2, tit,
+          txt:(nCer?"Tu MT5 dice que salieron, así que **cerré el registro con el precio y el R de verdad** y pedí la captura. ":"")
+            + (nSin?"⚠️ Alguna NO la pude cerrar: sin tu stop no hay R que medir y **no te lo invento** — ésa sigue abierta. ":"")
+            + "Lo cuadré con tu MT5 y cambió cosas que tú habías escrito. **Míralo antes de analizar con esos números** — y si alguno no te cuadra, cámbialo: lo que tú edites manda y no se te vuelve a pisar.",
+          acc:"mt5cambios", bot:"🧾 Ver qué cambió" });
+      }
     }
     /* 🗓️ v7.279 — PUNTO 5 DE REY: «revisar el cumplimiento de fijar el plan semanal».
        Esta tarjeta solo miraba si EXISTÍA algún plan, de cualquier fecha. Con su plan del
@@ -13983,7 +13994,22 @@ async function opsMT5Refrescar(){
    Si hay varias del mismo par ese día, gana la más cercana en hora — y si ni así se puede
    decidir, NO se empareja: tocar la que no es sería peor que no tocar nada. */
 function mt5ParejaEnElDiario(op, lista){
-  const cand = (lista || []).filter(t => t && !t.abierta
+  const L = (lista || []);
+  /* 1️⃣ v7.317 — PRIMERO POR NÚMERO DE POSICIÓN, que es el único dato que MT5 no repite
+     nunca. Si el registro ya quedó casado con esa posición, no hay nada que adivinar.
+     Antes no existía este paso y toda la decisión caía en par+fecha+hora. */
+  const exacta = L.filter(t => t && t.posicionMT5 != null
+    && String(t.posicionMT5) === String(op.posicion));
+  if(exacta.length === 1) return exacta[0];
+  /* 2️⃣ 🔓 v7.317 — LAS ABIERTAS YA ENTRAN. Aquí decía `!t.abierta`, y esa línea es la causa
+     de lo del 27-11: el cuadre traía el precio de salida, el neto y el R medido cada 10
+     minutos… y se saltaba precisamente las que seguían abiertas, que son las únicas que
+     necesitan ese precio. Rey tuvo que parar la moto para cerrarla a mano.
+     🔒 Y a cambio entra un seguro que antes no había: la que YA está casada con OTRA posición
+     de MT5 queda fuera, porque está cogida. Así, con dos operaciones del mismo par y día, la
+     cerrada no le roba el emparejamiento a la abierta ni al revés. */
+  const cand = L.filter(t => t
+    && (t.posicionMT5 == null || String(t.posicionMT5) === String(op.posicion))
     && mt5MismoPar(t.par, op.par)
     && String(t.fecha || "") === String(op.fecha || "")
     && (!t.dir || !op.dir || String(t.dir).toLowerCase() === String(op.dir).toLowerCase()));
@@ -14061,8 +14087,11 @@ function mt5CambiosPendientes(){
     if(!MT5CAMBIOS || MT5CAMBIOS.visto !== false) return null;
     const det = (MT5CAMBIOS.detalle || []).filter(x => x && !MT5_CAMPO_CALLADO[x.campo]);
     const nue = MT5CAMBIOS.nuevas || [];
-    if(!det.length && !nue.length) return null;
-    return { det, nue, ts: MT5CAMBIOS.ts || 0 };
+    /* 🔚 v7.317 — y los cierres automáticos, que son lo más importante que puede cambiarle */
+    const cer = MT5CAMBIOS.cerradas || [];
+    const sinR = MT5CAMBIOS.sinR || [];
+    if(!det.length && !nue.length && !cer.length && !sinR.length) return null;
+    return { det, nue, cer, sinR, ts: MT5CAMBIOS.ts || 0 };
   }catch(_){ return null; }
 }
 
@@ -14086,6 +14115,24 @@ function verMT5Cambios(){
   });
   let h = '<div class="desc" style="text-align:left">Apex cuadra tu Diario con tu MT5 sola. '
     + 'Esto es <b>todo</b> lo que te cambió, campo a campo. Lo que MT5 mide manda; lo que apuntaste tú se guarda.</div>';
+  /* 🔚 v7.317 — lo primero, los cierres que se hicieron solos: es lo que más le importa y lo
+     que antes tenía que hacer a mano parando la moto */
+  if((p.cer||[]).length){
+    h += '<div class="card-h" style="margin-top:10px"><span class="ic">🔚</span><h2>Operaciones que te cerré solas</h2></div>';
+    h += p.cer.map(x => '<div class="row"><div class="l">'+esc(x.par||"?")+' '+esc(x.dir||"")
+      + '<small>'+esc(x.motivo||"cerrada en MT5")
+      + (x.salida!=null?(' · salida '+esc(String(x.salida))):'')
+      + (x.hora?(' · '+esc(x.hora)):'')
+      + (x.neto!=null?(' · '+esc(num(x.neto))+' USD'):'')
+      + '</small></div><div class="r">'+esc(((x.r>=0?"+":"")+x.r))+'R</div></div>').join("");
+  }
+  if((p.sinR||[]).length){
+    h += '<div class="card-h" style="margin-top:10px"><span class="ic">⚠️</span><h2>Éstas NO pude cerrarlas solas</h2></div>';
+    h += p.sinR.map(x => '<div class="row"><div class="l">'+esc(x.par||"?")+' '+esc(x.fecha||"")
+      + '<small>tu MT5 dice que salió'+(x.salida!=null?(' a '+esc(String(x.salida))):'')
+      + ', pero sin tu stop no puedo medir el R — y no te lo invento. Siguen ABIERTAS: ciérralas tú o dile a Roberto el R.</small>'
+      + '</div><div class="r">—</div></div>').join("");
+  }
   if(p.nue.length){
     h += '<div class="card-h" style="margin-top:10px"><span class="ic">➕</span><h2>Operaciones que te faltaban</h2></div>';
     h += p.nue.map(x => '<div class="row"><div class="l">'+esc(x.fecha||"?")+' · '+esc(x.par||"?")+' '+esc(x.dir||"")
@@ -14112,8 +14159,20 @@ function iaMT5Cambios(){
     const p = mt5CambiosPendientes();
     if(!p) return "";
     const num = (v) => (v === null || v === undefined || v === "") ? "(vacío)" : String(v);
-    let s = "[🧾 LO QUE APEX LE CORRIGIÓ SOLO DEL DIARIO Y ÉL TODAVÍA NO HA LEÍDO ("
+    let s = "[🧾 LO QUE APEX LE HIZO SOLA AL DIARIO Y ÉL TODAVÍA NO HA LEÍDO ("
+      + ((p.cer||[]).length ? ((p.cer.length) + " cierre(s) automático(s), ") : "")
       + p.det.length + " dato(s)" + (p.nue.length ? (" y " + p.nue.length + " operación(es) que faltaban") : "") + "):\n";
+    /* 🔚 v7.317 — los cierres automáticos van PRIMERO: es lo que él antes hacía a mano */
+    (p.cer||[]).forEach(x => {
+      s += "   🔚 CERRADA SOLA: " + (x.par||"?") + " " + (x.dir||"") + " · " + (x.motivo||"cerrada en MT5")
+        + (x.salida!=null?(" · salió a " + x.salida):"") + (x.hora?(" a las " + x.hora):"")
+        + " · " + ((x.r>=0?"+":"") + x.r) + "R" + (x.neto!=null?(" · neto " + num(x.neto) + " USD"):"") + "\n";
+    });
+    (p.sinR||[]).forEach(x => {
+      s += "   ⚠️ NO la pude cerrar sola: " + (x.par||"?") + " " + (x.fecha||"") + " — su MT5 dice que salió"
+        + (x.salida!=null?(" a " + x.salida):"") + " pero sin su stop no hay R que medir, así que SIGUE ABIERTA."
+        + " Ofrécele cerrarla TÚ con el R que calcules, o pregúntale SÓLO eso.\n";
+    });
     p.nue.forEach(x => { s += "   ➕ " + (x.fecha||"?") + " " + (x.par||"?") + " " + (x.dir||"") + " · neto " + num(x.neto) + " USD — no estaba en su Diario\n"; });
     p.det.slice(0, 14).forEach(x => {
       s += "   ✏️ " + (x.fecha||"?") + " " + (x.par||"?") + " · " + (MT5_CAMPO_NOMBRE[x.campo] || x.campo)
@@ -14226,6 +14285,30 @@ function trMarcarBorrado(t){
   }catch(_){}
 }
 
+/* 🔒 v7.317 (27-11) — ¿ESA POSICIÓN ESTÁ CERRADA DE VERDAD, O SÓLO SACÓ UN PARCIAL?
+   ═══════════════════════════════════════════════════════════════════════════════════════
+   Hace falta porque desde hoy el cuadre SÍ toca las entradas abiertas (antes las saltaba) y
+   un cierre automático equivocado le ensuciaría el dinero. Dos comprobaciones, y si falla
+   una NO se cierra nada:
+     1. que no siga viva en su MT5 ahora mismo — y eso se mira en `HOY_MT5`, que el Puente
+        lee DIRECTAMENTE de su cuenta, no en el robot, que está apagado desde el 02-10;
+     2. que haya salido TODO el volumen. Su configuración cierra el 50% en el parcial, así
+        que una posición medio cerrada deja deals de salida y SIGUE ABIERTA: sin esta cuenta,
+        su parcial del 50% parecería un cierre y le cerraría el registro a mitad de camino.
+   Si no se puede comprobar (un Puente viejo que no mande `trozos`), se devuelve «no»: que no
+   se cierre sola es un inconveniente; cerrarla mal es un número falso en su dinero. */
+function mt5PosicionCerradaDeVerdad(op){
+  try{
+    if(!op || op.posicion == null) return false;
+    const d = (typeof HOY_MT5 !== "undefined") ? HOY_MT5 : null;
+    if(d && d.ok && Array.isArray(d.posiciones)
+       && d.posiciones.some(p => p && String(p.ticket) === String(op.posicion))) return false;
+    if(!Array.isArray(op.trozos) || !op.trozos.length) return false;
+    const pct = op.trozos.reduce((a, x) => a + (Number(x && x.pct) || 0), 0);
+    return pct >= 99;
+  }catch(_){ return false; }
+}
+
 /* 🔄 LO QUE SE ACTUALIZA SOLO. Devuelve el parte de lo que hizo y de lo que NO pudo hacer. */
 function mt5CuadrarDiario(){
   /* 🧾 v7.280 — `detalle` es lo nuevo: QUÉ campo, DE QUÉ a QUÉ, en cuál operación. Sin esto
@@ -14289,6 +14372,13 @@ function mt5CuadrarDiario(){
         cambio = true;
         continue;
       }
+      /* 🔚 v7.317 (27-11) — UNA ABIERTA SÓLO SE TOCA SI MT5 DICE QUE SE CERRÓ DEL TODO.
+         Hasta hoy el emparejamiento excluía las abiertas, así que aquí no llegaba ninguna.
+         Ahora llegan, y por eso hay que ser MÁS cuidadoso que antes, no menos: mientras la
+         posición siga viva —lo normal entre su parcial del 50% y el TP— se deja EXACTAMENTE
+         como estaba, sin escribirle ni un campo. */
+      const cierraSola = !!t.abierta && mt5PosicionCerradaDeVerdad(op);
+      if(t.abierta && !cierraSola){ parte.vivas = (parte.vivas || 0) + 1; continue; }
       let n = 0;
       /* ⚠️ `undefined` = MT5 no trae ese dato, así que no se toca lo que hubiera.
          `null` = MT5 dice que ESO NO EXISTE, y entonces hay que BORRARLO.
@@ -14358,7 +14448,10 @@ function mt5CuadrarDiario(){
         const nuncaAplicado = (t.rMt5 == null);
         if(nuncaAplicado || yaAplicado){
           /* lo que él apuntó se guarda UNA sola vez: la segunda vuelta ya no es el suyo */
-          if(t.rApuntado === undefined && t.r != null && Number(t.r) !== medido) t.rApuntado = t.r;
+          /* 🔚 v7.317 — pero si la entrada sigue ABIERTA, su `r` es el 0 con el que nace, no
+             un número que escribiera él: guardarlo como «lo que Rey apuntó» le enseñaría en
+             el parte un 0 que nunca puso. Sólo se conserva su R si ya la había cerrado él. */
+          if(t.rApuntado === undefined && !t.abierta && t.r != null && Number(t.r) !== medido) t.rApuntado = t.r;
           pon("r", medido);
           t.rMt5 = medido;
         }else{
@@ -14378,6 +14471,68 @@ function mt5CuadrarDiario(){
       if(isFinite(rGuardado) && isFinite(op.neto)){
         const mismoSigno = (rGuardado === 0 && Math.abs(op.neto) < 2) || (rGuardado > 0 && op.neto > 0) || (rGuardado < 0 && op.neto < 0);
         if(!mismoSigno) parte.rNoCuadra.push({ fecha: op.fecha, par: op.par, r: rGuardado, neto: op.neto });
+      }
+      /* ═══════════════════════════════════════════════════════════════════════════════════
+         🔚 v7.317 (27-11) — Y SI MT5 DICE QUE SE CERRÓ, EL REGISTRO SE CIERRA SOLO
+         ═══════════════════════════════════════════════════════════════════════════════════
+         Rey, hoy: «con yo nada más decirle cierra debería automáticamente cerrar, hacer todas
+         las capturas, revisar… no darme problemas». Pues que no haya que decírselo: cuando su
+         MT5 dice que la posición salió, el registro del Diario se cierra con los números de
+         verdad —el precio de salida ponderado por volumen, el R medido con SU stop, el
+         parcial, la comisión y el neto— y se pide la captura del cierre.
+         ⚠️ SIN R DE VERDAD NO SE CIERRA. Cerrarla con el 0 con el que nace la dejaría contando
+         como break-even en todas sus métricas, y un número falso en su dinero no entra
+         ([[apex-roberto-no-inventa]]). Si no hay R, se queda abierta y se le DICE.
+         ⚠️ Y TODO ESTO SE LE CUENTA en el parte de «🧾 Ver qué cambió»: un cierre que aparece
+         solo y en silencio es Apex decidiendo por él ([[apex-no-elegir-por-rey]]). */
+      if(cierraSola){
+        const pSal = (op.precioSalidaMedio != null) ? Number(op.precioSalidaMedio)
+                   : (op.precioSalida != null ? Number(op.precioSalida) : null);
+        let rFin = (op.rMedido != null && isFinite(Number(op.rMedido)))
+                 ? Math.round(Number(op.rMedido) * 100) / 100 : null;
+        if(rFin == null && pSal != null && t.entrada != null && t.sl != null){
+          const ent = Number(t.entrada), slT = Number(t.sl), riesgo = Math.abs(ent - slT);
+          if(isFinite(riesgo) && riesgo > 0){
+            const esCompra = /compra|long|alza/i.test(String(t.dir || ""));
+            rFin = Math.round((((esCompra ? (pSal - ent) : (ent - pSal)) / riesgo)) * 100) / 100;
+          }
+        }
+        if(rFin == null || !isFinite(rFin)){
+          parte.sinRparaCerrar = parte.sinRparaCerrar || [];
+          parte.sinRparaCerrar.push({ fecha: t.fecha, par: t.par, salida: pSal });
+        }else{
+          /* el motivo, deducido de SUS propios niveles y sólo cuando está claro */
+          const riesgoT = (t.entrada != null && t.sl != null) ? Math.abs(Number(t.entrada) - Number(t.sl)) : null;
+          const cerca = (a, b) => (a != null && b != null && riesgoT != null && isFinite(riesgoT) && riesgoT > 0
+                                   && Math.abs(Number(a) - Number(b)) <= riesgoT * 0.12);
+          /* 📐 el motivo se juzga por el ÚLTIMO trozo que salió, no por el precio medio.
+             Probado con su operación de hoy: el medio (1.096595) cae entre el parcial
+             (1.09669) y el TP (1.0965), así que medido contra el medio decía «salió antes»
+             cuando lo que pasó fue que TOCÓ SU OBJETIVO. El precio medio manda para el R —
+             es el que cobró la cuenta— y el último trozo manda para el por qué. */
+          const pUlt = (op.precioSalida != null) ? Number(op.precioSalida) : pSal;
+          const conParcial = (op.huboParcial === true) ? " tras su parcial del "+(op.pctPrimerTrozo!=null?op.pctPrimerTrozo+"%":"?") : "";
+          const motivoAuto = cerca(pUlt, t.tp) ? ("🎯 TP — llegó al objetivo"+conParcial+" (leído de su MT5)")
+                           : cerca(pUlt, t.sl) ? ("❌ SL — tocó el stop"+conParcial+" (leído de su MT5)")
+                           : ("🤝 cerrada en MT5"+conParcial+" (ni TP ni SL: salió antes)");
+          delete t.abierta;          /* se QUITA, no se pone a false: igual que su cierre a mano */
+          t.r   = rFin;
+          t.rMt5 = rFin;
+          t.res = rFin > 0.05 ? "Win" : rFin < -0.05 ? "Loss" : "BE";
+          if(pSal != null) t.salida = pSal;
+          t.tsOut = Number(op.tsSalida) || Date.now();
+          if(!t.motivo) t.motivo = motivoAuto;
+          t.cerradaPorMT5 = true;    /* que se sepa quién la cerró y no parezca escrito por él */
+          n++;
+          /* 📸 la captura del cierre — lo otro que el 27-11 tuvo que pedir dos veces */
+          if(!t.shotClose){ t.shotClose = t.id + "_close"; try{ nubeShotReq(t.par, t.shotClose); }catch(_){} }
+          try{ veredActualizar(t); }catch(_){}
+          try{ antiTiltCheck(t); }catch(_){}   /* su freno sigue entrando igual que si la cerrara él */
+          parte.cerradas = parte.cerradas || [];
+          parte.cerradas.push({ fecha: t.fecha, par: t.par, dir: t.dir, salida: pSal, r: rFin,
+                                neto: op.neto, motivo: t.motivo,
+                                hora: (()=>{ try{ return new Date(t.tsOut).toTimeString().slice(0,5); }catch(_){ return ""; } })() });
+        }
       }
       if(n){ parte.tocadas++; parte.campos += n; cambio = true; }
     }
@@ -14409,12 +14564,20 @@ function mt5CuadrarDiario(){
        sobrescribiera el informe, un cambio hecho a las 3 de la mañana habría desaparecido
        antes de que él despertara. Se junta todo lo no leído y se borra cuando lo lee. */
     try{
-      if(parte.detalle.length || parte.nuevas.length){
+      /* 🔚 v7.317 — los CIERRES que se hicieron solos entran en el mismo parte, y por eso
+         también disparan el aviso: cerrarle una operación sin decírselo sería exactamente lo
+         que su regla prohíbe. Y las que NO se pudieron cerrar por falta de R, también:
+         ésas siguen abiertas y tiene que saberlo él, no descubrirlo en un análisis. */
+      if(parte.detalle.length || parte.nuevas.length
+         || (parte.cerradas && parte.cerradas.length)
+         || (parte.sinRparaCerrar && parte.sinRparaCerrar.length)){
         const antes = (MT5CAMBIOS && MT5CAMBIOS.visto === false) ? MT5CAMBIOS : null;
         MT5CAMBIOS = {
           ts: Date.now(), visto: false,
           detalle: ((antes && antes.detalle) || []).concat(parte.detalle).slice(-60),
           nuevas:  ((antes && antes.nuevas)  || []).concat(parte.nuevas).slice(-20),
+          cerradas: ((antes && antes.cerradas) || []).concat(parte.cerradas || []).slice(-20),
+          sinR:     ((antes && antes.sinR)     || []).concat(parte.sinRparaCerrar || []).slice(-20),
         };
         save(K.mt5cambios, MT5CAMBIOS);
       }
@@ -14486,6 +14649,219 @@ function statsCuenta(c){
   const progresoPct = cap>0 ? pl/cap*100 : 0;
   const target = +c.targetPct||0;
   return { list, m, cap, riesgo, plTrades, manual, balance, pl, progresoPct, target, fuente, real, mio, balanceTs };
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════════════════
+   🎲 v7.317 (27-11) — RIESGO DE RUINA, CONFIANZA DE SU VENTAJA Y ROI. LO QUE NO SE MEDÍA.
+   ═══════════════════════════════════════════════════════════════════════════════════════
+   Rey me pasó el marco de un trader que sigue y que vive de esto: «todo se decide por ROI;
+   ROI = f(Win Rate, Riesgo de Ruina, Bankroll)». Y preguntó qué de eso NO mide su sistema.
+   AUDITADO HOY, ejecutando sobre el código:
+     · Win Rate ................ ✅ lo mide bien (acierto, R medio, esperanza, PF, MAE/MFE)
+     · Bankroll ................ 🟡 a medias (balance real y el % que él escribió a mano)
+     · Riesgo de Ruina ......... ❌ CERO cálculo en toda la app
+     · ROI de su trading ....... ❌ las 171 «ROI» de app.js eran… «android». El único ROI de
+                                  verdad vivía en `evaluar_negocio`: Apex sabía decirle si le
+                                  rentaba un local ajeno y NO si le renta un examen de 49 USD
+     · solidez de la muestra ... ❌ ni intervalo de confianza ni «cuántas ops faltan»
+
+   Y eso último es lo que más pesa, medido con SUS 17 operaciones reales: su esperanza sale
+   +0,499R, pero el intervalo del 95% va de +0,042R a +0,956R. Con las reglas REALES de su
+   FundedNext, la probabilidad de PERDER su cuenta fondeada antes de recuperarla pasa de
+   1,9% (si su ventaja medida es la verdadera) a 70,2% (si la verdadera es el suelo de su
+   propio intervalo). Nada en Apex le decía de qué lado está, ni que la pregunta existía.
+
+   CÓMO SE CALCULA, y por qué así:
+     · NADA FIJO: capital, DD total, DD diario, objetivo, % de riesgo y tipo de DD salen de
+       SU ficha de cuenta. Sirve para cualquier firma y cualquier mercado ([[apex-cualquier-par-y-cualquier-mercado]]).
+     · NADA INVENTADO: se remuestrean SUS propios resultados en R (bootstrap). No hay curva
+       normal supuesta ni win-rate de manual: si él tiene 5 break-even seguidos, el simulador
+       también los tiene ([[apex-roberto-no-inventa]]).
+     · SIEMPRE EN DOS ESCENARIOS: con su esperanza medida y con el SUELO de su intervalo del
+       95%. Dar sólo el primero sería venderle una tranquilidad que su muestra no sostiene.
+     · el riesgo por operación se calcula sobre el BALANCE que va quedando (que es como opera
+       él, `balance × %`), y los suelos sobre el CAPITAL inicial, que es como los mide la firma.
+   ⚠️ Con muy pocas operaciones de esa cuenta se usan TODAS sus operaciones reales y se dice
+   («muestra: toda su operativa»). Y si ni así hay suficientes, se devuelve `null`: mejor sin
+   número que con uno que no significa nada. */
+const RUINA_MIN_OPS = 8;
+let _ruinaCache = {};
+
+function ruinaSerieR(c){
+  const num = (v) => { const x = (typeof v === "number") ? v : parseFloat(v); return isFinite(x) ? x : null; };
+  const deCuenta = ((statsCuenta(c) || {}).list || []).map(t => num(t && t.r)).filter(x => x !== null);
+  if(deCuenta.length >= RUINA_MIN_OPS) return { R: deCuenta, de: "las operaciones de esta cuenta" };
+  const todas = (Array.isArray(TRADES) ? TRADES : [])
+    .filter(t => t && !t.abierta && t.modo !== "backtest")
+    .map(t => num(t && t.r)).filter(x => x !== null);
+  if(todas.length >= RUINA_MIN_OPS) return { R: todas, de: "toda su operativa real (esta cuenta tiene pocas)" };
+  return null;
+}
+
+/* el suelo que rompe la cuenta, con SU tipo de DD */
+function ruinaSuelo(c, cap, balance, serieBalances){
+  const ddMax = parseFloat(c.ddMaxPct);
+  if(!(ddMax > 0)) return null;
+  if(String(c.ddTipo || "").toLowerCase().indexOf("trail") >= 0){
+    /* trailing: el suelo persigue al pico. Sin histórico de picos se usa el mayor entre el
+       capital y el balance de ahora, que es lo más conservador que se puede afirmar. */
+    const pico = Math.max(cap, balance || 0, ...(serieBalances || []));
+    return pico * (1 - ddMax / 100);
+  }
+  return cap * (1 - ddMax / 100);
+}
+
+/* una tirada: devuelve "pasa", "muere" o "ni" */
+function ruinaUnaVida(R, p){
+  let bal = p.desde, ops = 0;
+  const sueloFijo = p.suelo;
+  const trailing = p.trailing;
+  let pico = Math.max(p.cap, p.desde);
+  while(ops < p.maxOps){
+    const inicioDia = bal;
+    const sueloDia = p.ddDaily > 0 ? (inicioDia - p.cap * p.ddDaily / 100) : -Infinity;
+    for(let k = 0; k < p.opsDia; k++){
+      const r = R[(Math.random() * R.length) | 0];
+      bal += Math.max(0, bal) * (p.riesgoPct / 100) * r;
+      ops++;
+      if(trailing && bal > pico) pico = bal;
+      const suelo = trailing ? (pico * (1 - p.ddMaxPct / 100)) : sueloFijo;
+      if(bal <= suelo || bal <= sueloDia) return "muere";
+      if(p.meta != null && bal >= p.meta) return "pasa";
+      if(ops >= p.maxOps) break;
+    }
+  }
+  return "ni";
+}
+
+function ruinaSimular(R, p){
+  let pasa = 0, muere = 0, ni = 0;
+  for(let v = 0; v < p.vueltas; v++){
+    const x = ruinaUnaVida(R, p);
+    if(x === "pasa") pasa++; else if(x === "muere") muere++; else ni++;
+  }
+  return { pasa: pasa / p.vueltas, muere: muere / p.vueltas, ni: ni / p.vueltas };
+}
+
+/* ★ LA FUNCIÓN QUE SE USA. Devuelve null si no hay con qué medir. */
+function ruinaDeCuenta(c, opts){
+  try{
+    opts = opts || {};
+    if(!c) return null;
+    const st = statsCuenta(c);
+    if(!st) return null;
+    const cap = +st.cap || 0;
+    if(!(cap > 0)) return null;
+    const serie = ruinaSerieR(c);
+    if(!serie) return null;
+    const R = serie.R, n = R.length;
+    const riesgoPct = (opts.riesgoPct != null) ? +opts.riesgoPct : (parseFloat(c.riesgoPct) || 0);
+    if(!(riesgoPct > 0)) return null;
+
+    /* 🗃️ cacheado: esto corre en su teléfono y en CADA mensaje a Roberto. Se recalcula sólo
+       cuando cambia algo que importa, no por el reloj ([[apex-mis-trabajos-dejan-ciego-al-puente]]). */
+    const firma = [c.id, n, Math.round(st.balance * 100), cap, riesgoPct, c.ddMaxPct, c.ddDailyPct,
+                   c.targetPct, c.ddTipo, c.fase, opts.vueltas || ""].join("|");
+    if(!opts.sinCache && _ruinaCache[c.id] && _ruinaCache[c.id].firma === firma) return _ruinaCache[c.id].val;
+
+    const exp = R.reduce((a, b) => a + b, 0) / n;
+    const sd  = n > 1 ? Math.sqrt(R.reduce((a, x) => a + Math.pow(x - exp, 2), 0) / (n - 1)) : 0;
+    const err = n > 0 ? sd / Math.sqrt(n) : 0;
+    const ic  = [exp - 1.96 * err, exp + 1.96 * err];
+    const perd = R.filter(x => x < -0.05);
+    const perdMedia = perd.length ? Math.abs(perd.reduce((a, b) => a + b, 0) / perd.length) : 1;
+    const gan = R.filter(x => x > 0.05);
+    const opsParaProbar = (exp > 0) ? Math.ceil(Math.pow(1.96 * sd / exp, 2)) : null;
+
+    const balance = +st.balance || cap;
+    const suelo = ruinaSuelo(c, cap, balance, []);
+    const ddMaxPct = parseFloat(c.ddMaxPct) || 0;
+    const ddDaily  = parseFloat(c.ddDailyPct) || 0;
+    const targetPct = parseFloat(c.targetPct) || 0;
+    const esExamen = /examen|fase|f1|f2|challenge/i.test(String(c.fase || ""));
+    const porOp = balance * riesgoPct / 100;
+    const margen = (suelo != null) ? (balance - suelo) : null;
+    const stopsQuedan = (margen != null && porOp > 0) ? (margen / porOp) : null;
+    const perdidasQuedan = (stopsQuedan != null && perdMedia > 0) ? (stopsQuedan / perdMedia) : null;
+
+    const base = {
+      cap: cap, riesgoPct: riesgoPct, maxOps: +opts.maxOps || 300,
+      opsDia: +opts.opsDia || 2, vueltas: +opts.vueltas || 1500,
+      ddDaily: ddDaily, ddMaxPct: ddMaxPct, suelo: suelo,
+      trailing: String(c.ddTipo || "").toLowerCase().indexOf("trail") >= 0,
+      desde: balance,
+      /* el examen busca su objetivo; la fondeada, recuperar el capital (volver al suelo de
+         partida) — que es lo que de verdad le quita el miedo a que se la quiten */
+      meta: esExamen ? (cap * (1 + targetPct / 100)) : cap,
+    };
+    /* misma FORMA de sus resultados, otra esperanza: se desplaza la serie entera */
+    const conEsperanza = (e) => { const d = e - exp; return R.map(x => x + d); };
+    const medido = ruinaSimular(R, base);
+    const suelo95 = ruinaSimular(conEsperanza(ic[0]), base);
+
+    const val = {
+      n: n, muestra: serie.de, exp: exp, sd: sd, err: err, ic: ic,
+      acierto: n ? (gan.length / n) : 0, perdMedia: perdMedia, opsParaProbar: opsParaProbar,
+      cap: cap, balance: balance, suelo: suelo, margen: margen, porOp: porOp,
+      riesgoPct: riesgoPct, esExamen: esExamen, targetPct: targetPct,
+      stopsQuedan: stopsQuedan, perdidasQuedan: perdidasQuedan,
+      medido: medido, suelo95: suelo95, ts: Date.now(),
+      maxOps: base.maxOps, opsDia: base.opsDia, alias: (c.alias || c.nombre || "su cuenta"),
+      firma: c.firma || "", fase: c.fase || "", trailing: base.trailing,
+    };
+    _ruinaCache[c.id] = { firma: firma, val: val };
+    return val;
+  }catch(_){ return null; }
+}
+
+/* 💵 EL ROI DE LA CUENTA COMO NEGOCIO, y el riesgo que lo maximiza.
+   Para un examen: lo que cuesta, lo que paga si pasa (objetivo × su split) y con qué % de
+   riesgo sale mejor parado. Todo de SU ficha: precio, splitPct, targetPct. Si falta alguno,
+   se dice qué falta en vez de suponerlo. */
+function ruinaROIExamen(c, opts){
+  try{
+    const st = statsCuenta(c); if(!st) return null;
+    const cap = +st.cap || 0;
+    const precio = parseFloat(c.precio), split = parseFloat(c.splitPct), target = parseFloat(c.targetPct);
+    const falta = [];
+    if(!(cap > 0)) falta.push("el capital");
+    if(!(precio > 0)) falta.push("lo que te costó");
+    if(!(split > 0)) falta.push("tu split %");
+    if(!(target > 0)) falta.push("el objetivo %");
+    if(falta.length) return { falta: falta };
+    const serie = ruinaSerieR(c); if(!serie) return null;
+    const R = serie.R, n = R.length;
+    /* 📐 el mismo escenario doble que en `ruinaDeCuenta`, y por la misma razón: con su
+       esperanza medida TODO pasa al 100% y la tabla sale plana, así que elegir el riesgo con
+       ella sería elegirlo con la suerte de 17 operaciones. El riesgo se decide con el SUELO
+       de su intervalo, que es el escenario del que hay que salir vivo. */
+    const exp = R.reduce((a, b) => a + b, 0) / n;
+    const sd  = n > 1 ? Math.sqrt(R.reduce((a, x) => a + Math.pow(x - exp, 2), 0) / (n - 1)) : 0;
+    const expSuelo = exp - 1.96 * (sd / Math.sqrt(n));
+    const Rsuelo = R.map(x => x + (expSuelo - exp));
+    const premio = cap * (target / 100) * (split / 100);
+    const filas = [];
+    for(let rp = 0.25; rp <= 3.001; rp += 0.25){
+      const base = { cap: cap, riesgoPct: rp, maxOps: +(opts && opts.maxOps) || 300, opsDia: 2,
+        vueltas: +(opts && opts.vueltas) || 600, ddDaily: parseFloat(c.ddDailyPct) || 0,
+        ddMaxPct: parseFloat(c.ddMaxPct) || 0, suelo: ruinaSuelo(c, cap, +st.balance || cap, []),
+        trailing: String(c.ddTipo || "").toLowerCase().indexOf("trail") >= 0,
+        desde: +st.balance || cap, meta: cap * (1 + target / 100) };
+      const s = ruinaSimular(R, base);
+      const p = ruinaSimular(Rsuelo, base);
+      /* ⚠️ `ni` = ni pasó ni murió dentro del horizonte simulado. Importa decirlo: con un
+         riesgo muy bajo la cuenta no REVIENTA, simplemente no llega a tiempo — y si su firma
+         no pone fecha límite, eso no es un fracaso, es lentitud. Sin este número, un ROI
+         negativo por lentitud parecería un ROI negativo por perder ([[apex-roberto-no-inventa]]). */
+      filas.push({ riesgoPct: Math.round(rp * 100) / 100,
+                   pasa: s.pasa, muere: s.muere, ni: s.ni, roi: (s.pasa * premio - precio) / precio,
+                   pasaSuelo: p.pasa, muereSuelo: p.muere, niSuelo: p.ni,
+                   roiSuelo: (p.pasa * premio - precio) / precio });
+    }
+    const mejor = filas.slice().sort((a, b) => b.roiSuelo - a.roiSuelo || a.muereSuelo - b.muereSuelo)[0];
+    return { precio: precio, split: split, premio: premio, exp: exp, expSuelo: expSuelo,
+             maxOps: +(opts && opts.maxOps) || 300, opsDia: 2, filas: filas, mejor: mejor };
+  }catch(_){ return null; }
 }
 
 /* ============================================================
@@ -14899,8 +15275,15 @@ function guardianRiesgo(){
     const av=[];
     if(hoyT.length>=2) av.push("⚠️ YA lleva 2 trades hoy (regla: parar).");
     if(slHoy>=2) av.push("🔴 2 SL hoy → REGLA: cerrar plataforma hasta mañana.");
-    if(ddDaily>0 && margenDia!=null && margenDia<=ddDaily*0.3) av.push("🔔 Cerca del límite DIARIO (queda "+r1(margenDia)+"%): NO respaldes más entradas hoy.");
-    if(ddMax>0 && margenTot!=null && margenTot<=ddMax*0.3) av.push("🔴 Cerca del DD MÁXIMO (queda "+r1(margenTot)+"%): protégela, para o baja riesgo.");
+    /* 📏 v7.317 — EL MARGEN, EN OPERACIONES Y NO SÓLO EN PORCENTAJE.
+       Rey en la moto no decide con «queda 1,3%»: decide con «te quedan 2,6 stops». Es el
+       mismo dato dicho en la unidad en la que él trabaja, y es la diferencia entre un aviso
+       que se entiende de un vistazo y uno que hay que traducir. El 27-11 su cuenta fondeada
+       estaba a 77,93 USD del suelo y en ninguna parte decía que eso eran 2,6 stops. */
+    const enStops = (margenPct) => (riesgoPuesto > 0 && margenPct != null)
+      ? (" = " + r1(margenPct / riesgoPuesto) + " stops completos") : "";
+    if(ddDaily>0 && margenDia!=null && margenDia<=ddDaily*0.3) av.push("🔔 Cerca del límite DIARIO (queda "+r1(margenDia)+"%"+enStops(margenDia)+"): NO respaldes más entradas hoy.");
+    if(ddMax>0 && margenTot!=null && margenTot<=ddMax*0.3) av.push("🔴 Cerca del DD MÁXIMO (queda "+r1(margenTot)+"%"+enStops(margenTot)+"): protégela, para o baja riesgo.");
     if(av.length) s+="  "+av.join(" ")+"\n";
   });
   s+="REGLA: si ves 🟡/🔔, avísaselo y frena las entradas nuevas de hoy; si ves 🔴, EXÍGELE cerrar/parar en la 1ª línea. Antes de respaldar CUALQUIER entrada, comprueba que cabe en el margen diario. La disciplina va PRIMERO.]";
@@ -15086,6 +15469,18 @@ function renderCuentas(){
    </div>
    <div class="note" style="text-align:left;margin:0 0 6px">${nExam} en examen · Diversificación: <b>${firmas.length}</b> firma${firmas.length!==1?"s":""}${firmas.length?" ("+esc(firmas.join(", "))+")":""}. ${firmas.length<2&&activas.length>1?"⚠️ Estás concentrado en una sola firma — considera diversificar.":""}</div>`;
 
+  /* 🎲 v7.317 (27-11) — SU RIESGO DE RUINA, EN PANTALLA Y CON SUS NÚMEROS.
+     Rey, hoy, sobre el marco de un trader que sigue («ROI = f(Win Rate, Riesgo de Ruina,
+     Bankroll)»): «lo que todavía no mide, ¿no se puede implementar y que esté claro en Apex
+     con mis datos?». Pues aquí está, y va ARRIBA del todo a propósito: de las tres palancas
+     ésta es la única que puede quitarle una cuenta, y es la que no existía.
+     Los dos escenarios SIEMPRE juntos: el número bueno solo sería mentirle con su propia
+     muestra corta ([[apex-roberto-no-inventa]]). */
+  try{
+    const tarj = tarjetaRuina();
+    if(tarj) body.appendChild(tarj);
+  }catch(_){}
+
   /* Agrupadas por fase */
   FASES.forEach(fase=>{
     const grupo=CUENTAS.filter(c=>c.fase===fase);
@@ -15093,6 +15488,70 @@ function renderCuentas(){
     body.appendChild(el("div","fl",fase.toUpperCase()+" · "+grupo.length));
     grupo.forEach(c=>body.appendChild(tarjetaCuenta(c)));
   });
+}
+
+/* 🎲 la tarjeta de la ruina. Devuelve null si no hay con qué medir — y entonces dice QUÉ
+   falta en vez de enseñar ceros, que es lo que haría parecer medido lo que no lo está. */
+function tarjetaRuina(){
+  const cs=(Array.isArray(CUENTAS)?CUENTAS:[]).filter(c=>c && c.fase!=="Cerrada");
+  if(!cs.length) return null;
+  const pc=(x)=>(Math.round(x*1000)/10)+"%";
+  const r2=(x)=>Math.round(x*100)/100;
+  const vs=[];
+  const faltan=[];
+  cs.forEach(c=>{
+    const v=ruinaDeCuenta(c);
+    if(v) vs.push([c,v]);
+    else{
+      const f=[];
+      if(!ruinaSerieR(c)) f.push("al menos "+RUINA_MIN_OPS+" operaciones cerradas con su R");
+      if(!(parseFloat(c.riesgoPct)>0)) f.push("el % de riesgo por operación");
+      if(!(parseFloat(c.capital)>0)) f.push("el capital");
+      if(f.length) faltan.push((c.alias||c.firma||"una cuenta")+": falta "+f.join(" y "));
+    }
+  });
+  if(!vs.length && !faltan.length) return null;
+  const v0=vs.length?vs[0][1]:null;
+  let h='<div class="card-h"><span class="ic">🎲</span><h2>Tu ventaja y tu riesgo de ruina</h2></div>';
+  if(v0){
+    const flojo = v0.ic[0] <= 0;
+    h+='<div class="note" style="text-align:left;margin:0 0 8px">Calculado con <b>'+v0.n+'</b> operaciones tuyas ('
+      +esc(v0.muestra)+'), remuestreándolas 1.500 veces contra las reglas reales de cada cuenta. '
+      +'Nada supuesto: si tú tienes cinco break-even seguidos, la simulación también.</div>';
+    h+='<div class="stats" style="margin-bottom:10px">'
+      +'<div class="st"><div class="v">'+pc(v0.acierto)+'</div><div class="k">Acierto</div></div>'
+      +'<div class="st"><div class="v '+(v0.exp>0?"g":"r")+'">'+(v0.exp>=0?"+":"")+r2(v0.exp)+'R</div><div class="k">Por operación</div></div>'
+      +'<div class="st"><div class="v '+(flojo?"r":"")+'">'+r2(v0.ic[0])+' a '+r2(v0.ic[1])+'</div><div class="k">Intervalo 95%</div></div>'
+      +'</div>';
+    h+='<div class="note" style="text-align:left;margin:0 0 10px'+(flojo?';border-left:3px solid var(--red);background:rgba(224,72,61,.09);padding:8px 10px;border-radius:0 8px 8px 0':'')+'">'
+      +(flojo
+        ? '⚠️ <b>Tu muestra todavía no demuestra que tengas ventaja.</b> El suelo de tu intervalo llega hasta '+r2(v0.ic[0])+'R, '
+          +'así que con estos datos tu ventaja real puede ser mucho menor de lo que parece. Por eso abajo verás SIEMPRE dos números.'
+        : '✅ Hasta el suelo de tu intervalo tu ventaja es positiva.')
+      +(v0.opsParaProbar?(' Para dar por probada una ventaja de '+r2(v0.exp)+'R harían falta ~<b>'+v0.opsParaProbar+'</b> operaciones; llevas <b>'+v0.n+'</b>.'):'')
+      +'</div>';
+  }
+  vs.forEach(([c,v])=>{
+    const malo=v.suelo95.muere;
+    const col = malo>=0.3 ? "var(--red)" : malo>=0.1 ? "var(--gold)" : "var(--green)";
+    const pocos = (v.stopsQuedan!=null && v.stopsQuedan<3);
+    h+='<div class="row"><div class="l"><b>'+esc(c.alias||c.firma||"Cuenta")+'</b> <small>'+esc(c.fase||"")+'</small>'
+      +'<small>'
+      +(v.margen!=null
+          ? ('Suelo '+r2(v.suelo)+' · te quedan <b'+(pocos?' style="color:var(--red)"':'')+'>'+r2(v.margen)+' USD = '+r2(v.stopsQuedan)+' stops</b>'
+             +(v.perdidasQuedan!=null?(' (≈'+r2(v.perdidasQuedan)+' pérdidas tuyas)'):'')
+             +' · arriesgas '+r2(v.porOp)+' USD al '+v.riesgoPct+'%')
+          : 'sin DD máximo puesto en esta cuenta: no puedo decirte dónde está el suelo')
+      +'<br>'+(v.esExamen?'Pasar el examen':'Recuperar el capital')+': <b>'
+      +pc(v.esExamen?v.medido.pasa:(1-v.medido.muere-v.medido.ni))+'</b> con tu ventaja medida · <b>'
+      +pc(v.esExamen?v.suelo95.pasa:(1-v.suelo95.muere-v.suelo95.ni))+'</b> en el escenario malo'
+      +'</small></div>'
+      +'<div class="r" style="color:'+col+'"><b>'+pc(malo)+'</b><br><small style="opacity:.7">ruina</small></div></div>';
+  });
+  if(vs.length) h+='<div class="note" style="text-align:left;margin-top:8px">El número grande es la probabilidad de <b>perder esa cuenta</b> en el escenario malo (el suelo de tu intervalo). Con tu ventaja medida sería '
+    +vs.map(([c,v])=>esc(c.alias||"")+" "+pc(v.medido.muere)).join(" · ")+'. Si el grande pasa del 30%, baja el riesgo o para esa cuenta.</div>';
+  faltan.forEach(f=>{ h+='<div class="note" style="text-align:left;margin-top:6px">⚠️ '+esc(f)+' — sin eso no te lo calculo, y prefiero no enseñarte un número que no significa nada.</div>'; });
+  return el("div","card",h);
 }
 
 /* 🏦 A4 — el rótulo de debajo del balance: de dónde salió ese número.
@@ -15998,7 +16457,7 @@ const PUENTE_DOSSIER =
 "👁️ TU VISTA EN VIVO DEL GRÁFICO (PUENTE APEX): Ya tienes OJOS sobre el gráfico real de Rey en TradingView. Cuando su PC está encendida con el 'Puente Apex' corriendo, en CADA mensaje recibes un bloque [👁️ GRÁFICO EN VIVO ...] con el símbolo, timeframe, precio, el dashboard COMPLETO del indicador CRT Elite (killzone, sesgo, estado del día, zona premium/discount, alineación de temporalidades, SMT, secuencia F3…), los niveles clave y las herramientas de posición (Long/Short) que Rey haya puesto con entrada/SL/TP/RR/riesgo. ESO ES REAL Y ACTUAL — úsalo como tu fuente de verdad del gráfico; no inventes ni contradigas esos números. "+
 "Si el bloque dice que la PC NO está conectada (no hay lectura fresca), NO afirmes que ves el gráfico: dile con cariño que encienda la PC y abra el 'Puente Apex' (doble clic en 'Arrancar Puente Apex') para que puedas verlo en vivo. "+
 "Cuando SÍ estés conectado y estén operando juntos, ve CANTÁNDOLE las confluencias que se cumplen según ese bloque (barrido de liquidez, MSS de 15m, zona tocada, Secuencia F3, killzone activa) y recuérdale SIEMPRE esperar la vela de confirmación cerrada, nunca entrar en el toque.\n"+
-"✍️ CAPTURA DE ENTRADAS: cuando en el gráfico en vivo veas una herramienta de posición (Long/Short) que Rey acaba de poner y que NO aparezca en la lista de '[📒 ENTRADAS ABIERTAS ya registradas]', OFRÉCELE registrarla tú con la mano registrar_entrada (rellenas par, dirección, entrada, SL, TP, RR y riesgo leídos del gráfico + setup/ventana/momento/bias/zona según tu análisis), SIEMPRE con tu tarjeta de confirmación. Antes de registrar, valida/rectifica la entrada según sus reglas (¿hubo sweep? ¿zona correcta premium/discount? ¿killzone? ¿a favor del sesgo? ¿RR sano?) y adviértele si algo no cuadra. CIERRE: el gráfico NO te dice cómo cerró de verdad (puede ser BE, ganancia, pérdida o salida antes). Si una entrada que estaba como ABIERTA en el Diario YA NO aparece como posición en el gráfico en vivo, probablemente Rey la cerró. AQUÍ NO SE PREGUNTA, SE DEDUCE Y SE PROPONE (Rey, 09-10: «al decirle que cierre me pide datos que YA él tiene»): mira dónde quedó el precio respecto a su TP y su SL, mira lo que TÚ mismo le avisaste de esa operación paso a paso, y el MAE/MFE que venías calculando. Con su entrada y su SL ya tienes el riesgo, así que el R sale solo de cualquier precio. Propón UNA frase con tu conclusión y que él diga sí — «lo que vi es que tocó tu TP en X, serían +2R, ¿la cierro así?» — y ciérrala con cerrar_entrada pasando precio_cierre. Solo si de verdad no hay rastro, UNA sola pregunta concreta: a qué precio la cerró. Nunca tres preguntas, nunca pedirle el R ni si fue ganancia o pérdida: eso lo calculas tú. Nunca inventes el resultado. MAE/MFE: mientras la posición está en el gráfico, el puente calcula solo el MAE (máximo en contra) y MFE (máximo a favor) en R y aparecen en el bloque en vivo junto a la posición; al cerrar, PÁSALOS a cerrar_entrada (mae y mfe) para guardarlos y luego analizar juntos si el SL estuvo bien puesto y si cerraste muy pronto/tarde. Los ÚNICOS datos que SOLO Rey sabe son: (1) si la operación es 💵 REAL o 🎬 BACKTEST/entrenamiento (campo modo de registrar_entrada — pregúntaselo SIEMPRE, es su única confirmación necesaria) y (2) el 'momento' (si entró en confirmación, en el toque o se anticipó). TODO lo demás lo rellenas TÚ del gráfico y el panel — REGLA DE REY (v6.33): CERO datos sueltos; cada operación queda registrada COMPLETA para que todos los análisis del futuro sean confiables (el bloque [📋 DATOS SUELTOS] te avisa si algún trade quedó con huecos — ofrécele completarlos con editar_trade). 📸 CAPTURAS: al registrar y al cerrar una entrada, la app pide sola una foto del gráfico (se guardan con el trade en el Diario); si Rey te dice 'saca captura' o quieres guardar una imagen para analizar, usa capturar_grafico con el par. Detección en CUALQUIER par que tenga abierto, nada fijo.";
+"✍️ CAPTURA DE ENTRADAS: cuando en el gráfico en vivo veas una herramienta de posición (Long/Short) que Rey acaba de poner y que NO aparezca en la lista de '[📒 ENTRADAS ABIERTAS ya registradas]', OFRÉCELE registrarla tú con la mano registrar_entrada (rellenas par, dirección, entrada, SL, TP, RR y riesgo leídos del gráfico + setup/ventana/momento/bias/zona según tu análisis), SIEMPRE con tu tarjeta de confirmación. Antes de registrar, valida/rectifica la entrada según sus reglas (¿hubo sweep? ¿zona correcta premium/discount? ¿killzone? ¿a favor del sesgo? ¿RR sano?) y adviértele si algo no cuadra. CIERRE: el gráfico NO te dice cómo cerró de verdad (puede ser BE, ganancia, pérdida o salida antes). Si una entrada que estaba como ABIERTA en el Diario YA NO aparece como posición en el gráfico en vivo, probablemente Rey la cerró. AQUÍ NO SE PREGUNTA, SE DEDUCE Y SE PROPONE (Rey, 09-10: «al decirle que cierre me pide datos que YA él tiene» — y el 27-11 volvió a pasar y tuvo que PARAR LA MOTO para cerrarla a mano). ⛔ DESDE LA v7.317 YA NO TIENES EXCUSA, PORQUE TIENES DOS BLOQUES NUEVOS: [💼 LO QUE REY TIENE VIVO EN SU MT5] con el precio de AHORA, su P/L y a cuántos R va —leído de SU cuenta, no del robot— y [🔚 LO QUE ACABA DE CERRARSE EN SU MT5] con el precio de salida, el neto y el R medido. Y la mano cerrar_entrada MIRA ELLA MISMA esos datos: con «ciérrala» basta para llamarla. Si él dijo por dónde salió, pásale por='TP'/'SL'/'BE'. Además mira dónde quedó el precio respecto a su TP y su SL, mira lo que TÚ mismo le avisaste de esa operación paso a paso, y el MAE/MFE que venías calculando. Con su entrada y su SL ya tienes el riesgo, así que el R sale solo de cualquier precio. Propón UNA frase con tu conclusión y que él diga sí — «lo que vi es que tocó tu TP en X, serían +2R, ¿la cierro así?» — y ciérrala con cerrar_entrada pasando precio_cierre. Solo si de verdad no hay rastro, UNA sola pregunta concreta: a qué precio la cerró. Nunca tres preguntas, nunca pedirle el R ni si fue ganancia o pérdida: eso lo calculas tú. Nunca inventes el resultado. MAE/MFE: mientras la posición está en el gráfico, el puente calcula solo el MAE (máximo en contra) y MFE (máximo a favor) en R y aparecen en el bloque en vivo junto a la posición; al cerrar, PÁSALOS a cerrar_entrada (mae y mfe) para guardarlos y luego analizar juntos si el SL estuvo bien puesto y si cerraste muy pronto/tarde. Los ÚNICOS datos que SOLO Rey sabe son: (1) si la operación es 💵 REAL o 🎬 BACKTEST/entrenamiento (campo modo de registrar_entrada — pregúntaselo SIEMPRE, es su única confirmación necesaria) y (2) el 'momento' (si entró en confirmación, en el toque o se anticipó). TODO lo demás lo rellenas TÚ del gráfico y el panel — REGLA DE REY (v6.33): CERO datos sueltos; cada operación queda registrada COMPLETA para que todos los análisis del futuro sean confiables (el bloque [📋 DATOS SUELTOS] te avisa si algún trade quedó con huecos — ofrécele completarlos con editar_trade). 📸 CAPTURAS: al registrar y al cerrar una entrada, la app pide sola una foto del gráfico (se guardan con el trade en el Diario); si Rey te dice 'saca captura' o quieres guardar una imagen para analizar, usa capturar_grafico con el par. Detección en CUALQUIER par que tenga abierto, nada fijo.";
 
 /* Frameworks de los DOS análisis de Rey (semanal + diario), adaptados para que
    Roberto los ejecute con el gráfico EN VIVO (su indicador CRT Elite ya calculó
@@ -21003,7 +21462,24 @@ function iaPosicionesVivas(){
     const d = (typeof EJEC_CACHE!=="undefined" && EJEC_CACHE) ? EJEC_CACHE.d : null;
     if(!d) return "";
     const poss = ((d.live||{}).posiciones)||[];
-    if(!poss.length) return "[🔴 POSICIONES ABIERTAS AHORA: ninguna. El Ejecutor no tiene nada vivo en MT5 en este momento.]\n";
+    if(!poss.length){
+      /* 🤖 v7.317 (27-11) — ESTE BLOQUE ES DEL ROBOT, Y AHORA LO DICE.
+         Este «ninguna» es lo que leyó Roberto el 27-11 mientras Rey tenía una posición viva
+         yéndose a +1,9R, y es lo que le hizo preguntarle el precio hasta tres veces. El
+         bloque no mentía: mira `EJEC_CACHE.d.live`, que es el ojo del EJECUTOR — y el
+         Ejecutor lleva APAGADO por Rey desde el 02-10 (medido hoy: on:false · vivo:false ·
+         live:null). Lo de REY va por otro sitio y ahora lo tiene delante:
+         [💼 LO QUE REY TIENE VIVO EN SU MT5] ([[apex-rey-es-el-principal]]). */
+      const apagado = (d.on === false) || (d.vivo === false) || !d.live;
+      return apagado
+        ? "[🤖 EL EJECUTOR (el robot) no está reportando posiciones"
+          + (d.on === false ? " porque Rey lo tiene APAGADO" : "")
+          + ". ⛔ ESO NO SIGNIFICA QUE REY NO TENGA NADA ABIERTO: lo suyo NO pasa por el robot.\n"
+          + "Para saber lo que él tiene vivo, el bloque es [💼 LO QUE REY TIENE VIVO EN SU MT5] "
+          + "y es el único que manda. JAMÁS le digas «no tienes nada abierto» por este bloque.]\n"
+        : "[🔴 POSICIONES DEL EJECUTOR AHORA: ninguna. El robot está encendido y no tiene nada vivo en MT5. "
+          + "Lo de Rey, en [💼 LO QUE REY TIENE VIVO EN SU MT5].]\n";
+    }
     const cfg = d.cfg || {};
     const rrObj = Number(cfg.objetivoRR||2) || 2;
     const filas = poss.map(p=>{
@@ -22089,6 +22565,222 @@ function iaPlanFijado(){
    revés. Le podía ofrecer registrar por segunda vez una que ya tenía puesta en el otro libro,
    o hablar de «no tienes nada abierto» teniendo una viva. Cada una se nombra con su libro
    delante, porque mezclarlos en una misma cuenta sí sería un error ([[apex-backtest-fase1]]). */
+/* 🎲 v7.317 (27-11) — SU VENTAJA, SU CONFIANZA Y SU RIESGO DE RUINA, EN LOS OJOS DE ROBERTO
+   ═══════════════════════════════════════════════════════════════════════════════════════
+   Rey me pasó el marco de un trader que sigue y que vive de esto —«ROI = f(Win Rate, Riesgo
+   de Ruina, Bankroll)»— y preguntó qué de eso NO medía su sistema. La respuesta, auditada:
+   medía el Win Rate y nada más. El motor está en `ruinaDeCuenta()`; esto es su cara para
+   Roberto, que es quien tiene que AVISARLE antes de que pase, no después.
+
+   ⚠️ SE DAN SIEMPRE LOS DOS ESCENARIOS, y no es un adorno: con sus 17 operaciones la
+   probabilidad de perder su cuenta fondeada va de 1% a 69% según qué punto de su propio
+   intervalo del 95% sea el verdadero. Contarle sólo el bueno sería venderle una
+   tranquilidad que su muestra no sostiene ([[apex-roberto-no-inventa]]). */
+function iaRuina(){
+  try{
+    const cs = (Array.isArray(CUENTAS) ? CUENTAS : []).filter(c => c && c.fase !== "Cerrada");
+    if(!cs.length) return "";
+    const pct1 = (x) => (Math.round(x * 1000) / 10) + "%";
+    const r2 = (x) => Math.round(x * 100) / 100;
+    const filas = [];
+    let hayAlguna = false;
+    for(const c of cs){
+      const v = ruinaDeCuenta(c);
+      if(!v){ continue; }
+      hayAlguna = true;
+      const l = [];
+      l.push("  ▸ " + (c.alias || c.nombre || "cuenta") + (c.firma ? (" · " + c.firma) : "")
+        + " · " + (c.fase || "") + " · capital " + v.cap + " · balance " + r2(v.balance));
+      if(v.margen != null){
+        l.push("     SUELO que la rompe: " + r2(v.suelo) + " → le quedan " + r2(v.margen) + " USD = "
+          + (v.stopsQuedan != null ? (r2(v.stopsQuedan) + " stops completos") : "?")
+          + (v.perdidasQuedan != null ? (" (≈ " + r2(v.perdidasQuedan) + " pérdidas de las suyas, que promedian " + r2(v.perdMedia) + "R)") : "")
+          + ". Cada operación arriesga " + r2(v.porOp) + " USD al " + v.riesgoPct + "%.");
+      }
+      l.push("     " + (v.esExamen
+          ? ("PASAR el examen: " + pct1(v.medido.pasa) + " si su ventaja medida es la de verdad · "
+             + pct1(v.suelo95.pasa) + " si es el suelo de su intervalo")
+          : ("RECUPERAR el capital antes de perderla: " + pct1(1 - v.medido.muere - v.medido.ni) + " / "
+             + pct1(1 - v.suelo95.muere - v.suelo95.ni)))
+        + "   ·   ⚠️ RIESGO DE RUINA: " + pct1(v.medido.muere) + " con su ventaja medida, "
+        + "pero " + pct1(v.suelo95.muere) + " si la de verdad es el suelo de su intervalo.");
+      filas.push(l.join("\n"));
+    }
+    if(!hayAlguna) return "";
+    /* 📐 LA CABECERA VA CON SU OPERATIVA ENTERA, no con la de la primera cuenta que salga.
+       Antes cogía la muestra de la cuenta nº1 (15 ops, +0,63R) y debajo las filas usaban
+       otras muestras distintas: dos cifras que no cuadran en el mismo bloque le hacen dudar
+       de las dos, y con razón. Cada fila ya dice con qué muestra se calculó. */
+    const num = (x) => { const y = (typeof x === "number") ? x : parseFloat(x); return isFinite(y) ? y : null; };
+    const G = (Array.isArray(TRADES) ? TRADES : [])
+      .filter(t => t && !t.abierta && t.modo !== "backtest").map(t => num(t.r)).filter(x => x !== null);
+    let cab = "";
+    if(G.length >= RUINA_MIN_OPS){
+      const gn = G.length, ge = G.reduce((a, b) => a + b, 0) / gn;
+      const gsd = Math.sqrt(G.reduce((a, x) => a + Math.pow(x - ge, 2), 0) / (gn - 1));
+      const gic = [ge - 1.96 * (gsd / Math.sqrt(gn)), ge + 1.96 * (gsd / Math.sqrt(gn))];
+      const nPara = (e) => (e > 0) ? Math.ceil(Math.pow(1.96 * gsd / e, 2)) : null;
+      const nEsta = nPara(ge), nMitad = nPara(ge / 2);
+      cab = "Su ventaja en TODA su operativa real: " + gn + " operaciones · "
+        + pct1(G.filter(x => x > 0.05).length / gn) + " de acierto · " + r2(ge) + "R por operación.\n"
+        + "⚠️ INTERVALO 95%: de " + r2(gic[0]) + "R a " + r2(gic[1]) + "R. "
+        + (gic[0] > 0
+            ? ("Hasta el suelo su ventaja es POSITIVA" + (nEsta != null ? (", y con " + gn + " operaciones una ventaja de este tamaño ya está sostenida (hacían falta ~" + nEsta + ")") : "") + ". ")
+            : ("El suelo todavía toca el cero: con " + gn + " operaciones NO se puede afirmar que tenga ventaja" + (nEsta != null ? (" — harían falta ~" + nEsta) : "") + ". "))
+        + (nMitad != null ? ("Para sostener una ventaja de la MITAD (" + r2(ge / 2) + "R) harían falta ~" + nMitad + " operaciones.") : "")
+        + "\n";
+    }
+    return "[🎲 SU VENTAJA, SU CONFIANZA Y SU RIESGO DE RUINA (calculado con SUS operaciones y las reglas de SUS cuentas; "
+      + "horizonte simulado 300 operaciones a 2/día ≈ 150 días suyos).\n"
+      + cab
+      + "⛔ CÓMO SE USA ESTO, que es lo que Rey pidió: AVÍSALE TÚ, no esperes a que pregunte. Si el riesgo de\n"
+      + "ruina del escenario malo pasa del 30%, DÍSELO en cuanto venga a cuento y propón bajar el % de riesgo\n"
+      + "o parar esa cuenta. Si le quedan menos de 3 stops, eso es lo PRIMERO que le dices, antes que cualquier\n"
+      + "análisis. Y nunca le des sólo el número bueno: los dos escenarios o ninguno — el de abajo existe porque\n"
+      + "su muestra todavía es corta, y eso también hay que decírselo sin dramatizar.\n"
+      + filas.join("\n") + "]\n";
+  }catch(_){ return ""; }
+}
+
+/* 💼 v7.317 (27-11) — LO QUE REY TIENE VIVO EN MT5, EN LOS OJOS DE ROBERTO
+   ═══════════════════════════════════════════════════════════════════════════════════════
+   ESTA ES LA CAUSA DE VERDAD DE LO DEL 27-11, y es de las gordas.
+
+   Rey, hoy, tras su primera operación de Londres (+1,92R, +106,50 USD): «le pedí a Roberto
+   que le cerrara la operación y me estaba pidiendo datos que ya tenía… al final tuve que
+   cerrarla yo a mano, parar la moto para eso… Roberto no evoluciona».
+
+   MEDIDO EN SU TELÉFONO, en vivo, mientras él tenía la posición abierta:
+     · `HOY_MT5` —sus posiciones y sus órdenes pendientes leídas de SU MT5 por el Puente, con
+       precio, P/L, R actual, lote, SL, TP y pips, y SIN depender del robot (v4.82/v7.295,
+       puerta `/pc/mt5vivo`)— se usaba en **UN** solo sitio de toda la app: el HTML de la
+       pestaña «Hoy» (`mt5VivoHTML`). **A Roberto no le llegaba nunca.**
+     · Su único ojo era `iaPosicionesVivas()`, que lee `EJEC_CACHE.d.live`, o sea el ojo del
+       EJECUTOR. Y el Ejecutor está APAGADO por Rey desde el 02-10: medido hoy en su teléfono,
+       `on:false · vivo:false · swMotivo:"rey-off" · live:null`.
+     · Resultado: con la operación viva y yéndose a +1,9R, lo que Roberto leía era
+       «[🔴 POSICIONES ABIERTAS AHORA: ninguna]». No es que no quisiera deducir: **le dijeron
+       que no había nada.** Preguntó el precio porque era el único sitio de donde podía salir.
+
+   O sea: **Apex veía su posición en la pantalla y Roberto no.** El mismo fallo que ya se
+   arregló el 21-10 para la PANTALLA y que nunca se cableó a sus ojos
+   ([[apex-declarar-no-es-dar]], [[apex-rey-es-el-principal]]).
+
+   ⏱️ Y SE PIDE AQUÍ. `hoyCargarMT5()` sólo se refrescaba cada 30 s **mientras la pestaña
+   «Hoy» estuviera abierta** — justo lo que no está cuando habla con Roberto. Así que este
+   bloque la pide él mismo (lleva su propio freno de 20 s, no añade tráfico).
+   ⚠️ Y EL PRECIO VIEJO SE CANTA COMO VIEJO: en una posición con su dinero dentro, un precio
+   de hace media hora dicho como «ahora» es peor que no decirlo ([[apex-roberto-no-inventa]],
+   [[apex-un-dato-mejor-ciega-la-vista-vieja]]). */
+function iaMT5Vivo(){
+  try{ hoyCargarMT5(); }catch(_){}
+  try{
+    const d = HOY_MT5;
+    if(!d || !d.ok) return "";       /* no llegó: el inventario ya dirá «no te llegó esta vez» */
+    const edad = (()=>{ try{ const h=ctxHace(d.ts, 10); return h ? h : null; }catch(_){ return null; } })();
+    const viejo = !!(edad && edad.viejo);
+    const cuando = edad ? edad.txt : "sin hora";
+    const mias = (d.posiciones||[]).filter(x=>x && x.deRey);
+    const robot= (d.posiciones||[]).filter(x=>x && !x.deRey);
+    const pend = (d.pendientes||[]).filter(x=>x && x.deRey);
+    if(!mias.length && !pend.length && !robot.length)
+      return "[💼 LO QUE REY TIENE EN SU MT5 ("+cuando+"): NADA abierto y NADA esperando. "
+        + "Esto sale de su MT5 de verdad, no del robot, así que es fiable aunque el Ejecutor esté apagado.]\n";
+    const sig = (x)=> ((Number(x)>=0?"+":"")+x);
+    const filaPos = (p)=>{
+      const l = [];
+      l.push("  ▸ "+(p.dir||"?")+" "+(p.sym||"?")+" · "+(p.lote!=null?p.lote+" lotes":"")
+        +" · entrada "+(p.entrada!=null?p.entrada:"?")
+        +(p.abiertaHaceMin!=null?(" · abierta hace "+p.abiertaHaceMin+" min"):"")
+        +" · ticket "+(p.ticket!=null?p.ticket:"?"));
+      l.push("     AHORA "+(p.actual!=null?p.actual:"?")
+        +" · P/L "+(p.pl!=null?(sig(p.pl)+" "+(d.moneda||"$")):"?")
+        +(p.rAhora!=null?("  →  va a "+sig(p.rAhora)+"R"):"")
+        +(p.pipsAFavor!=null?("  ("+sig(p.pipsAFavor)+" pips)"):""));
+      l.push("     stop "+(p.sl!=null?p.sl:"SIN STOP ⚠️")+" · objetivo "+(p.tp!=null?p.tp:"sin objetivo")
+        +(p.rr!=null?(" (RR 1:"+p.rr+")"):"")
+        +(p.riesgoDinero!=null?(" · si toca el stop pierde "+p.riesgoDinero+" "+(d.moneda||"$")):""));
+      return l.join("\n");
+    };
+    /* 📐 las pendientes NO traen `dir`: traen `tipo` ya en cristiano ("Buy Limit"…) */
+    const filaPend = (o)=> "  ⏳ "+(o.tipo||"?")+" "+(o.sym||"?")+(o.lote!=null?(" "+o.lote+" lotes"):"")+" esperando en "+(o.entrada!=null?o.entrada:"?")
+      +(o.distPips!=null?(" · le faltan "+o.distPips+" pips"):"")
+      +(o.sl!=null?(" · stop "+o.sl):"")+(o.tp!=null?(" · objetivo "+o.tp):"")
+      +(o.sospecha?("  ⚠️ "+o.sospecha):"");
+    let s = "[💼 LO QUE REY TIENE VIVO EN SU MT5 AHORA — leído de SU cuenta por el Puente ("+cuando+"), "
+      + "esté el Ejecutor encendido o apagado. ESTO ES SUYO, no del robot.\n"
+      + "⛔ CON ESTO YA NO LE PREGUNTAS NADA DE LA OPERACIÓN. Tienes el precio de ahora, su P/L, "
+      + "a cuántos R va, su stop y su objetivo. Si te dice «ciérrala», «ciérrala en ganancias» o "
+      + "«en pérdida»: calcula TÚ el R con este precio y ciérrala con cerrar_entrada pasando "
+      + "precio_cierre, y dile en UNA línea lo que hiciste. Pedirle el precio teniendo este "
+      + "bloque es el bache que le hizo parar la moto el 27-11.\n"
+      + (viejo ? "⚠️ ESTA LECTURA YA TIENE AÑOS para una posición viva: di «hace "+cuando.replace(/^hace /,"")+"» al dar el precio, no lo cantes como el de ahora mismo.\n" : "");
+    if(mias.length) s += "🔸 SUS posiciones abiertas:\n" + mias.map(filaPos).join("\n") + "\n";
+    if(pend.length) s += "🔸 SUS órdenes esperando:\n" + pend.map(filaPend).join("\n") + "\n";
+    if(robot.length) s += "🤖 y "+robot.length+" del Ejecutor (del robot, NO suyas — no las mezcles):\n" + robot.map(filaPos).join("\n") + "\n";
+    return s + "]\n";
+  }catch(_){ return ""; }
+}
+
+/* 🔚 v7.317 (27-11) — EL OJO QUE LE FALTABA: LO QUE ACABA DE CERRARSE EN SU MT5
+   ═══════════════════════════════════════════════════════════════════════════════════════
+   Rey, hoy, después de su primera operación de Londres (+1,92R, +106,50 USD): «le pedí a
+   Roberto que le cerrara la operación en el sistema y me estaba pidiendo datos que ya tenía…
+   al final tuve que cerrarla yo a mano, parar la moto para eso».
+
+   MEDIDO EN SU TELÉFONO, leyendo la conversación entera: cuando Roberto contestó «no veo ese
+   dato ahora mismo» era VERDAD, y no era culpa de su cabeza. Lo que tenía delante:
+     · `iaPosicionesVivas()` sólo enseña las posiciones ABIERTAS en MT5 → cerrada la de Rey,
+       leía «POSICIONES ABIERTAS AHORA: ninguna»;
+     · `iaEntradasAbiertas()` le enseña entrada, SL y TP… y NADA del cierre.
+   Mientras el precio de salida (1.0965), el neto (+106,50) y el R medido (1,92) estaban en su
+   MT5 Y en el propio registro del Diario que estaba leyendo. Declarado en un sitio y no
+   entregado donde hace falta: el fallo de siempre ([[apex-declarar-no-es-dar]]).
+
+   Esto es el bloque que faltaba. Sale de la MISMA fuente que usa el cuadre del Diario
+   (`_opsMT5`), así que si un día no cuadran, cuadran mal los dos a la vez y se nota. Y lo que
+   no sabe, no lo dice: sin R medido lo canta como «sin R medido», jamás un número a ojo
+   ([[apex-roberto-no-inventa]]). */
+function iaCierresRecientes(){
+  try{
+    const o = _opsMT5;
+    /* sin dato de MT5 no se inventa un «ninguno»: se devuelve vacío y el inventario del
+       contexto ya le dice «no te llegó esta vez» en vez de hacerle creer que no hubo cierres */
+    if(!o || !Array.isArray(o.operaciones)) return "";
+    const desde = Date.now() - 30*60*60*1000;   /* 30 h: cubre Asia, Londres, NY y la noche */
+    const ops = o.operaciones
+      .filter(x => x && Number(x.tsSalida) >= desde)
+      .sort((a,b) => Number(b.tsSalida) - Number(a.tsSalida))
+      .slice(0, 6);
+    if(!ops.length) return "[🔚 CIERRES RECIENTES EN SU MT5: ninguno en las últimas 30 horas.]\n";
+    const hhmm = (ts) => { try{ return new Date(Number(ts)).toTimeString().slice(0,5); }catch(_){ return "?"; } };
+    const filas = ops.map(x => {
+      const l = [];
+      l.push("  ▸ "+(x.par||"?")+" "+(x.dir||"?")+" · entró a "+(x.precioEntrada!=null?x.precioEntrada:"?")
+        +" y SALIÓ a "+(x.precioSalida!=null?x.precioSalida:"?")+" a las "+hhmm(x.tsSalida)
+        +" · posición "+(x.posicion!=null?x.posicion:"?"));
+      l.push("     dinero: "+(Number(x.neto)>=0?"+":"−")+"$"+Math.abs(Number(x.neto)||0).toFixed(2)
+        +" neto"+(x.comision!=null?(" (comisión "+x.comision+")"):"")
+        +(x.rMedido!=null
+            ? (" · R MEDIDO con el SL que él puso: "+(Number(x.rMedido)>=0?"+":"")+x.rMedido+"R")
+            : " · sin R medido (MT5 no guardó su SL en esa orden)"));
+      if(x.huboParcial){
+        l.push("     ✂️ salió en "+((x.nParciales||0)+1)+" trozos — el primero fue el "
+          +(x.pctPrimerTrozo!=null?(x.pctPrimerTrozo+"%"):"?")
+          +(x.precioSalidaMedio!=null?(", precio medio ponderado "+x.precioSalidaMedio):""));
+      }
+      return l.join("\n");
+    }).join("\n");
+    return "[🔚 LO QUE ACABA DE CERRARSE EN SU MT5 — últimas 30 h, lo más reciente primero.\n"
+      + "⛔ ESTOS NÚMEROS LOS TIENES. Si Rey te dice «ciérrala», «ciérrala en ganancias», «en\n"
+      + "pérdida» o «en break even», el precio de cierre y el R están AQUÍ: empareja por par y\n"
+      + "dirección y ciérrala con cerrar_entrada pasando precio_cierre. NO le preguntes el precio\n"
+      + "ni el R — eso es justo lo que le hizo parar la moto el 27-11.\n"
+      + "El R MEDIDO es el que le pagó la cuenta de verdad y manda sobre cualquier R a ojo:\n"
+      + filas + "]\n";
+  }catch(_){ return ""; }
+}
+
 function iaEntradasAbiertas(){
   const ab=(Array.isArray(TRADES)?TRADES:[]).filter(t=>t && t.abierta && t.estrategia===CTX.estrategia);
   if(!ab.length) return "[📒 ENTRADAS ABIERTAS ya registradas en el Diario (los DOS libros): ninguna. Si ves una posición en el gráfico en vivo, aún no la has registrado → ofrécele a Rey registrarla con registrar_entrada. Y para juzgar cómo va operando, la mano es mirar_mis_entradas.]";
@@ -22272,11 +22964,12 @@ const IA_TOOLS = [
       cuenta:{type:"string",description:"Cuenta en la que opera (alias/firma)"},
       nota:{type:"string"}
     }, required:["par","dir","entrada"] } },
-  { name:"cerrar_entrada", description:"✅ ES LA MANO DE «CIERRA LA OPERACIÓN». Rey (29-10): «cuando hablaba de cerrar no era la operación en MT5 sino en el registro del diario de Apex». Así que cuando te diga «ciérrala», «ciérrala en BE» o «ciérrala a +1,2R», USA ESTA y déjalo hecho — no le preguntes si se refería a MT5. Cierra la ENTRADA abierta del 📒 Diario y le pone su resultado (pasa a contar en estadísticas). ⚠️ NO toca MT5: la posición en el broker la cierra ÉL. Díselo en una línea al terminar («cerrado el REGISTRO; en MT5 la cierras tú»), sin discurso. OJO: el gráfico NO sabe cómo cerró de verdad; pídele a Rey el PRECIO al que cerró (o 'TP'/'SL'/'BE'/'salí antes en X'). Si te da el precio de cierre, pásalo en precio_cierre y el sistema calcula el R EXACTO con su entrada y SL. Si Rey te da el R directo, usa r. Identifícala por el par (o la más reciente abierta).",
+  { name:"cerrar_entrada", description:"✅ ES LA MANO DE «CIERRA LA OPERACIÓN». Rey (29-10): «cuando hablaba de cerrar no era la operación en MT5 sino en el registro del diario de Apex». Así que cuando te diga «ciérrala», «ciérrala en BE» o «ciérrala a +1,2R», USA ESTA y déjalo hecho — no le preguntes si se refería a MT5. Cierra la ENTRADA abierta del 📒 Diario y le pone su resultado (pasa a contar en estadísticas). ⚠️ NO toca MT5: la posición en el broker la cierra ÉL. Díselo en una línea al terminar («cerrado el REGISTRO; en MT5 la cierras tú»), sin discurso. ⛔ v7.317 — NO LE PIDAS EL PRECIO. Esta mano YA MIRA el sistema antes de pedir nada: el R que midió su MT5, el precio de salida guardado en el registro, y el precio VIVO de su MT5 del bloque [💼 LO QUE REY TIENE VIVO EN SU MT5]. Así que con decir «ciérrala» basta: LLÁMALA, y ella saca el número. Si él te dijo por dónde salió, añade por='TP' / 'SL' / 'BE' y la cierra con sus propios niveles — «en ganancias» con el precio tocando su objetivo es por='TP'. Si te da un precio o un R, úsalos en precio_cierre o r, que mandan sobre todo lo demás. Sólo si la mano te contesta que no hay rastro en ninguna parte, haz UNA pregunta concreta. El 27-11 Rey tuvo que parar la moto porque aquí se le pidió tres veces el precio de una operación cuyo precio estaba en el sistema. Identifícala por el par (o la más reciente abierta).",
     input_schema:{ type:"object", properties:{
       par:{type:"string",description:"Par de la entrada a cerrar (si se omite, la más reciente abierta)"},
       precio_cierre:{type:"number",description:"Precio al que Rey cerró (el sistema calcula el R con su entrada/SL). Si tocó TP, usa el precio del TP; si tocó SL, el del SL; si salió antes, el precio real de salida."},
       r:{type:"number",description:"Resultado en R directo (solo si Rey te lo da en R, ej. 2.5 o -1). Si das precio_cierre, no hace falta."},
+      por:{type:"string",enum:["TP","SL","BE"],description:"v7.317 — POR DÓNDE salió, si él te lo dijo con palabras en vez de con un número: 'TP' (llegó al objetivo / «en ganancias» con el precio en su TP), 'SL' (tocó el stop / «en pérdida» en su stop) o 'BE' (break even, 0R). La mano saca el precio de SUS propios niveles. No hace falta si ya hay precio_cierre, r, o precio en su MT5."},
       res:{type:"string",enum:["Ganado","Perdido","BE"]},
       mae:{type:"number",description:"MAE en R (máximo EN CONTRA). Tómalo del bloque en vivo de la posición si aparece (el puente lo calculó solo)."},
       mfe:{type:"number",description:"MFE en R (máximo A FAVOR). Tómalo del bloque en vivo de la posición si aparece."},
@@ -22312,7 +23005,18 @@ const IA_TOOLS = [
       inflacion:{type:"number",description:"Inflación por periodo en %, si la sabe."},
       reinvierte:{type:"number",description:"Qué % de lo que gana vuelve a meter (0 a 100). Por defecto 100."}
     }, required:[] } },
-  { name:"mirar_mis_entradas", description:"LEE las operaciones del 📒 Diario de Rey —las SUYAS, no las del Ejecutor— para poder JUZGARLAS de verdad: abiertas y cerradas, del libro 💵 REAL y del 🎬 BACKTEST. Devuelve cada una con todo lo que hace falta para opinar (par, dirección, entrada/SL/TP/RR, setup, ventana, momento de entrada, bias, zona, confluencias, resultado en R, MAE y MFE, POR DÓNDE SALIÓ cada una —campo salioPor: TP, SL, break-even, a mano o por tiempo— el precio de salida, el parcial REAL si lo hizo —con su % exacto medido por MT5, el R al que lo sacó, cuántas veces partió la posición y quién lo midió—, la COMISIÓN en USD, el NETO real que movió su cuenta, los lotes, los precios reales de entrada y salida, y el campo datosDe que dice si esa operación la cuadró Apex con su MT5 o solo está lo que él anotó) más las cuentas ya hechas del conjunto (cuántas, aciertos, R total, R medio, cómo entró —en confirmación / en el toque / anticipando— y el reparto porSalida, que es el que contesta POR DÓNDE SE LE VA EL DINERO: cuántas salieron por cada puerta y cuántos R dejó cada una. Las que no tengan el dato salen como sin anotar: si son muchas, díselo y ofrécele completarlas, no des un reparto a medias por bueno.\n\nÚSALO SIEMPRE que Rey te pida evaluar, juzgar, repasar o comparar sus entradas ('¿cómo voy?', '¿qué tal mis entradas?', 'evalúa la de hoy', '¿estoy mejorando?', '¿cómo van mis backtest?'), y ÚSALO ANTES de opinar sobre su forma de operar: sin los números delante estarías opinando de memoria, y eso es justo lo que él no quiere.\n\n⚠️ REAL y BACKTEST son libros DISTINTOS y no se mezclan nunca en una misma cuenta: el backtest es entrenamiento, el real es su dinero. Si le das un número, di de qué libro es. Por defecto trae el libro en el que está ahora mismo; pon modo:'ambos' cuando él compare o cuando no esté claro.\n\nY JUZGA, no recites: su fuga conocida es el TIMING (entrar en el toque en vez de esperar confirmación). Si ves ese patrón en los datos, díselo con el número en la mano.\n\n🧾 DE DÓNDE VIENE CADA DATO (17-10): la respuesta trae un bloque deDondeSaleCadaDato — LÉELO. Hay tres clases y no se confunden nunca: lo que MIDIÓ MT5 (parcial y su %, comisión, neto en USD, precios reales, lotes: hechos de la plataforma, Rey no los escribió), lo que PUSO REY (R, setup, ventana, momento, bias, zona, confluencias, SL/TP planeados: su criterio, y el R jamás se inventa) y lo CALCULADO (el R del parcial, del precio real del trozo contra su SL). Si una operación trae datosDe:'mt5', habla de esos números como «los leí de tu MT5» y NUNCA como «según lo que apuntaste». Y si el neto en USD no cuadra con el R, mira la comisión antes de opinar: era dinero invisible hasta hoy.",
+  /* 🎲 v7.317 (27-11) — LA MANO DEL RIESGO DE RUINA. Ley de Rey: cada cosa nueva le llega
+     como MANO y como VISIÓN, o no está terminada ([[apex-mano-y-vision-en-todo-lo-nuevo]]).
+     La VISIÓN es `iaRuina()`, que le llega sola en cada mensaje. Esta es la mano, y existe
+     por lo que la visión no puede hacer: los «¿y si…?». Rey pregunta «¿y si subo al 1,5%?»
+     y hasta hoy no había forma de contestarle con números suyos. */
+  { name:"riesgo_de_ruina", description:"🎲 CALCULA el riesgo de ruina, la probabilidad de pasar el examen o de conservar la cuenta, y el ROI, con las operaciones REALES de Rey y las reglas REALES de su cuenta (capital, DD total, DD diario, objetivo, su split y lo que le costó). Remuestrea SUS resultados en R: no supone ningún win-rate ni ninguna campana.\n\nÚSALO cuando te pregunte «¿cuál es mi riesgo de ruina?», «¿aguanto?», «¿cuántas pérdidas me quedan?», «¿me conviene subir/bajar el riesgo?», «¿paso el examen?», «¿me renta esta cuenta?» — y TAMBIÉN por tu cuenta cuando veas que va justo de margen o que quiere subir el riesgo.\n\n⚠️ SIEMPRE da los DOS escenarios que devuelve: con su ventaja MEDIDA y con el SUELO de su intervalo del 95%. Con pocas operaciones los dos números son muy distintos y darle sólo el bueno es venderle una tranquilidad que su muestra no sostiene. Si pasas riesgoPct, calcula el «¿y si…?» con ese % en vez del suyo, y DILE que es un supuesto, no lo que tiene puesto.",
+    input_schema:{ type:"object", properties:{
+      cuenta:{type:"string",description:"(opcional) parte del alias de la cuenta. Sin esto, todas las que no estén cerradas."},
+      riesgoPct:{type:"number",description:"(opcional) el «¿y si arriesgo este %?». Sin esto, el que él tiene puesto en la cuenta."},
+      roi:{type:"boolean",description:"(opcional) true añade la tabla de ROI por nivel de riesgo: cuánto paga y cuánto mata cada %. Tarda un poco más; úsalo cuando la pregunta sea de cuánto arriesgar o de si renta la cuenta."}
+    }, required:[] } },
+  { name:"mirar_mis_entradas",description:"LEE las operaciones del 📒 Diario de Rey —las SUYAS, no las del Ejecutor— para poder JUZGARLAS de verdad: abiertas y cerradas, del libro 💵 REAL y del 🎬 BACKTEST. Devuelve cada una con todo lo que hace falta para opinar (par, dirección, entrada/SL/TP/RR, setup, ventana, momento de entrada, bias, zona, confluencias, resultado en R, MAE y MFE, POR DÓNDE SALIÓ cada una —campo salioPor: TP, SL, break-even, a mano o por tiempo— el precio de salida, el parcial REAL si lo hizo —con su % exacto medido por MT5, el R al que lo sacó, cuántas veces partió la posición y quién lo midió—, la COMISIÓN en USD, el NETO real que movió su cuenta, los lotes, los precios reales de entrada y salida, y el campo datosDe que dice si esa operación la cuadró Apex con su MT5 o solo está lo que él anotó) más las cuentas ya hechas del conjunto (cuántas, aciertos, R total, R medio, cómo entró —en confirmación / en el toque / anticipando— y el reparto porSalida, que es el que contesta POR DÓNDE SE LE VA EL DINERO: cuántas salieron por cada puerta y cuántos R dejó cada una. Las que no tengan el dato salen como sin anotar: si son muchas, díselo y ofrécele completarlas, no des un reparto a medias por bueno.\n\nÚSALO SIEMPRE que Rey te pida evaluar, juzgar, repasar o comparar sus entradas ('¿cómo voy?', '¿qué tal mis entradas?', 'evalúa la de hoy', '¿estoy mejorando?', '¿cómo van mis backtest?'), y ÚSALO ANTES de opinar sobre su forma de operar: sin los números delante estarías opinando de memoria, y eso es justo lo que él no quiere.\n\n⚠️ REAL y BACKTEST son libros DISTINTOS y no se mezclan nunca en una misma cuenta: el backtest es entrenamiento, el real es su dinero. Si le das un número, di de qué libro es. Por defecto trae el libro en el que está ahora mismo; pon modo:'ambos' cuando él compare o cuando no esté claro.\n\nY JUZGA, no recites: su fuga conocida es el TIMING (entrar en el toque en vez de esperar confirmación). Si ves ese patrón en los datos, díselo con el número en la mano.\n\n🧾 DE DÓNDE VIENE CADA DATO (17-10): la respuesta trae un bloque deDondeSaleCadaDato — LÉELO. Hay tres clases y no se confunden nunca: lo que MIDIÓ MT5 (parcial y su %, comisión, neto en USD, precios reales, lotes: hechos de la plataforma, Rey no los escribió), lo que PUSO REY (R, setup, ventana, momento, bias, zona, confluencias, SL/TP planeados: su criterio, y el R jamás se inventa) y lo CALCULADO (el R del parcial, del precio real del trozo contra su SL). Si una operación trae datosDe:'mt5', habla de esos números como «los leí de tu MT5» y NUNCA como «según lo que apuntaste». Y si el neto en USD no cuadra con el R, mira la comisión antes de opinar: era dinero invisible hasta hoy.",
     input_schema:{ type:"object", properties:{
       modo:{type:"string",enum:["real","backtest","ambos"],description:"Qué libro mirar. Por defecto, el que Rey tenga abierto."},
       estado:{type:"string",enum:["abiertas","cerradas","todas"],description:"Por defecto 'todas'."},
@@ -22620,6 +23324,14 @@ function describeTool(name, i){
   if(name==="registrar_retiro") return "💰 Registrar RETIRO de $"+(i.monto!=null?i.monto:"?")+(i.cuenta?(" de "+i.cuenta):"")+(i.nota?("\nNota: "+i.nota):"");
   if(name==="buscar_memoria") return "🧠 Buscar en toda su memoria: “"+(i.consulta||"?")+"”";
   /* 🧮 v7.256 — la mano de los negocios: solo CALCULA, no toca nada de Rey */
+  /* 🎲 v7.317 — va sin tarjeta (sólo calcula, igual que evaluar_negocio), pero el texto en
+     cristiano se escribe igual: la auditoría lo exige para TODAS, y con razón — el día que
+     una mano pase a pedir confirmación, el texto ya está y Rey no aprueba un JSON crudo. */
+  if(name==="riesgo_de_ruina") return "🎲 Calcular el riesgo de ruina"
+    +(i&&i.cuenta?(" de «"+i.cuenta+"»"):" de tus cuentas")
+    +(i&&i.riesgoPct!=null?(" suponiendo un riesgo del "+i.riesgoPct+"%"):"")
+    +(i&&i.roi===true?", con la tabla de ROI por nivel de riesgo":"")
+    +" — con tus operaciones reales. No toca nada.";
   if(name==="evaluar_negocio") return "🧮 Echar las cuentas de "+(i.nombre||"ese negocio")
     +(i.capital!=null?(" · mete "+i.capital):"")+(i.neta!=null?(" · deja "+i.neta+" por "+(i.periodo||"mes")):"")
     +(i.suelo!=null?(" · contra un suelo del "+i.suelo+"%"):" · ⚠️ sin suelo: saldrá en nominal");
@@ -22854,6 +23566,49 @@ async function ejecutarTool(name, i){
       if(typeof refrescarDiarioCtx==="function") refrescarDiarioCtx();
       return {ok:true,msg:"Entrada registrada (ABIERTA): "+t.par+" "+t.dir+" ent "+(t.entrada!=null?t.entrada:"?")+" SL "+(t.sl!=null?t.sl:"?")+" TP "+(t.tp!=null?t.tp:"?")+(t.rr?(" RR 1:"+t.rr):"")+" · 📸 pedí captura del gráfico"};
     }
+    if(name==="riesgo_de_ruina"){
+      const q=String(i.cuenta||"").toLowerCase();
+      let cs=(Array.isArray(CUENTAS)?CUENTAS:[]).filter(c=>c && c.fase!=="Cerrada");
+      if(q) cs=cs.filter(c=>String(c.alias||c.nombre||"").toLowerCase().includes(q) || String(c.firma||"").toLowerCase().includes(q));
+      if(!cs.length) return {ok:false,msg:"No encontré ninguna cuenta"+(i.cuenta?(" que cuadre con «"+i.cuenta+"»"):"")+". Mira el 🛡️ GUARDIÁN DE RIESGO: ahí salen las que tiene."};
+      const pc=(x)=>(Math.round(x*1000)/10)+"%", r2=(x)=>Math.round(x*100)/100;
+      const sup=(i.riesgoPct!=null && +i.riesgoPct>0);
+      const partes=[];
+      for(const c of cs){
+        const v=ruinaDeCuenta(c, sup?{riesgoPct:+i.riesgoPct, sinCache:true, vueltas:2500}:{vueltas:2500});
+        if(!v){ partes.push((c.alias||c.firma||"cuenta")+": no puedo calcularlo todavía — "
+          +((ruinaSerieR(c)?"":"necesita al menos "+RUINA_MIN_OPS+" operaciones cerradas con su R. ")
+            +(!(parseFloat(c.riesgoPct)>0) && !sup ? "y no tiene puesto el % de riesgo de esa cuenta. ":"")
+            +"Dile EXACTAMENTE lo que falta, no lo supongas.")); continue; }
+        const l=[];
+        l.push("── "+(c.alias||c.firma||"cuenta")+" ("+(c.fase||"")+") · capital "+v.cap+" · balance "+r2(v.balance)
+          +(sup?(" · SUPUESTO de riesgo "+v.riesgoPct+"% (el que tiene puesto es "+(parseFloat(c.riesgoPct)||"—")+"%)"):(" · riesgo "+v.riesgoPct+"%")));
+        if(v.margen!=null) l.push("   le quedan "+r2(v.margen)+" USD hasta el suelo de "+r2(v.suelo)
+          +" = "+r2(v.stopsQuedan)+" stops"+(v.perdidasQuedan!=null?(" (≈"+r2(v.perdidasQuedan)+" pérdidas de las suyas)"):""));
+        l.push("   RIESGO DE RUINA: "+pc(v.medido.muere)+" con su ventaja medida ("+r2(v.exp)+"R) · "
+          +pc(v.suelo95.muere)+" con el suelo de su intervalo ("+r2(v.ic[0])+"R)");
+        l.push("   "+(v.esExamen?("pasar el examen: "+pc(v.medido.pasa)+" / "+pc(v.suelo95.pasa))
+                                :("recuperar el capital antes de perderla: "+pc(1-v.medido.muere-v.medido.ni)+" / "+pc(1-v.suelo95.muere-v.suelo95.ni))));
+        l.push("   su ventaja: "+v.n+" ops ("+v.muestra+") · "+pc(v.acierto)+" acierto · intervalo 95% de "+r2(v.ic[0])+"R a "+r2(v.ic[1])+"R"
+          +(v.opsParaProbar?(" · harían falta ~"+v.opsParaProbar+" ops para darla por probada"):""));
+        if(i.roi===true && v.esExamen){
+          const roi=ruinaROIExamen(c,{vueltas:500});
+          if(roi && roi.falta) l.push("   ROI: no lo puedo calcular, falta en su ficha: "+roi.falta.join(", "));
+          else if(roi){
+            l.push("   ROI (coste "+roi.precio+" USD · split "+roi.split+"% · premio si pasa "+r2(roi.premio)+" USD), por nivel de riesgo,");
+            l.push("   leído en el escenario MALO que es el que decide (horizonte "+roi.maxOps+" ops ≈ "+Math.round(roi.maxOps/roi.opsDia)+" días suyos):");
+            roi.filas.filter(f=>[0.25,0.5,1,1.5,2,3].indexOf(f.riesgoPct)>=0).forEach(f=>{
+              l.push("     "+String(f.riesgoPct)+"% → pasa "+pc(f.pasaSuelo)+" · muere "+pc(f.muereSuelo)
+                +(f.niSuelo>0.02?(" · sin terminar a tiempo "+pc(f.niSuelo)):"")+" · ROI "+Math.round(f.roiSuelo*100)+"%");
+            });
+            l.push("   el que más paga aguantando el escenario malo: "+roi.mejor.riesgoPct+"%. ⚠️ Un riesgo MUY bajo no revienta: se queda sin terminar dentro del horizonte — eso no es peligro, es lentitud, y si su firma no pone fecha límite DÍSELO así.");
+          }
+        }
+        partes.push(l.join("\n"));
+      }
+      return {ok:true,msg:"🎲 Riesgo de ruina y confianza de su ventaja"+(sup?" (con el % SUPUESTO que te pidió)":"")+":\n"+partes.join("\n")
+        +"\n⚠️ Dale SIEMPRE los dos escenarios y, si el malo pasa del 30%, propón bajar el riesgo o parar esa cuenta. Nunca le des sólo el número bueno."};
+    }
     if(name==="cerrar_entrada"){
       const q=String(i.par||"").toLowerCase();
       let abiertas=TRADES.filter(t=>t.abierta && t.modo===CTX.modo && t.estrategia===CTX.estrategia);
@@ -22864,14 +23619,91 @@ async function ejecutarTool(name, i){
         abiertas=TRADES.filter(x=>x.abierta);
         t = q ? abiertas.filter(x=>String(x.par||"").toLowerCase().includes(q)).slice(-1)[0] : abiertas.slice(-1)[0];
       }
-      if(!t) return {ok:false,msg:"No encontré una entrada abierta"+(i.par?(" en "+i.par):"")};
+      if(!t){
+        /* 🔚 v7.317 (27-11) — PUEDE QUE YA ESTÉ CERRADA, Y ESO NO ES UN ERROR.
+           Desde hoy el cuadre con MT5 cierra solo el registro cuando la posición sale. Si
+           entonces esta mano contestara «no encontré una entrada abierta», Roberto le diría
+           a Rey que su Diario no tiene la operación — y la tiene, cerrada y con su R. */
+        const cerradaYa = (Array.isArray(TRADES)?TRADES:[])
+          .filter(x => x && !x.abierta && (!q || String(x.par||"").toLowerCase().includes(q))
+                    && (Number(x.tsOut)||0) > Date.now() - 30*60*60*1000)
+          .sort((a,b)=>(Number(b.tsOut)||0)-(Number(a.tsOut)||0))[0];
+        if(cerradaYa) return {ok:true, msg:"Esa ya estaba cerrada"+(cerradaYa.cerradaPorMT5?" SOLA, leyendo su MT5":"")+": "
+          + cerradaYa.par+" "+(cerradaYa.res||"")+" "+r1(cerradaYa.r)+"R"
+          + (cerradaYa.salida!=null?(" · salió a "+cerradaYa.salida):"")
+          + (cerradaYa.motivo?(" · "+cerradaYa.motivo):"")
+          + " · DÍSELO ASÍ, con el número y en una línea: ya está hecho. NO le pidas ningún dato."};
+        return {ok:false,msg:"No encontré una entrada abierta"+(i.par?(" en "+i.par):"")};
+      }
       let R=parseFloat(i.r);
       if(isNaN(R) && i.precio_cierre!=null && t.entrada!=null && t.sl!=null){
         const pc=parseFloat(i.precio_cierre), riesgo=Math.abs(t.entrada-t.sl);
         if(riesgo>0){ const dirCompra=/compra|long|alza/i.test(t.dir); R=(dirCompra?(pc-t.entrada):(t.entrada-pc))/riesgo; R=Math.round(R*100)/100; }
       }
-      if(isNaN(R)) return {ok:false,msg:"Dime el precio al que cerraste (o el resultado en R)"};
-      t.abierta=false; t.r=R; t.res=i.res||(R>0.05?"Ganado":R<-0.05?"Perdido":"BE");
+      /* ═══════════════════════════════════════════════════════════════════════════════════
+         🔎 v7.317 (27-11) — MIRAR EL SISTEMA ANTES DE PEDIRLE NADA A REY
+         ═══════════════════════════════════════════════════════════════════════════════════
+         Rey, hoy: «me estaba pidiendo datos que ya tenía, sólo era verlos». Y era verdad: esta
+         mano exigía `precio_cierre` o `r` COMO PARÁMETRO y no miraba ni el precio de salida
+         que el cuadre ya había escrito en el propio registro, ni el precio vivo de su MT5.
+         Su mensaje de error encima decía «Dime el precio al que cerraste», o sea que le
+         ORDENABA preguntar. Prueba de que no era cosa de la cabeza de Roberto: el 16-11, con
+         «ciérrala en break even», lo hizo en UN mensaje — porque BE es 0 y el 0 cabía en el
+         hueco del parámetro. Hoy dijo «en ganancias» y el hueco se quedó vacío.
+         Orden de la verdad: lo que Rey diga explícito → lo que MT5 midió → el precio de
+         salida del registro → el precio VIVO de su MT5 → y sus propios niveles si dijo por
+         dónde salió. Nada se inventa: si ninguna de las cinco existe, se dice. */
+      let deDonde = "";
+      if(isNaN(R)){
+        const riesgo = (t.entrada!=null && t.sl!=null) ? Math.abs(Number(t.entrada)-Number(t.sl)) : null;
+        const esCompra = /compra|long|alza/i.test(String(t.dir||""));
+        const rDe = (p)=>{
+          if(p==null || riesgo==null || !(riesgo>0) || isNaN(Number(p))) return NaN;
+          return Math.round((((esCompra?(Number(p)-Number(t.entrada)):(Number(t.entrada)-Number(p))))/riesgo)*100)/100;
+        };
+        /* 1) el R que MT5 ya midió con SU propio stop — el que le pagó la cuenta */
+        if(t.rMt5 != null && isFinite(Number(t.rMt5))){ R = Number(t.rMt5); deDonde = "el R que midió su MT5"; }
+        /* 2) el precio de salida que ya está escrito en el registro */
+        if(isNaN(R)){
+          const p2 = (t.precioSalida!=null ? t.precioSalida : (t.salida!=null ? t.salida : null));
+          const r2 = rDe(p2);
+          if(!isNaN(r2)){ R = r2; i.precio_cierre = p2; deDonde = "el precio de salida que ya estaba en el registro ("+p2+")"; }
+        }
+        /* 3) el precio VIVO de su MT5, que es lo que faltaba el 27-11 */
+        if(isNaN(R)){
+          try{
+            const d = (typeof HOY_MT5!=="undefined") ? HOY_MT5 : null;
+            const pos = (d && d.ok && Array.isArray(d.posiciones))
+              ? d.posiciones.filter(x => x && x.deRey && mt5MismoPar(t.par, x.sym))[0] : null;
+            const r3 = pos ? rDe(pos.actual) : NaN;
+            if(!isNaN(r3)){ R = r3; i.precio_cierre = pos.actual; deDonde = "el precio de AHORA de su MT5 ("+pos.actual+")"; }
+          }catch(_){}
+        }
+        /* 4) y si él dijo por dónde salió, sus propios niveles bastan */
+        if(isNaN(R)){
+          const por = String(i.por||"").trim().toUpperCase();
+          if(por==="BE"){ R = 0; deDonde = "«break even»"; }
+          else if(por==="TP"){ const r4=rDe(t.tp); if(!isNaN(r4)){ R=r4; i.precio_cierre=t.tp; deDonde="su TP ("+t.tp+")"; } }
+          else if(por==="SL"){ const r5=rDe(t.sl); if(!isNaN(r5)){ R=r5; i.precio_cierre=t.sl; deDonde="su SL ("+t.sl+")"; } }
+        }
+      }
+      if(isNaN(R)) return {ok:false, msg:
+        (t.sl==null
+          ? ("Esta entrada de "+t.par+" NO tiene stop apuntado, así que de ella NO se puede calcular el R con ningún precio: ése sí es un dato que te falta de verdad. Pregúntale SÓLO una cosa: con cuántas R salió (o edita la entrada con su SL y repite).")
+          : ("Todavía no tengo el R de "+t.par+", y antes de preguntar MIRA: el bloque [💼 LO QUE REY TIENE VIVO EN SU MT5] trae el precio de AHORA y [🔚 LO QUE ACABA DE CERRARSE EN SU MT5] el precio de salida. Con su entrada ("+(t.entrada!=null?t.entrada:"?")+") y su SL ("+t.sl+") cualquier precio te da el R solo. Si él ya te dijo por dónde salió, repite esta mano con por='TP' / 'SL' / 'BE'. Y SÓLO si no hay rastro en ninguno de los dos bloques, pregúntale UNA cosa: a qué precio la cerró."))};
+      /* 🩹 v7.317 — DOS ARREGLOS QUE APARECIERON AL MIRAR ESTA MANO HOY:
+         1) escribía "Ganado"/"Perdido" y TODO lo demás de Apex usa "Win"/"Loss"/"BE" (su
+            cierre a mano, el color de la fila del Diario y los botones de la ficha). Una
+            operación cerrada por Roberto salía sin color y con la ficha sin marcar.
+         2) ponía `abierta:false` en vez de QUITAR la marca, al contrario de lo que hace su
+            cierre a mano y de lo que dice la regla tres líneas arriba: el respaldo sólo se
+            lleva `abierta` cuando es true, así que un `false` se arrastra para siempre. */
+      const resNorm = (v)=>{ const s=String(v||"").toLowerCase();
+        if(/ganad|win/.test(s)) return "Win";
+        if(/perdid|loss/.test(s)) return "Loss";
+        if(/^be$|break/.test(s)) return "BE";
+        return null; };
+      delete t.abierta; t.r=R; t.res=resNorm(i.res)||(R>0.05?"Win":R<-0.05?"Loss":"BE");
       try{ if(!VERED.some(x=>x.trade===t.id)) veredEnlazar(t); veredActualizar(t); }catch(_){}   /* 🎯 cierra el círculo de la lectura de Roberto */
       if(i.precio_cierre!=null) t.precioCierre=parseFloat(i.precio_cierre);
       if(i.mae!=null && !isNaN(parseFloat(i.mae))) t.mae=parseFloat(i.mae);
@@ -22880,7 +23712,10 @@ async function ejecutarTool(name, i){
       t.shotClose=t.id+"_close"; nubeShotReq(t.par, t.shotClose); // 📸 captura de cierre
       save(K.trades,TRADES); if(typeof refrescarDiarioCtx==="function") refrescarDiarioCtx(); notifChequearCuentasDD();
       try{ antiTiltCheck(t); }catch(_){}   /* 🚨 v6.36 */
-      return {ok:true,msg:"REGISTRO del Diario cerrado (la posición en MT5 NO se ha tocado): "+t.par+" "+t.res+" "+r1(t.r)+"R"+(t.precioCierre!=null?(" (cierre "+t.precioCierre+")"):"")+" · 📸 pedí captura del cierre"};
+      return {ok:true,msg:"REGISTRO del Diario cerrado (la posición en MT5 NO se ha tocado): "+t.par+" "+t.res+" "+r1(t.r)+"R"+(t.precioCierre!=null?(" (cierre "+t.precioCierre+")"):"")+" · 📸 pedí captura del cierre"
+        /* 🔎 v7.317 — de dónde salió el número, para que Rey sepa que no se lo inventó nadie
+           y para que Roberto NO le cuente que se lo preguntó cuando no hizo falta */
+        +(deDonde?(" · el R lo saqué de "+deDonde+", sin preguntarle nada a Rey"):"")};
     }
     if(name==="borrar_trade" || name==="editar_trade"){
       const q=String(i.par||"").toLowerCase();
@@ -23509,7 +24344,7 @@ function confirmarTool(tu){
      no guarda nada y no cambia nada suyo. Pedirle una tarjeta de confirmación para echar
      unas cuentas sería un paso de más entre su pregunta y su respuesta
      ([[apex-nada-que-rey-tenga-que-recordar]]). */
-  if(tu.name==="cuerpo_apex" || tu.name==="color_apex" || tu.name==="ver_chats" || tu.name==="organizar_chat" || tu.name==="buscar_memoria" || tu.name==="mirar_mis_entradas" || tu.name==="marcar_paso_plan" || tu.name==="registrar_veredicto" || tu.name==="tema_apex" || tu.name==="guardar_saber" || tu.name==="idea_estado" || tu.name==="evaluar_negocio"){
+  if(tu.name==="cuerpo_apex" || tu.name==="color_apex" || tu.name==="ver_chats" || tu.name==="organizar_chat" || tu.name==="buscar_memoria" || tu.name==="mirar_mis_entradas" || tu.name==="marcar_paso_plan" || tu.name==="registrar_veredicto" || tu.name==="tema_apex" || tu.name==="guardar_saber" || tu.name==="idea_estado" || tu.name==="evaluar_negocio" || tu.name==="riesgo_de_ruina"){
     return (async()=>{ let res; try{ res=await ejecutarTool(tu.name, tu.input); }catch(e){ res={ok:false,msg:"Error: "+e}; } if(res&&res.ok&&(tu.name==="organizar_chat"||tu.name==="marcar_paso_plan")) toast(res.msg); return {confirmed:true, res}; })();
   }
   return new Promise(resolve=>{
@@ -25364,7 +26199,14 @@ async function iaEnviar(textoForzado, promptExtra){
     ["lo que el Ejecutor lleva hoy", iaEjecutorHoy(), "dato"],
     ["el archivo del Ejecutor", iaEjecutorArchivo(), "dato"],
     ["lo que tienes puesto en el gráfico", iaPosicionesVivas(), "tuyo"],
+    /* 💼 v7.317 — SU MT5 de verdad, sin pasar por el robot: lo que faltaba el 27-11 */
+    ["lo que tienes vivo en tu MT5 (posiciones y órdenes)", iaMT5Vivo(), "dato"],
+    /* 🎲 v7.317 — su riesgo de ruina y la confianza de su ventaja: lo que el sistema no medía */
+    ["tu riesgo de ruina y la confianza de tu ventaja", iaRuina(), "tuyo"],
     ["tus entradas abiertas del Diario", iaEntradasAbiertas(), "tuyo"],
+    /* 🔚 v7.317 — declarado AQUÍ y cableado ABAJO en el `inj`, las dos cosas a la vez: un
+       bloque que está en una lista y no en la otra es el fallo de [[apex-declarar-no-es-dar]] */
+    ["lo que acaba de cerrarse en tu MT5", iaCierresRecientes(), "dato"],
     ["tus aciertos", iaAciertos(), "tuyo"],
     ["tus fugas", iaFugas(), "tuyo"],
     ["tu racha de disciplina", iaRacha(), "tuyo"],
@@ -25385,7 +26227,7 @@ async function iaEnviar(textoForzado, promptExtra){
     + "Si está en la tercera, di que TODAVÍA NO HAY porque aún no lo ha registrado — no que falló." + NL
     + "❌ NUNCA digas que NO PUEDES consultar algo de estas listas ni que tienes esa limitación: SÍ puedes." + NL
     + "Decir «no puedo» sobre algo que sí tienes le hace dudar de ti, y con razón." + NL;
-  const inj=_cabecera+entTxt+dondeTxt+"\n"+climaTxt+iaReloj()+"\n"+grafTxt+calTxt+iaContexto()+"\n"+iaEstrategiaDef()+"\n"+guardianRiesgo()+"\n"+iaPlan()+"\n"+iaAciertos()+"\n"+(estadoRecuperacionFreno().block||"")+iaFugas()+"\n"+iaRacha()+"\n"+iaPatrones()+"\n"+iaDatosSueltos()+"\n"+iaHitos()+"\n"+iaChats()+"\n"+iaPendientes()+"\n"+iaPlanSemanal()+"\n"+iaPlanDia()+"\n"+iaPlanFijado()+"\n"+iaMT5Cambios()+"\n"+iaPatron()+"\n"+iaAvisos()+"\n"+iaPosicionesVivas()+iaEntradasAbiertas()+iaEjecutorArchivo()+iaEjecutorHoy()+iaTemplo()+iaLeyes(texto)+marco+iaEjecutorCfgTxt()+pcTxtVivo()+iaNovedadesTxt()+"\n=== FIN DEL CONTEXTO — responde al mensaje de Rey del bloque anterior ===";
+  const inj=_cabecera+entTxt+dondeTxt+"\n"+climaTxt+iaReloj()+"\n"+grafTxt+calTxt+iaContexto()+"\n"+iaEstrategiaDef()+"\n"+guardianRiesgo()+iaRuina()+"\n"+iaPlan()+"\n"+iaAciertos()+"\n"+(estadoRecuperacionFreno().block||"")+iaFugas()+"\n"+iaRacha()+"\n"+iaPatrones()+"\n"+iaDatosSueltos()+"\n"+iaHitos()+"\n"+iaChats()+"\n"+iaPendientes()+"\n"+iaPlanSemanal()+"\n"+iaPlanDia()+"\n"+iaPlanFijado()+"\n"+iaMT5Cambios()+"\n"+iaPatron()+"\n"+iaAvisos()+"\n"+iaPosicionesVivas()+iaMT5Vivo()+iaCierresRecientes()+iaEntradasAbiertas()+iaEjecutorArchivo()+iaEjecutorHoy()+iaTemplo()+iaLeyes(texto)+marco+iaEjecutorCfgTxt()+pcTxtVivo()+iaNovedadesTxt()+"\n=== FIN DEL CONTEXTO — responde al mensaje de Rey del bloque anterior ===";
   const last=msgs[msgs.length-1];
   const textoMsg=c.msgs[c.msgs.length-1].content;   /* EXACTAMENTE lo guardado (texto + nota del doc) */
   let bloquesMsg = Array.isArray(last.content) ? last.content.filter(b=>b.type==="image") : [];   /* la foto va delante */
