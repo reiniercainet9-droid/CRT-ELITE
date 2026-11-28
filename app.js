@@ -46,6 +46,10 @@ const K = {
   trborrados:"crtelite_trborrados_v1",
   /* 🧪 v7.281 — lo que su estrategia hace EN EL LABORATORIO, para poder compararse */
   patron:"crtelite_patron_v1",
+  /* 📓 v7.318 (28-11) — el marcador de Roberto y las correcciones de Rey, con sus palabras.
+     Viaja a la nube: si viviera en un aparato, al cambiar de teléfono Roberto perdería todo
+     lo que Rey le lleva corregido y volvería a empezar ([[apex-nada-en-un-solo-aparato]]). */
+  baches:"crtelite_baches_v1",
   guardia:"crtelite_guardia_v1",   /* 🛡️ v7.160 — el guardián de la disciplina */
   ejecvisto:"crtelite_ejecvisto_v1", /* 🔕 v7.161 — lo último que se supo del Ejecutor */
   ejeccfg:"crtelite_ejeccfg_v1",   /* ⚙️ v7.174 — sus reglas VIVAS del Ejecutor, para que Roberto no opine a ciegas */
@@ -119,7 +123,7 @@ function planesSync(cual){
 const NUBE_KEYS = ["crtelite_negocio_v1","crtelite_trades_v2",/* 📅 v7.272 — su fecha de inicio: si viviera solo en el teléfono, al cambiar de aparato
      se recalcularía y le entrarían las operaciones de junio ([[apex-nada-en-un-solo-aparato]]) */"crtelite_desde_v1","crtelite_cuentas_v3","crtelite_reminders_v3","crtelite_chk_v2","crtelite_conf_v2","crtelite_reglas_v2","crtelite_balance_v2","crtelite_ctx_v3","crtelite_estrategias_v3","crtelite_estrdefs_v1","crtelite_pares_v3","crtelite_calpares_v3","crtelite_notif_v3","crtelite_vigila_v3","crtelite_fabpos_v3","crtelite_iavoz_v3","crtelite_shots_v1","crtelite_shots_borradas","crtelite_ventanas_v1","crtelite_plansem_v1",
   /* 📆 v7.277 — si el plan del día viviera solo en el teléfono, al cambiar de aparato
-     Roberto perdería el análisis de hoy ([[apex-nada-en-un-solo-aparato]]) */"crtelite_plandia_v1","crtelite_plansemlog_v1","crtelite_mt5cambios_v1","crtelite_trborrados_v1","crtelite_patron_v1","crtelite_iaconvs_v3",/* 🧹 v7.304 — el apunte de las limpiezas VIAJA con los chats que explica. Si se quedara en un aparato, al cambiar de teléfono le volverían los chats sin su explicación y Roberto le diría otra vez «te faltan chats, puede ser una anomalía» — que es el fallo del 27-10 ([[apex-nada-en-un-solo-aparato]]). Son 12 apuntes como mucho: no pesa. */"crtelite_limpiezas_v1","crtelite_iaact_v3","crtelite_ejectrades_v1","crtelite_llamamodo",
+     Roberto perdería el análisis de hoy ([[apex-nada-en-un-solo-aparato]]) */"crtelite_plandia_v1","crtelite_plansemlog_v1","crtelite_mt5cambios_v1","crtelite_trborrados_v1","crtelite_patron_v1","crtelite_iaconvs_v3",/* 🧹 v7.304 — el apunte de las limpiezas VIAJA con los chats que explica. Si se quedara en un aparato, al cambiar de teléfono le volverían los chats sin su explicación y Roberto le diría otra vez «te faltan chats, puede ser una anomalía» — que es el fallo del 27-10 ([[apex-nada-en-un-solo-aparato]]). Son 12 apuntes como mucho: no pesa. */"crtelite_limpiezas_v1",/* 📓 v7.318 — sus correcciones a Roberto, con sus palabras: es memoria SUYA y no puede vivir en un solo aparato */"crtelite_baches_v1","crtelite_iaact_v3","crtelite_ejectrades_v1","crtelite_llamamodo",
   /* 🧭 v6.96 — LO QUE FALTABA, y lo descubrió Rey: "en la APK no me deja pasar a la fase 3
      cuando en la web ya estoy en ella". Su PLAN no viajaba, así que su progreso vivía en
      un solo aparato… y si perdía el teléfono, en ninguno. Con él van los VEREDICTOS de
@@ -209,6 +213,7 @@ const NUBE_NOMBRES = {
   "crtelite_cuerpo":"si el cuerpo pequeño de Roberto está puesto en Apex o retirado",
   "crtelite_iaconvs_v3":"vuestros chats",
   "crtelite_limpiezas_v1":"las limpiezas de chats que mandaste",
+  "crtelite_baches_v1":"lo que le llevas corregido a Roberto y su marcador",
   "crtelite_iaact_v3":"el chat abierto",
   "crtelite_ejectrades_v1":"las operaciones del Ejecutor",
   "crtelite_templo_ficha":"tu ficha del templo (peso, estatura, objetivo)",
@@ -22565,6 +22570,233 @@ function iaPlanFijado(){
    revés. Le podía ofrecer registrar por segunda vez una que ya tenía puesta en el otro libro,
    o hablar de «no tienes nada abierto» teniendo una viva. Cada una se nombra con su libro
    delante, porque mezclarlos en una misma cuenta sí sería un error ([[apex-backtest-fase1]]). */
+/* ═══════════════════════════════════════════════════════════════════════════════════════
+   🚪 v7.318 (28-11) — EL PORTERO DE PREGUNTAS: «ANTES DE PREGUNTAR, MIRA»
+   ═══════════════════════════════════════════════════════════════════════════════════════
+   Rey, el 27-11: «me estaba pidiendo datos que ya tenía, sólo era verlos… tengo que todo el
+   tiempo rectificarle… Roberto no evoluciona».
+
+   ESTO NO ES UNA LEY MÁS, Y POR ESO EXISTE. La ley ya estaba escrita: la nº 27 se llama
+   «CERO BACHES» y dice literalmente «JAMÁS le devuelvas a Rey una pregunta que puedes
+   contestar con lo que ya ves». Se escribió el 09-10, con su queja citada. El 27-11 volvió a
+   pasar, tres veces en el mismo chat. Un texto en un cerebro de 44.000 caracteres no es un
+   mecanismo ([[apex-la-ley-escrita-no-es-un-mecanismo]]).
+
+   CÓMO FUNCIONA. Antes de que su respuesta salga a la pantalla, Apex la lee: si está
+   pidiéndole un dato Y ESE DATO ESTÁ EN EL SISTEMA, la respuesta NO sale. Se le devuelve el
+   dato y se le da UN reintento, en el mismo turno. Rey no se entera de nada: sólo ve la
+   respuesta buena.
+
+   ⚠️ LO QUE EL PORTERO NO TOCA. Hay dos datos que de verdad sólo sabe él —si la operación es
+   💵 REAL o 🎬 BACKTEST, y el «momento» en que entró— y preguntarlos es lo correcto. Esos
+   están en la lista blanca y pasan siempre. Un portero que impide preguntar lo que hay que
+   preguntar sería peor que el bache.
+   ⚠️ Y UN SOLO REINTENTO. Cada vuelta al modelo es dinero suyo ([[apex-costes-roberto]]): si
+   con el dato delante vuelve a preguntar, se deja pasar y se APUNTA, que para eso está el
+   contador. */
+const PORTERO_BLANCA = /\b(real o backtest|backtest o real|🎬|modo de la operaci|en qué momento|en que momento|momento entraste|te anticipaste|en confirmaci[óo]n o)\b/i;
+/* ⚠️ 28-11 — PROBADO CON SUS FRASES REALES, Y LA PRIMERA VERSIÓN SE COMÍA TRES DE CUATRO.
+   Yo exigía que la frase llevara «?» y resulta que Roberto casi nunca PREGUNTA: EXIGE.
+   «sigo necesitando el precio exacto», «no veo ese dato en el sistema», «dime el par, la
+   dirección y el precio de entrada» — ni una interrogación en las tres, y las tres son
+   exactamente el bache. Así que el disparador es el VERBO de pedir, no el signo; y el freno
+   de verdad es que el dato EXISTA, que es lo que impide parar una pregunta legítima. */
+const PORTERO_PIDE   = /(d[íi]me|d[íi]game|necesit\w*|me confirmas|conf[íi]rmame|me dices|cu[áa]l es|a qu[ée] precio|qu[ée] precio|me falta|no veo|no tengo|me puedes decir|podr[íi]as decirme|p[áa]same|indic[áa]me|facil[íi]tame|me hace falta)/i;
+
+/* cada fila: qué pregunta reconoce, y de dónde sale la respuesta SI es que está.
+   Devolver null = «esto de verdad no lo tengo», y entonces el portero no se mete. */
+function porteroDatos(){
+  const r2 = (x) => Math.round(x * 100) / 100;
+  const posViva = () => { try{
+      const d = (typeof HOY_MT5 !== "undefined") ? HOY_MT5 : null;
+      return (d && d.ok && Array.isArray(d.posiciones)) ? d.posiciones.filter(p => p && p.deRey)[0] : null;
+    }catch(_){ return null; } };
+  const cierre = () => { try{
+      const o = _opsMT5;
+      if(!o || !Array.isArray(o.operaciones)) return null;
+      return o.operaciones.filter(x => x && Number(x.tsSalida) >= Date.now() - 30*60*60*1000)
+        .sort((a, b) => Number(b.tsSalida) - Number(a.tsSalida))[0] || null;
+    }catch(_){ return null; } };
+  const abierta = () => { try{
+      return (Array.isArray(TRADES) ? TRADES : []).filter(t => t && t.abierta).slice(-1)[0] || null;
+    }catch(_){ return null; } };
+  return [
+    { q: /(precio[^.;,]{0,25}(de cierre|al que cerr|de salida|final)|a qu[ée] precio[^.;]{0,25}cerr|c[óo]mo cerr[óo]|d[óo]nde cerr)/i,
+      nombre: "el precio al que cerró",
+      dame: () => { const c = cierre(); if(c && c.precioSalida != null) return "salió a " + (c.precioSalidaMedio != null ? c.precioSalidaMedio : c.precioSalida) + " (" + c.par + ", neto " + c.neto + " USD)";
+                    const t = abierta(); if(t && (t.precioSalida != null || t.salida != null)) return "en su registro ya está la salida: " + (t.precioSalida != null ? t.precioSalida : t.salida);
+                    /* 🔴 28-11 — EL CASO EXACTO DEL 27-11, y la primera versión del portero lo
+                       dejaba pasar. No había precio de cierre porque la posición SEGUÍA VIVA:
+                       en MT5 salió casi dos horas después. Callarse ahí es tan malo como
+                       preguntarle, porque la respuesta verdadera existe y es otra — «todavía
+                       no ha cerrado, va por aquí». Eso no es inventar: es mirar. */
+                    const p = posViva();
+                    if(p) return "OJO: no hay precio de cierre porque esa posición SIGUE VIVA en su MT5 — " + p.sym
+                      + " está ahora en " + p.actual + (p.rAhora != null ? (", yendo a " + p.rAhora + "R") : "")
+                      + (p.pl != null ? (" (P/L " + p.pl + ")") : "")
+                      + ". Si quiere cerrar el REGISTRO ahora, el R se calcula con ESE precio; dilo así y ciérralo.";
+                    return null; } },
+    { q: /(cu[áa]nt[ao]s? R|resultado en R|en cu[áa]ntas R|con cu[áa]nta ganancia|cu[áa]nto gan|cu[áa]nto perdi)/i,
+      nombre: "el resultado en R",
+      dame: () => { const c = cierre(); if(c && c.rMedido != null) return "el R medido con su propio stop es " + c.rMedido + "R (" + c.par + ")";
+                    const p = posViva(); if(p && p.rAhora != null) return "ahora mismo va a " + p.rAhora + "R (" + p.sym + ")";
+                    return null; } },
+    { q: /(precio (actual|de ahora)|a cu[áa]nto est[áa]|c[óo]mo va (el|la) (precio|par)|d[óo]nde est[áa] el precio)/i,
+      nombre: "el precio de ahora",
+      dame: () => { const p = posViva(); if(p && p.actual != null) return p.sym + " está en " + p.actual + " (P/L " + p.pl + ", va a " + p.rAhora + "R)";
+                    return null; } },
+    { q: /(qu[ée] par\b|cu[áa]l par|en qu[ée] par|de qu[ée] par|\bel par\b)/i,
+      nombre: "el par",
+      dame: () => { const p = posViva(); if(p) return "la posición viva es de " + p.sym;
+                    const t = abierta(); if(t && t.par) return "la entrada abierta del Diario es de " + t.par;
+                    const c = cierre(); if(c) return "lo último que cerró fue " + c.par;
+                    return null; } },
+    { q: /(compra o venta|venta o compra|qu[ée] direcci[óo]n|la direcci[óo]n|era (una )?(compra|venta))/i,
+      nombre: "la dirección",
+      dame: () => { const p = posViva(); if(p) return p.sym + " es " + p.dir;
+                    const t = abierta(); if(t && t.dir) return "la del Diario es " + t.dir;
+                    const c = cierre(); if(c) return "la última fue " + c.dir + " en " + c.par;
+                    return null; } },
+    { q: /(precio de entrada|d[óo]nde entraste|tu entrada|el stop|tu sl\b|el sl\b|tu tp\b|el tp\b|objetivo)/i,
+      nombre: "su entrada, su stop y su objetivo",
+      dame: () => { const p = posViva(); if(p) return p.sym + ": entrada " + p.entrada + " · stop " + p.sl + " · objetivo " + p.tp;
+                    const t = abierta(); if(t && t.entrada != null) return t.par + ": entrada " + t.entrada + " · stop " + t.sl + " · objetivo " + t.tp;
+                    return null; } },
+    { q: /(cu[áa]nto (tienes|hay) en la cuenta|tu balance|el balance|saldo)/i,
+      nombre: "su balance",
+      dame: () => { try{
+          const cs = (Array.isArray(CUENTAS) ? CUENTAS : []).filter(c => c && c.fase !== "Cerrada");
+          const l = cs.map(c => { const st = statsCuenta(c); return st ? ((c.alias || c.firma) + " " + r2(st.balance)) : null; }).filter(Boolean);
+          return l.length ? l.join(" · ") : null;
+        }catch(_){ return null; } } },
+    { q: /(qu[ée] (lote|lotaje)|cu[áa]nto lote|con cu[áa]ntos lotes)/i,
+      nombre: "el lote",
+      dame: () => { const p = posViva(); return (p && p.lote != null) ? (p.sym + " está con " + p.lote + " lotes") : null; } },
+    { q: /(qu[ée] (riesgo|porcentaje)|cu[áa]nto (riesgo|arriesg))/i,
+      nombre: "su % de riesgo",
+      dame: () => { try{
+          const cs = (Array.isArray(CUENTAS) ? CUENTAS : []).filter(c => c && c.fase !== "Cerrada" && parseFloat(c.riesgoPct) > 0);
+          return cs.length ? cs.map(c => (c.alias || c.firma) + " al " + c.riesgoPct + "%").join(" · ") : null;
+        }catch(_){ return null; } } },
+    { q: /(qu[ée] hora|qu[ée] sesi[óo]n|en qu[ée] killzone|estamos en killzone)/i,
+      nombre: "la hora y la sesión",
+      dame: () => { try{ const t = iaReloj(); return t ? String(t).replace(/\s+/g, " ").slice(0, 220) : null; }catch(_){ return null; } } },
+  ];
+}
+
+/* ★ devuelve null si la respuesta puede salir tal cual, o el aviso para reintentar */
+function porteroMira(txt){
+  try{
+    const t = String(txt || "");
+    if(!PORTERO_PIDE.test(t)) return null;
+    if(PORTERO_BLANCA.test(t)) return null;      /* eso sí se pregunta: sólo lo sabe él */
+    const tengo = [];
+    for(const d of porteroDatos()){
+      if(!d.q.test(t)) continue;
+      let v = null; try{ v = d.dame(); }catch(_){ v = null; }
+      if(v) tengo.push("· " + d.nombre + ": " + v);
+    }
+    if(!tengo.length) return null;               /* preguntaba algo que de verdad no tenía */
+    return { n: tengo.length, aviso:
+      "⛔ PORTERO DE APEX — ESTO NO TE LO ESCRIBE REY, ES SU SISTEMA.\n"
+      + "Tu respuesta NO ha salido a su pantalla: le estabas pidiendo " + tengo.length + " dato(s) que YA TIENES.\n"
+      + tengo.join("\n") + "\n"
+      + "Vuelve a contestar AHORA usando estos datos, sin preguntárselos y sin mencionar este aviso. "
+      + "Si lo que hacía falta era una mano (cerrar, registrar, capturar), LLÁMALA en vez de describirla. "
+      + "Rey lleva desde el 09-10 pidiendo esto y el 27-11 tuvo que parar la moto por ello." };
+  }catch(_){ return null; }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════════════════
+   📓 v7.318 (28-11) — EL CONTADOR DE BACHES Y EL CAJÓN DE SUS CORRECCIONES
+   ═══════════════════════════════════════════════════════════════════════════════════════
+   Dos cosas que faltaban y que van juntas porque se alimentan de lo mismo:
+
+   1. MEDIR. Rey dice «Roberto no evoluciona» y tiene razón, pero hasta hoy eso era una
+      sensación: en sus 53 conversaciones no había UN solo contador. Sin número no hay
+      evolución, hay acumulación. Ahora se apunta cada vez que salta el portero y cada vez
+      que Rey le corrige, y Roberto se canta su propio número en el análisis semanal. Un
+      sistema que se mide puede mejorar; uno que no, sólo puede prometerlo.
+
+   2. QUE LA CORRECCIÓN NO MUERA EN EL CHAT. Hoy Rey le corrige, Roberto pide disculpas…
+      y mañana no queda nada. Su única forma de aprender era que yo le escribiera otra ley.
+      Ahora sus palabras exactas se guardan y le vuelven en CADA mensaje. Las 15 últimas,
+      que no engorde ([[apex-una-respuesta-desbocada-envenena-el-chat]]).
+
+   ⚠️ SE GUARDA LO QUE ÉL ESCRIBIÓ, TAL CUAL. Ni resumido ni interpretado por mí: una
+   corrección reescrita deja de ser suya ([[apex-la-alarma-va-tal-cual]]). */
+/* ⚠️ 28-11 — ESTO TIENE QUE ENTENDER LA LETRA DE REY, NO LA MÍA.
+   La primera versión se comió su corrección más importante del 27-11 —«esos datos ya lo
+   deves tener»— porque yo había escrito «debes» y él escribe «deves». Un detector que sólo
+   reconoce la ortografía del diccionario no detecta a Rey ([[apex-la-alarma-va-tal-cual]]). */
+const BACHE_CORRIGE = /(ya (lo |los |las )?(tienes|ten[ée]s|sabes|deves|debes|te lo dije|lo dije|te dije)|(deves|debes|deber[íi]as)\s+(de\s+)?(tener|saber)|no me pidas|no me preguntes|te equivoc|est[áa]s? mal|eso ya|otra vez (lo mismo|igual)|no es as[íi]|lo tienes (ya|en)|te lo acabo de decir|ya te lo|te lo he dicho)/i;
+
+function bachesCargar(){
+  let b = load(K.baches, null);
+  if(!b || typeof b !== "object") b = { portero: [], correcciones: [], sinMano: [] };
+  ["portero", "correcciones", "sinMano"].forEach(k => { if(!Array.isArray(b[k])) b[k] = []; });
+  return b;
+}
+function bacheApunta(tipo, texto){
+  try{
+    const b = bachesCargar();
+    if(!b[tipo]) b[tipo] = [];
+    b[tipo].push({ ts: Date.now(), t: String(texto || "").slice(0, 300) });
+    /* el portero y las propuestas sin mano sólo hacen falta para contar: 200 llegan y sobran.
+       Las correcciones de Rey se guardan enteras porque se le enseñan a Roberto. */
+    b[tipo] = b[tipo].slice(tipo === "correcciones" ? -40 : -200);
+    save(K.baches, b);
+  }catch(_){}
+}
+/* cuenta los de los últimos `dias` días */
+function bachesCuenta(tipo, dias){
+  try{
+    const desde = Date.now() - (dias || 7) * 86400000;
+    return bachesCargar()[tipo].filter(x => x && x.ts >= desde).length;
+  }catch(_){ return 0; }
+}
+/* se llama con CADA mensaje que escribe Rey */
+function reyCorrige(texto){
+  try{
+    const t = String(texto || "").trim();
+    if(t.length < 6 || t.length > 400) return;
+    if(!BACHE_CORRIGE.test(t)) return;
+    const b = bachesCargar();
+    const ult = b.correcciones[b.correcciones.length - 1];
+    if(ult && ult.t === t.slice(0, 300)) return;      /* el mismo reproche repetido no cuenta dos veces */
+    bacheApunta("correcciones", t);
+  }catch(_){}
+}
+
+/* 👁️ y lo que Roberto ve de todo esto, en cada mensaje */
+function iaBaches(){
+  try{
+    const b = bachesCargar();
+    const sem = bachesCuenta("portero", 7), semAnt = (() => {
+      const a = Date.now() - 14 * 86400000, z = Date.now() - 7 * 86400000;
+      return b.portero.filter(x => x && x.ts >= a && x.ts < z).length;
+    })();
+    const corrSem = bachesCuenta("correcciones", 7);
+    const ultimas = b.correcciones.slice(-15);
+    if(!ultimas.length && !sem && !semAnt) return "";
+    let s = "[📓 TU PROPIO MARCADOR — lo que Apex lleva apuntado de CÓMO TRABAJAS TÚ, no de cómo opera Rey.\n";
+    s += "Esta semana: " + sem + " vez/veces le pediste un dato que YA TENÍAS (el portero te paró y no lo vio), "
+      + "y " + corrSem + " corrección(es) suyas. La semana anterior el portero saltó " + semAnt + " vez/veces.\n";
+    s += (sem > semAnt && semAnt >= 0 ? "⚠️ Vas A PEOR que la semana pasada. " : (sem < semAnt ? "✅ Vas a mejor que la semana pasada. " : ""))
+      + "📌 EN EL ANÁLISIS SEMANAL DEL DOMINGO, DI TÚ ESTE NÚMERO, en una línea y sin que te lo pida. "
+      + "Rey construyó todo esto para no tener que rectificarte: el día que el número sea 0 se lo has ganado, y si sube, se lo dices igual.\n";
+    if(ultimas.length){
+      s += "⚠️ LO QUE REY YA TE CORRIGIÓ — con sus palabras, tal cual. NO vuelvas a hacer nada de esto:\n";
+      ultimas.forEach(x => {
+        const f = (() => { try{ return new Date(x.ts).toLocaleDateString("es", { day: "2-digit", month: "2-digit" }); }catch(_){ return ""; } })();
+        s += "   · " + f + " — «" + x.t + "»\n";
+      });
+      s += "Son SUYAS y están vivas: no son historia, son reglas. Si una ya no aplica porque el sistema cambió, DÍSELO tú.\n";
+    }
+    return s + "]\n";
+  }catch(_){ return ""; }
+}
+
 /* 🎲 v7.317 (27-11) — SU VENTAJA, SU CONFIANZA Y SU RIESGO DE RUINA, EN LOS OJOS DE ROBERTO
    ═══════════════════════════════════════════════════════════════════════════════════════
    Rey me pasó el marco de un trader que sigue y que vive de esto —«ROI = f(Win Rate, Riesgo
@@ -24645,7 +24877,7 @@ function iaPintarTools(){
 }
 /* Bucle de conversación con herramientas: maneja texto, errores y acciones a confirmar */
 async function iaLoop(msgs, c){
-  let guard=0, sinBusqueda=false, reintentoVacio=0;
+  let guard=0, sinBusqueda=false, reintentoVacio=0, porteroVueltas=0;   /* 🚪 v7.318 */
   while(guard++ < 8){
     let r, data={};
     try{
@@ -24702,6 +24934,21 @@ async function iaLoop(msgs, c){
     // Blindaje anti-vacío: si volvió sin texto, reintenta en silencio SIN búsqueda
     // web (la causa más común del bache) antes de mostrar ningún error.
     if(!txt && reintentoVacio<2){ reintentoVacio++; sinBusqueda=true; IA.busy=true; continue; }
+    /* 🚪 v7.318 — EL PORTERO: si está pidiéndole un dato que el sistema YA TIENE, esta
+       respuesta no sale a su pantalla. Se le devuelve el dato y se le da UN reintento, en el
+       mismo turno y sin que Rey se entere. Va DESPUÉS del blindaje anti-vacío (una respuesta
+       vacía no tiene nada que mirar) y ANTES de pintar nada, que es el único sitio donde
+       todavía se puede evitar el bache ([[apex-la-ley-escrita-no-es-un-mecanismo]]). */
+    if(porteroVueltas < 1){
+      let _p = null; try{ _p = porteroMira(txt); }catch(_){ _p = null; }
+      if(_p){
+        porteroVueltas++;
+        try{ bacheApunta("portero", txt.slice(0, 200)); }catch(_){}
+        msgs.push({role:"assistant", content: txt});
+        msgs.push({role:"user", content: _p.aviso});
+        IA.busy=true; continue;
+      }
+    }
     IA.busy=false;
     c.msgs.push({role:"assistant",content: txt || "⚠️ No me llegó respuesta. Dame un momento y vuelve a intentar — si sigue, abre un chat nuevo con ✚."});
     iaGuardarConvs(); pintarIAChat();
@@ -26027,6 +26274,10 @@ async function iaEnviar(textoForzado, promptExtra){
   const img=IA.pendImg;
   const doc=IA.pendDoc;   // 📄 documento adjunto (PDF/texto) para nutrir a Roberto
   if((!texto && !img && !doc) || IA.busy) return;
+  /* 📓 v7.318 — si en este mensaje Rey le está CORRIGIENDO, se guarda con sus palabras tal
+     cual y pasa a volverle a Roberto en cada mensaje. Hasta hoy una corrección suya moría en
+     el chat y al día siguiente no quedaba nada de ella. */
+  try{ reyCorrige(texto); }catch(_){}
   if(!IA.url){ toast("Configura el puente (⚙️)"); $("#iaCfg").click(); return; }
   if(!texto && img) texto="Analiza este gráfico según mi estrategia CRT: par/temporalidad, bias, sweep, MSS y zona. Dime si hay un setup válido (A+/B/C) y qué harías.";
   /* ⚡ v7.115 — EL CEREBRO LOCAL, LO PRIMERO DE TODO.
@@ -26203,6 +26454,8 @@ async function iaEnviar(textoForzado, promptExtra){
     ["lo que tienes vivo en tu MT5 (posiciones y órdenes)", iaMT5Vivo(), "dato"],
     /* 🎲 v7.317 — su riesgo de ruina y la confianza de su ventaja: lo que el sistema no medía */
     ["tu riesgo de ruina y la confianza de tu ventaja", iaRuina(), "tuyo"],
+    /* 📓 v7.318 — su marcador y lo que Rey le lleva corregido */
+    ["lo que Rey te lleva corregido y tu marcador", iaBaches(), "tuyo"],
     ["tus entradas abiertas del Diario", iaEntradasAbiertas(), "tuyo"],
     /* 🔚 v7.317 — declarado AQUÍ y cableado ABAJO en el `inj`, las dos cosas a la vez: un
        bloque que está en una lista y no en la otra es el fallo de [[apex-declarar-no-es-dar]] */
@@ -26227,7 +26480,7 @@ async function iaEnviar(textoForzado, promptExtra){
     + "Si está en la tercera, di que TODAVÍA NO HAY porque aún no lo ha registrado — no que falló." + NL
     + "❌ NUNCA digas que NO PUEDES consultar algo de estas listas ni que tienes esa limitación: SÍ puedes." + NL
     + "Decir «no puedo» sobre algo que sí tienes le hace dudar de ti, y con razón." + NL;
-  const inj=_cabecera+entTxt+dondeTxt+"\n"+climaTxt+iaReloj()+"\n"+grafTxt+calTxt+iaContexto()+"\n"+iaEstrategiaDef()+"\n"+guardianRiesgo()+iaRuina()+"\n"+iaPlan()+"\n"+iaAciertos()+"\n"+(estadoRecuperacionFreno().block||"")+iaFugas()+"\n"+iaRacha()+"\n"+iaPatrones()+"\n"+iaDatosSueltos()+"\n"+iaHitos()+"\n"+iaChats()+"\n"+iaPendientes()+"\n"+iaPlanSemanal()+"\n"+iaPlanDia()+"\n"+iaPlanFijado()+"\n"+iaMT5Cambios()+"\n"+iaPatron()+"\n"+iaAvisos()+"\n"+iaPosicionesVivas()+iaMT5Vivo()+iaCierresRecientes()+iaEntradasAbiertas()+iaEjecutorArchivo()+iaEjecutorHoy()+iaTemplo()+iaLeyes(texto)+marco+iaEjecutorCfgTxt()+pcTxtVivo()+iaNovedadesTxt()+"\n=== FIN DEL CONTEXTO — responde al mensaje de Rey del bloque anterior ===";
+  const inj=_cabecera+entTxt+dondeTxt+"\n"+climaTxt+iaReloj()+"\n"+grafTxt+calTxt+iaContexto()+"\n"+iaEstrategiaDef()+"\n"+guardianRiesgo()+iaRuina()+iaBaches()+"\n"+iaPlan()+"\n"+iaAciertos()+"\n"+(estadoRecuperacionFreno().block||"")+iaFugas()+"\n"+iaRacha()+"\n"+iaPatrones()+"\n"+iaDatosSueltos()+"\n"+iaHitos()+"\n"+iaChats()+"\n"+iaPendientes()+"\n"+iaPlanSemanal()+"\n"+iaPlanDia()+"\n"+iaPlanFijado()+"\n"+iaMT5Cambios()+"\n"+iaPatron()+"\n"+iaAvisos()+"\n"+iaPosicionesVivas()+iaMT5Vivo()+iaCierresRecientes()+iaEntradasAbiertas()+iaEjecutorArchivo()+iaEjecutorHoy()+iaTemplo()+iaLeyes(texto)+marco+iaEjecutorCfgTxt()+pcTxtVivo()+iaNovedadesTxt()+"\n=== FIN DEL CONTEXTO — responde al mensaje de Rey del bloque anterior ===";
   const last=msgs[msgs.length-1];
   const textoMsg=c.msgs[c.msgs.length-1].content;   /* EXACTAMENTE lo guardado (texto + nota del doc) */
   let bloquesMsg = Array.isArray(last.content) ? last.content.filter(b=>b.type==="image") : [];   /* la foto va delante */
