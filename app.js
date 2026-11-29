@@ -19961,7 +19961,14 @@ function saludoRey(){
   if(h>=5 && h<12){ saludo="Buenos días"; emoji="☀️"; franja="esta mañana"; }
   else if(h>=12 && h<19){ saludo="Buenas tardes"; emoji="🌤️"; franja="esta tarde"; }
   else { saludo="Buenas noches"; emoji="🌙"; franja="esta noche"; }
-  const finde=(wd==="Saturday"||wd==="Sunday");
+  /* 🕐 v7.322 — el saludo tampoco: el FX abre el DOMINGO a las 17:00 NY y cierra el VIERNES
+     a esa hora. Decidirlo por el día de la semana le daba «mercado cerrado» los domingos por
+     la tarde con el mercado abierto, y «vamos a trabajar» los viernes por la noche con el
+     mercado cerrado. Se enchufa `forexAbierto()`, que ya existía ([[apex-declarar-no-es-dar]]). */
+  let abiertoYa = true;
+  try { abiertoYa = (typeof forexAbierto === "function") ? !!forexAbierto() : !(wd==="Saturday"||wd==="Sunday"); }
+  catch(_){ abiertoYa = !(wd==="Saturday"||wd==="Sunday"); }
+  const finde = !abiertoYa;
   const cierre = finde
     ? `Hoy es ${dia} — el mercado FX está cerrado, buen momento para repasar, analizar o preparar la semana. ¿Qué quieres hacer ${franja}?`
     : `¿En qué vamos a trabajar ${franja}${dia?`, este ${dia}`:""}? Cuéntame qué tienes en el gráfico o pregúntame lo que sea.`;
@@ -22153,9 +22160,37 @@ function iaReloj(){
     const ny=new Intl.DateTimeFormat("es",{timeZone:"America/New_York",weekday:"long",hour:"2-digit",minute:"2-digit",hour12:false}).format(now);
     const p=new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",hour:"2-digit",minute:"2-digit",hour12:false,weekday:"short"}).formatToParts(now);
     let h=0,mm=0,wd=""; p.forEach(x=>{ if(x.type==="hour")h=+x.value; if(x.type==="minute")mm=+x.value; if(x.type==="weekday")wd=x.value; });
-    const t=h*60+mm, finde=(wd==="Sat"||wd==="Sun");
+    const t=h*60+mm;
+    /* ═══════════════════════════════════════════════════════════════════════════════════
+       🕐 v7.322 (29-11) — EL FIN DE SEMANA NO ES «SÁBADO O DOMINGO»
+       ═══════════════════════════════════════════════════════════════════════════════════
+       Rey, el 29-11 a las 17:59 de Nueva York (domingo): pidió el análisis semanal y Roberto
+       le dijo que el mercado estaba CERRADO — con su propia alarma diciéndole que estaba
+       abierto, y el mercado abierto de verdad desde las 17:00, hacía 59 minutos.
+       «esos son los detalles que me molestan, la poca deducción y raciocinio».
+
+       La causa, aquí: `finde` se decidía por el DÍA DE LA SEMANA. Y la semana del FX no va
+       de lunes a viernes: abre el DOMINGO a las 17:00 de NY y cierra el VIERNES a las 17:00.
+       Así que todos los domingos por la tarde Roberto daba el mercado por cerrado, y todos
+       los viernes por la tarde lo daba por abierto.
+
+       Y lo peor: la regla BUENA ya existía en su sistema desde la v7.37 —`forexAbierto()` y
+       `fxCerradoMotivo()`, que viven en situaciones.js para que «Apex y Roberto no puedan
+       volver a contestar cosas distintas». Nadie la llamaba desde aquí. Otra vez una pieza
+       declarada y no enchufada ([[apex-declarar-no-es-dar]]), y van cinco este fin de semana.
+       No se escribe una regla nueva: se enchufa la que ya está probada. */
+    let abierto = true;
+    try { abierto = (typeof forexAbierto === "function") ? !!forexAbierto() : !(wd==="Sat"||wd==="Sun"); }
+    catch(_){ abierto = !(wd==="Sat"||wd==="Sun"); }
+    const finde = !abierto;
     let vent="FUERA de ventana operativa";
-    if(finde) vent="fin de semana (mercado FX cerrado)";
+    /* y el MOTIVO también sale de la pieza buena: «hasta el domingo 17:00 NY» o «abre el
+       domingo 17:00 NY», que es lo que Rey necesita saber, no un «cerrado» a secas */
+    if(finde){
+      let motivo = "";
+      try { motivo = (typeof fxCerradoMotivo === "function") ? String(fxCerradoMotivo() || "") : ""; }catch(_){ motivo = ""; }
+      vent = motivo || "fin de semana (mercado FX cerrado)";
+    }
     /* ⚠️ v7.135 — LAS MISMAS HORAS QUE VE REY EN PANTALLA.
        Aquí ponía 9:30–11:30, mientras la tabla VENTANAS (la del 🎯 Hoy) y la killzone del
        propio indicador (su entrada 0730-1230) llegan hasta las 12:30. Entre las 11:30 y las
@@ -22751,6 +22786,15 @@ function iaPlanFijado(){
    «medido el 26-11 en cinco pares, +3.212 contra +1.785» ([[apex-roberto-no-inventa]]).
    ⚠️ CUANDO SE MIDA ALGO NUEVO, ENTRA AQUÍ. Si no, vuelve a pasar lo del 26-11. */
 const MEDIDO = [
+  { f:"29-11", t:"La apertura ES la sesión, y Londres es su mejor sesión",
+    n:"304 fichas en 5 pares · LONDRES +0,45R/op (89 ops, 57%) · NY +0,32R (115) · ASIA +0,25R (100). El 56% de las entradas de Londres caen en su PRIMERA MEDIA HORA (02:00–02:30 NY), que es justo la suya, y pagan +0,40R/op. El mejor tramo de todo el día es la Pre-NY 07:30–08:00 NY: +1,12R/op en 24 operaciones. Después de las 10:00 NY, NY devuelve lo ganado (−0,47R/op de 10:30 a 11:00)",
+    q:"Su limitación horaria NO le está costando Londres: su media hora es la que concentra las entradas. Y si alguna vez puede ampliar, el tramo que paga es 07:30–08:00 NY, no la apertura de las 09:30. Los tramos de 6–13 operaciones son indicios, no veredictos: dilos así." },
+  { f:"29-11", t:"Londres manipula, pero su sistema no opera la manipulación",
+    n:"de sus 89 entradas de Londres, sólo el 7% (6) vienen detrás de un barrido, y esas dan +0,15R/op y 33% de acierto, contra +0,47R/op y 59% de las 83 sin barrido",
+    q:"Son 6 operaciones: INDICIO, no veredicto. Y la lectura correcta no es «Londres no manipula», es que su estrategia no está hecha para operar el barrido y las pocas veces que lo pilla coge el lado equivocado. Coincide con lo del 15-11 (exigir el barrido pierde en los 5 pares)." },
+  { f:"29-11", t:"Exigir el sesgo mayor (Diario) le cuesta dinero en 4 de 5 pares",
+    n:"laboratorio, M5, 5 pares, 300 velas por par, sólo cambia el interruptor trendFilt: con el sesgo exigido 290 ops y +2.673,60 (55,9% acierto, 9,22 USD/op); sin exigirlo 314 ops y +3.296,75 (58,9%, 10,50 USD/op). Gana quitarlo en 4 de 5; el único donde exigirlo gana es EUR/USD, y por 20 USD. USD/JPY duplica (+192 → +442)",
+    q:"NO se toca su indicador por esto: son 300 velas por par y los supuestos del laboratorio, no sus entradas reales. Hace falta repetirlo con más historia y en otros instrumentos antes de proponerle cambiar el interruptor — un filtro que gana en un par y pierde en otro no es del sistema (15-11). Y al comparar se comparan los TOTALES, no «las operaciones que añade»: las dos columnas no son una superconjunto de la otra." },
   { f:"26-11", t:"Entrar en la FORMACIÓN gana a esperar el retroceso al 50%",
     n:"gana en los 5 pares medidos · +3.212 USD contra +1.785 (≈128R contra 71R) · 9,91 contra 6,29 USD por operación. Y por otro camino: las operaciones que SÍ retrocedieron (MAE ≥ 0,5R) dan −0,373R y 23% de acierto",
     q:"NO mover el disparo. Su doctrina ESCRITA dice retroceso al 50% y PIERDE; su indicador dispara cuando nace el OB/FVG y GANA. Que el precio vuelva a la zona es, en sus pares, la señal de que la operación va a fallar — no un precio mejor." },
@@ -22791,6 +22835,77 @@ function iaMedido(){
     MEDIDO.forEach(m => { s += "  · " + m.f + " — " + m.t + "\n      " + m.n + "\n      → " + m.q + "\n"; });
     return s + "⚠️ Si Rey te cuenta algo que choca con uno de estos números, no discutas: dile que eso está\n"
       + "MEDIDO, con la fecha, y ofrécele volver a medirlo. Una medición sólo la tumba otra medición.]\n";
+  }catch(_){ return ""; }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════════════════
+   ⏱️ v7.322 (29-11) — EL TRAMO EN EL QUE ESTÁ, MEDIDO
+   ═══════════════════════════════════════════════════════════════════════════════════════
+   Rey, el 29-11: «quiero saber qué esperar de esa apertura en sí». Se midió sobre sus 304
+   fichas (`herramientas/medir-la-apertura.cjs`) y salió una tabla de medias horas con
+   diferencias enormes dentro de la MISMA sesión: el 56% de las entradas de Londres caen en
+   su primera media hora, y en NY el mejor tramo del día entero es 07:30–08:00 (+1,12R/op)
+   mientras que después de las 10:00 devuelve lo ganado (−0,47R/op).
+
+   ESE NÚMERO NO PUEDE VIVIR EN UN INFORME MÍO. Si vive en un fichero, Rey tiene que
+   acordarse de abrirlo, y lo que no se recuerda no existe: es exactamente el fallo que me
+   señaló («Roberto no evoluciona, tengo que rectificarle todo el tiempo»). Así que es un
+   MECANISMO: mira la hora de Nueva York y le pone delante lo medido DEL TRAMO EN EL QUE
+   ESTÁ, sin que nadie pregunte ([[apex-mecanismos-no-leyes]]).
+
+   ⚠️ Y DICE CUÁNDO EL NÚMERO ES FLOJO. Varios tramos tienen 6–13 operaciones medidas: eso
+   es un indicio, no un veredicto, y se marca como tal. Un número presentado con más
+   seguridad de la que tiene es peor que no darlo ([[apex-roberto-no-inventa]]). */
+const TRAMOS_MEDIDOS = [
+  /* LONDRES — killzone 02:00–05:00 NY. Cae ENTERA dentro de la vela H4 de 01:00–05:00 */
+  { kz:"LONDRES", de:120, a:150, ops:50, r:0.40, nota:"AQUÍ está el 56% de todas sus entradas de Londres (50 de 89). Es su media hora, la que sí puede operar antes de la moto." },
+  { kz:"LONDRES", de:150, a:180, ops:9,  r:0.11, nota:"tramo flojo y con pocas operaciones medidas." },
+  { kz:"LONDRES", de:180, a:210, ops:11, r:0.74, nota:"paga bien, pero son 11 operaciones: indicio." },
+  { kz:"LONDRES", de:210, a:240, ops:6,  r:-0.07, nota:"el único tramo de Londres en negativo, con 6 operaciones: indicio débil." },
+  { kz:"LONDRES", de:240, a:270, ops:6,  r:0.92, nota:"el que mejor paga de Londres, pero 6 operaciones y le cae con la moto andando." },
+  { kz:"LONDRES", de:270, a:300, ops:7,  r:0.80, nota:"cierra la vela H4 de 01:00–05:00 justo al acabar la killzone." },
+  /* NUEVA YORK — killzone 07:30–12:30 NY */
+  { kz:"NY", de:450, a:480, ops:24, r:1.12, nota:"EL MEJOR TRAMO DE TODO SU DÍA: +1,12R/op en 24 operaciones. La Pre-NY, no la apertura de las 09:30." },
+  { kz:"NY", de:480, a:510, ops:12, r:0.30, nota:"" },
+  { kz:"NY", de:510, a:540, ops:9,  r:-0.19, nota:"pocas operaciones medidas." },
+  { kz:"NY", de:540, a:570, ops:14, r:0.58, nota:"" },
+  { kz:"NY", de:570, a:600, ops:20, r:0.41, nota:"" },
+  { kz:"NY", de:600, a:630, ops:11, r:-0.22, nota:"a partir de las 10:00 NY, NY empieza a devolver lo ganado." },
+  { kz:"NY", de:630, a:660, ops:13, r:-0.47, nota:"EL PEOR TRAMO MEDIDO DEL DÍA." },
+  { kz:"NY", de:660, a:690, ops:6,  r:-0.43, nota:"en negativo, con 6 operaciones: indicio." },
+  /* ASIA — sesión 20:00–00:00 NY */
+  { kz:"ASIA", de:1200, a:1230, ops:33, r:0.17, nota:"el tramo con MÁS entradas de Asia y de los que peor pagan: en Asia el volumen y el rendimiento van al revés." },
+  { kz:"ASIA", de:1230, a:1260, ops:11, r:0.54, nota:"pocas operaciones medidas." },
+  { kz:"ASIA", de:1260, a:1290, ops:27, r:0.14, nota:"mucho volumen y poco rendimiento." },
+  { kz:"ASIA", de:1290, a:1320, ops:10, r:0.35, nota:"pocas operaciones medidas." },
+];
+
+function iaTramo(){
+  try{
+    const now = new Date();
+    const p = new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",hour:"2-digit",minute:"2-digit",hour12:false,weekday:"short"}).formatToParts(now);
+    let h=0, mm=0, wd=""; p.forEach(x=>{ if(x.type==="hour")h=+x.value; if(x.type==="minute")mm=+x.value; if(x.type==="weekday")wd=x.value; });
+    /* 🕐 v7.322 — y este mecanismo nació hoy con el MISMO fallo que acabo de arreglar en el
+       reloj: callarse «porque es domingo». La sesión de Asia del domingo por la noche (20:00
+       NY) es mercado abierto y es la primera oportunidad de su semana — justo cuando más
+       falta hace. Se decide por el mercado, no por el calendario. */
+    let mercado = true;
+    try { mercado = (typeof forexAbierto === "function") ? !!forexAbierto() : !(wd==="Sat"||wd==="Sun"); }
+    catch(_){ mercado = !(wd==="Sat"||wd==="Sun"); }
+    if(!mercado) return "";
+    const t = h*60+mm;
+    const tr = TRAMOS_MEDIDOS.find(x => t >= x.de && t < x.a);
+    if(!tr) return "";
+    const hh = (m)=> String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0");
+    const flojo = tr.ops < 15;
+    let s = "[⏱️ EL TRAMO EN EL QUE ESTÁ AHORA, MEDIDO (sus 304 fichas, 5 pares, 29-11):\n"
+      + "  " + tr.kz + " · " + hh(tr.de) + "–" + hh(tr.a) + " de Nueva York\n"
+      + "  " + tr.ops + " operaciones medidas · " + (tr.r>=0?"+":"") + tr.r.toFixed(2) + "R por operación\n";
+    if(tr.nota) s += "  → " + tr.nota + "\n";
+    if(flojo) s += "  ⚠️ SÓLO " + tr.ops + " OPERACIONES: es un indicio, NO un veredicto. Si se lo dices, dilo así.\n";
+    if(tr.r < 0) s += "  ⛔ Este tramo está medido EN NEGATIVO. Si te pide entrar aquí, dile el número ANTES\n"
+      + "     de ayudarle con la entrada — no se lo prohíbes, se lo pones delante. Decide él.\n";
+    return s + "  (La tabla entera: analisis/que-esperar-de-cada-apertura-29-11.md)]\n";
   }catch(_){ return ""; }
 }
 
@@ -26775,6 +26890,10 @@ async function iaEnviar(textoForzado, promptExtra){
     ["lo que Rey te lleva corregido y tu marcador", iaBaches(), "tuyo"],
     /* 📐 v7.319 — los veredictos MEDIDOS de su sistema */
     ["lo que ya está medido en tu sistema", iaMedido(), "dato"],
+    /* ⏱️ v7.322 — y lo medido DEL TRAMO en el que está ahora mismo.
+       Declarado aquí y cableado abajo en el `inj`, las dos cosas a la vez: un bloque en una
+       lista y no en la otra es justo [[apex-declarar-no-es-dar]] */
+    ["lo medido del tramo en que estás", iaTramo(), "dato"],
     /* 🤵 v7.319 — el índice del mayordomo: va el PRIMERO del contexto, a propósito */
     ["lo que hay que mirar ahora (tu mayordomo)", iaMayordomo(), "tuyo"],
     ["tus entradas abiertas del Diario", iaEntradasAbiertas(), "tuyo"],
@@ -26803,7 +26922,7 @@ async function iaEnviar(textoForzado, promptExtra){
     + "Decir «no puedo» sobre algo que sí tienes le hace dudar de ti, y con razón." + NL;
   /* 🤵 v7.319 — el índice del mayordomo va DELANTE de todo lo demás, que para eso es el
      índice: si Roberto lo leyera al final, ya habría decidido con qué abrir. */
-  const inj=_cabecera+iaMayordomo()+entTxt+dondeTxt+"\n"+climaTxt+iaReloj()+"\n"+grafTxt+calTxt+iaContexto()+"\n"+iaEstrategiaDef()+"\n"+guardianRiesgo()+iaRuina()+iaBaches()+iaMedido()+"\n"+iaPlan()+"\n"+iaAciertos()+"\n"+(estadoRecuperacionFreno().block||"")+iaFugas()+"\n"+iaRacha()+"\n"+iaPatrones()+"\n"+iaDatosSueltos()+"\n"+iaHitos()+"\n"+iaChats()+"\n"+iaPendientes()+"\n"+iaPlanSemanal()+"\n"+iaPlanDia()+"\n"+iaPlanFijado()+"\n"+iaMT5Cambios()+"\n"+iaPatron()+"\n"+iaAvisos()+"\n"+iaPosicionesVivas()+iaMT5Vivo()+iaCierresRecientes()+iaEntradasAbiertas()+iaEjecutorArchivo()+iaEjecutorHoy()+iaTemplo()+iaLeyes(texto)+marco+iaEjecutorCfgTxt()+pcTxtVivo()+iaNovedadesTxt()+"\n=== FIN DEL CONTEXTO — responde al mensaje de Rey del bloque anterior ===";
+  const inj=_cabecera+iaMayordomo()+entTxt+dondeTxt+"\n"+climaTxt+iaReloj()+iaTramo()+"\n"+grafTxt+calTxt+iaContexto()+"\n"+iaEstrategiaDef()+"\n"+guardianRiesgo()+iaRuina()+iaBaches()+iaMedido()+"\n"+iaPlan()+"\n"+iaAciertos()+"\n"+(estadoRecuperacionFreno().block||"")+iaFugas()+"\n"+iaRacha()+"\n"+iaPatrones()+"\n"+iaDatosSueltos()+"\n"+iaHitos()+"\n"+iaChats()+"\n"+iaPendientes()+"\n"+iaPlanSemanal()+"\n"+iaPlanDia()+"\n"+iaPlanFijado()+"\n"+iaMT5Cambios()+"\n"+iaPatron()+"\n"+iaAvisos()+"\n"+iaPosicionesVivas()+iaMT5Vivo()+iaCierresRecientes()+iaEntradasAbiertas()+iaEjecutorArchivo()+iaEjecutorHoy()+iaTemplo()+iaLeyes(texto)+marco+iaEjecutorCfgTxt()+pcTxtVivo()+iaNovedadesTxt()+"\n=== FIN DEL CONTEXTO — responde al mensaje de Rey del bloque anterior ===";
   const last=msgs[msgs.length-1];
   const textoMsg=c.msgs[c.msgs.length-1].content;   /* EXACTAMENTE lo guardado (texto + nota del doc) */
   let bloquesMsg = Array.isArray(last.content) ? last.content.filter(b=>b.type==="image") : [];   /* la foto va delante */
