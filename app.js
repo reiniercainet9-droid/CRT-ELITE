@@ -22039,7 +22039,6 @@ function iaReloj(){
     const t=h*60+mm, finde=(wd==="Sat"||wd==="Sun");
     let vent="FUERA de ventana operativa";
     if(finde) vent="fin de semana (mercado FX cerrado)";
-    else if(t>=450 && t<570) vent="Pre-NY Kill Zone (7:30–9:30 NY, la MEJOR ventana)";
     /* ⚠️ v7.135 — LAS MISMAS HORAS QUE VE REY EN PANTALLA.
        Aquí ponía 9:30–11:30, mientras la tabla VENTANAS (la del 🎯 Hoy) y la killzone del
        propio indicador (su entrada 0730-1230) llegan hasta las 12:30. Entre las 11:30 y las
@@ -22047,10 +22046,49 @@ function iaReloj(){
        dos relojes distintos son dos verdades distintas, y Rey acaba sin saber a cuál creer.
        Rey (14-09): «debe darme exactamente lo que dice y está ocurriendo en el gráfico, no
        decir cosas que me engañen». */
-    else if(t>=570 && t<750) vent="NY Apertura (9:30–12:30 NY)";
-    else if(t>=120 && t<300) vent="Londres (2:00–5:00 NY)";
+    /* ═══════════════════════════════════════════════════════════════════════════════════
+       🌍 v7.319 (29-11) — LAS SESIONES SALEN DE SU TABLA, NO ESCRITAS AQUÍ
+       ═══════════════════════════════════════════════════════════════════════════════════
+       Rey, el 27-11: «no seas fijo: el hecho que hoy esté operando Londres no quiere decir
+       que no opere las otras cuando tenga la oportunidad. Roberto debe ser proactivo en
+       TODAS las secciones».
+
+       Y aquí estaba el impedimento, con dos agujeros medidos:
+         · ASIA NO EXISTÍA. Esta función sólo conocía Pre-NY, NY Apertura y Londres. Rey metió
+           Asia como TERCERA killzone el 09-11 y la tabla `VENTANAS` la tiene desde el 10-11
+           (20:00–00:00 NY) — pero el reloj que lee Roberto no. Así que entre las 22:00 y las
+           02:00 de Rey, Roberto creía que estaba «FUERA de ventana operativa».
+         · Y EL ALMUERZO SE PISABA CON LA APERTURA. Aquí el NY Lunch empezaba a las 11:30 y en
+           su tabla empieza a las 12:30. Entre esas dos horas Roberto recibía «NY Apertura
+           (9:30–12:30)» y «ojo: NY Lunch, no operar» A LA VEZ — dos verdades en el mismo
+           bloque, que es justo lo que Rey lleva avisando desde el 14-09.
+       Su tabla `VENTANAS` se declara «una sola verdad de horarios»: pues que lo sea también
+       aquí ([[apex-tres-sitios-decian-cuando-acaba-el-dia]], [[apex-asia-tercera-killzone]]).
+
+       📌 Y DE PASO, LO QUE EL MAYORDOMO NECESITA: cuál es la PRÓXIMA ventana y cuánto falta.
+       Sin eso Roberto no puede adelantarse a nada — sólo puede reaccionar. */
     let extra="";
-    if(!finde && t>=690 && t<810) extra=" — ojo: NY Lunch (11:30–1:30 NY), trampas, no operar";
+    if(!finde){
+      const th = t / 60;
+      const dentro = (v) => (v.s != null && v.e != null) &&
+        (v.e > v.s ? (th >= v.s && th < v.e) : (th >= v.s || th < v.e));   /* la que cruza medianoche también */
+      const buenas = (typeof VENTANAS !== "undefined" ? VENTANAS : []).filter(v => v && !v.bad && dentro(v));
+      const malas  = (typeof VENTANAS !== "undefined" ? VENTANAS : []).filter(v => v &&  v.bad && dentro(v));
+      if(buenas.length) vent = buenas.map(v => v.n + (v.sub ? (" — " + v.sub) : "") + " (" + v.h + " NY)").join(" + ");
+      if(malas.length)  extra = " — ojo: " + malas.map(v => v.n + (v.sub ? (" (" + v.sub + ")") : "")).join(" y ") + ", no operar";
+      /* la próxima, para poder adelantarse */
+      const prox = (typeof VENTANAS !== "undefined" ? VENTANAS : [])
+        .filter(v => v && !v.bad && v.s != null)
+        .map(v => ({ v: v, falta: Math.round((((v.s * 60) - t) + 1440) % 1440) }))
+        .filter(x => x.falta > 0)
+        .sort((a, b) => a.falta - b.falta)[0];
+      if(prox){
+        const hh = Math.floor(prox.falta / 60), mi = prox.falta % 60;
+        extra += " · PRÓXIMA ventana: " + prox.v.n + " (" + prox.v.h + " NY) en "
+          + (hh ? (hh + " h " + mi + " min") : (mi + " min"))
+          + (prox.falta <= 45 ? " ⏰ AVÍSALE TÚ: queda poco y es el momento de tener el parte listo, no de empezar a mirarlo" : "");
+      }
+    }
     if(wd==="Fri" && t>=720) extra=" — viernes tras 12 PM NY: solo gestión, nada nuevo";
     return `[Reloj EN VIVO del teléfono del alumno] ⚠️ HOY ES EXACTAMENTE: ${fechaEntera}. Esta fecha MANDA sobre cualquier otra que veas en el calendario o en tus datos: si algo no cuadra, la buena es ésta, y NUNCA le digas a Rey un día distinto. Hora Brasil (UTC−3): ${brasil}. Hora Nueva York: ${ny}. Por el reloj, ventana: ${vent}${extra}. Usa esta hora con confianza para responder cualquier duda de horario. La fila 'Killzone' del panel del indicador sigue siendo la fuente de verdad FINAL: si el reloj y el panel se contradicen, manda el panel y dilo en una línea.`;
   }catch(e){ return "[Reloj] no disponible en este dispositivo."; }
@@ -22570,6 +22608,158 @@ function iaPlanFijado(){
    revés. Le podía ofrecer registrar por segunda vez una que ya tenía puesta en el otro libro,
    o hablar de «no tienes nada abierto» teniendo una viva. Cada una se nombra con su libro
    delante, porque mezclarlos en una misma cuenta sí sería un error ([[apex-backtest-fase1]]). */
+/* ═══════════════════════════════════════════════════════════════════════════════════════
+   📐 v7.319 (29-11) — LO QUE YA ESTÁ MEDIDO EN SU SISTEMA, EN LOS OJOS DE ROBERTO
+   ═══════════════════════════════════════════════════════════════════════════════════════
+   El 27-11, entre las siete propuestas, ésta: si el laboratorio MIDE y Roberto se queda en el
+   mundo viejo, Rey va a seguir rectificándole — y con razón.
+
+   EL CASO QUE LO DESTAPÓ. El 26-11 quedó medido en cinco pares que entrar en la FORMACIÓN
+   paga +3.212 USD contra +1.785 esperando el retroceso al 50%. Roberto no lo sabía: su cerebro
+   seguía llevando la doctrina escrita de Rey, la del retroceso. O sea que si Rey le hubiera
+   preguntado «¿entro ahora o espero el 50%?», le habría contestado lo contrario de lo que su
+   propio sistema tiene demostrado con su dinero.
+
+   ESTO NO SON LEYES: SON RESULTADOS. Cada línea es una medición hecha sobre SUS operaciones o
+   su laboratorio, con su fecha y su número. Por eso se escriben aquí y no en sus leyes: una
+   ley se discute, un número medido se respeta hasta que otra medición lo tumbe.
+   ⚠️ Y SE CITAN CON EL NÚMERO. Roberto no puede decir «la formación es mejor»: tiene que decir
+   «medido el 26-11 en cinco pares, +3.212 contra +1.785» ([[apex-roberto-no-inventa]]).
+   ⚠️ CUANDO SE MIDA ALGO NUEVO, ENTRA AQUÍ. Si no, vuelve a pasar lo del 26-11. */
+const MEDIDO = [
+  { f:"26-11", t:"Entrar en la FORMACIÓN gana a esperar el retroceso al 50%",
+    n:"gana en los 5 pares medidos · +3.212 USD contra +1.785 (≈128R contra 71R) · 9,91 contra 6,29 USD por operación. Y por otro camino: las operaciones que SÍ retrocedieron (MAE ≥ 0,5R) dan −0,373R y 23% de acierto",
+    q:"NO mover el disparo. Su doctrina ESCRITA dice retroceso al 50% y PIERDE; su indicador dispara cuando nace el OB/FVG y GANA. Que el precio vuelva a la zona es, en sus pares, la señal de que la operación va a fallar — no un precio mejor." },
+  { f:"15-11", t:"De 15 filtros de OB/FVG, sólo UNO aguanta más de un par",
+    n:"410 operaciones en 6 instrumentos · exigir zona de descuento/premium gana en 4 de 5 · exigir el BARRIDO o el sesgo del día PIERDE en los cinco",
+    q:"No añadir filtros «de sentido común» sin medirlos en varios pares. Si uno no aguanta dos pares, no es del sistema: es ruido con buena pinta." },
+  { f:"15-11", t:"Un corte SIMULADO no es el filtro",
+    n:"simulado daba +13,45R · implementado, el filtro YA EXISTÍA (filtroPD, y estaba puesto) y vale +0,81R",
+    q:"Jamás darle una mejora por buena desde una simulación sobre fichas: una entrada a otro precio tiene otro riesgo y otra R. Se implementa y se corre, o no se dice." },
+  { f:"24-10", t:"RR 1,5 no paga · el break-even sí",
+    n:"a igual riesgo, el RR 2,0 rinde un 17% más que el 1,5",
+    q:"No bajarle el objetivo a 1,5 buscando acierto: cobra menos. El BE automático sí se gana su sitio." },
+  { f:"24-10", t:"El grado A+ es un grifo cerrado",
+    n:"filtrar por grado A+ deja 3 operaciones en 7 semanas, no 57",
+    q:"Si alguna vez quiere «operar sólo lo A+», decirle ANTES cuántas operaciones son de verdad: con ese grifo no hay negocio que sostener." },
+  { f:"24-10", t:"Sus ganadoras llegan a la mitad del camino",
+    n:"sus 12 operaciones reales de entonces daban 0,413R por operación",
+    q:"Su problema no era el acierto: era cuánto sacaba de las buenas. Mirar siempre MFE contra TP antes de tocar nada del objetivo." },
+  { f:"13-11", t:"GBP/USD era el EUR/USD",
+    n:"iguales el 88,6% de los días · y el pip de los pares de yen vale 6,26 USD, no 10",
+    q:"Operar los dos a la vez NO es diversificar: es la misma apuesta por duplicado, con el riesgo doblado. Y el lotaje de los yenes jamás se calcula con 10 USD por pip." },
+  { f:"12-11", t:"La propuesta E movía entradas, no las añadía",
+    n:"+1 entrada en 47 días, no las +31 que yo había prometido · y GBP/USD le costaba 158 avisos por cada entrada",
+    q:"Antes de decirle «esto te da más entradas», contarlas en su histórico. El tope por sesión REPARTE: no crea nada." },
+  { f:"12-11", t:"Asia llega la ÚLTIMA en el día del riesgo",
+    n:"el día del riesgo empieza a medianoche de Nueva York, así que Asia gasta lo que Londres y NY le dejan, no al revés",
+    q:"Yo le dije lo contrario y estaba equivocado. Si habla de presupuesto de riesgo por sesión, el orden es Londres → NY → Asia." },
+];
+
+function iaMedido(){
+  try{
+    if(!MEDIDO.length) return "";
+    let s = "[📐 LO QUE YA ESTÁ MEDIDO EN SU SISTEMA — resultados, no opiniones. Cada uno salió de SUS\n"
+      + "operaciones o de su laboratorio, con su fecha y su número.\n"
+      + "⛔ CÓMO SE USAN: si vas a aconsejarle algo que contradiga uno de éstos, PARA — y si aun así\n"
+      + "se lo dices, di primero el número que estás contradiciendo y por qué crees que no aplica.\n"
+      + "Y cuando uno venga a cuento, CÍTALO CON EL NÚMERO, nunca de memoria ni en vago:\n";
+    MEDIDO.forEach(m => { s += "  · " + m.f + " — " + m.t + "\n      " + m.n + "\n      → " + m.q + "\n"; });
+    return s + "⚠️ Si Rey te cuenta algo que choca con uno de estos números, no discutas: dile que eso está\n"
+      + "MEDIDO, con la fecha, y ofrécele volver a medirlo. Una medición sólo la tumba otra medición.]\n";
+  }catch(_){ return ""; }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════════════════
+   🤵 v7.319 (29-11) — EL MAYORDOMO: LO QUE HAY QUE MIRAR AHORA, POR ORDEN
+   ═══════════════════════════════════════════════════════════════════════════════════════
+   Rey, el 27-11: «así debe funcionar un mayordomo, pendiente a todos los detalles para que
+   todo marche… proactivo y sugerente en todo mi sistema, revisarlo que todo esté bien, si no
+   avisarme». Y el 28-11, corrigiéndome: «no seas fijo — Roberto debe ser proactivo en TODAS
+   las secciones, no sólo en la de Londres».
+
+   POR QUÉ HACE FALTA SI TODO ESTO YA ESTÁ EN SU CONTEXTO. Porque está REPARTIDO: su riesgo en
+   un bloque, su MT5 en otro, su PC en otro, lo que Apex le cambió en otro… Roberto recibe
+   veinte bloques y ninguno le dice POR DÓNDE EMPEZAR. Un mayordomo no es el que lo sabe todo:
+   es el que entra y dice «señor, lo primero es esto».
+
+   ESTO NO REPITE NINGÚN BLOQUE: es el índice. Cada línea apunta a un sitio donde ya está el
+   detalle, y SÓLO SALE SI HAY ALGO. Si todo está bien, no escribe nada — porque anunciar lo
+   que funciona es ruido, y el ruido le enseña a no mirar ([[apex-nube-solo-lo-que-importa]]).
+
+   EL ORDEN ES A PROPÓSITO: primero lo que le puede costar dinero HOY, después lo que está
+   roto, y al final lo doméstico. */
+function iaMayordomo(){
+  try{
+    const urg = [];   /* dinero */
+    const rot = [];   /* roto */
+    const cas = [];   /* doméstico */
+
+    /* 1️⃣ una posición SIN STOP es lo primero del mundo */
+    try{
+      const d = (typeof HOY_MT5 !== "undefined") ? HOY_MT5 : null;
+      if(d && d.ok && Array.isArray(d.posiciones)){
+        d.posiciones.filter(p => p && p.deRey).forEach(p => {
+          if(p.sl == null) urg.push("🔴 " + p.sym + " " + p.dir + " está ABIERTA Y SIN STOP. Eso es lo primero que le dices, antes que nada.");
+          if(p.tp == null && p.sl != null) cas.push("· " + p.sym + " no tiene objetivo puesto en el broker.");
+        });
+        (d.pendientes || []).filter(o => o && o.deRey && o.sospechosa).forEach(o => {
+          rot.push("🟠 su orden pendiente de " + o.sym + " parece estar en el par equivocado: " + (o.sospecha || ""));
+        });
+      }
+    }catch(_){}
+
+    /* 2️⃣ cuentas al borde, con el número ya hecho por el motor de ruina */
+    try{
+      (Array.isArray(CUENTAS) ? CUENTAS : []).filter(c => c && c.fase !== "Cerrada").forEach(c => {
+        const v = ruinaDeCuenta(c);
+        if(!v) return;
+        if(v.stopsQuedan != null && v.stopsQuedan < 3)
+          urg.push("🔴 " + (c.alias || c.firma) + ": le quedan " + (Math.round(v.stopsQuedan * 100) / 100)
+            + " stops hasta perderla. Dilo ANTES de cualquier análisis.");
+        else if(v.suelo95 && v.suelo95.muere >= 0.3)
+          urg.push("🟠 " + (c.alias || c.firma) + ": riesgo de ruina " + (Math.round(v.suelo95.muere * 1000) / 10)
+            + "% en el escenario malo. Propónle bajar el riesgo de esa cuenta.");
+      });
+    }catch(_){}
+
+    /* 3️⃣ lo que Apex le tocó sola y él no ha leído */
+    try{
+      const p = (typeof mt5CambiosPendientes === "function") ? mt5CambiosPendientes() : null;
+      if(p){
+        if((p.cer || []).length) cas.push("· le cerré " + p.cer.length + " operación(es) sola(s) con su MT5 y todavía no lo ha visto (bloque 🧾).");
+        if((p.sinR || []).length) rot.push("🟠 " + p.sinR.length + " operación(es) salieron en su MT5 y SIGUEN abiertas en su Diario: sin su stop no hay R que medir. Ofrécele cerrarlas tú.");
+        if((p.det || []).length) cas.push("· le corregí " + p.det.length + " dato(s) del Diario con su MT5, sin leer (bloque 🧾).");
+      }
+    }catch(_){}
+
+    /* 4️⃣ el Puente: si su parte es viejo, Roberto está mirando una foto antigua */
+    try{
+      if(typeof _pcUlt !== "undefined" && _pcUlt && _pcUlt.viejo)
+        rot.push("🟠 el parte de su PC es de hace " + _pcUlt.haceMin + " min: el Puente puede estar caído y lo que ves del gráfico puede estar viejo. Díselo antes de opinar del precio.");
+      if(typeof _pcUlt !== "undefined" && !_pcUlt)
+        rot.push("🟠 no tengo parte de su PC. O el Puente no corre, o no llega. No des por buena ninguna lectura del gráfico sin avisarle.");
+    }catch(_){}
+
+    /* 5️⃣ su marcador, que también es cosa del mayordomo: si voy a peor, se dice */
+    try{
+      const sem = bachesCuenta("portero", 7);
+      if(sem >= 3) cas.push("· esta semana ya le pediste " + sem + " datos que YA TENÍAS. Eso es tuyo, no suyo: míralo (bloque 📓).");
+    }catch(_){}
+
+    if(!urg.length && !rot.length && !cas.length) return "";
+    let s = "[🤵 LO QUE HAY QUE MIRAR AHORA, POR ORDEN — esto es el ÍNDICE, el detalle está en los\n"
+      + "bloques de abajo. Rey pidió un mayordomo: el que entra y dice «señor, lo primero es esto».\n"
+      + "⛔ Si hay algo en 🔴, ESO ABRE TU RESPUESTA, aunque él te haya preguntado otra cosa — y\n"
+      + "después contestas lo suyo. Lo demás, cuando venga a cuento y en una línea. No lo sueltes\n"
+      + "todo de golpe ni se lo repitas si ya te dijo que lo vio.\n";
+    if(urg.length) s += " DINERO:\n   " + urg.join("\n   ") + "\n";
+    if(rot.length) s += " ROTO O DUDOSO:\n   " + rot.join("\n   ") + "\n";
+    if(cas.length) s += " DE CASA:\n   " + cas.join("\n   ") + "\n";
+    return s + "]\n";
+  }catch(_){ return ""; }
+}
+
 /* ═══════════════════════════════════════════════════════════════════════════════════════
    🚪 v7.318 (28-11) — EL PORTERO DE PREGUNTAS: «ANTES DE PREGUNTAR, MIRA»
    ═══════════════════════════════════════════════════════════════════════════════════════
@@ -26456,6 +26646,10 @@ async function iaEnviar(textoForzado, promptExtra){
     ["tu riesgo de ruina y la confianza de tu ventaja", iaRuina(), "tuyo"],
     /* 📓 v7.318 — su marcador y lo que Rey le lleva corregido */
     ["lo que Rey te lleva corregido y tu marcador", iaBaches(), "tuyo"],
+    /* 📐 v7.319 — los veredictos MEDIDOS de su sistema */
+    ["lo que ya está medido en tu sistema", iaMedido(), "dato"],
+    /* 🤵 v7.319 — el índice del mayordomo: va el PRIMERO del contexto, a propósito */
+    ["lo que hay que mirar ahora (tu mayordomo)", iaMayordomo(), "tuyo"],
     ["tus entradas abiertas del Diario", iaEntradasAbiertas(), "tuyo"],
     /* 🔚 v7.317 — declarado AQUÍ y cableado ABAJO en el `inj`, las dos cosas a la vez: un
        bloque que está en una lista y no en la otra es el fallo de [[apex-declarar-no-es-dar]] */
@@ -26480,7 +26674,9 @@ async function iaEnviar(textoForzado, promptExtra){
     + "Si está en la tercera, di que TODAVÍA NO HAY porque aún no lo ha registrado — no que falló." + NL
     + "❌ NUNCA digas que NO PUEDES consultar algo de estas listas ni que tienes esa limitación: SÍ puedes." + NL
     + "Decir «no puedo» sobre algo que sí tienes le hace dudar de ti, y con razón." + NL;
-  const inj=_cabecera+entTxt+dondeTxt+"\n"+climaTxt+iaReloj()+"\n"+grafTxt+calTxt+iaContexto()+"\n"+iaEstrategiaDef()+"\n"+guardianRiesgo()+iaRuina()+iaBaches()+"\n"+iaPlan()+"\n"+iaAciertos()+"\n"+(estadoRecuperacionFreno().block||"")+iaFugas()+"\n"+iaRacha()+"\n"+iaPatrones()+"\n"+iaDatosSueltos()+"\n"+iaHitos()+"\n"+iaChats()+"\n"+iaPendientes()+"\n"+iaPlanSemanal()+"\n"+iaPlanDia()+"\n"+iaPlanFijado()+"\n"+iaMT5Cambios()+"\n"+iaPatron()+"\n"+iaAvisos()+"\n"+iaPosicionesVivas()+iaMT5Vivo()+iaCierresRecientes()+iaEntradasAbiertas()+iaEjecutorArchivo()+iaEjecutorHoy()+iaTemplo()+iaLeyes(texto)+marco+iaEjecutorCfgTxt()+pcTxtVivo()+iaNovedadesTxt()+"\n=== FIN DEL CONTEXTO — responde al mensaje de Rey del bloque anterior ===";
+  /* 🤵 v7.319 — el índice del mayordomo va DELANTE de todo lo demás, que para eso es el
+     índice: si Roberto lo leyera al final, ya habría decidido con qué abrir. */
+  const inj=_cabecera+iaMayordomo()+entTxt+dondeTxt+"\n"+climaTxt+iaReloj()+"\n"+grafTxt+calTxt+iaContexto()+"\n"+iaEstrategiaDef()+"\n"+guardianRiesgo()+iaRuina()+iaBaches()+iaMedido()+"\n"+iaPlan()+"\n"+iaAciertos()+"\n"+(estadoRecuperacionFreno().block||"")+iaFugas()+"\n"+iaRacha()+"\n"+iaPatrones()+"\n"+iaDatosSueltos()+"\n"+iaHitos()+"\n"+iaChats()+"\n"+iaPendientes()+"\n"+iaPlanSemanal()+"\n"+iaPlanDia()+"\n"+iaPlanFijado()+"\n"+iaMT5Cambios()+"\n"+iaPatron()+"\n"+iaAvisos()+"\n"+iaPosicionesVivas()+iaMT5Vivo()+iaCierresRecientes()+iaEntradasAbiertas()+iaEjecutorArchivo()+iaEjecutorHoy()+iaTemplo()+iaLeyes(texto)+marco+iaEjecutorCfgTxt()+pcTxtVivo()+iaNovedadesTxt()+"\n=== FIN DEL CONTEXTO — responde al mensaje de Rey del bloque anterior ===";
   const last=msgs[msgs.length-1];
   const textoMsg=c.msgs[c.msgs.length-1].content;   /* EXACTAMENTE lo guardado (texto + nota del doc) */
   let bloquesMsg = Array.isArray(last.content) ? last.content.filter(b=>b.type==="image") : [];   /* la foto va delante */

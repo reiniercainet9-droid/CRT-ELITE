@@ -1,80 +1,90 @@
-APEX v7.318 — TRADING DESK
+APEX v7.319 — TRADING DESK
 =========================
 
-NOVEDADES 7.318 — EL PORTERO, TU MARCADOR, Y QUE TUS CORRECCIONES NO SE PIERDAN
+NOVEDADES 7.319 — EL MAYORDOMO, TODAS TUS SESIONES, Y LO QUE YA ESTÁ MEDIDO
 
-Ayer te dije que la ley que pedías YA ESTABA ESCRITA desde el 09-10 y que aun así volvió a
-pasar. Esto es la otra mitad: dejar de escribir leyes y poner mecanismos.
-
-
-1. EL PORTERO DE PREGUNTAS
-
-   Antes de que la respuesta de Roberto salga a tu pantalla, Apex la lee. Si te está pidiendo
-   un dato Y ESE DATO ESTÁ EN EL SISTEMA, la respuesta NO SALE: se le devuelve el dato y se le
-   da UN reintento, en el mismo turno. Tú no ves nada de eso — sólo ves la respuesta buena.
-
-   Reconoce el precio de cierre, el R, el precio de ahora, el par, la dirección, tu entrada,
-   tu stop, tu objetivo, el balance, el lote, tu % de riesgo y la hora/sesión.
-
-   LO QUE SÍ LE DEJA PREGUNTAR (lista blanca): si la operación es REAL o BACKTEST, y el
-   momento en que entraste. Esos dos sólo los sabes tú y preguntarlos es lo correcto. Un
-   portero que impide preguntar lo que hay que preguntar sería peor que el bache.
-
-   Y SI EL DATO DE VERDAD NO ESTÁ, la pregunta pasa. No se trata de callarlo: se trata de que
-   no te pida lo que tiene delante.
-
-   PROBADO CON TUS FRASES DE AYER, las cuatro reales leídas de tu teléfono:
-     "Dime, ¿a qué precio cerraste... o con cuántas R salió?"          -> PARADA
-     "necesito que me confirmes el precio exacto... No veo ese dato"   -> PARADA
-     "sigo necesitando el precio exacto al que cerraste"               -> PARADA
-     "dime el par, la dirección, y el precio de entrada, SL y TP"      -> PARADA
-   Y las que debían pasar (real o backtest, el momento, una propuesta con tarjeta, una
-   pregunta que no es de datos) pasaron todas.
-
-   Dos cosas que descubrí probándolo y que corregí:
-     · yo exigía que la frase llevara "?" — y Roberto casi nunca pregunta: EXIGE. Ninguna de
-       las tres primeras llevaba interrogación. Ahora el disparador es el verbo de pedir.
-     · el caso de ayer no tenía precio de cierre PORQUE LA POSICIÓN SEGUÍA VIVA (en MT5 salió
-       casi dos horas después). Callarse ahí es tan malo como preguntarte. Ahora le contesta
-       "todavía no ha cerrado, va por aquí, y con ESE precio el R es éste".
+Esto cierra las dos que quedaban de la lista del 27-11, y con tu corrección delante:
+"no seas fijo — Roberto debe ser proactivo en TODAS las secciones, no sólo en Londres".
 
 
-2. TU MARCADOR — «Roberto no evoluciona» deja de ser una sensación
+1. ASIA NO EXISTÍA PARA ROBERTO. Y EL ALMUERZO SE PISABA CON LA APERTURA.
 
-   Apex apunta cada vez que salta el portero y cada vez que tú le corriges. Y Roberto se canta
-   SU PROPIO NÚMERO en el análisis semanal del domingo, sin que se lo pidas:
+   Al ir a hacerle proactivo en todas tus sesiones me encontré con esto, medido en el código:
 
-       "esta semana te pedí 2 datos que ya tenía; la semana pasada, 7"
+     · el reloj que lee Roberto tenía las sesiones ESCRITAS A MANO, y sólo tres:
+       Pre-NY, NY Apertura y Londres. ASIA NO ESTABA. Tú la metiste como tercera killzone
+       el 09-11 y tu tabla VENTANAS la tiene desde el 10-11 (20:00–00:00 NY)... pero el
+       reloj de Roberto no. Entre las 22:00 y las 02:00 tuyas, él creía que estabas
+       "FUERA de ventana operativa".
 
-   Si va a peor, lo dice igual. Sin número no hay evolución, hay acumulación: en tus 53
-   conversaciones no había un solo contador.
+     · y el NY Lunch empezaba a las 11:30 en su reloj y a las 12:30 en tu tabla. Entre esas
+       dos horas Roberto recibía "NY Apertura (9:30–12:30)" y "ojo: NY Lunch, no operar"
+       AL MISMO TIEMPO. Dos verdades en el mismo bloque.
+
+   Ahora el reloj LEE TU TABLA. Una sola verdad de horarios, como dice tu propio comentario
+   en data.js. Si mañana cambias una ventana, cambia también para Roberto, sin tocar nada.
+
+   Y de paso le llega LA PRÓXIMA ventana con la cuenta atrás: "Londres en 30 min". Cuando
+   faltan 45 minutos o menos, lleva la orden de avisarte ÉL — que es lo que hace falta para
+   adelantarse en vez de reaccionar.
+
+   Probado con el reloj congelado en 8 momentos distintos de Nueva York: Londres, Pre-NY,
+   apertura, almuerzo, Asia, la media hora antes de Londres, sábado y viernes tarde.
 
 
-3. TUS CORRECCIONES SE QUEDAN PEGADAS
+2. EL MAYORDOMO: "SEÑOR, LO PRIMERO ES ESTO"
 
-   Hasta hoy tú le corregías, él pedía disculpas, y al día siguiente no quedaba nada. Su única
-   forma de aprender era que yo le escribiera otra ley en un cerebro que ya va por 44.000
-   caracteres.
+   Tu contexto ya tenía veinte bloques con todo lo que pasa... y ninguno te decía POR DÓNDE
+   EMPEZAR. Un mayordomo no es el que lo sabe todo: es el que entra y te dice qué mirar
+   primero.
 
-   Ahora tus palabras se guardan TAL CUAL —ni resumidas ni interpretadas por mí— y le vuelven
-   en CADA mensaje como "⚠️ LO QUE REY YA TE CORRIGIÓ: no vuelvas a hacer nada de esto". Las
-   15 últimas, que no engorde. Y viajan a la nube con el resto de tus datos: si cambias de
-   teléfono, no vuelve a empezar de cero contigo.
+   Ahora, ANTES que todo lo demás, Roberto recibe un índice ordenado:
 
-   Probándolo encontré algo que me hizo gracia y que es importante: la primera versión se
-   comía tu corrección más importante de ayer —"esos datos ya lo deves tener"— porque yo había
-   escrito "debes" y tú escribes "deves". Un detector que sólo entiende la ortografía del
-   diccionario no te detecta a TI. Arreglado.
+       DINERO          una posición ABIERTA Y SIN STOP
+                       una cuenta a menos de 3 stops del suelo
+                       riesgo de ruina por encima del 30% en el escenario malo
+       ROTO O DUDOSO   operaciones que MT5 dice cerradas y siguen abiertas en tu Diario
+                       una orden pendiente que parece estar en el par equivocado
+                       el parte de tu PC viejo (el Puente puede estar caído)
+       DE CASA         lo que te cerré solo y no has leído
+                       y su propio marcador, si esta semana te pidió datos que ya tenía
+
+   Si hay algo en ROJO, eso ABRE su respuesta aunque le preguntes otra cosa. Y después
+   contesta lo tuyo.
+
+   SI TODO ESTÁ BIEN, NO ESCRIBE NADA. Anunciar lo que funciona es ruido, y el ruido enseña
+   a no mirar.
+
+   Probado en 11 situaciones, incluida la de "todo bien" (no mete ni una línea) y la del
+   orden (lo del dinero va antes que lo doméstico).
+
+
+3. LO QUE YA ESTÁ MEDIDO EN TU SISTEMA
+
+   El 26-11 quedó medido que entrar en la formación paga +3.212 USD contra +1.785 esperando
+   el retroceso al 50%. Roberto no lo sabía: su cerebro seguía llevando tu doctrina escrita,
+   la del retroceso. Si le hubieras preguntado "¿entro ahora o espero el 50%?", te habría
+   contestado lo CONTRARIO de lo que tu propio sistema tiene demostrado con tu dinero.
+
+   Ahora le llegan los nueve veredictos medidos, cada uno con su fecha, su número y qué
+   hacer con él: la formación contra el retroceso, los 15 filtros de OB/FVG de los que sólo
+   uno aguanta dos pares, el corte simulado que no era el filtro, el RR 1,5 que no paga, el
+   grado A+ que es un grifo cerrado, tus ganadoras que llegan a la mitad, el GBP/USD que era
+   el EUR/USD, la propuesta E que movía en vez de añadir, y Asia la última en el día del
+   riesgo.
+
+   Y con una regla: si va a aconsejarte algo que CONTRADIGA uno de estos, para — y si aun
+   así te lo dice, que diga primero qué número está contradiciendo y por qué cree que no
+   aplica. Una medición sólo la tumba otra medición.
+
+   Esto no son leyes: son resultados. Una ley se discute; un número medido se respeta.
 
 
 LO QUE NO SE TOCÓ
 
-  El portero sólo lee la respuesta antes de pintarla; no cambia ninguna mano, ninguna vista ni
-  ningún dato tuyo. El contador sólo cuenta. Ni MT5, ni el Ejecutor, ni el indicador, ni el
-  gráfico, ni tus estadísticas.
-
-  Y un solo reintento por turno: cada vuelta al modelo es dinero tuyo. Si con el dato delante
-  vuelve a preguntar, se deja pasar y SE APUNTA — que para eso está el marcador.
+  Ni MT5, ni el Ejecutor, ni el indicador, ni el gráfico, ni tus estadísticas, ni tus
+  alarmas. El mayordomo sólo LEE lo que ya estaba repartido en otros bloques y lo ordena;
+  el reloj pasa a leer tu tabla en vez de números escritos a mano.
 
 NOVEDADES v7.18  (🕵️ COMPROBÉ LA AUDITORÍA DE ROBERTO)
 ========================================================
