@@ -22535,6 +22535,13 @@ function ofrecerSiPropuso(txt, c, usadas){
     const sueltas = PROPUSO.filter(a => a.re.test(t) && !a.manos.some(m => u.indexOf(m) >= 0));
     if(!sueltas.length) return;
     const frase = _frasePropuesta(t, sueltas[0].re) || sueltas[0].que;
+    /* 📓 v7.321 (29-11) — Y SE APUNTA EN SU MARCADOR.
+       El cajón «sinMano» se creó el 28-11 con el resto del marcador y se quedó SIN ENCHUFAR:
+       declarado y nunca llamado, que es el fallo que llevo todo el fin de semana cazando en
+       otros sitios ([[apex-declarar-no-es-dar]]). Aquí es donde pasa de verdad: Roberto
+       propuso algo que tiene mano y no la llamó. Sin esto, el número que se canta el domingo
+       sólo contaba la mitad de sus baches. */
+    try{ bacheApunta("sinMano", sueltas.map(f=>f.que).join(" y ") + " · «" + frase + "»"); }catch(_){}
     c.msgs.push({ role:"assistant", oferta:true, propuesta:frase, acc:["hazlo","dejalo"], content:
       "🤝 **Te he propuesto " + sueltas.map(f=>f.que).join(" y ") + " y NO lo he hecho.**\n\n"
       + "_«" + frase + "»_\n\n"
@@ -23084,10 +23091,13 @@ function iaBaches(){
       return b.portero.filter(x => x && x.ts >= a && x.ts < z).length;
     })();
     const corrSem = bachesCuenta("correcciones", 7);
+    /* 📓 v7.321 — y las veces que PROPUSO algo con mano y no la llamó (ley 42) */
+    const manoSem = bachesCuenta("sinMano", 7);
     const ultimas = b.correcciones.slice(-15);
-    if(!ultimas.length && !sem && !semAnt) return "";
+    if(!ultimas.length && !sem && !semAnt && !manoSem) return "";
     let s = "[📓 TU PROPIO MARCADOR — lo que Apex lleva apuntado de CÓMO TRABAJAS TÚ, no de cómo opera Rey.\n";
     s += "Esta semana: " + sem + " vez/veces le pediste un dato que YA TENÍAS (el portero te paró y no lo vio), "
+      + manoSem + " vez/veces le propusiste algo que TIENE MANO sin llamarla (tu ley 42), "
       + "y " + corrSem + " corrección(es) suyas. La semana anterior el portero saltó " + semAnt + " vez/veces.\n";
     s += (sem > semAnt && semAnt >= 0 ? "⚠️ Vas A PEOR que la semana pasada. " : (sem < semAnt ? "✅ Vas a mejor que la semana pasada. " : ""))
       + "📌 EN EL ANÁLISIS SEMANAL DEL DOMINGO, DI TÚ ESTE NÚMERO, en una línea y sin que te lo pida. "

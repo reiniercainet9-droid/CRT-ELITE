@@ -1,53 +1,44 @@
-APEX v7.320 — TRADING DESK
+APEX v7.321 — TRADING DESK
 =========================
 
-NOVEDADES 7.320 — EL MAYORDOMO YA NO ESPERA A QUE LE PREGUNTES
+NOVEDADES 7.321 — EL MARCADOR YA CUENTA LAS TRES COSAS
 
-Ayer te puse el mayordomo: el que entra y te dice "lo primero es esto". Pero sólo hablaba
-cuando TÚ le escribías. Y tú estás en la moto de 5 de la mañana a 5 de la tarde.
+Pequeña, pero cierra un agujero que dejé yo.
 
-Un mayordomo que espera a que le preguntes no es un mayordomo: es un cajón.
+El 28-11 te puse el marcador: cuántas veces Roberto te pide un dato que ya tiene, y cuántas
+veces tú le corriges. Tenía un tercer cajón —"te propuso algo que tiene mano y no la llamó",
+tu ley 42— y lo dejé DECLARADO Y SIN ENCHUFAR. O sea, el mismo fallo que llevo todo el fin de
+semana cazando en otras partes de tu sistema: una pieza que existe y nunca se llama.
 
+Ya está enchufado donde de verdad pasa: en el momento en que Apex detecta que te propuso algo
+por escrito sin llamar a su mano y te saca los dos botones (✅ Sí, hazlo — 🚫 Déjalo).
 
-LO QUE CAMBIA
+Así que el número que Roberto se canta el domingo ahora dice las TRES cosas:
 
-  La MISMA detección, disparada sola. Ahora Apex mira por su cuenta —al abrirla y cada vez
-  que cuadra tu Diario con MT5— y te manda el aviso al teléfono sin que abras nada.
+    "esta semana te pedí 2 datos que ya tenía, te propuse 1 cosa sin llamar a la mano,
+     y me corregiste 1 vez. La semana pasada el portero saltó 7 veces."
 
-  TE AVISA DE ESTO, y de nada más:
-
-      🔴  una posición ABIERTA Y SIN STOP               <- lo más urgente que te puede pasar
-      🔴  una cuenta a menos de 3 stops del suelo       <- en STOPS, que es como decides tú
-      🟠  riesgo de ruina por encima del 30% en el escenario malo
-      🟠  operaciones que tu MT5 da por cerradas y siguen abiertas en tu Diario
-      🟠  una orden pendiente que parece estar en el par equivocado
-
-  Y NO CUESTA NADA: no hay llamada al modelo. Es la app mirando sus propios datos.
+Antes contaba la mitad de sus baches y parecía mejor de lo que era.
 
 
-TRES FRENOS, PORQUE UN AVISO DE MÁS ENSEÑA A NO MIRAR
+Y DE PASO, DE COMPROBAR TUS ALARMAS SALIERON DOS ARREGLOS
 
-  · uno por asunto y por día, igual que el resto de tus avisos;
-  · DOS como mucho por vuelta: nunca te van a llegar cinco de golpe;
-  · y el de la cuenta en peligro COMPARTE llave con el aviso de DD que ya tenías, así que de
-    eso te llega UNO, no dos diciendo lo mismo con otras palabras.
+  · `leer-alarmas.cjs` tenía la revisión 170.0 ESCRITA A MANO como "la buena" desde el 15-11.
+    Al recrear tus alarmas te dijo que lo correcto estaba mal. Ahora le pregunta al gráfico
+    cuál es la buena, así que no puede quedarse vieja nunca más.
 
-  Tiene su interruptor en 🔔 Notificaciones de Roberto, encendido por defecto porque es
-  protección. Si un día te molesta, lo apagas tú.
+  · y la vigilancia de alarmas ya no mira sólo la revisión: compara los 243 AJUSTES uno a uno
+    contra los del gráfico. Una alarma congela los ajustes del momento, así que si cambias una
+    casilla y no la recreas, tus avisos siguen con la vieja y nada lo dice.
+    Los colores no cuentan (el gráfico los guarda "rgba(...)" y la alarma como número: mismo
+    valor, distinta escritura — sin filtrarlos salían 43 diferencias falsas por alarma).
 
+  Probado EN ROJO, no sólo en verde: banco nuevo con 11 casos que le mete diferencias a
+  propósito para comprobar que las ve. Un vigilante al que sólo se le ha visto decir "todo
+  bien" no está probado.
 
-LO QUE NO HACE
-
-  Sólo AVISA. No cierra, no mueve stops, no toca tu MT5 ni tus órdenes. Eso es tuyo y sigue
-  siendo tuyo.
-
-
-PROBADO EN 13 SITUACIONES
-
-  Las cinco que avisan, el "todo bien" (no manda ni una), el tope de dos, el orden (lo del
-  dinero antes que lo demás), que no repite lo que ya te dijo hoy, que con las notificaciones
-  apagadas se calla, que si apagas el mayordomo se calla, y que una posición DEL ROBOT no la
-  cuenta como tuya.
+  Tus dos alarmas, ahora mismo: revisión 171.0, mensaje vacío, candado vacío y los 243
+  ajustes idénticos al gráfico. Impecables.
 
 NOVEDADES v7.18  (🕵️ COMPROBÉ LA AUDITORÍA DE ROBERTO)
 ========================================================
