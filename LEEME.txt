@@ -1,90 +1,53 @@
-APEX v7.319 — TRADING DESK
+APEX v7.320 — TRADING DESK
 =========================
 
-NOVEDADES 7.319 — EL MAYORDOMO, TODAS TUS SESIONES, Y LO QUE YA ESTÁ MEDIDO
+NOVEDADES 7.320 — EL MAYORDOMO YA NO ESPERA A QUE LE PREGUNTES
 
-Esto cierra las dos que quedaban de la lista del 27-11, y con tu corrección delante:
-"no seas fijo — Roberto debe ser proactivo en TODAS las secciones, no sólo en Londres".
+Ayer te puse el mayordomo: el que entra y te dice "lo primero es esto". Pero sólo hablaba
+cuando TÚ le escribías. Y tú estás en la moto de 5 de la mañana a 5 de la tarde.
 
-
-1. ASIA NO EXISTÍA PARA ROBERTO. Y EL ALMUERZO SE PISABA CON LA APERTURA.
-
-   Al ir a hacerle proactivo en todas tus sesiones me encontré con esto, medido en el código:
-
-     · el reloj que lee Roberto tenía las sesiones ESCRITAS A MANO, y sólo tres:
-       Pre-NY, NY Apertura y Londres. ASIA NO ESTABA. Tú la metiste como tercera killzone
-       el 09-11 y tu tabla VENTANAS la tiene desde el 10-11 (20:00–00:00 NY)... pero el
-       reloj de Roberto no. Entre las 22:00 y las 02:00 tuyas, él creía que estabas
-       "FUERA de ventana operativa".
-
-     · y el NY Lunch empezaba a las 11:30 en su reloj y a las 12:30 en tu tabla. Entre esas
-       dos horas Roberto recibía "NY Apertura (9:30–12:30)" y "ojo: NY Lunch, no operar"
-       AL MISMO TIEMPO. Dos verdades en el mismo bloque.
-
-   Ahora el reloj LEE TU TABLA. Una sola verdad de horarios, como dice tu propio comentario
-   en data.js. Si mañana cambias una ventana, cambia también para Roberto, sin tocar nada.
-
-   Y de paso le llega LA PRÓXIMA ventana con la cuenta atrás: "Londres en 30 min". Cuando
-   faltan 45 minutos o menos, lleva la orden de avisarte ÉL — que es lo que hace falta para
-   adelantarse en vez de reaccionar.
-
-   Probado con el reloj congelado en 8 momentos distintos de Nueva York: Londres, Pre-NY,
-   apertura, almuerzo, Asia, la media hora antes de Londres, sábado y viernes tarde.
+Un mayordomo que espera a que le preguntes no es un mayordomo: es un cajón.
 
 
-2. EL MAYORDOMO: "SEÑOR, LO PRIMERO ES ESTO"
+LO QUE CAMBIA
 
-   Tu contexto ya tenía veinte bloques con todo lo que pasa... y ninguno te decía POR DÓNDE
-   EMPEZAR. Un mayordomo no es el que lo sabe todo: es el que entra y te dice qué mirar
-   primero.
+  La MISMA detección, disparada sola. Ahora Apex mira por su cuenta —al abrirla y cada vez
+  que cuadra tu Diario con MT5— y te manda el aviso al teléfono sin que abras nada.
 
-   Ahora, ANTES que todo lo demás, Roberto recibe un índice ordenado:
+  TE AVISA DE ESTO, y de nada más:
 
-       DINERO          una posición ABIERTA Y SIN STOP
-                       una cuenta a menos de 3 stops del suelo
-                       riesgo de ruina por encima del 30% en el escenario malo
-       ROTO O DUDOSO   operaciones que MT5 dice cerradas y siguen abiertas en tu Diario
-                       una orden pendiente que parece estar en el par equivocado
-                       el parte de tu PC viejo (el Puente puede estar caído)
-       DE CASA         lo que te cerré solo y no has leído
-                       y su propio marcador, si esta semana te pidió datos que ya tenía
+      🔴  una posición ABIERTA Y SIN STOP               <- lo más urgente que te puede pasar
+      🔴  una cuenta a menos de 3 stops del suelo       <- en STOPS, que es como decides tú
+      🟠  riesgo de ruina por encima del 30% en el escenario malo
+      🟠  operaciones que tu MT5 da por cerradas y siguen abiertas en tu Diario
+      🟠  una orden pendiente que parece estar en el par equivocado
 
-   Si hay algo en ROJO, eso ABRE su respuesta aunque le preguntes otra cosa. Y después
-   contesta lo tuyo.
-
-   SI TODO ESTÁ BIEN, NO ESCRIBE NADA. Anunciar lo que funciona es ruido, y el ruido enseña
-   a no mirar.
-
-   Probado en 11 situaciones, incluida la de "todo bien" (no mete ni una línea) y la del
-   orden (lo del dinero va antes que lo doméstico).
+  Y NO CUESTA NADA: no hay llamada al modelo. Es la app mirando sus propios datos.
 
 
-3. LO QUE YA ESTÁ MEDIDO EN TU SISTEMA
+TRES FRENOS, PORQUE UN AVISO DE MÁS ENSEÑA A NO MIRAR
 
-   El 26-11 quedó medido que entrar en la formación paga +3.212 USD contra +1.785 esperando
-   el retroceso al 50%. Roberto no lo sabía: su cerebro seguía llevando tu doctrina escrita,
-   la del retroceso. Si le hubieras preguntado "¿entro ahora o espero el 50%?", te habría
-   contestado lo CONTRARIO de lo que tu propio sistema tiene demostrado con tu dinero.
+  · uno por asunto y por día, igual que el resto de tus avisos;
+  · DOS como mucho por vuelta: nunca te van a llegar cinco de golpe;
+  · y el de la cuenta en peligro COMPARTE llave con el aviso de DD que ya tenías, así que de
+    eso te llega UNO, no dos diciendo lo mismo con otras palabras.
 
-   Ahora le llegan los nueve veredictos medidos, cada uno con su fecha, su número y qué
-   hacer con él: la formación contra el retroceso, los 15 filtros de OB/FVG de los que sólo
-   uno aguanta dos pares, el corte simulado que no era el filtro, el RR 1,5 que no paga, el
-   grado A+ que es un grifo cerrado, tus ganadoras que llegan a la mitad, el GBP/USD que era
-   el EUR/USD, la propuesta E que movía en vez de añadir, y Asia la última en el día del
-   riesgo.
-
-   Y con una regla: si va a aconsejarte algo que CONTRADIGA uno de estos, para — y si aun
-   así te lo dice, que diga primero qué número está contradiciendo y por qué cree que no
-   aplica. Una medición sólo la tumba otra medición.
-
-   Esto no son leyes: son resultados. Una ley se discute; un número medido se respeta.
+  Tiene su interruptor en 🔔 Notificaciones de Roberto, encendido por defecto porque es
+  protección. Si un día te molesta, lo apagas tú.
 
 
-LO QUE NO SE TOCÓ
+LO QUE NO HACE
 
-  Ni MT5, ni el Ejecutor, ni el indicador, ni el gráfico, ni tus estadísticas, ni tus
-  alarmas. El mayordomo sólo LEE lo que ya estaba repartido en otros bloques y lo ordena;
-  el reloj pasa a leer tu tabla en vez de números escritos a mano.
+  Sólo AVISA. No cierra, no mueve stops, no toca tu MT5 ni tus órdenes. Eso es tuyo y sigue
+  siendo tuyo.
+
+
+PROBADO EN 13 SITUACIONES
+
+  Las cinco que avisan, el "todo bien" (no manda ni una), el tope de dos, el orden (lo del
+  dinero antes que lo demás), que no repite lo que ya te dijo hoy, que con las notificaciones
+  apagadas se calla, que si apagas el mayordomo se calla, y que una posición DEL ROBOT no la
+  cuenta como tuya.
 
 NOVEDADES v7.18  (🕵️ COMPROBÉ LA AUDITORÍA DE ROBERTO)
 ========================================================

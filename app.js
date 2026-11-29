@@ -5923,8 +5923,8 @@ async function avisosAlRelojDelTelefono(){
 /* al arrancar y al volver a Apex: que la nube tenga SIEMPRE la lista de Rey */
 function syncRemindersDeGuardia(){ try{ robAvisosNYaSuHora(); }catch(_){} try{ kegelApartarDeLosChoques(); }catch(_){} try{ syncReminders(false); }catch(_){} try{ avisosAlRelojDelTelefono(); }catch(_){} }
 /* Ajustes de notificaciones de Roberto */
-let NOTIF = load(K.notif, { on:false, killzone:true, cuentaDD:true });
-if(!NOTIF || typeof NOTIF!=="object") NOTIF = { on:false, killzone:true, cuentaDD:true };
+let NOTIF = load(K.notif, { on:false, killzone:true, cuentaDD:true, mayordomo:true });
+if(!NOTIF || typeof NOTIF!=="object") NOTIF = { on:false, killzone:true, cuentaDD:true, mayordomo:true };
 function guardarNotif(){ save(K.notif, NOTIF); }
 
 /* Migración: trades viejos sin modo/estrategia → real + CRT Elite */
@@ -6351,6 +6351,110 @@ function notifChequearCuentasDD(){
     }
   });
 }
+/* ═══════════════════════════════════════════════════════════════════════════════════════
+   🤵🔔 v7.320 (29-11) — EL MAYORDOMO AVISA SOLO, SIN QUE REY ABRA NADA
+   ═══════════════════════════════════════════════════════════════════════════════════════
+   Rey, el 29-11: «hagámosle mecanismos en todo, que sean autónomos y automáticos… que no sea
+   lineal, que EJECUTE por sí solo».
+
+   El mayordomo (`iaMayordomo`, v7.319) ya sabe qué hay que mirar primero… pero SÓLO HABLA
+   CUANDO REY LE ESCRIBE. Y Rey está en la moto desde las 5 de la mañana hasta las 5 de la
+   tarde. Un mayordomo que espera a que le pregunten no es un mayordomo: es un cajón.
+
+   ESTO ES LA MISMA DETECCIÓN, DISPARADA SOLA. Y no cuesta nada: no hay llamada al modelo, es
+   la app mirando sus propios datos ([[apex-costes-roberto]]).
+
+   LO QUE AVISA, por orden, y SÓLO lo que es de dinero o está roto:
+     1. una posición ABIERTA Y SIN STOP — lo más urgente que puede pasarle;
+     2. una cuenta a menos de 3 stops del suelo (en STOPS, que es como decide él);
+     3. riesgo de ruina por encima del 30% en el escenario malo;
+     4. operaciones que su MT5 da por cerradas y siguen abiertas en su Diario;
+     5. una orden pendiente que parece estar en el par equivocado.
+
+   ⚠️ TRES FRENOS, PORQUE UN AVISO DE MÁS ENSEÑA A NO MIRAR ([[apex-nube-solo-lo-que-importa]]):
+     · uno por asunto y por día (`notifYaHoy`), igual que el resto de sus avisos;
+     · DOS como mucho por vuelta, para que nunca le lleguen cinco de golpe;
+     · y la cuenta en peligro COMPARTE llave con el aviso de DD que ya existía, así que de esa
+       le llega UNO, no dos diciendo lo mismo con otras palabras.
+   ⚠️ Y NO HACE NADA MÁS QUE AVISAR. No cierra, no mueve stops, no toca MT5: eso es suyo. */
+function mayordomoVigila(){
+  try{
+    if(!NOTIF || !NOTIF.on) return;
+    if(NOTIF.mayordomo === false) return;
+    const hoy = hoyISO();
+    const cola = [];   /* {clave, titulo, cuerpo, tag} en orden de urgencia */
+
+    /* 1️⃣ posición sin stop */
+    try{
+      const d = (typeof HOY_MT5 !== "undefined") ? HOY_MT5 : null;
+      if(d && d.ok && Array.isArray(d.posiciones)){
+        d.posiciones.filter(p => p && p.deRey && p.sl == null).forEach(p => {
+          cola.push({ clave: hoy + "|sinstop|" + p.ticket,
+            titulo: "🔴 " + (p.sym || "Tu posición") + " SIN STOP",
+            cuerpo: "Tienes " + (p.dir || "") + " " + (p.sym || "") + " abierta y sin stop en el broker"
+              + (p.pl != null ? (" (P/L " + p.pl + ")") : "") + ". Ponle el stop.",
+            tag: "sinstop" + p.ticket });
+        });
+      }
+    }catch(_){}
+
+    /* 2️⃣ y 3️⃣ las cuentas, con el motor de ruina ya hecho */
+    try{
+      (Array.isArray(CUENTAS) ? CUENTAS : []).filter(c => c && c.fase !== "Cerrada").forEach(c => {
+        const v = ruinaDeCuenta(c);
+        if(!v) return;
+        const nom = c.alias || c.firma || "Cuenta";
+        if(v.stopsQuedan != null && v.stopsQuedan < 3){
+          /* MISMA LLAVE que el aviso de DD de siempre: uno u otro, nunca los dos */
+          cola.push({ clave: hoy + "|dd|" + c.id,
+            titulo: "🔴 " + nom + ": te quedan " + (Math.round(v.stopsQuedan * 10) / 10) + " stops",
+            cuerpo: "Hasta el suelo te quedan " + (Math.round(v.margen * 100) / 100) + " USD, que son "
+              + (Math.round(v.stopsQuedan * 10) / 10) + " stops completos al " + v.riesgoPct + "%. Protégela: para o baja el riesgo.",
+            tag: "dd" + c.id });
+        } else if(v.suelo95 && v.suelo95.muere >= 0.3){
+          cola.push({ clave: hoy + "|ruina|" + c.id,
+            titulo: "🟠 " + nom + ": riesgo de ruina " + (Math.round(v.suelo95.muere * 1000) / 10) + "%",
+            cuerpo: "En el escenario malo (el suelo de tu intervalo) la pierdes el "
+              + (Math.round(v.suelo95.muere * 1000) / 10) + "% de las veces. Con tu ventaja medida sería el "
+              + (Math.round(v.medido.muere * 1000) / 10) + "%. Piensa en bajarle el riesgo.",
+            tag: "ruina" + c.id });
+        }
+      });
+    }catch(_){}
+
+    /* 4️⃣ el Diario descuadrado con su MT5 */
+    try{
+      const p = (typeof mt5CambiosPendientes === "function") ? mt5CambiosPendientes() : null;
+      if(p && (p.sinR || []).length){
+        cola.push({ clave: hoy + "|sinr|" + p.sinR.length,
+          titulo: "🟠 " + p.sinR.length + " operación(es) sin cerrar en tu Diario",
+          cuerpo: "Tu MT5 dice que salieron, pero sin tu stop no puedo medir el R y no me lo invento. Dime el R o ciérralas tú.",
+          tag: "sinr" });
+      }
+    }catch(_){}
+
+    /* 5️⃣ una orden pendiente que no cuadra con su par */
+    try{
+      const d = (typeof HOY_MT5 !== "undefined") ? HOY_MT5 : null;
+      ((d && d.pendientes) || []).filter(o => o && o.deRey && o.sospechosa).forEach(o => {
+        cola.push({ clave: hoy + "|parraro|" + o.ticket,
+          titulo: "🟠 Tu orden de " + (o.sym || "?") + " parece estar en el par equivocado",
+          cuerpo: String(o.sospecha || "La entrada está lejísimos del mercado de ese símbolo."),
+          tag: "parraro" + o.ticket });
+      });
+    }catch(_){}
+
+    let mandados = 0;
+    for(const x of cola){
+      if(mandados >= 2) break;                 /* nunca cinco de golpe */
+      if(notifYaHoy(x.clave)) continue;        /* ya se lo dije hoy */
+      notifLanzar(x.titulo, x.cuerpo, x.tag);
+      mandados++;
+    }
+    return mandados;
+  }catch(_){ return 0; }
+}
+
 /* ---------- WEB PUSH: avisos con la app CERRADA ---------- */
 const VAPID_PUBLIC = "BMW3WSJQ0xxRIeDchPvPQ2FQM55W4zw5XUE8Dgb4oyYRYpRjglqjuRRI0tz_ROyLdCI4cfhXG4g3jaVDNK6npog";
 function urlB64ToUint8Array(base64){
@@ -6456,6 +6560,9 @@ function notifRefrescarUI(){
   if(nt && notifSoportado()){ nt.innerHTML = NOTIF.on ? "🔔 Notificaciones: ACTIVADAS" : "🔕 Notificaciones: apagadas"; nt.classList.toggle("gold", !!NOTIF.on); }
   const nkz=$("#iaNotifKz"); if(nkz) nkz.checked=!!NOTIF.killzone;
   const ndd=$("#iaNotifDD"); if(ndd) ndd.checked=!!NOTIF.cuentaDD;
+  /* 🤵 v7.320 — por defecto ENCENDIDO: es protección, no adorno. Si no está puesto en sus
+     ajustes (porque viene de una versión anterior), se trata como encendido. */
+  const nmy=$("#iaNotifMayordomo"); if(nmy) nmy.checked=(NOTIF.mayordomo!==false);
   const p=$("#iaPares"); if(p) p.value=PARES.join(", ");
 }
 /* Monedas de una lista de pares cualquiera (EUR/USD → EUR, USD) */
@@ -14604,6 +14711,11 @@ async function mt5Refrescar(){
     /* ✂️ v7.271 — y de paso se cuadran los parciales y la comisión del Diario.
        Va DETRÁS del balance a propósito: si esto fallara, el balance ya está puesto. */
     try{ await opsMT5Refrescar(); mt5CuadrarDiario(); }catch(_){}
+    /* 🤵 v7.320 — Y AQUÍ EL MAYORDOMO MIRA SOLO. Va justo detrás del cuadre a propósito:
+       en este punto los datos de MT5 y el Diario acaban de ponerse al día, así que lo que
+       detecte es lo de AHORA y no una foto vieja. Es el único sitio del sistema por el que
+       pasan los dos a la vez. */
+    try{ mayordomoVigila(); }catch(_){}
     return mt5Lectura();
   }catch(_){ return null; }
 }
@@ -15080,7 +15192,7 @@ function semillaDelRespaldo(k){
     case K.estrdef:  return hay(typeof ESTR_DEFS!=="undefined"?ESTR_DEFS:undefined, {});
     case K.pares:    return hay(typeof PARES!=="undefined"?PARES:undefined, ["EUR/USD","GBP/USD"]);
     case K.calpares: return hay(typeof CAL_FILTRO!=="undefined"?CAL_FILTRO:undefined, null);
-    case K.notif:    return hay(typeof NOTIF!=="undefined"?NOTIF:undefined, { on:false, killzone:true, cuentaDD:true });
+    case K.notif:    return hay(typeof NOTIF!=="undefined"?NOTIF:undefined, { on:false, killzone:true, cuentaDD:true, mayordomo:true });
     case K.vigila:   return hay(typeof VIGILA!=="undefined"?VIGILA:undefined, {on:true});
     case K.shots:    return hay(typeof SHOTS!=="undefined"?SHOTS:undefined, []);
     case K.plansem:  return hay(typeof PLANSEM!=="undefined"?PLANSEM:undefined, null);
@@ -17606,6 +17718,9 @@ function iaInit(){
         <button class="btn" id="iaNotifToggle" style="margin-bottom:8px">🔕 Notificaciones: apagadas</button>
         <label class="ia-chk"><input type="checkbox" id="iaNotifKz"> Aviso de ventana operativa (killzone)</label>
         <label class="ia-chk"><input type="checkbox" id="iaNotifDD"> Aviso de cuenta cerca del límite (DD)</label>
+        <!-- 🤵 v7.320 — el mayordomo avisando solo. Lleva interruptor porque en Apex nada es
+             obligatorio: si un día le molesta, lo apaga él ([[apex-nada-obligatorio-nada-gasta-solo]]). -->
+        <label class="ia-chk"><input type="checkbox" id="iaNotifMayordomo"> 🤵 El mayordomo me avisa solo (sin stop, cuenta al borde, Diario descuadrado)</label>
         <div class="fl" style="margin-top:10px">Mis pares (separados por coma)</div>
         <input class="inp" id="iaPares" placeholder="EUR/USD, GBP/USD, XAU/USD">
         <button class="btn" id="iaParesSave" style="margin-top:8px">Guardar pares</button>
@@ -17668,6 +17783,8 @@ function iaInit(){
       else { const ok=await notifActivar(true); if(ok) toast("Notificaciones activadas 🔔"); } notifRefrescarUI(); };
   }
   const nkz=$("#iaNotifKz"); if(nkz) nkz.onchange=()=>{ NOTIF.killzone=nkz.checked; guardarNotif(); if(NOTIF.on) notifProgramarKillzones(); };
+  /* 🤵 v7.320 — y al encenderlo MIRA YA, que un interruptor que tarda es un interruptor roto */
+  const nmy2=$("#iaNotifMayordomo"); if(nmy2) nmy2.onchange=()=>{ NOTIF.mayordomo=nmy2.checked; guardarNotif(); if(NOTIF.on && NOTIF.mayordomo) { try{ mayordomoVigila(); }catch(_){} } };
   const ndd=$("#iaNotifDD"); if(ndd) ndd.onchange=()=>{ NOTIF.cuentaDD=ndd.checked; guardarNotif(); if(NOTIF.on) notifChequearCuentasDD();
     /* 🔇 v7.246 — Y SE LO DICE A LA NUBE YA, no en la próxima ronda. Sin esto el botón
        tardaría hasta media hora en hacer efecto, y Rey lo leería como que no funciona —
@@ -27141,7 +27258,10 @@ setTimeout(()=>{ if(!oyeEscuchar()) setTimeout(()=>{ if(!oyeEscuchar()) setTimeo
   }
   /* Reprograma avisos si Roberto los tenía activados */
   if(NOTIF.on && notifSoportado() && Notification.permission==="granted"){
-    setTimeout(()=>{ notifProgramarKillzones(); notifChequearCuentasDD(); pushSubscribe(); }, 1500);
+    setTimeout(()=>{ notifProgramarKillzones(); notifChequearCuentasDD(); pushSubscribe();
+      /* 🤵 v7.320 — al abrir Apex, el mayordomo mira antes de que Rey toque nada */
+      try{ mayordomoVigila(); }catch(_){}
+    }, 1500);
   } else if(NOTIF.on){ NOTIF.on=false; guardarNotif(); }
 }
 /* 🗓️ v7.277 — SU PLAN DE SIEMPRE SUBE AL ARRANCAR, UNA VEZ.
