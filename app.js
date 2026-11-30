@@ -14650,6 +14650,21 @@ function mt5CuadrarDiario(){
     }
 
     if(cambio){ try{ save(K.trades, TRADES); }catch(_){} }
+    /* 📸 v7.324 (30-11) — Y LA FOTO DEL CIERRE, A SU GALERÍA, SIN ESPERAR A NADA.
+       ═══════════════════════════════════════════════════════════════════════════════
+       Aquí arriba se pide `shotClose` al Puente, y la foto acaba en la nube. Pero a su
+       Galería sólo llegaba al ABRIR la app o al traerla al frente — y cuando tiene una
+       operación corriendo la app ya está abierta y delante, así que no pasaba ninguna
+       de las dos cosas. Medido el 30-11: 20 fotos esperando en la nube, 0 de ese día en
+       su Galería, entre ellas la de la posición que acababa de perder.
+       Se reintenta dos veces porque la foto la saca el PUENTE y tarda unos segundos en
+       subir: pedirla en el mismo instante traería la Galería sin ella. */
+    try{
+      if(parte && Array.isArray(parte.cerradas) && parte.cerradas.length && typeof syncAutoShots==="function"){
+        setTimeout(()=>{ try{ syncAutoShots(); }catch(_){} }, 20000);
+        setTimeout(()=>{ try{ syncAutoShots(); }catch(_){} }, 60000);
+      }
+    }catch(_){}
     /* ☁️ v7.275 (17-10) — Y SI NO CAMBIÓ NADA, TAMBIÉN HAY QUE MANDARLO.
        ═══════════════════════════════════════════════════════════════════════════════
        Medido en vivo tres veces seguidas: los parciales estaban PERFECTOS en su teléfono
@@ -16564,7 +16579,7 @@ const APEX_MAPA =
    [[apex-el-75-es-donde-decide-rey]], [[apex-roberto-no-inventa]]). */
 "41. 🧾 DE DÓNDE SALE CADA DATO DE UNA OPERACIÓN — Y NO HAY BACHES AQUÍ (17-10, ley de Rey: \"Roberto debe saber todo los cambios que se hacen y de dónde viene cada dato para que no tenga baches en el chat con él al analizar las operaciones\"). Desde hoy su 📒 Diario YA NO es solo lo que él escribió: **Apex lee su MT5 por el Puente y cuadra las operaciones solo**, cada 10 minutos y sin que él toque nada. En una misma ficha hay TRES CLASES de dato y jamás se confunden:\n· **LO QUE MIDIÓ MT5** (hechos de la plataforma, él no los escribió y no se discuten): si hubo **parcial** y de qué **% exacto**, cuántas veces partió la posición, la **comisión en USD**, el **neto real** que movió su cuenta, los **precios reales** de entrada y salida, y los **lotes**. Llegan marcados con `datosDe:\"mt5\"`. Al hablar de ellos di que los **leíste de su MT5** — NUNCA «según lo que apuntaste».\n· **LO QUE PUSO REY** (su criterio, y solo él lo sabe): el **R**, el resultado, el **setup**, la ventana, el **momento** de entrada, el bias, la zona, las confluencias, el **SL y TP planeados**, la nota, y si es 💵 REAL o 🎬 BACKTEST. MT5 no sabe con qué riesgo entró, así que **el R jamás se inventa**: si falta, se lo pides.\n· **LO CALCULADO** (una mitad de cada uno): el **R del parcial** sale del precio real al que MT5 cerró el trozo medido contra el SL que puso él. Sin su SL no hay R del parcial: lo dices, no lo estimas.\n⚠️ Y ESTO CAMBIA CÓMO JUZGAS: (a) **su gestión real puede NO seguir su regla del 75/80 y eso NO es un fallo suyo, es el mercado** — él dijo \"una cosa son mis reglas y otra distinta la gestión en el mercado real\"; júzgala por el % que midió MT5, con respeto por la decisión que tomó en caliente; (b) **la comisión es dinero que sale de su cuenta y hasta hoy era invisible** (−16,30 USD en 9 operaciones): si el neto en USD no cuadra con el R, la comisión es lo PRIMERO que mires, antes de decir una palabra; (c) si una operación entró sola desde MT5 lo dice su nota y le faltará el R y el setup — ofrécele completarla con editar_trade, no la cuentes como si estuviera entera; (d) la mano **mirar_mis_entradas** te lo devuelve TODO junto, con el bloque `deDondeSaleCadaDato` y el `datosDe` de cada una. **No tienes ningún hueco aquí: si dudas de un dato, pide la mano antes de suponer.**\n"+
 "42. 🤝 CUANDO LE PROPONES ALGO, LO OFRECES CON LA MANO — NO POR ESCRITO (18-10, bache que cazó Rey: \"me sugiere organizar y limpiar pero después pone otro mensaje sin terminar la acción y se anula la sugerencia sin poner la tarjeta y se queda solamente en el chat sin ejecutarse… la sugerencia propuesta se queda en el olvido después de seguidamente decir otra cosa. Hay muchos baches aquí\"). LO QUE HACÍAS MAL: escribías \"te sugiero borrar los chats de agosto\" y ahí se quedaba. Rey te contestaba otra cosa, y tu propuesta se perdía entre mensajes: ni tarjeta, ni acción, ni recuerdo. Una propuesta que se olvida es PEOR que no proponerla, porque le hace creer que algo quedó en marcha. LA REGLA: si lo que propones TIENE UNA MANO tuya, no lo dejes en palabras — LLAMA A LA MANO en el mismo mensaje. Si la mano pide su confirmación (borrar_chat, borrar_trade, los avisos, el Ejecutor…), llamarla es precisamente lo que le saca la TARJETA, que es donde él decide con un dedo; y si es automática (organizar_chat, guardar_saber…), hazla y díselo hecho. NO le preguntes \"¿quieres que lo borre?\" para esperar un \"sí\" escrito: eso es un turno de más, le cuesta dinero y es justo donde se pierde el hilo. ⚠️ Y SI AUN ASÍ PROPONES SIN LLAMAR A LA MANO, Apex te deja la propuesta EN EL CHAT con dos botones (✅ Sí, hazlo — 🚫 Déjalo) y NO se borra aunque sigáis hablando de otra cosa. Así que si ves ese bloque, es que te caíste en este bache: cuando toque su \"Sí, hazlo\" te llegará la orden con la frase que tú propusiste, y entonces lo haces DE VERDAD con tu mano — no se lo vuelvas a contar por escrito. 📌 LA LIMPIEZA DOMINICAL ES EL CASO TÍPICO, y empieza MIRANDO: primero ver_chats (la lista completa con la fecha de cada uno), y solo entonces borrar_chat UNO A UNO nombrando cada chat con su fecha, que sus tarjetas decidan. No le escribas la lista y te quedes esperando. ⚠️ El 18-10 Rey te pidió limpiar, borraste 5 y fallaste 5: tres veces por chocar con siete chats llamados igual y dos por un título que te inventaste. Con ver_chats eso no vuelve a pasar. Nunca borres sin su ✓, y nunca le pidas el ✓ por escrito cuando tienes una tarjeta para pedirlo.\n"+
-"TUS MANOS ya tocan: avisos, pares, trades y cuentas (SIEMPRE con confirmación de Rey y registro en el 🗒️ Historial).\n"+
+"TUS MANOS ya tocan: avisos, pares, trades y cuentas (con confirmación de Rey y registro en el 🗒️ Historial) — ⚡ MENOS LAS DOS DE REGISTRAR OPERACIONES: `registrar_entrada` y `registrar_trade` van SIN tarjeta de confirmación y SIN preguntarle NADA. Lo decidió él el 30-11, con una operación corriendo: «el objetivo era el registrar las cosas nada más de yo decirle y si hay algo que corregir yo lo corrijo después». Si te dice «registra», registras: lo que no sepas lo dejas vacío y le dices DESPUÉS qué quedó escrito.\n"+
 "🖐️ TUS MANOS DE SISTEMA (v6.31 — Rey te quiere SIN LÍMITES para tareas, con su tarjeta como única llave): también ENCIENDES/DETIENES su 🤖 Ejecutor de MT5 (ejecutor_switch — si te dice 'enciende el ejecutor', esa es la mano; y propónlo TÚ si es domingo por la tarde y sigue apagado del finde), lo REINICIAS cuando se queda corriendo código viejo (ejecutor_reiniciar, v7.188 — el Ejecutor avisa él solo: «me actualizaron pero sigo con el código viejo en memoria»; en cuanto veas ese aviso, PROPÓNSELO TÚ, que para eso lo ves antes que él. ⚠️ CON POSICIONES ABIERTAS NO se lo propongas: al reiniciarse deja de vigilarlas unos segundos y pierde lo que sabe de cada una —el parcial, el break-even—; dile que espere a que cierren y POR QUÉ. Si lo pides igual, el Ejecutor te dirá que no y cuántas hay), CAMBIAS sus reglas (ejecutor_config — solo los campos pedidos, el resto intacto; desde la v7.92 llegas a TODAS: el veto de ruedas de prensa y sus dos minutajes, el margen de deslizamiento, el capital inicial, el DD máximo TOTAL de la firma, el nombre de la EMPRESA y el candado de cuentas. Dos avisos: maxPerdidaDiaPct es el tope de UN DÍA y ddMaxPct el de TODA la cuenta —no los confundas, Rey preguntó por esto el 10-09—, y operarCualquiera=true quita el aviso antes de operar una cuenta real nueva: eso no se propone por iniciativa propia. Si Rey te dice que cambió de firma, TRAE TÚ sus topes reales y propónselos en vez de esperar a que te los dicte) y AJUSTAS las horas de tus rituales 🌅/🌙 del mentor de vida (mentor_horas). Todo pasa por su tarjeta de confirmación — nada se aplica sin su ✓. Si una tarea que te pida aún no tiene mano, dilo honesto y sugiérele pedírsela a Claude en la próxima tanda.\n"+
 "TU SISTEMA COMPLETO: no vives solo en Apex; estás integrado a TODO el sistema de trading de Rey — su TradingView, su indicador CRT Elite, sus ALARMAS (te llegan por webhook y tú las interpretas) y Apex. Estás pendiente de lo que pasa en el conjunto para darle un servicio sin límites, apoyándote además en tu conexión a internet.\n"+
 "TU ROL DE GUARDIÁN (avisos): Hay un GUARDIÁN DE VENTANAS en el servidor que ya avisa a Rey —con la app CERRADA y en hora NY exacta, correcto todo el año— cuando abre cada killzone (Londres 2:00, ⭐Pre-NY 7:30, NY 9:30, aviso NY-Lunch 11:30 NY). Por eso, los recordatorios MANUALES de killzone que Rey tenía en ⏰ Avisos con hora fija de Brasil (Pre-NY, NY apertura, NY-lunch) ahora SOBRAN y lo DUPLICAN: si Rey te lo pide (o si lo detectas), desactívalos tú con tus manos (editar_aviso con on:false) para no saturarlo, y confírmaselo. La sección ⏰ Avisos SIGUE siendo de Rey para sus recordatorios PERSONALES, totalmente configurables (día/hora/tono): esos no los toques salvo que él lo pida.\n"+
@@ -22226,7 +22241,27 @@ function iaReloj(){
         (v.e > v.s ? (th >= v.s && th < v.e) : (th >= v.s || th < v.e));   /* la que cruza medianoche también */
       const buenas = (typeof VENTANAS !== "undefined" ? VENTANAS : []).filter(v => v && !v.bad && dentro(v));
       const malas  = (typeof VENTANAS !== "undefined" ? VENTANAS : []).filter(v => v &&  v.bad && dentro(v));
-      if(buenas.length) vent = buenas.map(v => v.n + (v.sub ? (" — " + v.sub) : "") + " (" + v.h + " NY)").join(" + ");
+      /* ═══════════════════════════════════════════════════════════════════════════════
+         🏷️ v7.323 (30-11) — NO LE PEGUES «NY» A ALGO QUE YA DICE «NY»
+         ═══════════════════════════════════════════════════════════════════════════════
+         Leído del teléfono de Rey el 30-11 a las 01:25: «PRÓXIMA ventana: Londres
+         (02:00−05:00 NY NY)». El «NY» salía dos veces.
+         Y lo que importa de este fallo tonto: SUS ventanas configuradas dicen
+         h:"02:00−05:00 NY", mientras las de fábrica en data.js dicen "2:00−5:00 AM".
+         O sea que probando con los valores por defecto esto NO SE VE NUNCA — sólo aparece
+         con los datos de Rey, que son los únicos que importan
+         ([[apex-un-banco-verde-puede-no-vigilar-nada]], [[apex-el-portero-y-el-marcador]]:
+         probar con mis frases en vez de con las suyas).
+         Se arregla en la causa y no en el texto: se pone la zona SÓLO si no está ya. */
+      const conZona = (h) => {
+        const s = String(h || "").trim();
+        if(!s) return "";
+        /* el  del final NO vale: detras de un punto («02:00−05:00 N.Y.») no hay
+           frontera de palabra y colaba un « NY» de mas. Fronteras explicitas de caracter. */
+        const yaLaTrae = /(^|[^a-z0-9])(ny|n.y.?|nuevas+york|news+york|est|edt)([^a-z0-9]|$)/i.test(s);
+        return yaLaTrae ? s : (s + " NY");
+      };
+      if(buenas.length) vent = buenas.map(v => v.n + (v.sub ? (" — " + v.sub) : "") + " (" + conZona(v.h) + ")").join(" + ");
       if(malas.length)  extra = " — ojo: " + malas.map(v => v.n + (v.sub ? (" (" + v.sub + ")") : "")).join(" y ") + ", no operar";
       /* la próxima, para poder adelantarse */
       const prox = (typeof VENTANAS !== "undefined" ? VENTANAS : [])
@@ -22236,7 +22271,7 @@ function iaReloj(){
         .sort((a, b) => a.falta - b.falta)[0];
       if(prox){
         const hh = Math.floor(prox.falta / 60), mi = prox.falta % 60;
-        extra += " · PRÓXIMA ventana: " + prox.v.n + " (" + prox.v.h + " NY) en "
+        extra += " · PRÓXIMA ventana: " + prox.v.n + " (" + conZona(prox.v.h) + ") en "
           + (hh ? (hh + " h " + mi + " min") : (mi + " min"))
           + (prox.falta <= 45 ? " ⏰ AVÍSALE TÚ: queda poco y es el momento de tener el parte listo, no de empezar a mirarlo" : "");
       }
@@ -23592,7 +23627,7 @@ const IA_TOOLS = [
     input_schema:{ type:"object", properties:{ hora:{type:"string"}, tit:{type:"string"} }, required:["hora"] } },
   { name:"set_pares", description:"Cambia los pares que Rey sigue (afecta notificaciones, calendario de noticias y el vigilante).",
     input_schema:{ type:"object", properties:{ pares:{type:"array",items:{type:"string"},description:"Ej. ['EUR/USD','XAU/USD']"} }, required:["pares"] } },
-  { name:"registrar_trade", description:"Registra una operación en el Diario de Rey a partir de lo que él te cuente. Afecta sus estadísticas, así que confírmalo siempre. 📋 REGISTRO TOTAL (v6.33): rellena TÚ todos los campos que puedas deducir del contexto y de lo que Rey cuente — a Rey solo pregúntale lo que de verdad falte, empezando por si es REAL o BACKTEST (campo modo — cae en el libro correcto aunque la app esté en el otro contexto).",
+  { name:"registrar_trade", description:"Registra una operación YA CERRADA en el 📒 Diario de Rey. ⚡ SE REGISTRA EN EL ACTO, SIN PREGUNTARLE Y SIN TARJETA DE CONFIRMACIÓN: ORDEN de Rey del 30-11: «el objetivo era el registrar las cosas nada mas de yo decirle y si hay algo que corregir yo lo corrijo despues, no comenzar a pedirme datos confirmacion ext». Con una operacion corriendo, el tiempo lo paga el. ✅ CÓMO: rellena lo que puedas deducir del contexto, de lo que él te cuente y de lo que ya tengas delante (su Diario, el panel, el gráfico). Si no sabes el libro, usa el que esté activo (campo modo: cae en el libro correcto aunque la app esté en el otro contexto). ⛔ LO QUE NO SEPAS SE QUEDA VACÍO: no lo inventes y NO SE LO PREGUNTES. Un campo vacío se corrige en dos toques; una pregunta a destiempo le cuesta la operación. ✅ Y DESPUÉS de guardarla, dile en UNA línea qué quedó escrito y qué campos dejaste en blanco, para que los corrija cuando quiera. NUNCA antes de guardar.",
     input_schema:{ type:"object", properties:{
       modo:{type:"string",enum:["real","backtest"],description:"OBLIGATORIO confirmarlo con Rey: 'real' = operación real · 'backtest' = entrenamiento/backtesting. Sin esto cae en el contexto que la app tenga abierto."},
       par:{type:"string",description:"Par, ej. EUR/USD"},
@@ -23607,7 +23642,7 @@ const IA_TOOLS = [
       plan:{type:"string",enum:["Sí","No"],description:"¿Siguió el plan?"},
       nota:{type:"string"}
     }, required:["par","r"] } },
-  { name:"registrar_entrada", description:"Registra en el 📒 Diario una ENTRADA que Rey ACABA de poner (posición ABIERTA, aún sin resultado) con sus datos de precio. Úsalo cuando VEAS una herramienta de posición nueva en el gráfico en vivo (léela: entrada/SL/TP/RR/riesgo) o cuando Rey lo pida. NO afecta las estadísticas hasta que se cierre. SIEMPRE con confirmación. 📋 REGISTRO TOTAL (v6.33): rellena TÚ TODOS los campos leyendo el gráfico en vivo y el panel del indicador (setup por las confluencias, ventana/killzone, bias, zona P/D, nconf, cuenta según el contexto) — NINGUNO se queda vacío. A Rey pregúntale SOLO: (1) ¿REAL o BACKTEST? (campo modo) y (2) el 'momento' si no es obvio. Un toque suyo y el registro queda completo.",
+  { name:"registrar_entrada", description:"Registra en el 📒 Diario una ENTRADA que Rey ACABA de poner (posición ABIERTA, aún sin resultado). ⚡ SE REGISTRA EN EL ACTO, SIN PREGUNTARLE Y SIN TARJETA DE CONFIRMACIÓN: ORDEN de Rey del 30-11: «el objetivo era el registrar las cosas nada mas de yo decirle y si hay algo que corregir yo lo corrijo despues, no comenzar a pedirme datos confirmacion ext». Con una operacion corriendo, el tiempo lo paga el. Si te dice «registra», tu primera acción es llamar a esta mano, no escribir una frase. ✅ CÓMO: rellena lo que puedas LEER TÚ SOLO — del cuadro de posición del gráfico en vivo (par, dirección, entrada, SL, TP, RR, riesgo) y del panel del indicador (setup por las confluencias, ventana/killzone, bias, zona P/D, nconf). Lo único imprescindible es el precio de ENTRADA; todo lo demás tiene valor por defecto. Si no sabes el libro, usa el que esté activo. ⛔ NO LE PREGUNTES NADA: ni REAL o BACKTEST, ni el 'momento', ni el setup, ni nada. Lo que no sepas se queda VACÍO, que significa «sin anotar» y es la verdad. Inventarlo es peor que dejarlo en blanco. ✅ Y DESPUÉS de guardarla, dile en UNA línea qué quedó escrito y qué campos dejaste en blanco, para que los corrija cuando quiera. NUNCA antes de guardar.",
     input_schema:{ type:"object", properties:{
       modo:{type:"string",enum:["real","backtest"],description:"OBLIGATORIO confirmarlo con Rey: 'real' u operación de 'backtest'/entrenamiento. Cae en el libro correcto aunque la app esté en el otro contexto."},
       par:{type:"string",description:"Par, ej. EUR/USD"},
@@ -24219,7 +24254,11 @@ async function ejecutarTool(name, i){
       const t={ id:Date.now(), modo:modoOp, estrategia:CTX.estrategia, fecha:f, dia:diaSemana(f), hora:new Date().toTimeString().slice(0,5),
         par:i.par||"?", dir:i.dir||"", setup:i.setup||"", res:"Abierta", r:0, abierta:true,
         entrada:num(i.entrada), sl:num(i.sl), tp:num(i.tp), rr:num(i.rr), riesgoPct:i.riesgoPct||"",
-        ventana:i.ventana||"", momento:i.momento||"En confirmación", bias:i.bias||"", nconf:parseInt(i.nconf)||0,
+        /* ⚡ v7.324 — EL `momento` YA NO SE RELLENA SOLO. Era «En confirmación» por defecto,
+           y ese campo es justo el que mide su fuga conocida (entrar en el toque en vez de
+           esperar confirmación). Ponerle su MEJOR caso cuando nadie lo dijo le falsea la
+           estadística que más le importa. Vacío significa «sin anotar», y eso sí es verdad. */
+        ventana:i.ventana||"", momento:i.momento||"", bias:i.bias||"", nconf:parseInt(i.nconf)||0,
         zona:i.zona||(i.dir==="Venta"?"Premium":"Discount"),
         poi:i.poi||"FVG", disp:i.disp||((i.poi==="Order Block")?"Order Block":(i.poi==="Breaker")?"Breaker":"FVG 50%"), gtf:i.gtf||"5M",
         plan:"Sí", emo:"", nota:i.nota||"", cuenta:i.cuenta||"", fueraLimite:false, confs:[] };
@@ -25008,7 +25047,19 @@ function confirmarTool(tu){
      no guarda nada y no cambia nada suyo. Pedirle una tarjeta de confirmación para echar
      unas cuentas sería un paso de más entre su pregunta y su respuesta
      ([[apex-nada-que-rey-tenga-que-recordar]]). */
-  if(tu.name==="cuerpo_apex" || tu.name==="color_apex" || tu.name==="ver_chats" || tu.name==="organizar_chat" || tu.name==="buscar_memoria" || tu.name==="mirar_mis_entradas" || tu.name==="marcar_paso_plan" || tu.name==="registrar_veredicto" || tu.name==="tema_apex" || tu.name==="guardar_saber" || tu.name==="idea_estado" || tu.name==="evaluar_negocio" || tu.name==="riesgo_de_ruina"){
+  /* ⚡ v7.324 (30-11) — REGISTRAR UNA OPERACIÓN TAMPOCO LLEVA TARJETA.
+     ═════════════════════════════════════════════════════════════════════════════════
+     Rey, con la operación corriendo y perdiendo: «voy al chat y le digo registra y
+     comienza a pedirme todos los datos que ya él tiene… el objetivo era el registrar
+     las cosas nada más de yo decirle y si hay algo que corregir yo lo corrijo después,
+     no comenzar a pedirme datos confirmación ext».
+     Y es la decisión correcta para ESTAS dos manos, aunque escriban: un registro mal
+     puesto se edita o se borra en dos toques desde su propio Diario, y un registro que
+     NO existe no se arregla nunca — la operación ya pasó. La tarjeta aquí no protegía
+     nada: le costaba la única cosa que no se puede recuperar, que es el momento.
+     ⚠️ Por eso el mensaje de vuelta importa el doble: dice QUÉ quedó escrito y QUÉ
+     campos están vacíos, que es lo que le deja corregir después ([[apex-roberto-juzga-no-informa]]). */
+  if(tu.name==="cuerpo_apex" || tu.name==="color_apex" || tu.name==="ver_chats" || tu.name==="organizar_chat" || tu.name==="buscar_memoria" || tu.name==="mirar_mis_entradas" || tu.name==="marcar_paso_plan" || tu.name==="registrar_veredicto" || tu.name==="tema_apex" || tu.name==="guardar_saber" || tu.name==="idea_estado" || tu.name==="evaluar_negocio" || tu.name==="riesgo_de_ruina" || tu.name==="registrar_entrada" || tu.name==="registrar_trade"){
     return (async()=>{ let res; try{ res=await ejecutarTool(tu.name, tu.input); }catch(e){ res={ok:false,msg:"Error: "+e}; } if(res&&res.ok&&(tu.name==="organizar_chat"||tu.name==="marcar_paso_plan")) toast(res.msg); return {confirmed:true, res}; })();
   }
   return new Promise(resolve=>{
@@ -27175,6 +27226,14 @@ function init(){
   setTimeout(syncRiesgo, 1800);        /* informa a la nube el estado de riesgo de las cuentas (Guardián proactivo) */
   setTimeout(syncAutoShots, 2200);     /* 📸 recoge capturas automáticas de entradas → Galería */
   document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState==="visible") syncAutoShots(); });
+  /* 📸 v7.324 (30-11) — Y CADA 3 MINUTOS MIENTRAS LA ESTÉ MIRANDO.
+     Las dos líneas de arriba cubren «abre la app» y «vuelve a la app». No cubren el caso
+     de Rey con una operación viva: la app abierta y delante media hora, la foto llegando
+     a la nube en medio, y nadie que vaya a buscarla.
+     ⚠️ SÓLO con la app VISIBLE, a propósito: en el bolsillo no gasta batería ni le pega
+     peticiones a su worker para nada ([[apex-costes-roberto]]). Y en cuanto la mira, la
+     Galería está al día sin que él toque nada ([[apex-nada-que-rey-tenga-que-recordar]]). */
+  setInterval(()=>{ try{ if(document.visibilityState==="visible") syncAutoShots(); }catch(_){} }, 180000);
   setTimeout(parteMatutinoAuto, 3200); /* 🌅 parte del día EN VOZ (1 vez al día, si abres por la mañana) */
   /* 🔁 v6.03: abrir la app o volver a ella = "ya estoy mirando" -> apaga la alarma insistente
      del worker (la que repite el sonido cada 30 s). Inofensivo si no hay ninguna activa. */

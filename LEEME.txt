@@ -1,123 +1,112 @@
-APEX v7.322 — TRADING DESK
+APEX v7.324 — TRADING DESK
 =========================
 
-NOVEDADES 7.322 — EL MERCADO YA NO SE DECIDE POR EL CALENDARIO
+NOVEDADES 7.324 — «REGISTRA» ES REGISTRAR
 
 
-0 · LO QUE ME DIJISTE HOY A LAS 6 DE LA TARDE, Y POR QUÉ PASABA
+0 · LO DE HOY, Y POR QUÉ PASÓ
 
-Pediste el análisis semanal y Roberto te dijo que el mercado estaba CERRADO. Tu alarma te
-decía que estaba abierto. Y lo estaba: eran las 17:59 de Nueva York del domingo y el FX
-había abierto a las 17:00, hacía 59 minutos.
+Tenías una operación corriendo, fuiste al chat, le dijiste «registra» y Roberto se puso a
+pedirte datos. Esto es lo que te contestó, palabra por palabra:
 
-La causa es de las que dan rabia por lo tonta: TRES sitios de Apex decían "fin de semana"
-mirando el DÍA DE LA SEMANA. Y tu semana no va de lunes a viernes — el FX abre el DOMINGO a
-las 17:00 de NY y cierra el VIERNES a las 17:00. Así que:
+  «Veo que tienes una posición Long en EUR/USD en tu gráfico, entrada en 1.08997, SL en
+   1.08915 y TP en 1.09169, con un RR de 1:2.1 y un riesgo del 0.5%. PERO ANTES...»
 
-  · todos los domingos por la tarde te daba el mercado por cerrado (con él abierto)
-  · y todos los viernes por la noche te lo daba por abierto (con él cerrado)
+Le dijiste «En real». Y te contestó:
 
-Y lo peor: la regla BUENA ya estaba en tu sistema desde la v7.37. Se llama `forexAbierto()`
-y se escribió expresamente "para que Apex y Roberto no puedan volver a contestar cosas
-distintas". Nadie la llamaba desde el reloj de Roberto. Una pieza que existe y no se enchufa
-— el mismo fallo que llevo todo el fin de semana cazando, y van cinco.
+  «ANTES DE REGISTRARLA, NECESITO QUE ME DIGAS si entraste En confirmación, En el toque o
+   Anticipaste...»
 
-No le escribí una regla nueva. Enchufé la que ya estaba probada, en los tres sitios. Y ahora,
-cuando esté cerrado de verdad, no te dirá "cerrado" a secas: te dirá hasta cuándo
-("Forex cerrado (viernes tarde) · abre el domingo 17:00 NY").
+Tenía los cinco datos delante y te paró dos veces. La operación murió sin registrarse.
 
-⚠️ Y uno de esos tres sitios era MÍO, de hoy mismo: el mecanismo nuevo de los tramos
-(el punto 1) nació callándose "porque es domingo". Justo la sesión de Asia del domingo por
-la noche, que es la primera oportunidad de tu semana. Arreglado antes de que lo vieras.
+Y la causa es MI TEXTO, no su criterio. En la descripción de la herramienta estaba escrito,
+literal: «SIEMPRE con confirmación» y «A Rey pregúntale SOLO: (1) ¿REAL o BACKTEST? y (2) el
+momento si no es obvio». Roberto cumplió mi orden a rajatabla.
 
-Banco nuevo con 22 casos que lo ejecutan a la hora exacta: domingo 16:59 (cerrado), domingo
-17:01 (abierto), domingo 17:59 — el minuto de tu queja —, viernes 16:59 (abierto), viernes
-17:01 (cerrado), sábado, y tu Londres del lunes.
+Lo peor: la pieza que registra YA sabía hacerlo sola. Lo único que exige es el precio de
+entrada; el libro, la ventana, el setup, la zona, todo tiene valor por defecto. O sea que
+podía registrarla sin molestarte desde el primer día, y mi texto se lo prohibía.
 
 
-1 · ROBERTO YA SABE LO QUE MEDIMOS HOY, Y LO DICE SOLO
+1 · AHORA «REGISTRA» REGISTRA
 
-Hoy se midió qué esperar de la apertura de cada sesión. Esos números no se quedan en un
-informe mío: si viven en un fichero, tienes que acordarte de abrirlo, y lo que hay que
-recordar no existe. Así que están DENTRO de Roberto, y los saca él.
+Las dos manos de registro —la de una entrada abierta y la de una operación cerrada—
+cambiaron en tres cosas:
 
+  · SE EJECUTAN EN EL ACTO. Sin tarjeta de confirmación. Si le dices «registra», su primera
+    acción es registrar, no escribirte una frase.
+  · NO TE PREGUNTAN NADA. Ni el libro, ni el momento, ni el setup. Lo que no sepa lo deja
+    VACÍO, que significa «sin anotar» y es la verdad.
+  · TE AVISAN DESPUÉS, en una línea: qué quedó escrito y qué campos están en blanco, para
+    que los corrijas cuando puedas. Nunca antes.
 
-1 · EL TRAMO EN EL QUE ESTÁS, MEDIDO
+Es tu decisión de hoy, con tus palabras metidas en el código para que no se pierda el motivo:
+«el objetivo era el registrar las cosas nada más de yo decirle y si hay algo que corregir yo
+lo corrijo después».
 
-Roberto mira la hora de Nueva York y te pone delante lo medido de la media hora en la que
-estás, sin que preguntes nada.
-
-A las 04:15 de Brasil (tu media hora de Londres) te dirá:
-
-    LONDRES · 02:00-02:30 de Nueva York
-    50 operaciones medidas · +0,40R por operación
-    → AQUÍ está el 56% de todas tus entradas de Londres (50 de 89). Es tu media hora,
-      la que sí puedes operar antes de la moto.
-
-Y si alguna vez estás operando a las 10:45 de Nueva York:
-
-    NY · 10:30-11:00 — 13 operaciones · -0,47R por operación
-    → EL PEOR TRAMO MEDIDO DEL DÍA
-    ⛔ Este tramo está medido EN NEGATIVO. Si te pide entrar aquí, dile el número ANTES
-       de ayudarle con la entrada — no se lo prohíbes, se lo pones delante. Decide él.
-
-Eso último es a propósito: no te bloquea nada. Te da el número y decides tú.
-
-Y cuando el número es flojo, LO DICE. Varios tramos tienen 6, 9 u 11 operaciones medidas:
-ahí Roberto añade "SÓLO 11 OPERACIONES: es un indicio, NO un veredicto". Un número dicho
-con más seguridad de la que tiene es peor que no darlo.
-
-Fuera de tramo, y los fines de semana, se calla.
+⚠️ Y QUITÉ LA TARJETA SÓLO A ESAS DOS. Llamar, WhatsApp, borrar un trade, crear una cuenta,
+guardar el plan del día, tocar una estrategia: todas siguen pidiéndote tarjeta. El banco
+nuevo lo vigila por los dos lados — comprueba que esas dos ya no la piden Y que las otras
+trece la siguen pidiendo, porque quitarlas todas saldría igual de verde si nadie mira.
 
 
-2 · TRES VEREDICTOS NUEVOS EN SU LISTA DE "LO QUE YA ESTÁ MEDIDO"
+2 · Y EL `momento` YA NO SE INVENTA
 
-Son los de hoy, y uno te va a chocar:
+Cuando nadie lo decía, la app lo rellenaba sola con «En confirmación». Y ese campo es justo
+el que mide tu fuga conocida: entrar en el toque en vez de esperar la confirmación.
+Ponerte tu MEJOR caso por defecto te falseaba la estadística que más te importa.
 
-  · La apertura ES la sesión. Londres es tu mejor sesión (+0,45R/op contra +0,32 de NY y
-    +0,25 de Asia), y el mejor tramo de todo tu día es la Pre-NY de 07:30 a 08:00 de Nueva
-    York: +1,12R/op en 24 operaciones.
-
-  · Londres manipula, pero tu sistema no opera la manipulación. Sólo el 7% de tus entradas
-    de Londres vienen detrás de un barrido, y esas dan +0,15R/op contra +0,47R/op de las
-    otras. Son 6 operaciones: indicio, no veredicto.
-
-  · Exigir el sesgo mayor (Diario) te cuesta dinero en 4 de 5 pares. Medido en el
-    laboratorio: con el sesgo exigido +2.673,60; sin exigirlo +3.296,75. NO se toca tu
-    indicador por esto — hacen falta más velas y más instrumentos antes de proponértelo.
-
-Ahora Roberto no puede contradecir ninguno de los tres sin decirte primero el número que
-está contradiciendo.
+Ahora queda vacío. Vacío sale como «sin anotar», y eso es un dato honesto que puedes
+rellenar. «En confirmación» puesto por mí era un dato falso que parecía tuyo.
 
 
-3 · Y UN VIGILANTE PARA QUE ESA TABLA NO SE PUDRA
+3 · LAS CAPTURAS: SE TOMABAN BIEN, NO ENTRABAN
 
-La tabla de tramos está escrita a mano dentro de Roberto. El día que añadas fichas, o que
-repitamos la medición con más historia, seguiría diciendo "50 operaciones, +0,40R" con la
-misma seguridad de hoy y nadie se enteraría.
+Lo medí en tu teléfono. Tu Galería tenía 103 fotos y NINGUNA de hoy. Y en la nube había
+20 esperando, entre ellas la foto de tu posición de hoy (sacada a las 10:19) y la del cierre
+(335 KB, ahí estaba). O sea: la foto se toma. Lo que no llegaba era a tu Galería.
 
-Ahora tu parte de salud trae una línea nueva, "tramos medidos al día", que vuelve a medir
-tus fichas y compara. Hoy dice: la tabla de la app cuadra con las fichas (18 tramos, 304
-fichas). Si algún día deja de cuadrar, te dirá qué tramo se movió y los dos números.
+La causa: la Galería sólo se sincronizaba AL ABRIR la app y AL TRAERLA AL FRENTE. Y cuando
+tienes una operación corriendo la app ya está abierta y delante — así que no pasaba ninguna
+de las dos cosas. La foto se quedaba en la nube, tú abrías la Galería y no estaba.
 
-Probado EN ROJO: banco nuevo con 20 casos que le mete descuadres a propósito (operaciones
-que cambian, R que cambia, un tramo que desaparece, un tramo nuevo con peso) y comprueba
-que los canta todos, y que NO grita por un redondeo de medio céntimo.
+Dos enganches nuevos, los dos en el momento en que la foto existe:
+
+  · en cuanto Apex te CIERRA una operación sola con tu MT5 (que es donde se pide la foto del
+    cierre), va a buscarla a los 20 segundos y otra vez al minuto — porque la saca el Puente
+    y tarda unos segundos en subir;
+  · y un reloj cada 3 minutos MIENTRAS ESTÉS MIRANDO LA APP. Sólo con la app delante, a
+    propósito: en el bolsillo no te gasta batería ni le pega peticiones a tu worker.
+
+Hoy te metí a mano las 3 fotos de la operación. A partir de ésta, entran solas.
 
 
-4 · DOS COSAS DEL LABORATORIO QUE YA NO PUEDEN FALLAR IGUAL
+4 · LO QUE YA VENÍA EN LA 7.323
 
-  · Midiendo hoy, el laboratorio devolvió para AUD/JPY los números IDÉNTICOS AL CÉNTIMO que
-    para USD/JPY. Era el informe viejo sin recalcular. Lo cacé porque me sonó raro — y eso
-    no puede depender de que yo esté atento. Ahora el laboratorio guarda la huella del
-    último informe y, si el siguiente sale igual al céntimo con otro par, vuelve a calcular
-    hasta tres veces, y si insiste NO devuelve cifras en vez de dar un número falso.
+El reloj decía «PRÓXIMA ventana: Londres (02:00−05:00 NY NY)», con el NY dos veces. Pasaba
+sólo con TUS ventanas configuradas (que ya dicen «NY») y no con las de fábrica (que dicen
+«2:00−5:00 AM»), así que probándolo con los valores por defecto no se veía nunca.
 
-  · El clic de "poner en el gráfico" estaba resuelto pero enterrado dentro de otra
-    herramienta, así que cada medición nueva se quedaba parada en ese paso. Ahora es una
-    pieza propia, con los candados puestos: sólo la pestaña del laboratorio, no guarda
-    JAMÁS, y se niega a pegar si el editor tiene delante un script tuyo.
-    Hoy ese candado funcionó: tu indicador estaba abierto en el editor y se negó.
+Arreglado en la causa: la zona se pone sólo si no está ya. Y con banco: el banco no vigila
+el texto, vigila la PROPIEDAD de la que depende — que poner la zona dos veces dé lo mismo
+que ponerla una. Se ganó el sueldo en el primer intento, porque mi propio arreglo tenía otro
+agujero (con «N.Y.» y punto final seguía saliendo doble).
+
+Y en la PC, el lanzador del Puente lleva una caja negra: cuando detecta que el Puente murió
+al nacer, apunta la ficha forense del momento y marca que el siguiente arranque se grabe
+entero, stdout incluido. Eso es lo que faltaba el 29-11, cuando murió 114 veces sin dejar
+una línea.
+
+
+5 · Y UN WORKER, QUE SÍ TIENES QUE SUBIR  (5.312)
+
+Con Apex cerrada, el aviso del teléfono es el que dice si tienes que CONFIRMAR algo o sólo
+abrir para que termine. Esa decisión la toma el worker con su propia lista, y mi arreglo de
+hoy iba sólo en la app: te habría llegado un «ábreme para CONFIRMAR» por un registro que ya
+no se confirma — justo en el momento en que tienes una operación corriendo.
+
+No lo vi yo: lo cazó un banco que compara las DOS listas letra a letra. Está arreglado en el
+worker 5.312, y ése es lo único que te toca subir.
 
 NOVEDADES v7.18  (🕵️ COMPROBÉ LA AUDITORÍA DE ROBERTO)
 ========================================================
