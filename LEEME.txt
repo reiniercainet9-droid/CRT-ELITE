@@ -1,112 +1,132 @@
-APEX v7.324 — TRADING DESK
+APEX v7.325 — TRADING DESK
 =========================
 
-NOVEDADES 7.324 — «REGISTRA» ES REGISTRAR
+APEX 7.325 — EL MAYORDOMO DEJA DE REPETIRSE
+════════════════════════════════════════════════════════════════════════════════
+
+Rey, hoy, con una operación corriendo:
+
+  «nada más se pasa todo el tiempo pidiéndome datos… voy al chat y le digo registra y
+   comienza a pedirme todos los datos que ya él tiene y aquí el tiempo cuenta»
+
+Lo del registro quedó arreglado en la 7.324. Esto es la OTRA mitad: por qué, cuando le
+pides un análisis, tarda media pantalla en llegar a él.
 
 
-0 · LO DE HOY, Y POR QUÉ PASÓ
+1 · LO QUE MEDÍ EN TU CHAT
 
-Tenías una operación corriendo, fuiste al chat, le dijiste «registra» y Roberto se puso a
-pedirte datos. Esto es lo que te contestó, palabra por palabra:
+Tus cinco peticiones de esa conversación suman 145 caracteres.
+Lo que Roberto escribió ANTES de llegar al análisis que pedías: 15.920 caracteres.
 
-  «Veo que tienes una posición Long en EUR/USD en tu gráfico, entrada en 1.08997, SL en
-   1.08915 y TP en 1.09169, con un RR de 1:2.1 y un riesgo del 0.5%. PERO ANTES...»
+No era que se fuera por las ramas. Era una orden mía, escrita en su contexto:
 
-Le dijiste «En real». Y te contestó:
+  «le quedan 2.85 stops hasta perderla. Dilo ANTES de cualquier análisis.»
+  «⛔ Si hay algo en 🔴, ESO ABRE TU RESPUESTA, aunque él te haya preguntado otra cosa»
 
-  «ANTES DE REGISTRARLA, NECESITO QUE ME DIGAS si entraste En confirmación, En el toque o
-   Anticipaste...»
-
-Tenía los cinco datos delante y te paró dos veces. La operación murió sin registrarse.
-
-Y la causa es MI TEXTO, no su criterio. En la descripción de la herramienta estaba escrito,
-literal: «SIEMPRE con confirmación» y «A Rey pregúntale SOLO: (1) ¿REAL o BACKTEST? y (2) el
-momento si no es obvio». Roberto cumplió mi orden a rajatabla.
-
-Lo peor: la pieza que registra YA sabía hacerlo sola. Lo único que exige es el precio de
-entrada; el libro, la ventana, el setup, la zona, todo tiene valor por defecto. O sea que
-podía registrarla sin molestarte desde el primer día, y mi texto se lo prohibía.
+Tu cuenta está a 2,85 stops SIEMPRE. Ese número no cambia de un mensaje al siguiente. Así
+que una orden pensada para una NOVEDAD se cumplía en cada mensaje, para siempre. El aviso
+estaba bien; lo que estaba mal es que no caducaba nunca. Un aviso que no caduca deja de ser
+un aviso y se convierte en ruido — y el ruido te tapaba justo lo que habías pedido.
 
 
-1 · AHORA «REGISTRA» REGISTRA
+2 · LO QUE HICE (un mecanismo, no otra regla)
 
-Las dos manos de registro —la de una entrada abierta y la de una operación cerrada—
-cambiaron en tres cosas:
+No le bajé el tono al aviso ni le escribí «no te repitas», que es lo que no funciona. Le
+puse MEMORIA: cada aviso del mayordomo lleva ahora identidad y valor, y él sabe qué te dijo,
+cuándo y con qué número.
 
-  · SE EJECUTAN EN EL ACTO. Sin tarjeta de confirmación. Si le dices «registra», su primera
-    acción es registrar, no escribirte una frase.
-  · NO TE PREGUNTAN NADA. Ni el libro, ni el momento, ni el setup. Lo que no sepa lo deja
-    VACÍO, que significa «sin anotar» y es la verdad.
-  · TE AVISAN DESPUÉS, en una línea: qué quedó escrito y qué campos están en blanco, para
-    que los corrijas cuando puedas. Nunca antes.
+  · es NUEVO            → abre su respuesta con eso, como siempre
+  · ha EMPEORADO        → abre su respuesta, y te dice el antes y el ahora
+                          («antes 2.85, ahora 1.5»)
+  · es LO MISMO         → el aviso SIGUE VIAJANDO (él tiene que saber el estado), pero
+                          marcado: «ya se lo dijiste hace 2 h y no ha cambiado: NO abras tu
+                          respuesta con esto». Y la cabecera le manda contestar lo que
+                          preguntaste, y nada más.
+  · han pasado 12 h     → vuelve a ser noticia, UNA vez. Un día nuevo merece el recordatorio.
+  · MEJORA              → viaja, pero no te roba la respuesta: mejorar no es una urgencia.
 
-Es tu decisión de hoy, con tus palabras metidas en el código para que no se pierda el motivo:
-«el objetivo era el registrar las cosas nada más de yo decirle y si hay algo que corregir yo
-lo corrijo después».
-
-⚠️ Y QUITÉ LA TARJETA SÓLO A ESAS DOS. Llamar, WhatsApp, borrar un trade, crear una cuenta,
-guardar el plan del día, tocar una estrategia: todas siguen pidiéndote tarjeta. El banco
-nuevo lo vigila por los dos lados — comprueba que esas dos ya no la piden Y que las otras
-trece la siguen pidiendo, porque quitarlas todas saldría igual de verde si nadie mira.
-
-
-2 · Y EL `momento` YA NO SE INVENTA
-
-Cuando nadie lo decía, la app lo rellenaba sola con «En confirmación». Y ese campo es justo
-el que mide tu fuga conocida: entrar en el toque en vez de esperar la confirmación.
-Ponerte tu MEJOR caso por defecto te falseaba la estadística que más te importa.
-
-Ahora queda vacío. Vacío sale como «sin anotar», y eso es un dato honesto que puedes
-rellenar. «En confirmación» puesto por mí era un dato falso que parecía tuyo.
+⚠️ UNA COSA QUEDA FUERA A PROPÓSITO: «posición ABIERTA Y SIN STOP» abre tu respuesta
+SIEMPRE, las veces que haga falta. Eso no es un estado, es dinero perdiéndose ahora mismo y
+se arregla en un toque.
 
 
-3 · LAS CAPTURAS: SE TOMABAN BIEN, NO ENTRABAN
+3 · Y EL BANCO QUE NO DEJA QUE VUELVA
 
-Lo medí en tu teléfono. Tu Galería tenía 103 fotos y NINGUNA de hoy. Y en la nube había
-20 esperando, entre ellas la foto de tu posición de hoy (sacada a las 10:19) y la del cierre
-(335 KB, ahí estaba). O sea: la foto se toma. Lo que no llegaba era a tu Galería.
+No vigila el texto — vigila la PROPIEDAD, así que cubre cualquier redacción futura. El banco
+EJECUTA el mayordomo con cuentas de pega y cuenta cuántos de 12 mensajes seguidos con el
+mismo número se llevan tu respuesta por delante. Tiene que ser cero.
 
-La causa: la Galería sólo se sincronizaba AL ABRIR la app y AL TRAERLA AL FRENTE. Y cuando
-tienes una operación corriendo la app ya está abierta y delante — así que no pasaba ninguna
-de las dos cosas. La foto se quedaba en la nube, tú abrías la Galería y no estaba.
+Probado en rojo antes de dártelo: con la ventana puesta a cero, 9 de 26 comprobaciones
+cantan y el banco mide «abrieron 12» — exactamente lo que te pasaba hoy.
 
-Dos enganches nuevos, los dos en el momento en que la foto existe:
-
-  · en cuanto Apex te CIERRA una operación sola con tu MT5 (que es donde se pide la foto del
-    cierre), va a buscarla a los 20 segundos y otra vez al minuto — porque la saca el Puente
-    y tarda unos segundos en subir;
-  · y un reloj cada 3 minutos MIENTRAS ESTÉS MIRANDO LA APP. Sólo con la app delante, a
-    propósito: en el bolsillo no te gasta batería ni le pega peticiones a tu worker.
-
-Hoy te metí a mano las 3 fotos de la operación. A partir de ésta, entran solas.
+También vigila el otro lado: que el aviso no desaparezca, que el de «sin stop» siga abriendo
+las tres veces, y que las dos llamadas del mismo mensaje digan lo mismo.
 
 
-4 · LO QUE YA VENÍA EN LA 7.323
+4 · UN DETALLE DE COSTE
 
-El reloj decía «PRÓXIMA ventana: Londres (02:00−05:00 NY NY)», con el NY dos veces. Pasaba
-sólo con TUS ventanas configuradas (que ya dicen «NY») y no con las de fábrica (que dicen
-«2:00−5:00 AM»), así que probándolo con los valores por defecto no se veía nunca.
+La libreta del mayordomo (qué avisó y cuándo) se queda en el teléfono y NO viaja a la nube.
+Se escribiría en cada mensaje y te costaría peticiones del worker para nada. Lo peor que
+pasa si cambias de teléfono es que el mayordomo abra UNA vez con un aviso que ya conocías.
 
-Arreglado en la causa: la zona se pone sólo si no está ya. Y con banco: el banco no vigila
-el texto, vigila la PROPIEDAD de la que depende — que poner la zona dos veces dé lo mismo
-que ponerla una. Se ganó el sueldo en el primer intento, porque mi propio arreglo tenía otro
-agujero (con «N.Y.» y punto final seguía saliendo doble).
-
-Y en la PC, el lanzador del Puente lleva una caja negra: cuando detecta que el Puente murió
-al nacer, apunta la ficha forense del momento y marca que el siguiente arranque se grabe
-entero, stdout incluido. Eso es lo que faltaba el 29-11, cuando murió 114 veces sin dejar
-una línea.
+Esto del mayordomo es todo app. Pero sí tienes algo que subir: mira el punto 6.
 
 
-5 · Y UN WORKER, QUE SÍ TIENES QUE SUBIR  (5.312)
+5 · Y BUSCANDO ESO, ENCONTRÉ DOS COSAS MÁS GORDAS
 
-Con Apex cerrada, el aviso del teléfono es el que dice si tienes que CONFIRMAR algo o sólo
-abrir para que termine. Esa decisión la toma el worker con su propia lista, y mi arreglo de
-hoy iba sólo en la app: te habría llegado un «ábreme para CONFIRMAR» por un registro que ya
-no se confirma — justo en el momento en que tienes una operación corriendo.
+Me dijiste: «la nueva app no tiene registrada la operación de hoy, no aparece por ningún
+lado». Fui a leer tu teléfono por cable. No fue la app nueva: la operación estaba ahí después
+de instalar la 7.324, y desapareció después.
 
-No lo vi yo: lo cazó un banco que compara las DOS listas letra a letra. Está arreglado en el
-worker 5.312, y ése es lo único que te toca subir.
+5.1 · NADA TUYO SE BORRA SIN LÁPIDA
+
+El único rastro que quedó de tu operación era el número de posición apuntado en una lista de
+«borradas a propósito». Ni la hora, ni de dónde vino la orden, ni qué decía la ficha. Tuve
+que reconstruirla con los números que tu propio MT5 había escrito en otro bloque — y eso es
+suerte, no método.
+
+Desde ahora, antes de borrar una operación (por tu papelera o por la mano de Roberto) se
+guarda la FICHA ENTERA con la hora y la puerta por la que vino la orden. Y hay vuelta atrás:
+le dices a Roberto «devuélveme la operación que borré» y la pone tal cual estaba, campo por
+campo. No puede duplicarla: si ya está en el Diario, no toca nada.
+
+Roberto además las VE en su contexto, así que si vuelves a decir «me falta una operación»,
+te contesta en una línea quién la borró y a qué hora, y la devuelve. Sin leerte el teléfono
+por cable.
+
+5.2 · TU RESPALDO EN LA NUBE LLEVABA 36 DÍAS PARADO
+
+Tu última copia en la nube era del 25 de octubre, 19:08.
+
+  en la nube  : 1.090 KB · 46 apartados · 12 operaciones · 27 chats ·  91 fotos
+  en tu móvil :   413 KB · 78 apartados · 18 operaciones · 58 chats · 106 fotos
+
+Tu teléfono tiene MÁS de todo lo que importa, pero pesa menos — porque la app dejó de subir
+las imágenes de los chats. Y el freno que te protege desde el 31-08 («no subas algo mucho más
+pequeño que lo guardado») compara BYTES: 413.091 es menos que el 40% de 1.090.325, así que
+rechazaba cada subida. Por 23.000 bytes. Una mejora te apagó el respaldo.
+
+Y cuando frena solo, no dice nada: el aviso estaba bien escrito… en la pantalla del respaldo,
+que es justo la que no abres. 36 días callado.
+
+Arreglado en los dos sitios:
+  · el freno cuenta COSAS, no bytes (worker 5.313). Si tus operaciones, cuentas, chats y
+    fotos son más o iguales, sube — pese lo que pese. Sigue frenando el caso de verdad (una
+    APK recién instalada y vacía, que es lo que casi te costó el historial el 31-08), y
+    borrar lo tuyo ya no te apaga la copia: 14 chats de 58 no frenan nada.
+  · y el aviso te busca a ti: al abrir la app, si la copia tiene más de 3 días te lo dice a
+    la cara con la fecha; y Roberto lo lleva entre lo urgente, con los días como número — así
+    te lo vuelve a decir cuando empeora (una vez al día) y se calla el resto del tiempo.
+
+Mientras tanto, tus datos ya NO dependen del teléfono: están en la PC, las dos copias (el
+teléfono entero y el respaldo del 25-10 bajado de la nube), en
+sistema-apex/respaldos/telefono-completo-30-11-2026/.
+
+
+6 · LO QUE TE TOCA A TI
+
+Subir el worker 5.313. Es el que arregla el freno del respaldo: hasta que no esté arriba, tu
+copia en la nube sigue sin actualizarse.
 
 NOVEDADES v7.18  (🕵️ COMPROBÉ LA AUDITORÍA DE ROBERTO)
 ========================================================

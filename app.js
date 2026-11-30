@@ -44,6 +44,13 @@ const K = {
      se las resucite. Lo descubrió él: «no recuerdo esa operación y hasta la había borrado»
      — y volvía sola cada 10 minutos. Misma idea que sus capturas borradas. */
   trborrados:"crtelite_trborrados_v1",
+  /* 🪦 v7.325 (30-11) — LA LÁPIDA DE CADA OPERACIÓN BORRADA.
+     Hoy desapareció del Diario la operación del día y lo único que quedó fue el número de
+     posición en la lista de arriba: ni cuándo, ni desde dónde, ni qué decía la ficha. Rey:
+     «asegúrate de no perder ningún dato de ésta operación». Una lista de números no es un
+     registro ([[apex-nada-en-un-solo-aparato]]). Aquí va la ficha ENTERA, con la hora y de
+     qué puerta vino la orden, para poder devolverla y para poder decirle quién la borró. */
+  trlapidas:"crtelite_trlapidas_v1",
   /* 🧪 v7.281 — lo que su estrategia hace EN EL LABORATORIO, para poder compararse */
   patron:"crtelite_patron_v1",
   /* 📓 v7.318 (28-11) — el marcador de Roberto y las correcciones de Rey, con sus palabras.
@@ -123,7 +130,7 @@ function planesSync(cual){
 const NUBE_KEYS = ["crtelite_negocio_v1","crtelite_trades_v2",/* 📅 v7.272 — su fecha de inicio: si viviera solo en el teléfono, al cambiar de aparato
      se recalcularía y le entrarían las operaciones de junio ([[apex-nada-en-un-solo-aparato]]) */"crtelite_desde_v1","crtelite_cuentas_v3","crtelite_reminders_v3","crtelite_chk_v2","crtelite_conf_v2","crtelite_reglas_v2","crtelite_balance_v2","crtelite_ctx_v3","crtelite_estrategias_v3","crtelite_estrdefs_v1","crtelite_pares_v3","crtelite_calpares_v3","crtelite_notif_v3","crtelite_vigila_v3","crtelite_fabpos_v3","crtelite_iavoz_v3","crtelite_shots_v1","crtelite_shots_borradas","crtelite_ventanas_v1","crtelite_plansem_v1",
   /* 📆 v7.277 — si el plan del día viviera solo en el teléfono, al cambiar de aparato
-     Roberto perdería el análisis de hoy ([[apex-nada-en-un-solo-aparato]]) */"crtelite_plandia_v1","crtelite_plansemlog_v1","crtelite_mt5cambios_v1","crtelite_trborrados_v1","crtelite_patron_v1","crtelite_iaconvs_v3",/* 🧹 v7.304 — el apunte de las limpiezas VIAJA con los chats que explica. Si se quedara en un aparato, al cambiar de teléfono le volverían los chats sin su explicación y Roberto le diría otra vez «te faltan chats, puede ser una anomalía» — que es el fallo del 27-10 ([[apex-nada-en-un-solo-aparato]]). Son 12 apuntes como mucho: no pesa. */"crtelite_limpiezas_v1",/* 📓 v7.318 — sus correcciones a Roberto, con sus palabras: es memoria SUYA y no puede vivir en un solo aparato */"crtelite_baches_v1","crtelite_iaact_v3","crtelite_ejectrades_v1","crtelite_llamamodo",
+     Roberto perdería el análisis de hoy ([[apex-nada-en-un-solo-aparato]]) */"crtelite_plandia_v1","crtelite_plansemlog_v1","crtelite_mt5cambios_v1","crtelite_trborrados_v1",/* 🪦 v7.325 — LAS LAPIDAS VIAJAN. Son fichas SUYAS: si vivieran en el telefono, el dia que cambie de aparato perderia la copia de lo borrado, que es justo lo que hoy no existia cuando me dijo «no aparece por ningun lado». Son 60 como mucho ([[apex-nada-en-un-solo-aparato]]) */"crtelite_trlapidas_v1","crtelite_patron_v1","crtelite_iaconvs_v3",/* 🧹 v7.304 — el apunte de las limpiezas VIAJA con los chats que explica. Si se quedara en un aparato, al cambiar de teléfono le volverían los chats sin su explicación y Roberto le diría otra vez «te faltan chats, puede ser una anomalía» — que es el fallo del 27-10 ([[apex-nada-en-un-solo-aparato]]). Son 12 apuntes como mucho: no pesa. */"crtelite_limpiezas_v1",/* 📓 v7.318 — sus correcciones a Roberto, con sus palabras: es memoria SUYA y no puede vivir en un solo aparato */"crtelite_baches_v1","crtelite_iaact_v3","crtelite_ejectrades_v1","crtelite_llamamodo",
   /* 🧭 v6.96 — LO QUE FALTABA, y lo descubrió Rey: "en la APK no me deja pasar a la fase 3
      cuando en la web ya estoy en ella". Su PLAN no viajaba, así que su progreso vivía en
      un solo aparato… y si perdía el teléfono, en ninguno. Con él van los VEREDICTOS de
@@ -202,6 +209,7 @@ const NUBE_NOMBRES = {
   "crtelite_plansemlog_v1":"las semanas en que fijaste tu plan",
   "crtelite_mt5cambios_v1":"lo que Apex te corrigió del Diario con tu MT5",
   "crtelite_trborrados_v1":"las operaciones que borraste (para que no vuelvan)",
+  "crtelite_trlapidas_v1":"la ficha completa de cada operación borrada (para poder devolverla)",
   "crtelite_patron_v1":"lo que tu estrategia hace en el laboratorio",
   /* 🛡️ v7.160 — en el respaldo se ve con su nombre, no en crudo: cuando Rey abra la
      lista tiene que entender QUÉ es cada cosa suya ([[apex-nube-solo-lo-que-importa]]). */
@@ -776,6 +784,7 @@ let PLANDIA = load(K.plandia, null);  // 📆 v7.277 — plan DEL DÍA, por par,
 let PLANSEMLOG = load(K.plansemlog, []); // 📋 v7.279 — qué semanas fijó plan (punto 5)
 let MT5CAMBIOS = load(K.mt5cambios, null); // 🧾 v7.280 — «esto te cambié», hasta que lo lea
 let TRBORRADOS = load(K.trborrados, []);   // 🗑️ v7.280 — las que borró a propósito, que no vuelvan
+let TRLAPIDAS = load(K.trlapidas, []);    // 🪦 v7.325 — y la ficha entera de cada una, por si no fue él
 
 /* ═════════════════════════════════════════════════════════════════════════════════════════
    🧪 v7.281 (18-10) — LO QUE SU ESTRATEGIA HACE EN EL LABORATORIO
@@ -11988,7 +11997,7 @@ function renderDiario(){
             else if(a==="forense") miForense(t.id);
             else if(a==="edit") editarTrade(t.id);
             else if(a==="exp") exportarUno(t.id);
-            else if(a==="del"){ if(await preguntar("Se borra del Diario y no se puede deshacer."+((t&&t.posicionMT5!=null)?"\n\nVino de tu MT5: la apunto como borrada para que el cuadre NO te la vuelva a meter.":""),{titulo:"🗑️ ¿Borrar este trade?",si:"Borrar",peligro:true})){ trMarcarBorrado(t); TRADES=TRADES.filter(x=>x.id!==t.id); save(K.trades,TRADES); refrescarDiarioCtx(); toast("Trade borrado"); } }
+            else if(a==="del"){ if(await preguntar("Se borra del Diario."+((t&&t.posicionMT5!=null)?"\n\nVino de tu MT5: la apunto como borrada para que el cuadre NO te la vuelva a meter.":"")+"\n\n🪦 Guardo la ficha completa: si te arrepientes, dile a Roberto «devuélveme la última que borré».",{titulo:"🗑️ ¿Borrar este trade?",si:"Borrar",peligro:true})){ trLapida(t,"tu papelera del Diario"); trMarcarBorrado(t); TRADES=TRADES.filter(x=>x.id!==t.id); save(K.trades,TRADES); refrescarDiarioCtx(); toast("Trade borrado · 🪦 guardé la ficha por si te arrepientes"); } }
           };
         });
         d.onclick=()=>verTrade(t.id);
@@ -14384,6 +14393,23 @@ function patronComparar(lista){
    Solo hace falta apuntar las que vinieron de MT5: una de backtest, o una que escribió a
    mano, no la trae nadie de vuelta. Se guarda el nº de POSICIÓN, que es lo que MT5 no
    repite nunca ([[apex-no-elegir-por-rey]]). */
+/* 🪦 v7.325 (30-11) — ANTES DE BORRAR, LA LÁPIDA. Se guarda la ficha COMPLETA, la hora y
+   por qué puerta vino la orden (su papelera o la mano de Roberto). Sin esto, un registro
+   suyo puede desaparecer sin que nadie pueda decir quién, cuándo ni qué decía — que es
+   exactamente lo que pasó el 30-11 con la operación del día.
+   Se queda en el aparato Y viaja a la nube con el resto: es un dato suyo, no una libreta
+   mía ([[apex-nada-en-un-solo-aparato]]). Las últimas 60, que es memoria de sobra. */
+function trLapida(t, deDonde){
+  try{
+    if(!t) return;
+    TRLAPIDAS = Array.isArray(TRLAPIDAS) ? TRLAPIDAS : [];
+    const copia = {};
+    try{ Object.keys(t).forEach(k => { copia[k] = t[k]; }); }catch(_){}
+    TRLAPIDAS.push({ ts:Date.now(), de:String(deDonde || "sin saber"), ficha:copia });
+    TRLAPIDAS = TRLAPIDAS.slice(-60);
+    save(K.trlapidas, TRLAPIDAS);
+  }catch(_){}
+}
 function trMarcarBorrado(t){
   try{
     const pos = t && t.posicionMT5;
@@ -22963,6 +22989,28 @@ function iaTramo(){
 
    EL ORDEN ES A PROPÓSITO: primero lo que le puede costar dinero HOY, después lo que está
    roto, y al final lo doméstico. */
+/* 🔁 v7.325 (30-11) — LA MEMORIA DEL MAYORDOMO: qué avisó, cuándo y con qué valor.
+   NO va con save() y NO viaja a la nube, a propósito: se escribiría en CADA mensaje y le
+   costaría peticiones del worker para nada ([[apex-costes-roberto]]). Lo peor que pasa al
+   cambiar de teléfono es que el mayordomo abra UNA vez con un aviso que ya conocía.
+   Lo que sí vive en la nube son sus datos; esto es la libreta del criado. */
+let _mayordomoPend = [];
+function _mayordomoDicho(){
+  try{ const v = localStorage.getItem("crtelite_mayordicho_v1"); return v ? (JSON.parse(v) || {}) : {}; }
+  catch(_){ return {}; }
+}
+/* se llama cuando el mensaje SALE de verdad, no al construirlo: `iaMayordomo()` se llama dos
+   veces por mensaje (la lista de bloques y el contexto) y apuntar ahí dentro haría que la
+   segunda leyera «ya dicho» lo que acababa de escribir la primera, y las dos copias dirían
+   cosas distintas ([[apex-declarar-no-es-dar]]). */
+function mayordomoApunta(){
+  try{
+    const d = _mayordomoDicho();
+    const t = Date.now();
+    (_mayordomoPend || []).forEach(it => { if(it && it.id) d[it.id] = { ts:t, val:(it.val == null ? null : it.val) }; });
+    localStorage.setItem("crtelite_mayordicho_v1", JSON.stringify(d));
+  }catch(_){}
+}
 function iaMayordomo(){
   try{
     const urg = [];   /* dinero */
@@ -22974,7 +23022,11 @@ function iaMayordomo(){
       const d = (typeof HOY_MT5 !== "undefined") ? HOY_MT5 : null;
       if(d && d.ok && Array.isArray(d.posiciones)){
         d.posiciones.filter(p => p && p.deRey).forEach(p => {
-          if(p.sl == null) urg.push("🔴 " + p.sym + " " + p.dir + " está ABIERTA Y SIN STOP. Eso es lo primero que le dices, antes que nada.");
+          if(p.sl == null) urg.push({ id:"sinstop:" + p.sym + ":" + p.dir, siempre:true,
+            /* 🔁 v7.325 — éste SÍ se repite siempre, a propósito: una posición sin stop
+               está perdiendo dinero AHORA y se arregla en un toque. Lo que no puede
+               repetirse para siempre es un ESTADO que no cambia. */
+            txt:"🔴 " + p.sym + " " + p.dir + " está ABIERTA Y SIN STOP. Eso es lo primero que le dices, antes que nada." });
           if(p.tp == null && p.sl != null) cas.push("· " + p.sym + " no tiene objetivo puesto en el broker.");
         });
         (d.pendientes || []).filter(o => o && o.deRey && o.sospechosa).forEach(o => {
@@ -22988,12 +23040,16 @@ function iaMayordomo(){
       (Array.isArray(CUENTAS) ? CUENTAS : []).filter(c => c && c.fase !== "Cerrada").forEach(c => {
         const v = ruinaDeCuenta(c);
         if(!v) return;
+        const nom = (c.alias || c.firma);
+        /* 🔁 v7.325 — CON IDENTIDAD Y CON VALOR. La orden de soltarlo antes que nada ya no va
+           escrita aquí dentro: la pone la marca de abajo, que sabe si esto es nuevo, si ha
+           empeorado, o si es lo mismo que ya le dijiste. */
         if(v.stopsQuedan != null && v.stopsQuedan < 3)
-          urg.push("🔴 " + (c.alias || c.firma) + ": le quedan " + (Math.round(v.stopsQuedan * 100) / 100)
-            + " stops hasta perderla. Dilo ANTES de cualquier análisis.");
+          urg.push({ id:"stops:" + (c.firma || nom), val:(Math.round(v.stopsQuedan * 100) / 100), peorSi:"menor",
+            txt:"🔴 " + nom + ": le quedan " + (Math.round(v.stopsQuedan * 100) / 100) + " stops hasta perderla." });
         else if(v.suelo95 && v.suelo95.muere >= 0.3)
-          urg.push("🟠 " + (c.alias || c.firma) + ": riesgo de ruina " + (Math.round(v.suelo95.muere * 1000) / 10)
-            + "% en el escenario malo. Propónle bajar el riesgo de esa cuenta.");
+          urg.push({ id:"ruina:" + (c.firma || nom), val:(Math.round(v.suelo95.muere * 1000) / 10), peorSi:"mayor",
+            txt:"🟠 " + nom + ": riesgo de ruina " + (Math.round(v.suelo95.muere * 1000) / 10) + "% en el escenario malo. Propónle bajar el riesgo de esa cuenta." });
       });
     }catch(_){}
 
@@ -23015,6 +23071,23 @@ function iaMayordomo(){
         rot.push("🟠 no tengo parte de su PC. O el Puente no corre, o no llega. No des por buena ninguna lectura del gráfico sin avisarle.");
     }catch(_){}
 
+    /* ☁️ 6️⃣ v7.325 (30-11) — EL RESPALDO VIEJO ES DINERO EN UN SOLO SITIO.
+       Medido el 30-11: su última copia en la nube era del 25-10 — 36 días. El aviso existía,
+       pero vivía en la pantalla del respaldo, que es justo la que no abre. Un aviso que hay
+       que ir a buscar no es un aviso ([[apex-lo-que-corre-solo-falla-callado]]).
+       Va con el valor en DÍAS: así el mayordomo vuelve a abrir la respuesta cada vez que el
+       número empeora (una vez al día), y se calla el resto del tiempo. */
+    try{
+      const ult = parseInt(localStorage.getItem("crtelite_nubelast_v1") || "0", 10);
+      const dias = ult ? Math.floor((Date.now() - ult) / 86400000) : null;
+      if(dias == null)
+        urg.push({ id:"respaldo", val:9999, peorSi:"mayor",
+          txt:"🔴 NO hay ni un respaldo suyo en la nube. TODO lo suyo vive en un solo aparato: si pierde el teléfono, lo pierde. Dile que abra ☁️ Respaldo." });
+      else if(dias >= 3)
+        urg.push({ id:"respaldo", val:dias, peorSi:"mayor",
+          txt:"🔴 su último respaldo en la nube es de hace " + dias + " días. TODO lo suyo vive en un solo aparato. Dile que abra ☁️ Respaldo y mire qué dice." });
+    }catch(_){}
+
     /* 5️⃣ su marcador, que también es cosa del mayordomo: si voy a peor, se dice */
     try{
       const sem = bachesCuenta("portero", 7);
@@ -23022,12 +23095,49 @@ function iaMayordomo(){
     }catch(_){}
 
     if(!urg.length && !rot.length && !cas.length) return "";
+
+    /* 🔁 v7.325 (30-11) — LO QUE YA LE DIJISTE NO VUELVE A ABRIR LA RESPUESTA.
+       ═══════════════════════════════════════════════════════════════════════════════════
+       MEDIDO en su chat de hoy: 145 caracteres de peticiones suyas contra 15.920 de
+       preámbulo antes del análisis que pedía. La cabecera decía «si hay algo en 🔴, ESO
+       ABRE TU RESPUESTA» — y su cuenta está a 2,85 stops SIEMPRE, así que el 🔴 se cumplía
+       en cada mensaje y la orden se disparaba en cada mensaje, para siempre.
+       Un aviso que no caduca deja de ser un aviso: se convierte en ruido, y el ruido le tapa
+       lo que pidió ([[apex-un-todavia-no-tapa-la-respuesta]]).
+       La regla no se escribe, se MIDE: cada aviso trae identidad y valor. Abre la respuesta
+       si es NUEVO, si ha EMPEORADO, o si hace más de 12 h que no se dice. Si es lo mismo,
+       viaja igual —Roberto tiene que saber el estado— pero marcado para que NO abra con él.
+       ⚠️ Lo de «sin stop» queda fuera de esto a propósito: eso sí se repite siempre. */
+    const VENTANA_H = 12;
+    const yaDicho = _mayordomoDicho();
+    const ahoraMs = Date.now();
+    _mayordomoPend = [];
+    const lineas = urg.map(u => {
+      const it = (typeof u === "string") ? { txt:u, siempre:true } : u;
+      if(it.id) _mayordomoPend.push(it);
+      if(it.siempre || !it.id) return { abre:true, txt:it.txt + "  🆕 ABRE TU RESPUESTA con esto." };
+      const ant = yaDicho[it.id];
+      const horas = (ant && ant.ts) ? ((ahoraMs - ant.ts) / 3600000) : null;
+      if(horas == null || horas >= VENTANA_H)
+        return { abre:true, txt:it.txt + "  🆕 ABRE TU RESPUESTA con esto, y después contesta lo suyo." };
+      const empeoro = (it.val != null && ant.val != null)
+        && (it.peorSi === "menor" ? (+it.val < +ant.val) : (+it.val > +ant.val));
+      if(empeoro)
+        return { abre:true, txt:it.txt + "  📉 HA EMPEORADO (antes " + ant.val + ", ahora " + it.val
+          + "): ABRE TU RESPUESTA con esto, y después contesta lo suyo." };
+      return { abre:false, txt:it.txt + "  ✔️ YA SE LO DIJISTE hace "
+        + (horas < 1 ? (Math.round(horas * 60) + " min") : (Math.round(horas) + " h"))
+        + " y NO ha cambiado: NO abras tu respuesta con esto. Sólo si viene a cuento o si él pregunta." };
+    });
+    const abren = lineas.filter(l => l.abre).length;
     let s = "[🤵 LO QUE HAY QUE MIRAR AHORA, POR ORDEN — esto es el ÍNDICE, el detalle está en los\n"
       + "bloques de abajo. Rey pidió un mayordomo: el que entra y dice «señor, lo primero es esto».\n"
-      + "⛔ Si hay algo en 🔴, ESO ABRE TU RESPUESTA, aunque él te haya preguntado otra cosa — y\n"
-      + "después contestas lo suyo. Lo demás, cuando venga a cuento y en una línea. No lo sueltes\n"
+      + (abren
+        ? "⛔ Lo marcado 🆕 o 📉 ABRE TU RESPUESTA, aunque él te haya preguntado otra cosa — y\ndespués contestas lo suyo.\n"
+        : "✅ NADA DE ESTO ES NUEVO: ya se lo dijiste y no ha cambiado. CONTESTA LO QUE TE PREGUNTA\ny nada más. Un mayordomo no repite el mismo aviso cada vez que su señor entra en la sala.\n")
+      + "Lo marcado ✔️ no abre nada. Lo demás, cuando venga a cuento y en una línea. No lo sueltes\n"
       + "todo de golpe ni se lo repitas si ya te dijo que lo vio.\n";
-    if(urg.length) s += " DINERO:\n   " + urg.join("\n   ") + "\n";
+    if(urg.length) s += " DINERO:\n   " + lineas.map(l => l.txt).join("\n   ") + "\n";
     if(rot.length) s += " ROTO O DUDOSO:\n   " + rot.join("\n   ") + "\n";
     if(cas.length) s += " DE CASA:\n   " + cas.join("\n   ") + "\n";
     return s + "]\n";
@@ -23233,6 +23343,26 @@ function reyCorrige(texto){
 }
 
 /* 👁️ y lo que Roberto ve de todo esto, en cada mensaje */
+/* 🪦 v7.325 (30-11) — LO QUE SE BORRÓ DEL DIARIO, A LA VISTA.
+   Rey, el 30-11: «la nueva app no tiene registrada la operación de hoy, no aparece por
+   ningún lado». Yo tuve que ir a leerle el teléfono por cable para poder contestarle. Si
+   Roberto hubiera tenido esto delante, se lo dice en una línea y la devuelve. */
+function iaLapidas(){
+  try{
+    const L = (Array.isArray(TRLAPIDAS) ? TRLAPIDAS : []).slice(-10);
+    if(!L.length) return "";
+    let s = "[🪦 OPERACIONES BORRADAS DEL DIARIO (lo más nuevo al final). Si Rey dice que le falta\n"
+      + "una operación, o que no fue él quien la borró, MÍRALO AQUÍ y devuélvesela con la mano\n"
+      + "`devolver_trade` — tienes la ficha entera, no hace falta preguntarle ni un dato:\n";
+    L.forEach(l => {
+      const f = l.ficha || {};
+      s += "   · " + (f.fecha || "sin fecha") + " " + (f.par || "") + " " + (f.dir || "")
+        + (f.r != null ? (" " + f.r + "R") : "") + " — borrada desde " + (l.de || "sin saber")
+        + " el " + (() => { try{ return new Date(l.ts).toLocaleString("es"); }catch(_){ return "?"; } })() + "\n";
+    });
+    return s + "]\n";
+  }catch(_){ return ""; }
+}
 function iaBaches(){
   try{
     const b = bachesCargar();
@@ -23751,6 +23881,11 @@ const IA_TOOLS = [
       dias_evitar:{type:"string"},
       notas:{type:"string"}
     }, required:["bias"] } },
+  /* 🪦 v7.325 (30-11) — LA VUELTA ATRÁS. Borrar sin poder deshacer es lo que le costó la
+     operación del 30-11. Esta mano lee las lápidas y devuelve la ficha tal cual estaba.
+     No puede duplicar: si ya hay una con ese id o con ese número de posición, no toca nada. */
+  { name:"devolver_trade", description:"Devuelve al 📒 Diario una operación BORRADA, con todos sus datos tal como estaban (se guardó una lápida al borrarla). Sin `par` ni `fecha` devuelve la ÚLTIMA que se borró. Si no hay ninguna lápida lo dice. NO puede duplicar: si esa operación ya está en el Diario, no toca nada. Úsala en cuanto Rey diga que le falta una operación o que no fue él quien la borró.",
+    input_schema:{ type:"object", properties:{ par:{type:"string",description:"Par de la operación borrada (opcional)"}, fecha:{type:"string",description:"YYYY-MM-DD (opcional)"} } } },
   { name:"borrar_trade", description:"Borra un registro del 📒 Diario. Identifícalo por el par (toma el MÁS RECIENTE de ese par) o por par+fecha. Afecta estadísticas: confírmalo SIEMPRE.",
     input_schema:{ type:"object", properties:{ par:{type:"string",description:"Par del trade a borrar"}, fecha:{type:"string",description:"YYYY-MM-DD (opcional, para precisar cuál)"} }, required:["par"] } },
   { name:"editar_trade", description:"Edita un registro existente del 📒 Diario, identificándolo por el par (el más reciente) o par+fecha. Cambia SOLO los campos que pases. Confírmalo siempre.",
@@ -24420,6 +24555,29 @@ async function ejecutarTool(name, i){
            y para que Roberto NO le cuente que se lo preguntó cuando no hizo falta */
         +(deDonde?(" · el R lo saqué de "+deDonde+", sin preguntarle nada a Rey"):"")};
     }
+    /* 🪦 v7.325 — DEVOLVER LO BORRADO. Lee las lápidas (la ficha entera, no un resumen) y
+       la vuelve a poner como estaba. Y se quita de `trborrados`, porque esa marca existe
+       para que el cuadre con MT5 no resucite lo que él borró A PROPÓSITO — y esto es lo
+       contrario: es él pidiéndola de vuelta. */
+    if(name==="devolver_trade"){
+      TRLAPIDAS = Array.isArray(TRLAPIDAS) ? TRLAPIDAS : [];
+      const q = String(i.par||"").toLowerCase();
+      let cand = TRLAPIDAS.filter(l => l && l.ficha);
+      if(q) cand = cand.filter(l => String(l.ficha.par||"").toLowerCase().includes(q));
+      if(i.fecha) cand = cand.filter(l => String(l.ficha.fecha||"") === String(i.fecha));
+      const lap = cand.slice(-1)[0];
+      if(!lap) return {ok:false,msg:"No tengo ninguna lápida"+(i.par?(" de "+i.par):"")+(i.fecha?(" del "+i.fecha):"")+". Las lápidas se guardan desde la v7.325: si la borraron antes, no hay ficha que devolver."};
+      const f = lap.ficha;
+      const ya = TRADES.filter(t => String(t.id)===String(f.id) || (f.posicionMT5!=null && String(t.posicionMT5)===String(f.posicionMT5))).length;
+      if(ya) return {ok:false,msg:"Esa operación YA está en el Diario ("+(f.par||"")+" "+(f.fecha||"")+"): no la duplico."};
+      TRADES.push(f);
+      try{ TRADES.sort((a,b)=>String(a.fecha||"").localeCompare(String(b.fecha||""))); }catch(_){}
+      save(K.trades,TRADES);
+      try{ if(f.posicionMT5!=null){ TRBORRADOS=(Array.isArray(TRBORRADOS)?TRBORRADOS:[]).filter(x=>String(x)!==String(f.posicionMT5)); save(K.trborrados,TRBORRADOS); } }catch(_){}
+      try{ TRLAPIDAS = TRLAPIDAS.filter(l => l !== lap); save(K.trlapidas,TRLAPIDAS); }catch(_){}
+      try{ if(typeof refrescarDiarioCtx==="function") refrescarDiarioCtx(); }catch(_){}
+      return {ok:true,msg:"Devuelta al Diario: "+(f.par||"")+" "+(f.fecha||"")+" "+(f.r!=null?(r1(f.r)+"R"):"")+" · la borraron desde "+String(lap.de||"sin saber")+" el "+new Date(lap.ts).toLocaleString("es")+" · con todos sus datos tal como estaban"};
+    }
     if(name==="borrar_trade" || name==="editar_trade"){
       const q=String(i.par||"").toLowerCase();
       let lst=TRADES.filter(t=>t.modo===CTX.modo && t.estrategia===CTX.estrategia && String(t.par||"").toLowerCase().includes(q));
@@ -24427,6 +24585,7 @@ async function ejecutarTool(name, i){
       const t=lst.slice(-1)[0];
       if(!t) return {ok:false,msg:"No encontré un trade de "+(i.par||"")+(i.fecha?(" del "+i.fecha):"")};
       if(name==="borrar_trade"){
+        trLapida(t, "la mano borrar_trade de Roberto");   /* 🪦 v7.325 — con hora y autor */
         trMarcarBorrado(t);   /* 🗑️ v7.280 — y que el cuadre con MT5 no la resucite */
         TRADES=TRADES.filter(x=>x.id!==t.id); save(K.trades,TRADES); if(typeof refrescarDiarioCtx==="function") refrescarDiarioCtx();
         return {ok:true,msg:"Trade borrado: "+t.par+" "+(t.fecha||"")+" "+(t.abierta?"(abierta)":(r1(t.r)+"R"))};
@@ -26939,6 +27098,9 @@ async function iaEnviar(textoForzado, promptExtra){
     ["tu riesgo de ruina y la confianza de tu ventaja", iaRuina(), "tuyo"],
     /* 📓 v7.318 — su marcador y lo que Rey le lleva corregido */
     ["lo que Rey te lleva corregido y tu marcador", iaBaches(), "tuyo"],
+    /* 🪦 v7.325 — declarado AQUÍ y cableado ABAJO en el `inj`: un bloque en una lista y no
+       en la otra es [[apex-declarar-no-es-dar]] */
+    ["las operaciones borradas del Diario", iaLapidas(), "tuyo"],
     /* 📐 v7.319 — los veredictos MEDIDOS de su sistema */
     ["lo que ya está medido en tu sistema", iaMedido(), "dato"],
     /* ⏱️ v7.322 — y lo medido DEL TRAMO en el que está ahora mismo.
@@ -26973,7 +27135,7 @@ async function iaEnviar(textoForzado, promptExtra){
     + "Decir «no puedo» sobre algo que sí tienes le hace dudar de ti, y con razón." + NL;
   /* 🤵 v7.319 — el índice del mayordomo va DELANTE de todo lo demás, que para eso es el
      índice: si Roberto lo leyera al final, ya habría decidido con qué abrir. */
-  const inj=_cabecera+iaMayordomo()+entTxt+dondeTxt+"\n"+climaTxt+iaReloj()+iaTramo()+"\n"+grafTxt+calTxt+iaContexto()+"\n"+iaEstrategiaDef()+"\n"+guardianRiesgo()+iaRuina()+iaBaches()+iaMedido()+"\n"+iaPlan()+"\n"+iaAciertos()+"\n"+(estadoRecuperacionFreno().block||"")+iaFugas()+"\n"+iaRacha()+"\n"+iaPatrones()+"\n"+iaDatosSueltos()+"\n"+iaHitos()+"\n"+iaChats()+"\n"+iaPendientes()+"\n"+iaPlanSemanal()+"\n"+iaPlanDia()+"\n"+iaPlanFijado()+"\n"+iaMT5Cambios()+"\n"+iaPatron()+"\n"+iaAvisos()+"\n"+iaPosicionesVivas()+iaMT5Vivo()+iaCierresRecientes()+iaEntradasAbiertas()+iaEjecutorArchivo()+iaEjecutorHoy()+iaTemplo()+iaLeyes(texto)+marco+iaEjecutorCfgTxt()+pcTxtVivo()+iaNovedadesTxt()+"\n=== FIN DEL CONTEXTO — responde al mensaje de Rey del bloque anterior ===";
+  const inj=_cabecera+iaMayordomo()+entTxt+dondeTxt+"\n"+climaTxt+iaReloj()+iaTramo()+"\n"+grafTxt+calTxt+iaContexto()+"\n"+iaEstrategiaDef()+"\n"+guardianRiesgo()+iaRuina()+iaBaches()+iaLapidas()+iaMedido()+"\n"+iaPlan()+"\n"+iaAciertos()+"\n"+(estadoRecuperacionFreno().block||"")+iaFugas()+"\n"+iaRacha()+"\n"+iaPatrones()+"\n"+iaDatosSueltos()+"\n"+iaHitos()+"\n"+iaChats()+"\n"+iaPendientes()+"\n"+iaPlanSemanal()+"\n"+iaPlanDia()+"\n"+iaPlanFijado()+"\n"+iaMT5Cambios()+"\n"+iaPatron()+"\n"+iaAvisos()+"\n"+iaPosicionesVivas()+iaMT5Vivo()+iaCierresRecientes()+iaEntradasAbiertas()+iaEjecutorArchivo()+iaEjecutorHoy()+iaTemplo()+iaLeyes(texto)+marco+iaEjecutorCfgTxt()+pcTxtVivo()+iaNovedadesTxt()+"\n=== FIN DEL CONTEXTO — responde al mensaje de Rey del bloque anterior ===";
   const last=msgs[msgs.length-1];
   const textoMsg=c.msgs[c.msgs.length-1].content;   /* EXACTAMENTE lo guardado (texto + nota del doc) */
   let bloquesMsg = Array.isArray(last.content) ? last.content.filter(b=>b.type==="image") : [];   /* la foto va delante */
@@ -26981,6 +27143,7 @@ async function iaEnviar(textoForzado, promptExtra){
   if(doc && typeof iaDocBloques==="function"){ const bd=iaDocBloques(doc, ""); if(bd&&bd.length) bloquesMsg.push(bd[0]); }   /* 📄 el documento, ya sin el contexto colgado */
   bloquesMsg.push({ type:"text", text:inj });
   last.content=bloquesMsg;
+  mayordomoApunta();   /* 🔁 v7.325 — el mensaje sale: lo que el mayordomo acaba de avisar queda apuntado */
   await iaBgStart(msgs, c, motorMsg);
 }
 
@@ -27225,6 +27388,16 @@ function init(){
   setTimeout(syncPendientes, 1500);   /* informa a la nube cuántas cosas 🔍 hay pendientes (para el aviso periódico) */
   setTimeout(syncRiesgo, 1800);        /* informa a la nube el estado de riesgo de las cuentas (Guardián proactivo) */
   setTimeout(syncAutoShots, 2200);     /* 📸 recoge capturas automáticas de entradas → Galería */
+  /* ☁️ v7.325 (30-11) — Y EL RESPALDO VIEJO SE LE DICE A LA CARA, AL ABRIR.
+     El aviso de `nubePintarEstado` está bien escrito y vive en la pantalla del respaldo:
+     36 días no lo vio nadie. Esto no sustituye a aquél, lo saca de la habitación. */
+  setTimeout(()=>{ try{
+    const ult = parseInt(localStorage.getItem(NUBE_LAST_KEY) || "0", 10);
+    if(!nubeCode()) return;                     /* sin código el respaldo está apagado a propósito */
+    const dias = ult ? Math.floor((Date.now() - ult) / 86400000) : null;
+    if(dias == null) toast("☁️ No tienes NINGÚN respaldo en la nube. Todo vive en este teléfono.");
+    else if(dias >= 3) toast("☁️ Tu último respaldo es de hace " + dias + " días (" + new Date(ult).toLocaleDateString("es") + "). Abre ☁️ Respaldo.");
+  }catch(_){} }, 5000);
   document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState==="visible") syncAutoShots(); });
   /* 📸 v7.324 (30-11) — Y CADA 3 MINUTOS MIENTRAS LA ESTÉ MIRANDO.
      Las dos líneas de arriba cubren «abre la app» y «vuelve a la app». No cubren el caso
