@@ -11788,8 +11788,21 @@ async function guardarTrade(){
   let fueraLimite=false;
   if(!bt && !EDIT_ID){
     const delDia=tradesCtx().filter(t=>t.fecha===fecha).length;
-    if(delDia>=2 && !await preguntar("Ya tienes 2 trades hoy (R6). ¿Registrarlo igual? Quedará marcado como regla rota.")) return;
-    fueraLimite = delDia>=2;
+    /* 🎯 v7.326 — SU TOPE ES EL 1% DE RIESGO DEL DÍA, no «2 trades». Dos entradas al
+       0,5% caben; una al 1% se lo come entero y deja CERO gatillos. El aviso dice los
+       dos números (lo gastado y lo que sumaría), no una regla abstracta. */
+    const pre = presupuestoDia(null, fecha);
+    const seCome = !!(pre && pre.tope>0 && pre.riesgoOp>0 && (pre.usado + pre.riesgoOp) > pre.tope + 0.0001);
+    const porCuenta = delDia >= (pre ? pre.maxOps : 2);
+    if((seCome || porCuenta) && !await preguntar(
+        (seCome
+          ? ("Tu tope del día es "+pre.tope+"% de riesgo y ya llevas "+pre.usado+"% comprometido"
+             + (pre.estimado?" (estimado con el riesgo de la cuenta en las que no lo traían)":"")
+             + ". Ésta sumaría "+(Math.round((pre.usado+pre.riesgoOp)*100)/100)+"%.")
+          : ("Ya tienes "+delDia+" operación(es) hoy y tu tope son "+(pre?pre.maxOps:2)+"."))
+        + "\n\n¿Registrarla igual? Quedará marcada como regla rota.",
+        {titulo:"🚦 Tope del día", si:"Registrar igual", peligro:true})) return;
+    fueraLimite = !!(seCome || porCuenta);
   }
 
   const datos={
@@ -11945,11 +11958,16 @@ function renderDiario(){
   const hm=$("#hoyMsg");
   if(hm){
     const sls=hoyT.filter(t=>t.res==="Loss").length;
-    if(hoyT.length===0) hm.innerHTML=`<div class="empty"><div class="t">Sin trades aún</div><div class="s">Máximo 2 por día. 2 SL = cierre total.</div></div>`;
+    /* 🎯 v7.326 — EN GATILLOS, QUE ES COMO ÉL DECIDE. «Te queda 1 trade» era mentira el
+       día que arriesga el 1%: ahí no le queda ninguno. El número sale del presupuesto. */
+    const pre=presupuestoDia(null, hoyISO());
+    const comoVa = pre ? (pre.usado+"% de "+pre.tope+"% usado"+(pre.estimado?" (estimado)":"")) : "";
+    const quedan = pre && pre.gatillos!=null ? pre.gatillos : null;
+    if(hoyT.length===0) hm.innerHTML=`<div class="empty"><div class="t">Sin trades aún</div><div class="s">${pre?`Tope del día: ${pre.tope}% de riesgo${pre.riesgoOp?` = ${quedan} gatillo(s) al ${pre.riesgoOp}%`:""}. 2 SL = cierre total.`:"2 SL = cierre total."}</div></div>`;
     else if(sls>=2) hm.innerHTML=`<div class="verd no"><div class="t">⛔ 2 SL HOY — CIERRE TOTAL</div><div class="s">R7: prohibido abrir gráficos operativos hasta mañana.</div></div>`;
-    else if(hoyT.length>=2) hm.innerHTML=`<div class="verd no"><div class="t">🚦 LÍMITE DIARIO ALCANZADO</div><div class="s">R6: cierra plataforma hasta mañana, gane o pierda.</div></div>`;
+    else if(quedan===0) hm.innerHTML=`<div class="verd no"><div class="t">🚦 SIN GATILLOS HOY</div><div class="s">${comoVa} — cierra plataforma hasta mañana, gane o pierda.</div></div>`;
     else { const neto=hoyT.reduce((a,t)=>a+t.r,0);
-      hm.innerHTML=`<div class="verd ${neto>=0?'go':''}"><div class="t">${neto>0?"+":""}${r1(neto)}R hoy</div><div class="s">Te queda 1 trade disponible.</div></div>`; }
+      hm.innerHTML=`<div class="verd ${neto>=0?'go':''}"><div class="t">${neto>0?"+":""}${r1(neto)}R hoy</div><div class="s">${quedan!=null?`Te queda ${pre.queda}% = ${quedan} gatillo(s) al ${pre.riesgoOp}%`:comoVa}</div></div>`; }
   }
 
   const lista=tradesFiltrados().slice().reverse();
@@ -15399,6 +15417,52 @@ async function verAciertos(){
    Roberto FRENE a Rey antes de romper una regla. Mira: pérdida del día vs límite DIARIO,
    drawdown total vs DD máximo, nº de trades y de SL hoy (regla 2/día · 2 SL = parar).
    Basado en los trades REGISTRADOS (R × riesgo%); es aprox pero suficiente para disciplina. */
+/* 🎯 v7.326 (30-11) — EL TOPE DEL DÍA ES RIESGO, Y LOS GATILLOS SALEN DE AHÍ.
+   ═══════════════════════════════════════════════════════════════════════════════════
+   Rey, 30-11, corrigiéndome cuando le propuse bajar el tope a UNA operación:
+     «lo del tope está bien ahí en dos operaciones pero las dos no pueden pasar del 1%,
+      por eso ahora mismo si estoy arriesgando el 1% en la operación solo tengo un
+      gatillo no dos porque sino ya estuviera arriesgando 2% al día»
+   Su regla NO es un número de operaciones: es un presupuesto. El número de gatillos se
+   CALCULA — 1% de tope con 1% por entrada = 1 gatillo; con 0,5% = 2. Y el 2 estaba
+   escrito a mano, contra su ley de que nada es fijo ([[apex-cualquier-par-y-cualquier-mercado]]).
+   ⚠️ CUENTA LAS ABIERTAS. El riesgo se compromete al ENTRAR, no al cerrar: si la de hoy
+   sigue viva y no contara, le quedaría un gatillo que en realidad ya gastó.
+   ⚠️ Y SI UNA OPERACIÓN NO TRAE SU %, se estima con el de la cuenta y SE DICE que es
+   estimado — nunca se da por suyo un número que él no puso ([[apex-roberto-no-inventa]]). */
+function topeRiesgoDia(c){
+  try{
+    if(c && isFinite(+c.topeRiesgoDiaPct) && +c.topeRiesgoDiaPct>0) return +c.topeRiesgoDiaPct;
+    const cf = load(K.conf, {}) || {};
+    if(isFinite(+cf.topeRiesgoDiaPct) && +cf.topeRiesgoDiaPct>0) return +cf.topeRiesgoDiaPct;
+    return 1;   /* su palabra del 30-11; se cambia por cuenta o en su configuración */
+  }catch(_){ return 1; }
+}
+function presupuestoDia(c, fecha){
+  try{
+    const f = fecha || hoyISO();
+    const cta = c || ((typeof cuentaDelCalculo==="function") ? cuentaDelCalculo() : null);
+    let riesgoOp = (cta && isFinite(+cta.riesgoPct) && +cta.riesgoPct>0) ? +cta.riesgoPct : null;
+    if(riesgoOp==null){ try{ const rv=riesgoVigente(); if(rv && rv.pct>0) riesgoOp=+rv.pct; }catch(_){} }
+    const tope = topeRiesgoDia(cta);
+    const maxOps = (cta && isFinite(+cta.maxTradesDia) && +cta.maxTradesDia>0) ? +cta.maxTradesDia : 2;
+    /* las de hoy, REALES, abiertas incluidas */
+    const hechas = (Array.isArray(TRADES)?TRADES:[]).filter(t => t && t.fecha===f && t.modo==="real"
+      && (!cta || !t.cuenta || String(t.cuenta)===String(cta.id)));
+    let usado = 0, estimado = false;
+    hechas.forEach(t => {
+      const rp = parseFloat(t.riesgoPct);
+      if(isFinite(rp) && rp>0) usado += rp;
+      else if(riesgoOp>0){ usado += riesgoOp; estimado = true; }
+    });
+    usado = Math.round(usado*100)/100;
+    const queda = (tope>0) ? Math.max(0, Math.round((tope-usado)*100)/100) : null;
+    const gatillos = (tope>0 && riesgoOp>0)
+      ? Math.max(0, Math.min(maxOps - hechas.length, Math.floor((queda + 0.0001)/riesgoOp)))
+      : null;
+    return { tope, riesgoOp, usado, queda, gatillos, hechas:hechas.length, maxOps, estimado };
+  }catch(_){ return null; }
+}
 function guardianRiesgo(){
   const cuentas=(Array.isArray(CUENTAS)?CUENTAS:[]).filter(c=>c.fase!=="Cerrada");
   if(!cuentas.length) return "[🛡️ GUARDIÁN DE RIESGO: Rey aún no tiene cuentas registradas. Aun así, recuérdale SIEMPRE sus reglas de riesgo si va a operar — las VIGENTES son las de su config del panel 🤖 (riesgo por operación, cupo del día, tope de pérdida diaria): cítalas de ahí, no de memoria.]";
@@ -15431,7 +15495,17 @@ function guardianRiesgo(){
     s+="  HOY: "+(diaPct>=0?"+":"")+r1(diaPct)+"%"+(ddDaily>0?(" · límite -"+ddDaily+"% · margen "+r1(margenDia)+"% "+sem(usadoDia,ddDaily)):"")+"\n";
     s+="  TOTAL: "+(st.progresoPct>=0?"+":"")+r1(st.progresoPct)+"%"+(ddMax>0?(" · DD máx -"+ddMax+"% ("+(c.ddTipo||"?")+") · margen "+r1(margenTot)+"% "+sem(usadoTot,ddMax)):"")+"\n";
     const av=[];
-    if(hoyT.length>=2) av.push("⚠️ YA lleva 2 trades hoy (regla: parar).");
+    /* 🎯 v7.326 — SU TOPE DEL DÍA, EN RIESGO Y EN GATILLOS. Roberto tiene que poder
+       decirle «no te queda gatillo» con el número delante, no repetirle una regla. */
+    const preG = (typeof presupuestoDia==="function") ? presupuestoDia(c, hoy) : null;
+    if(preG && preG.tope>0){
+      s+="  TOPE DEL DÍA: "+preG.tope+"% de riesgo · comprometido "+preG.usado+"%"
+        + (preG.queda!=null?(" · queda "+preG.queda+"%"):"")
+        + (preG.gatillos!=null?(" = "+preG.gatillos+" gatillo(s) al "+preG.riesgoOp+"%"):"")
+        + (preG.estimado?" (alguna sin su % apuntado: estimada con el de la cuenta)":"")+"\n";
+      if(preG.gatillos===0) av.push("🔴 SIN GATILLOS HOY: ya tiene comprometido su "+preG.tope+"% del día. NO le valides ninguna entrada más, gane o pierda.");
+    }
+    if(preG && preG.hechas>=preG.maxOps) av.push("⚠️ YA lleva "+preG.hechas+" operación(es) hoy (su tope: "+preG.maxOps+").");
     if(slHoy>=2) av.push("🔴 2 SL hoy → REGLA: cerrar plataforma hasta mañana.");
     /* 📏 v7.317 — EL MARGEN, EN OPERACIONES Y NO SÓLO EN PORCENTAJE.
        Rey en la moto no decide con «queda 1,3%»: decide con «te quedan 2,6 stops». Es el
@@ -23071,6 +23145,26 @@ function iaMayordomo(){
         rot.push("🟠 no tengo parte de su PC. O el Puente no corre, o no llega. No des por buena ninguna lectura del gráfico sin avisarle.");
     }catch(_){}
 
+    /* 🎯 7️⃣ v7.326 (30-11) — ¿Y SU EJECUTOR CABE EN SU TOPE?
+       Su bot tiene SU propia configuración (`riesgoPct` × `maxOpsDia`), y nadie comparaba
+       eso con su tope del día. Con 0,5% × 4 operaciones el Ejecutor puede arriesgarle un
+       2% mientras su regla dice 1%, y en ningún sitio saltaba nada: el mismo fallo de
+       camino en el otro camino ([[apex-el-comentario-que-avisaba-del-otro-lado]]).
+       ⚠️ NO se le cambia la configuración del bot: se le DICE. Sus reglas las mueve él
+       ([[apex-reglas-en-manos-de-rey]]). */
+    try{
+      const e = load(K.ejeccfg, null);
+      const cfg = e && e.cfg;
+      if(cfg && +cfg.riesgoPct>0 && +cfg.maxOpsDia>0 && typeof topeRiesgoDia==="function"){
+        const puede = Math.round(+cfg.riesgoPct * +cfg.maxOpsDia * 100)/100;
+        const tope = topeRiesgoDia((typeof cuentaDelCalculo==="function") ? cuentaDelCalculo() : null);
+        if(tope>0 && puede > tope + 0.0001)
+          rot.push("🟠 su Ejecutor puede arriesgarle " + puede + "% al día (" + cfg.riesgoPct + "% × "
+            + cfg.maxOpsDia + " entradas) y su tope son " + tope + "%. Propónle bajar el máximo a "
+            + Math.floor(tope / +cfg.riesgoPct) + " entradas o el riesgo por entrada — y que lo decide ÉL.");
+      }
+    }catch(_){}
+
     /* ☁️ 6️⃣ v7.325 (30-11) — EL RESPALDO VIEJO ES DINERO EN UN SOLO SITIO.
        Medido el 30-11: su última copia en la nube era del 25-10 — 36 días. El aviso existía,
        pero vivía en la pantalla del respaldo, que es justo la que no abre. Un aviso que hay
@@ -23907,7 +24001,11 @@ const IA_TOOLS = [
     input_schema:{ type:"object", properties:{
       alias:{type:"string",description:"Alias o firma para identificar la cuenta a editar"}, firma:{type:"string"},
       capital:{type:"string"}, fase:{type:"string",enum:["Examen F1","Examen F2","Fondeada","Real","Propia"]}, riesgoPct:{type:"string"},
-      ddMaxPct:{type:"string"}, ddTipo:{type:"string",enum:["Estático","Trailing"]}, ddDailyPct:{type:"string"}, targetPct:{type:"string"}, diasMin:{type:"string"}, diasObjetivo:{type:"string"}, precio:{type:"string"}, splitPct:{type:"string"}, balance:{type:"string"}, nota:{type:"string"}
+      ddMaxPct:{type:"string"}, ddTipo:{type:"string",enum:["Estático","Trailing"]}, ddDailyPct:{type:"string"}, targetPct:{type:"string"}, diasMin:{type:"string"}, diasObjetivo:{type:"string"},
+      /* 🎯 v7.326 — su tope de riesgo del día y cuántas entradas como mucho. Van aquí para
+         que los cambie DICIÉNDOLO, sin tocar código: en su sistema nada es fijo. */
+      topeRiesgoDiaPct:{type:"string",description:"Tope de RIESGO del día en % (su regla: 1). Los gatillos salen de dividir esto entre el riesgo por entrada"},
+      maxTradesDia:{type:"string",description:"Máximo de entradas al día (su regla: 2), aunque el riesgo diera para más"}, precio:{type:"string"}, splitPct:{type:"string"}, balance:{type:"string"}, nota:{type:"string"}
     }, required:["alias"] } },
   { name:"avanzar_fase", description:"Avanza una cuenta a la siguiente fase (Examen F1→F2→Fondeada→Real→Propia).",
     input_schema:{ type:"object", properties:{ alias:{type:"string",description:"Alias o firma de la cuenta"} }, required:["alias"] } },
@@ -25154,7 +25252,7 @@ async function ejecutarTool(name, i){
         c.fase=FASES[idx+1]; guardarCuentas(); if(TAB==="cuentas") renderCuentas();
         return {ok:true,msg:"Cuenta "+(c.alias||c.firma)+" avanzó a "+c.fase};
       }
-      ["alias","firma","capital","fase","riesgoPct","ddMaxPct","ddTipo","ddDailyPct","targetPct","diasMin","precio","splitPct","balance","nota"].forEach(k=>{ if(i[k]!=null && i[k]!=="") c[k]=i[k]; });
+      ["alias","firma","capital","fase","riesgoPct","ddMaxPct","ddTipo","ddDailyPct","targetPct","diasMin","precio","splitPct","balance","nota","topeRiesgoDiaPct","maxTradesDia"].forEach(k=>{ if(i[k]!=null && i[k]!=="") c[k]=i[k]; });
       guardarCuentas(); if(TAB==="cuentas") renderCuentas();
       return {ok:true,msg:"Cuenta actualizada: "+(c.alias||c.firma)};
     }

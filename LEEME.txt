@@ -1,132 +1,74 @@
-APEX v7.325 — TRADING DESK
+APEX v7.326 — TRADING DESK
 =========================
 
-APEX 7.325 — EL MAYORDOMO DEJA DE REPETIRSE
+APEX 7.326 — TU TOPE DEL DÍA ES 1% DE RIESGO, NO DOS OPERACIONES
 ════════════════════════════════════════════════════════════════════════════════
 
-Rey, hoy, con una operación corriendo:
+Te propuse bajar el tope de 2 operaciones a 1, y me corregiste:
 
-  «nada más se pasa todo el tiempo pidiéndome datos… voy al chat y le digo registra y
-   comienza a pedirme todos los datos que ya él tiene y aquí el tiempo cuenta»
+  «Lo del tope está bien ahí en dos operaciones pero las dos no pueden pasar del 1%, por eso
+   ahora mismo si estoy arriesgando el 1% en la operación solo tengo un gatillo no dos porque
+   sino ya estuviera arriesgando 2% al día.»
 
-Lo del registro quedó arreglado en la 7.324. Esto es la OTRA mitad: por qué, cuando le
-pides un análisis, tarda media pantalla en llegar a él.
-
-
-1 · LO QUE MEDÍ EN TU CHAT
-
-Tus cinco peticiones de esa conversación suman 145 caracteres.
-Lo que Roberto escribió ANTES de llegar al análisis que pedías: 15.920 caracteres.
-
-No era que se fuera por las ramas. Era una orden mía, escrita en su contexto:
-
-  «le quedan 2.85 stops hasta perderla. Dilo ANTES de cualquier análisis.»
-  «⛔ Si hay algo en 🔴, ESO ABRE TU RESPUESTA, aunque él te haya preguntado otra cosa»
-
-Tu cuenta está a 2,85 stops SIEMPRE. Ese número no cambia de un mensaje al siguiente. Así
-que una orden pensada para una NOVEDAD se cumplía en cada mensaje, para siempre. El aviso
-estaba bien; lo que estaba mal es que no caducaba nunca. Un aviso que no caduca deja de ser
-un aviso y se convierte en ruido — y el ruido te tapaba justo lo que habías pedido.
+Tenías razón y yo tenía mal el mecanismo entero. Tu regla no es un número de entradas: es un
+PRESUPUESTO. El número de gatillos SE CALCULA.
 
 
-2 · LO QUE HICE (un mecanismo, no otra regla)
+1 · LO QUE ESTABA MAL
 
-No le bajé el tono al aviso ni le escribí «no te repitas», que es lo que no funciona. Le
-puse MEMORIA: cada aviso del mayordomo lleva ahora identidad y valor, y él sabe qué te dijo,
-cuándo y con qué número.
-
-  · es NUEVO            → abre su respuesta con eso, como siempre
-  · ha EMPEORADO        → abre su respuesta, y te dice el antes y el ahora
-                          («antes 2.85, ahora 1.5»)
-  · es LO MISMO         → el aviso SIGUE VIAJANDO (él tiene que saber el estado), pero
-                          marcado: «ya se lo dijiste hace 2 h y no ha cambiado: NO abras tu
-                          respuesta con esto». Y la cabecera le manda contestar lo que
-                          preguntaste, y nada más.
-  · han pasado 12 h     → vuelve a ser noticia, UNA vez. Un día nuevo merece el recordatorio.
-  · MEJORA              → viaja, pero no te roba la respuesta: mejorar no es una urgencia.
-
-⚠️ UNA COSA QUEDA FUERA A PROPÓSITO: «posición ABIERTA Y SIN STOP» abre tu respuesta
-SIEMPRE, las veces que haga falta. Eso no es un estado, es dinero perdiéndose ahora mismo y
-se arregla en un toque.
+El «2» estaba escrito a mano en cuatro sitios de la app, contra tu propia ley de que en tu
+sistema nada es fijo. Y el cartel te decía «Te queda 1 trade disponible» incluso el día que
+arriesgas el 1% — es decir, te prometía un gatillo que ya no tenías.
 
 
-3 · Y EL BANCO QUE NO DEJA QUE VUELVA
+2 · CÓMO FUNCIONA AHORA
 
-No vigila el texto — vigila la PROPIEDAD, así que cubre cualquier redacción futura. El banco
-EJECUTA el mayordomo con cuentas de pega y cuenta cuántos de 12 mensajes seguidos con el
-mismo número se llevan tu respuesta por delante. Tiene que ser cero.
+  gatillos = tope del día ÷ riesgo por entrada   (y nunca más de tu máximo de entradas)
 
-Probado en rojo antes de dártelo: con la ventana puesta a cero, 9 de 26 comprobaciones
-cantan y el banco mide «abrieron 12» — exactamente lo que te pasaba hoy.
+  · tope 1% · riesgo 1%   →  1 gatillo
+  · tope 1% · riesgo 0,5% →  2 gatillos
+  · tope 1% · riesgo 0,2% →  el dinero daría para 5, pero tu tope de 2 manda
 
-También vigila el otro lado: que el aviso no desaparezca, que el de «sin stop» siga abriendo
-las tres veces, y que las dos llamadas del mismo mensaje digan lo mismo.
+MEDIDO con tus cuentas de verdad:
 
+  FundedNext 6k exámen   riesgo 1%    →  1 gatillo
+  FundedNext 6k          riesgo 0,5%  →  2 gatillos
+  Backtesting Demo       riesgo 0,5%  →  2 (y el backtest no gasta presupuesto: es tu gimnasio)
+  Pepperstone Demo       riesgo 0,5%  →  2
 
-4 · UN DETALLE DE COSTE
+Y tu Ejecutor: 0,5% × 2 entradas = 1% justo. Cabe en tu tope, así que no te avisa de nada.
+Si algún día esa cuenta pasa del tope (por ejemplo 0,5% × 4 = 2%), Roberto te lo dice y te
+propone el número — pero NO le toca la configuración a tu bot. Esas reglas las mueves tú.
 
-La libreta del mayordomo (qué avisó y cuándo) se queda en el teléfono y NO viaja a la nube.
-Se escribiría en cada mensaje y te costaría peticiones del worker para nada. Lo peor que
-pasa si cambias de teléfono es que el mayordomo abra UNA vez con un aviso que ya conocías.
-
-Esto del mayordomo es todo app. Pero sí tienes algo que subir: mira el punto 6.
-
-
-5 · Y BUSCANDO ESO, ENCONTRÉ DOS COSAS MÁS GORDAS
-
-Me dijiste: «la nueva app no tiene registrada la operación de hoy, no aparece por ningún
-lado». Fui a leer tu teléfono por cable. No fue la app nueva: la operación estaba ahí después
-de instalar la 7.324, y desapareció después.
-
-5.1 · NADA TUYO SE BORRA SIN LÁPIDA
-
-El único rastro que quedó de tu operación era el número de posición apuntado en una lista de
-«borradas a propósito». Ni la hora, ni de dónde vino la orden, ni qué decía la ficha. Tuve
-que reconstruirla con los números que tu propio MT5 había escrito en otro bloque — y eso es
-suerte, no método.
-
-Desde ahora, antes de borrar una operación (por tu papelera o por la mano de Roberto) se
-guarda la FICHA ENTERA con la hora y la puerta por la que vino la orden. Y hay vuelta atrás:
-le dices a Roberto «devuélveme la operación que borré» y la pone tal cual estaba, campo por
-campo. No puede duplicarla: si ya está en el Diario, no toca nada.
-
-Roberto además las VE en su contexto, así que si vuelves a decir «me falta una operación»,
-te contesta en una línea quién la borró y a qué hora, y la devuelve. Sin leerte el teléfono
-por cable.
-
-5.2 · TU RESPALDO EN LA NUBE LLEVABA 36 DÍAS PARADO
-
-Tu última copia en la nube era del 25 de octubre, 19:08.
-
-  en la nube  : 1.090 KB · 46 apartados · 12 operaciones · 27 chats ·  91 fotos
-  en tu móvil :   413 KB · 78 apartados · 18 operaciones · 58 chats · 106 fotos
-
-Tu teléfono tiene MÁS de todo lo que importa, pero pesa menos — porque la app dejó de subir
-las imágenes de los chats. Y el freno que te protege desde el 31-08 («no subas algo mucho más
-pequeño que lo guardado») compara BYTES: 413.091 es menos que el 40% de 1.090.325, así que
-rechazaba cada subida. Por 23.000 bytes. Una mejora te apagó el respaldo.
-
-Y cuando frena solo, no dice nada: el aviso estaba bien escrito… en la pantalla del respaldo,
-que es justo la que no abres. 36 días callado.
-
-Arreglado en los dos sitios:
-  · el freno cuenta COSAS, no bytes (worker 5.313). Si tus operaciones, cuentas, chats y
-    fotos son más o iguales, sube — pese lo que pese. Sigue frenando el caso de verdad (una
-    APK recién instalada y vacía, que es lo que casi te costó el historial el 31-08), y
-    borrar lo tuyo ya no te apaga la copia: 14 chats de 58 no frenan nada.
-  · y el aviso te busca a ti: al abrir la app, si la copia tiene más de 3 días te lo dice a
-    la cara con la fecha; y Roberto lo lleva entre lo urgente, con los días como número — así
-    te lo vuelve a decir cuando empeora (una vez al día) y se calla el resto del tiempo.
-
-Mientras tanto, tus datos ya NO dependen del teléfono: están en la PC, las dos copias (el
-teléfono entero y el respaldo del 25-10 bajado de la nube), en
-sistema-apex/respaldos/telefono-completo-30-11-2026/.
+Tres cosas más, a propósito:
+  · una operación ABIERTA ya gastó su riesgo. El riesgo se compromete al ENTRAR, no al cerrar:
+    si no contara, te quedaría un gatillo que en realidad ya estás usando.
+  · si una operación no trae su % apuntado, se estima con el riesgo de la cuenta y te lo dice
+    como ESTIMADO. Nunca se te da por tuyo un número que no pusiste.
+  · lo de otra cuenta, lo de ayer y el backtest no te gastan nada.
 
 
-6 · LO QUE TE TOCA A TI
+3 · Y SE CAMBIA DICIÉNDOSELO, SIN TOCAR CÓDIGO
 
-Subir el worker 5.313. Es el que arregla el freno del respaldo: hasta que no esté arriba, tu
-copia en la nube sigue sin actualizarse.
+Tu tope (1%) y tu máximo de entradas (2) son ahora campos de la cuenta. Le dices a Roberto
+«pon el tope del día al 0,8% en la fondeada» y lo cambia. Nada fijo, como mandas.
+
+Dónde lo ves:
+  · en el Diario, el cartel dice «Te queda 0,5% = 1 gatillo al 0,5%» en vez de «1 trade»; y
+    cuando no queda, «🚦 SIN GATILLOS HOY» con lo gastado y tu tope;
+  · al registrar una que se pase, el aviso te dice los dos números (lo comprometido y lo que
+    sumaría), no una regla abstracta;
+  · y Roberto recibe «TOPE DEL DÍA: 1% · comprometido 0,5% · queda 0,5% = 1 gatillo al 0,5%»,
+    así que puede frenarte con el número delante.
+
+
+4 · EL BANCO
+
+31 comprobaciones que EJECUTAN la cuenta con tus combinaciones, no que lean el texto: así
+vale para cualquier % que pongas mañana. Probado en rojo cambiando la fórmula por la de antes
+(gatillos = número de entradas): 5 de 31 cantan, y la primera es «al 1% sólo tiene un gatillo».
+
+Nada que subir: esto es todo app.
 
 NOVEDADES v7.18  (🕵️ COMPROBÉ LA AUDITORÍA DE ROBERTO)
 ========================================================
