@@ -3,7 +3,7 @@
    Todo el contenido del plan operativo de Rey.
    ============================================================ */
 
-const APP_VERSION = "7.299";
+const APP_VERSION = "7.326";
 
 /* --- CHECKLIST OPERATIVO (4 bloques) --- */
 const CHECKLIST = [
@@ -73,11 +73,16 @@ const VENTANAS = [
   { n:"Pre-NY Kill Zone",sub:"mejor ventana", h:"7:30−9:30 AM",   s:7.5,  e:9.5,  cls:"hl",  v:"Pre-NY Kill Zone" },
   { n:"NY Apertura",     sub:"",              h:"9:30−12:30 PM",  s:9.5,  e:12.5, cls:"ok",  v:"NY Apertura" },
   { n:"NY Lunch",        sub:"trampas",       h:"12:30−1:30 PM",  s:12.5, e:13.5, cls:"bad", bad:true },
-  { n:"Asiática",        sub:"ruido",         h:"no operar",      s:null, e:null, cls:"bad", bad:true },
+  /* 🌏 10-11: ASIA DEJA DE SER RUIDO Y PASA A SER LA TERCERA KILLZONE. Decisión de Rey
+     del 09-11, medida el 10-11 en el laboratorio sobre 45 días y 3 pares: +57 entradas de
+     grado A+/B, de 3,11 a 4,38 al día. Esta fila manda en TODA la app y también en el
+     dossier de Roberto, que saca de aquí lo operable y lo prohibido (app.js, _iaConoc).
+     Es 20:00-00:00 hora de NUEVA YORK = 22:00-02:00 del reloj de Rey. */
+  { n:"Asiática",        sub:"3ª killzone",   h:"8:00 PM−12:00 AM", s:20, e:24, cls:"ok", v:"Asia" },
   { n:"Viernes tarde",   sub:"solo gestión",  h:"tras 12 PM",     s:null, e:null, cls:"bad", bad:true }
 ];
 
-const VENTANAS_DIARIO = ["Pre-NY Kill Zone","NY Apertura","Londres","Fuera de ventana"];
+const VENTANAS_DIARIO = ["Pre-NY Kill Zone","NY Apertura","Londres","Asia","Fuera de ventana"];   /* 🌏 10-11: Asia */
 
 /* 🚪 POR DÓNDE SALIÓ LA OPERACIÓN (v7.245, 09-10)
    ═══════════════════════════════════════════════════════════════════════════════════════
@@ -104,8 +109,163 @@ const SALIDAS_DIARIO = [
   { v:"⏱ Por tiempo — acabó la ventana",   t:"⏱ Por tiempo — acabó la ventana" },
 ];
 
-/* --- PARES PARA LA CALCULADORA DE LOTAJE (v3.2) --- */
-const PARES_CALC = ["EUR/USD","GBP/USD","AUD/USD","NZD/USD","USD/JPY","USD/CAD","USD/CHF","EUR/JPY","GBP/JPY","EUR/GBP","Otro"];
+/* ══════════════════════════════════════════════════════════════════════════════════════
+   🌍 CATALOGO DE INSTRUMENTOS — «mi sistema debe funcionar en cualquier par y mercado»
+   --------------------------------------------------------------------------------------
+   15-11. Los 96 instrumentos de SU PROPIA CUENTA (FundedNext-Server 2, login 13679261),
+   leidos del terminal MT5 con MetaTrader5.symbol_info(). NO son numeros mios.
+
+   LA LEY, verificada contra order_calc_profit() del terminal en los 43 instrumentos que
+   cotizan en USD, con CERO desviaciones:
+
+        $/pip por lote  =  pip * contrato  /  (unidades de la moneda cotizada por 1 USD)
+
+   y cuando la moneda cotizada ES el dolar, el divisor es 1: no hace falta ni el precio.
+
+   POR QUE ESTO EXISTE: antes `pipSize()` era `/JPY/ ? 0.01 : 0.0001` y `pipValueUSD()`
+   devolvia 10 para todo lo que no fuera USD/XXX. Medido el 15-11 contra su broker:
+     · los cruces de yen (AUD/JPY, EUR/JPY, GBP/JPY) salian a $10 valiendo $6,26  → +60%
+     · el oro salia a $10 valiendo $1,00                                          → +900%
+   Un lotaje mal por +900% no canta: da un numero plausible y equivocado.
+
+   p = pip (la unidad en la que EL habla de ese mercado)   k = contrato (1 lote)
+   b = moneda base   q = moneda cotizada   d = decimales del precio   c = clase
+   NADA DE ESTO ES FIJO: se edita aqui, y `pipValueUSD` acepta su valor a mano siempre.
+   ══════════════════════════════════════════════════════════════════════════════════════ */
+const INSTRUMENTOS = {
+  /* ── FOREX (48) ── */
+  "AUDCAD": { n:"AUD/CAD", c:"forex", p:0.0001, k:100000, b:"AUD", q:"CAD", d:5 },
+  "AUDCHF": { n:"AUD/CHF", c:"forex", p:0.0001, k:100000, b:"AUD", q:"CHF", d:5 },
+  "AUDJPY": { n:"AUD/JPY", c:"forex", p:0.01, k:100000, b:"AUD", q:"JPY", d:3 },
+  "AUDNZD": { n:"AUD/NZD", c:"forex", p:0.0001, k:100000, b:"AUD", q:"NZD", d:5 },
+  "AUDSGD": { n:"AUD/SGD", c:"forex", p:0.0001, k:100000, b:"AUD", q:"SGD", d:5 },
+  "AUDUSD": { n:"AUD/USD", c:"forex", p:0.0001, k:100000, b:"AUD", q:"USD", d:5 },
+  "CADCHF": { n:"CAD/CHF", c:"forex", p:0.0001, k:100000, b:"CAD", q:"CHF", d:5 },
+  "CADJPY": { n:"CAD/JPY", c:"forex", p:0.01, k:100000, b:"CAD", q:"JPY", d:3 },
+  "CHFJPY": { n:"CHF/JPY", c:"forex", p:0.01, k:100000, b:"CHF", q:"JPY", d:3 },
+  "EURAUD": { n:"EUR/AUD", c:"forex", p:0.0001, k:100000, b:"EUR", q:"AUD", d:5 },
+  "EURCAD": { n:"EUR/CAD", c:"forex", p:0.0001, k:100000, b:"EUR", q:"CAD", d:5 },
+  "EURCHF": { n:"EUR/CHF", c:"forex", p:0.0001, k:100000, b:"EUR", q:"CHF", d:5 },
+  "EURGBP": { n:"EUR/GBP", c:"forex", p:0.0001, k:100000, b:"EUR", q:"GBP", d:5 },
+  "EURHKD": { n:"EUR/HKD", c:"forex", p:0.0001, k:100000, b:"EUR", q:"HKD", d:5 },
+  "EURHUF": { n:"EUR/HUF", c:"forex", p:0.01, k:100000, b:"EUR", q:"HUF", d:3 },
+  "EURJPY": { n:"EUR/JPY", c:"forex", p:0.01, k:100000, b:"EUR", q:"JPY", d:3 },
+  "EURNOK": { n:"EUR/NOK", c:"forex", p:0.0001, k:100000, b:"EUR", q:"NOK", d:5 },
+  "EURNZD": { n:"EUR/NZD", c:"forex", p:0.0001, k:100000, b:"EUR", q:"NZD", d:5 },
+  "EURSGD": { n:"EUR/SGD", c:"forex", p:0.0001, k:100000, b:"EUR", q:"SGD", d:5 },
+  "EURUSD": { n:"EUR/USD", c:"forex", p:0.0001, k:100000, b:"EUR", q:"USD", d:5 },
+  "GBPAUD": { n:"GBP/AUD", c:"forex", p:0.0001, k:100000, b:"GBP", q:"AUD", d:5 },
+  "GBPCAD": { n:"GBP/CAD", c:"forex", p:0.0001, k:100000, b:"GBP", q:"CAD", d:5 },
+  "GBPCHF": { n:"GBP/CHF", c:"forex", p:0.0001, k:100000, b:"GBP", q:"CHF", d:5 },
+  "GBPJPY": { n:"GBP/JPY", c:"forex", p:0.01, k:100000, b:"GBP", q:"JPY", d:3 },
+  "GBPNZD": { n:"GBP/NZD", c:"forex", p:0.0001, k:100000, b:"GBP", q:"NZD", d:5 },
+  "GBPSGD": { n:"GBP/SGD", c:"forex", p:0.0001, k:100000, b:"GBP", q:"SGD", d:5 },
+  "GBPUSD": { n:"GBP/USD", c:"forex", p:0.0001, k:100000, b:"GBP", q:"USD", d:5 },
+  "MXNJPY": { n:"MXN/JPY", c:"forex", p:0.01, k:100000, b:"MXN", q:"JPY", d:3 },
+  "NOKJPY": { n:"NOK/JPY", c:"forex", p:0.01, k:100000, b:"NOK", q:"JPY", d:3 },
+  "NZDCAD": { n:"NZD/CAD", c:"forex", p:0.0001, k:100000, b:"NZD", q:"CAD", d:5 },
+  "NZDCHF": { n:"NZD/CHF", c:"forex", p:0.0001, k:100000, b:"NZD", q:"CHF", d:5 },
+  "NZDJPY": { n:"NZD/JPY", c:"forex", p:0.01, k:100000, b:"NZD", q:"JPY", d:3 },
+  "NZDSGD": { n:"NZD/SGD", c:"forex", p:0.0001, k:100000, b:"NZD", q:"SGD", d:5 },
+  "NZDUSD": { n:"NZD/USD", c:"forex", p:0.0001, k:100000, b:"NZD", q:"USD", d:5 },
+  "SGDJPY": { n:"SGD/JPY", c:"forex", p:0.01, k:100000, b:"SGD", q:"JPY", d:3 },
+  "USDCAD": { n:"USD/CAD", c:"forex", p:0.0001, k:100000, b:"USD", q:"CAD", d:5 },
+  "USDCHF": { n:"USD/CHF", c:"forex", p:0.0001, k:100000, b:"USD", q:"CHF", d:5 },
+  "USDCNH": { n:"USD/CNH", c:"forex", p:0.0001, k:100000, b:"USD", q:"CNH", d:5 },
+  "USDDKK": { n:"USD/DKK", c:"forex", p:0.0001, k:100000, b:"USD", q:"DKK", d:5 },
+  "USDHKD": { n:"USD/HKD", c:"forex", p:0.0001, k:100000, b:"USD", q:"HKD", d:5 },
+  "USDHUF": { n:"USD/HUF", c:"forex", p:0.01, k:100000, b:"USD", q:"HUF", d:3 },
+  "USDJPY": { n:"USD/JPY", c:"forex", p:0.01, k:100000, b:"USD", q:"JPY", d:3 },
+  "USDMXN": { n:"USD/MXN", c:"forex", p:0.0001, k:100000, b:"USD", q:"MXN", d:5 },
+  "USDNOK": { n:"USD/NOK", c:"forex", p:0.0001, k:100000, b:"USD", q:"NOK", d:5 },
+  "USDSEK": { n:"USD/SEK", c:"forex", p:0.0001, k:100000, b:"USD", q:"SEK", d:5 },
+  "USDSGD": { n:"USD/SGD", c:"forex", p:0.0001, k:100000, b:"USD", q:"SGD", d:5 },
+  "USDZAR": { n:"USD/ZAR", c:"forex", p:0.0001, k:100000, b:"USD", q:"ZAR", d:5 },
+  "ZARJPY": { n:"ZAR/JPY", c:"forex", p:0.01, k:100000, b:"ZAR", q:"JPY", d:3 },
+  /* ── METALES (3) ── */
+  "XAGUSD": { n:"XAG/USD", c:"metal", p:0.01, k:5000, b:"USD", q:"USD", d:3 },
+  "XAUUSD": { n:"XAU/USD", c:"metal", p:0.1, k:100, b:"USD", q:"USD", d:2 },
+  "XPTUSD": { n:"XPT/USD", c:"metal", p:0.1, k:100, b:"USD", q:"USD", d:2 },
+  /* ── ENERGIA (2) ── */
+  "UKOUSD": { n:"UKO/USD", c:"materia", p:0.01, k:100, b:"USD", q:"USD", d:3 },
+  "USOUSD": { n:"USO/USD", c:"materia", p:0.01, k:100, b:"USD", q:"USD", d:3 },
+  /* ── INDICES (14) ── */
+  "AUS200": { n:"AUS200", c:"indice", p:1, k:10, b:"USD", q:"AUD", d:2 },
+  "EUSTX50": { n:"EUSTX50", c:"indice", p:1, k:10, b:"USD", q:"EUR", d:2 },
+  "FRA40": { n:"FRA40", c:"indice", p:1, k:10, b:"USD", q:"EUR", d:2 },
+  "GER30": { n:"GER30", c:"indice", p:1, k:10, b:"USD", q:"EUR", d:2 },
+  "HK50": { n:"HK50", c:"indice", p:1, k:10, b:"USD", q:"HKD", d:2 },
+  "JP225": { n:"JP225", c:"indice", p:1, k:10, b:"USD", q:"JPY", d:0 },
+  "NDX100": { n:"NDX100", c:"indice", p:1, k:10, b:"USD", q:"USD", d:2 },
+  "NTH25": { n:"NTH25", c:"indice", p:1, k:10, b:"USD", q:"EUR", d:2 },
+  "SPX500": { n:"SPX500", c:"indice", p:1, k:10, b:"USD", q:"USD", d:2 },
+  "SWI20": { n:"SWI20", c:"indice", p:1, k:10, b:"USD", q:"CHF", d:2 },
+  "UK100": { n:"UK100", c:"indice", p:1, k:10, b:"USD", q:"GBP", d:2 },
+  "US2000": { n:"US2000", c:"indice", p:1, k:10, b:"USD", q:"USD", d:1 },
+  "US30": { n:"US30", c:"indice", p:1, k:10, b:"USD", q:"USD", d:2 },
+  "VIX": { n:"VIX", c:"indice", p:1, k:10, b:"USD", q:"USD", d:1 },
+  /* ── CRIPTO (9) ── */
+  "ADAUSD": { n:"ADA/USD", c:"cripto", p:1, k:100, b:"USD", q:"USD", d:4 },
+  "BTCUSD": { n:"BTC/USD", c:"cripto", p:1, k:1, b:"USD", q:"USD", d:2 },
+  "DOGUSD": { n:"DOG/USD", c:"cripto", p:1, k:1000, b:"USD", q:"USD", d:5 },
+  "ETHUSD": { n:"ETH/USD", c:"cripto", p:1, k:1, b:"USD", q:"USD", d:2 },
+  "LNKUSD": { n:"LNK/USD", c:"cripto", p:1, k:100, b:"USD", q:"USD", d:3 },
+  "LTCUSD": { n:"LTC/USD", c:"cripto", p:1, k:1, b:"USD", q:"USD", d:2 },
+  "XLMUSD": { n:"XLM/USD", c:"cripto", p:1, k:100, b:"USD", q:"USD", d:5 },
+  "XMRUSD": { n:"XMR/USD", c:"cripto", p:1, k:1, b:"USD", q:"USD", d:2 },
+  "XRPUSD": { n:"XRP/USD", c:"cripto", p:1, k:100, b:"USD", q:"USD", d:4 },
+  /* ── ACCIONES (20) ── */
+  "AAPL": { n:"AAPL", c:"accion", p:0.01, k:1, b:"USD", q:"USD", d:2 },
+  "ADS": { n:"ADS", c:"accion", p:0.01, k:1, b:"USD", q:"USD", d:2 },
+  "AMD": { n:"AMD", c:"accion", p:0.01, k:1, b:"USD", q:"USD", d:2 },
+  "AMZN": { n:"AMZN", c:"accion", p:0.01, k:1, b:"USD", q:"USD", d:2 },
+  "BABA": { n:"BABA", c:"accion", p:0.01, k:1, b:"USD", q:"USD", d:2 },
+  "BAYN": { n:"BAYN", c:"accion", p:0.01, k:1, b:"USD", q:"USD", d:2 },
+  "BMW": { n:"BMW", c:"accion", p:0.01, k:1, b:"USD", q:"USD", d:2 },
+  "GOOG": { n:"GOOG", c:"accion", p:0.01, k:1, b:"USD", q:"USD", d:2 },
+  "INTC": { n:"INTC", c:"accion", p:0.01, k:1, b:"USD", q:"USD", d:2 },
+  "KO": { n:"KO", c:"accion", p:0.01, k:1, b:"USD", q:"USD", d:2 },
+  "MBG": { n:"MBG", c:"accion", p:0.01, k:1, b:"USD", q:"USD", d:2 },
+  "MC": { n:"MC", c:"accion", p:0.01, k:1, b:"USD", q:"USD", d:2 },
+  "META": { n:"META", c:"accion", p:0.01, k:1, b:"USD", q:"USD", d:2 },
+  "MSFT": { n:"MSFT", c:"accion", p:0.01, k:1, b:"USD", q:"USD", d:2 },
+  "NFLX": { n:"NFLX", c:"accion", p:0.01, k:1, b:"USD", q:"USD", d:2 },
+  "NKE": { n:"NKE", c:"accion", p:0.01, k:1, b:"USD", q:"USD", d:2 },
+  "NVDA": { n:"NVDA", c:"accion", p:0.01, k:1, b:"USD", q:"USD", d:2 },
+  "SPCX": { n:"SPCX", c:"accion", p:0.01, k:1, b:"USD", q:"USD", d:2 },
+  "TSLA": { n:"TSLA", c:"accion", p:0.01, k:1, b:"USD", q:"USD", d:2 },
+  "VOW3": { n:"VOW3", c:"accion", p:0.01, k:1, b:"USD", q:"USD", d:2 },
+};
+
+/* Unidades de cada moneda por 1 USD, leidas del broker el 15-11. Solo hacen falta para los
+   instrumentos que NO cotizan en dolares (los cruces, el DAX, el Nikkei, el FTSE...).
+   Son una REFERENCIA: si cambia la tasa, el $/pip de esos cambia un poco. Para exactitud
+   esta el campo «Valor pip $» a mano, que manda sobre todo esto. */
+const TASAS_POR_USD = {
+  AUD: 1.477258,
+  CAD: 1.42664,
+  CHF: 0.83838,
+  CNH: 6.67456,
+  DKK: 6.78176,
+  EUR: 0.907334,
+  GBP: 0.757203,
+  HKD: 7.84485,
+  HUF: 330.791,
+  JPY: 159.669,
+  MXN: 18.5293,
+  NOK: 9.55824,
+  NZD: 1.81143,
+  SEK: 10.06383,
+  SGD: 1.28759,
+  ZAR: 16.91929,
+};
+
+/* --- PARES PARA LA CALCULADORA DE LOTAJE ---
+   15-11: deja de ser una lista de 11 pares de forex escrita a mano y SALE DEL CATALOGO,
+   que son los 96 instrumentos de su cuenta. El orden lo pone `#cPar`, que agrupa por
+   mercado y pone SUS PARES delante. "Otro" se queda al final: con 96 no deberia hacer
+   falta, pero quitarselo seria decidir por el ([[apex-cualquier-par-y-cualquier-mercado]]). */
+const PARES_CALC = Object.keys(INSTRUMENTOS).map(function(s){ return INSTRUMENTOS[s].n; }).concat(["Otro"]);
 
 /* --- EJECUCIÓN / GATILLO (v3.1) --- */
 /* Momento de entrada: mide directamente el punto débil del timing prematuro */
@@ -335,11 +495,11 @@ const PLAN = [
 <tr><td>Londres</td><td>2:00−5:00 AM</td><td>Válida</td></tr>
 <tr><td>Pre-NY Kill Zone</td><td>7:30−9:30 AM</td><td style="color:var(--gold);font-weight:700">MEJOR VENTANA</td></tr>
 <tr><td>NY Apertura</td><td>9:30−11:30 AM</td><td>Válida</td></tr>
+<tr><td>Asia</td><td>8:00 PM−12:00 AM</td><td>Válida desde el 10-11 (22:00−02:00 en tu reloj)</td></tr>
 </table></div>
 <h4>5.2 Prohibido operar</h4>
 <div class="tw"><table class="tbl">
 <tr><th>Periodo</th><th>Por qué</th></tr>
-<tr><td>Sesión asiática</td><td>Ruido y falsos sweeps</td></tr>
 <tr><td>NY Lunch (11:30−1:30 NY)</td><td>Trampas frecuentes</td></tr>
 <tr><td>Viernes tras 12 PM NY</td><td>Cierre institucional, solo gestión</td></tr>
 </table></div>

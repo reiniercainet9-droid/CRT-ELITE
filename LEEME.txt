@@ -1,17 +1,74 @@
-APEX v7.299 — TRADING DESK
+APEX v7.326 — TRADING DESK
 =========================
 
-📱 ARREGLO DE LA FICHA DE GESTIÓN EN EL TELÉFONO
+APEX 7.326 — TU TOPE DEL DÍA ES 1% DE RIESGO, NO DOS OPERACIONES
+════════════════════════════════════════════════════════════════════════════════
 
-La 7.298 traía la gestión por fase y funcionaba, pero al verla INSTALADA en tu moto g54 se
-salía de la pantalla: la explicación iba pegada al número, en la columna de la derecha, y en
-412 px se cortaba («rinde 17% menos y es más…», «solo A+ son 3 señales en 7 seman…»). De paso
-aplastaba la etiqueta de la izquierda y la partía en tres líneas («Grado / que / tomo»).
+Te propuse bajar el tope de 2 operaciones a 1, y me corregiste:
 
-Ahora la derecha lleva SOLO el número —y el riesgo, además, en dólares debajo— y todo lo que
-explica vive en la izquierda, debajo de la etiqueta, que es la columna que sabe envolver.
+  «Lo del tope está bien ahí en dos operaciones pero las dos no pueden pasar del 1%, por eso
+   ahora mismo si estoy arriesgando el 1% en la operación solo tengo un gatillo no dos porque
+   sino ya estuviera arriesgando 2% al día.»
 
-Es el mismo contenido de la 7.298, bien puesto. Nada más cambia.
+Tenías razón y yo tenía mal el mecanismo entero. Tu regla no es un número de entradas: es un
+PRESUPUESTO. El número de gatillos SE CALCULA.
+
+
+1 · LO QUE ESTABA MAL
+
+El «2» estaba escrito a mano en cuatro sitios de la app, contra tu propia ley de que en tu
+sistema nada es fijo. Y el cartel te decía «Te queda 1 trade disponible» incluso el día que
+arriesgas el 1% — es decir, te prometía un gatillo que ya no tenías.
+
+
+2 · CÓMO FUNCIONA AHORA
+
+  gatillos = tope del día ÷ riesgo por entrada   (y nunca más de tu máximo de entradas)
+
+  · tope 1% · riesgo 1%   →  1 gatillo
+  · tope 1% · riesgo 0,5% →  2 gatillos
+  · tope 1% · riesgo 0,2% →  el dinero daría para 5, pero tu tope de 2 manda
+
+MEDIDO con tus cuentas de verdad:
+
+  FundedNext 6k exámen   riesgo 1%    →  1 gatillo
+  FundedNext 6k          riesgo 0,5%  →  2 gatillos
+  Backtesting Demo       riesgo 0,5%  →  2 (y el backtest no gasta presupuesto: es tu gimnasio)
+  Pepperstone Demo       riesgo 0,5%  →  2
+
+Y tu Ejecutor: 0,5% × 2 entradas = 1% justo. Cabe en tu tope, así que no te avisa de nada.
+Si algún día esa cuenta pasa del tope (por ejemplo 0,5% × 4 = 2%), Roberto te lo dice y te
+propone el número — pero NO le toca la configuración a tu bot. Esas reglas las mueves tú.
+
+Tres cosas más, a propósito:
+  · una operación ABIERTA ya gastó su riesgo. El riesgo se compromete al ENTRAR, no al cerrar:
+    si no contara, te quedaría un gatillo que en realidad ya estás usando.
+  · si una operación no trae su % apuntado, se estima con el riesgo de la cuenta y te lo dice
+    como ESTIMADO. Nunca se te da por tuyo un número que no pusiste.
+  · lo de otra cuenta, lo de ayer y el backtest no te gastan nada.
+
+
+3 · Y SE CAMBIA DICIÉNDOSELO, SIN TOCAR CÓDIGO
+
+Tu tope (1%) y tu máximo de entradas (2) son ahora campos de la cuenta. Le dices a Roberto
+«pon el tope del día al 0,8% en la fondeada» y lo cambia. Nada fijo, como mandas.
+
+Dónde lo ves:
+  · en el Diario, el cartel dice «Te queda 0,5% = 1 gatillo al 0,5%» en vez de «1 trade»; y
+    cuando no queda, «🚦 SIN GATILLOS HOY» con lo gastado y tu tope;
+  · al registrar una que se pase, el aviso te dice los dos números (lo comprometido y lo que
+    sumaría), no una regla abstracta;
+  · y Roberto recibe «TOPE DEL DÍA: 1% · comprometido 0,5% · queda 0,5% = 1 gatillo al 0,5%»,
+    así que puede frenarte con el número delante.
+
+
+4 · EL BANCO
+
+31 comprobaciones que EJECUTAN la cuenta con tus combinaciones, no que lean el texto: así
+vale para cualquier % que pongas mañana. Probado en rojo cambiando la fórmula por la de antes
+(gatillos = número de entradas): 5 de 31 cantan, y la primera es «al 1% sólo tiene un gatillo».
+
+Nada que subir: esto es todo app.
 
 NOVEDADES v7.18  (🕵️ COMPROBÉ LA AUDITORÍA DE ROBERTO)
 ========================================================
