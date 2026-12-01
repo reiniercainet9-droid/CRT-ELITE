@@ -1,3 +1,52 @@
+APEX v7.327 — TRADING DESK
+=========================
+
+APEX 7.327 — EL ANÁLISIS ES DE LOS PARES QUE OPERAS, NO DE LOS QUE TIENES ABIERTOS
+════════════════════════════════════════════════════════════════════════════════
+
+Me dijiste, sobre el análisis semanal del 30-11:
+
+  «me realizó el análisis de 4 pares en vez de solo los dos que estoy operando… además de
+   no estar como antes con detalles claros, y eso que ahora son solo dos pares».
+
+
+1 · LA CAUSA
+
+El guion del semanal (y el del diario) le decía a Roberto, palabra por palabra: «en el
+bloque vivo vienen TODOS los pares que Rey tiene abiertos en el Puente. DEBES cubrirlos
+TODOS». Pero lo que tienes abierto en TradingView no es lo que operas: abres otros gráficos
+para mirar (el DXY del SMT, un par que vigilas). Roberto obedecía al guion y te hacía cuatro.
+
+Y lo de los detalles es la misma causa: cuatro fichas repartiéndose el espacio, cada
+sección se quedaba en una frase sin números.
+
+La lista buena ya existía —«Mis pares» en ⚙️, la que usan las noticias— y nadie se la
+cruzaba al gráfico.
+
+
+2 · CÓMO VA AHORA
+
+  · Roberto recibe ENTEROS solo tus pares (marcados ⭐) y una línea con lo demás que tengas
+    abierto (👁️ «no lo opera»), para que sepa que existe y no lo analice.
+  · Semanal y diario: ranking y fichas SOLO de tus pares. Si uno de tus pares no está abierto
+    en el Puente, te lo dice — no lo cambia por otro.
+  · DETALLE CLARO: cada sección con sus números del indicador (precios, zona con su %,
+    alineación, CRT H4, SMT, invalidación). «Zona de descuento» sin precio ya no vale.
+  · Si le preguntas por un par que no operas, nombrándolo («¿y el AUDUSD?»), ese sí le llega
+    entero y te contesta.
+
+
+3 · LO QUE TIENES QUE MIRAR TÚ (1 minuto)
+
+  ⚙️ → «Mis pares»: que diga SOLO tus dos pares (por ejemplo «EUR/USD, GBP/USD»). Si todavía
+  tiene tres o cuatro, Roberto seguirá analizándolos, porque esa lista es la que manda.
+
+
+COMPROBADO en un navegador real: con 4 gráficos abiertos (EURUSD, GBPUSD, AUDUSD, DXY) y
+«Mis pares» = EUR/USD y GBP/USD, a Roberto le llegan enteros solo EURUSD y GBPUSD; el
+AUDUSD y el DXY van en una línea. Preguntando por el AUDUSD, ése llega entero.
+
+
 APEX v7.326 — TRADING DESK
 =========================
 

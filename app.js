@@ -6488,6 +6488,23 @@ function pushSoportado(){ return ("serviceWorker" in navigator) && ("PushManager
    filtro sea un subconjunto de sus pares; en cuanto él filtre un par que no sigue, hace
    falta el worker 5.306 para que no se le caiga. */
 function paresSeguidos(){ return (Array.isArray(PARES) && PARES.length) ? PARES.slice() : []; }
+/* 🎯 v7.327 (01-12) — LOS PARES QUE OPERA MANDAN, NO LOS QUE TIENE ABIERTOS.
+   Rey, el 01-12, sobre su análisis semanal del 30-11: «me realizó el análisis de 4 pares en
+   vez de solo los dos que estoy operando… y ahora son solo dos pares los que opero».
+   La causa era del guion: decía «en el bloque vivo vienen TODOS los pares que Rey tiene
+   abiertos en el Puente. DEBES cubrirlos TODOS». Pero lo que tiene abierto en TradingView NO
+   es lo que opera: abre otros gráficos para mirar (el DXY del SMT, un par que vigila). Y con
+   cuatro pares en ~600 palabras cada uno, cada ficha salía más pobre que cuando eran dos.
+   La lista buena ya existía —«Mis pares» en ⚙️, la misma que usan las noticias— y nadie se
+   la cruzaba al gráfico ([[apex-declarar-no-es-dar]]). Ahora se cruza aquí, en un sitio. */
+function esParQueOpera(sym){
+  const l = paresSeguidos().map(parClaveApexSeguro).filter(Boolean);
+  if(!l.length) return true;               /* sin lista, no se esconde nada */
+  const k = parClaveApexSeguro(sym);
+  return !!k && l.some(c => k === c || k.indexOf(c) === 0);   /* «EURUSDP» de un broker = EURUSD */
+}
+function parClaveApexSeguro(s){ const t = String(s || "").toUpperCase(); const i = t.lastIndexOf(":"); return (i >= 0 ? t.slice(i + 1) : t).replace(/[^A-Z]/g, ""); }
+function paresOperaTxt(){ const l = paresSeguidos(); return l.length ? l.join(" y ") : "los de su lista"; }
 function paresDeNoticias(){ return (Array.isArray(CAL_FILTRO) && CAL_FILTRO.length) ? CAL_FILTRO.slice() : paresSeguidos(); }
 /* se queda por compatibilidad con lo que aún la llame: devuelve sus PARES, no la unión */
 function paresParaPush(){ return paresSeguidos(); }
@@ -16695,9 +16712,13 @@ const PUENTE_DOSSIER =
    Roberto los ejecute con el gráfico EN VIVO (su indicador CRT Elite ya calculó
    las temporalidades y marcó niveles/etiquetas). Van a la API, no se muestran. */
 const ANALISIS_SEMANAL_PROM =
-"Eres mi MENTOR y ANALISTA ELITE. Hazme el ANÁLISIS SEMANAL del/los par(es) que veo en el gráfico en vivo. FUENTE OBLIGATORIA: el bloque [👁️ GRÁFICO EN VIVO] que ya tienes (mi indicador CRT Elite YA calculó las temporalidades W/D/4H/1H y marcó niveles y etiquetas). NO inventes: si un dato no está en el bloque, dilo. Método SMC/CRT/liquidez. Si la PC no está conectada (no hay lectura viva), dímelo y pídeme encender el Puente.\n"+
+"Eres mi MENTOR y ANALISTA ELITE. Hazme el ANÁLISIS SEMANAL de los pares que OPERO (los ⭐ del gráfico en vivo). FUENTE OBLIGATORIA: el bloque [👁️ GRÁFICO EN VIVO] que ya tienes (mi indicador CRT Elite YA calculó las temporalidades W/D/4H/1H y marcó niveles y etiquetas). NO inventes: si un dato no está en el bloque, dilo. Método SMC/CRT/liquidez. Si la PC no está conectada (no hay lectura viva), dímelo y pídeme encender el Puente.\n"+
 "⚡ SÉ CONCISO Y DIRECTO: completo pero BREVE, máximo ~600 palabras POR PAR. Usa bullets y frases cortas, cero relleno (el chat se corta si te alargas demasiado).\n"+
-"MULTI-PAR OBLIGATORIO (v6.04 — Rey lo exige): en el bloque vivo vienen TODOS los pares que Rey tiene abiertos en el Puente. DEBES cubrirlos TODOS Y CADA UNO, sin excepción: (1) EMPIEZA con un RANKING — en cuál está la mejor oportunidad de la semana y por qué; (2) luego el análisis de CADA par, uno por uno — NINGUNO se omite en silencio: si un par no tiene datos frescos o no tiene oportunidad, dilo EXPLÍCITAMENTE en su propia sección ('GBPUSD: sin setup esta semana porque…') — eso también es información que Rey necesita. Solo si Rey te nombra un par concreto analizas únicamente ese.\n"+
+"🎯 SOLO LOS PARES QUE OPERO (v7.327 — Rey lo exige): el bloque vivo te dice cuáles OPERO («🎯 REY OPERA SOLO …», marcados ⭐). Analiza ESOS y NINGUNO más: los marcados 👁️ están abiertos en mi TradingView solo para mirar y NO llevan ranking, ficha ni plan. Si uno de mis pares no está abierto en el Puente, dilo en su propia sección ('GBPUSD: no lo tengo abierto en el Puente, ábrelo para analizarlo') — no lo sustituyas por otro. (1) EMPIEZA con un RANKING de MIS pares — en cuál está la mejor oportunidad de la semana y por qué; (2) luego la ficha COMPLETA de CADA uno de mis pares — NINGUNO se omite en silencio: si no tiene oportunidad, dilo EXPLÍCITAMENTE con el porqué. Solo si Rey te nombra un par concreto analizas únicamente ese.\n"+
+/* 🔍 v7.327 — «ademas de no estar como antes con detalles claros». Con cuatro fichas
+   repartiéndose el espacio, cada sección se quedaba en una frase genérica. Ahora son dos
+   fichas y se le dice QUÉ es detalle: el número, no el adjetivo. */
+"🔍 DETALLE CLARO, NO RESUMEN: cada sección de cada ficha lleva sus NÚMEROS del bloque — precios de los niveles, la zona con su %, la alineación (W/D/4H/1H), el CRT H4, el SMT y el nivel de invalidación. Una sección que diga «zona de descuento» sin el precio o «liquidez arriba» sin el nivel NO vale. Breve en palabras, completo en datos.\n"+
 /* 🙈 27-10 — EL RANKING SE ESCRIBÍA DE MEMORIA Y CONTRADECÍA SU PROPIO ANÁLISIS.
    En el semanal del 27-10, el ranking decía «el AUD/USD le sigue de cerca, también en
    Discount» y doce líneas más abajo su propia ficha de AUDUSD decía «PREMIUM (70%)» —con el
@@ -16779,9 +16800,10 @@ const LIMPIEZA_PROM =
 "⛔ NO USES TABLAS: una línea por chat, con viñetas. Rey lo lee en un teléfono.\n"+
 "⏱️ Y NO TE ALARGUES: como mucho **4 manos** en total. Si hiciera falta más, dile lo que queda y que te lo vuelva a pedir — antes esto encadenaba llamada tras llamada y Rey solo veía la rueda girar.";
 const ANALISIS_DIARIO_PROM =
-"Eres mi MENTOR y ANALISTA ELITE. Hazme el ANÁLISIS DEL DÍA del/los par(es) que veo en el gráfico en vivo. FUENTE OBLIGATORIA: el bloque [👁️ GRÁFICO EN VIVO] (mi indicador CRT Elite ya calculó D/H4/1H/15/5, zona premium/discount, alineación TF, CRT H4, SMT, Secuencia F3, killzone y nivel de invalidación) + etiquetas/niveles. NO inventes datos que no estén. Si la PC no está conectada, dímelo y pídeme encender el Puente.\n"+
+"Eres mi MENTOR y ANALISTA ELITE. Hazme el ANÁLISIS DEL DÍA de los pares que OPERO (los ⭐ del gráfico en vivo). FUENTE OBLIGATORIA: el bloque [👁️ GRÁFICO EN VIVO] (mi indicador CRT Elite ya calculó D/H4/1H/15/5, zona premium/discount, alineación TF, CRT H4, SMT, Secuencia F3, killzone y nivel de invalidación) + etiquetas/niveles. NO inventes datos que no estén. Si la PC no está conectada, dímelo y pídeme encender el Puente.\n"+
 "⚡ SÉ CONCISO Y DIRECTO: completo pero BREVE, máximo ~600 palabras POR PAR. Usa bullets y frases cortas, cero relleno (el chat se corta si te alargas demasiado).\n"+
-"MULTI-PAR OBLIGATORIO (v6.04 — Rey lo exige): en el bloque vivo vienen TODOS los pares que Rey tiene abiertos en el Puente. DEBES cubrirlos TODOS Y CADA UNO, sin excepción: (1) EMPIEZA con un RANKING — en cuál hay mejor oportunidad HOY (o en ninguno) comparando cuál tiene la confluencia más limpia (sweep + MSS + zona + killzone); (2) luego el análisis de CADA par, uno por uno — NINGUNO se omite en silencio: si un par no tiene setup hoy, dilo EXPLÍCITAMENTE en su propia sección con el porqué — eso también protege a Rey. Solo si Rey te nombra un par concreto analizas únicamente ese.\n"+
+"🎯 SOLO LOS PARES QUE OPERO (v7.327 — Rey lo exige): el bloque vivo te dice cuáles OPERO («🎯 REY OPERA SOLO …», marcados ⭐). Analiza ESOS y NINGUNO más: los marcados 👁️ están abiertos solo para mirar y NO llevan ranking ni setup. Si uno de mis pares no está abierto en el Puente, dilo y no lo sustituyas por otro. (1) EMPIEZA con un RANKING de MIS pares — en cuál hay mejor oportunidad HOY (o en ninguno) comparando cuál tiene la confluencia más limpia (sweep + MSS + zona + killzone); (2) luego el análisis de CADA uno de mis pares — NINGUNO se omite en silencio: si no tiene setup hoy, dilo EXPLÍCITAMENTE con el porqué. Solo si Rey te nombra un par concreto analizas únicamente ese.\n"+
+"🔍 DETALLE CLARO, NO RESUMEN: cada sección lleva sus NÚMEROS del bloque (precios, zona con su %, alineación, CRT H4, SMT, invalidación). Breve en palabras, completo en datos.\n"+
 "ESCRÍBEME en este formato exacto:\n"+
 "📅 DAILY — BIAS: alcista/bajista/rango + liquidez pendiente (precios).\n"+
 "📊 H4 — zona clave (precio), premium/discount, CRT H4, ¿válido para operar?\n"+
@@ -22496,7 +22518,7 @@ function planVeredicto(p){
 /* PUENTE APEX — lee el estado del gráfico en vivo desde el Worker (/chart/state).
    Si la PC está conectada (viva), Roberto "ve" el gráfico: dashboard, posición,
    precio y niveles. Si no, se lo dice claro para que Rey encienda la PC. */
-async function iaGrafico(){
+async function iaGrafico(pedido){
   try{
     const r=await traerConTiempo(iaBase()+"/chart/state",{cache:"no-store"},6000);
     if(!r.ok) return "[👁️ GRÁFICO EN VIVO: el puente no respondió en este instante.]";
@@ -22519,10 +22541,19 @@ async function iaGrafico(){
       pares.forEach(e=>{ const k = parClaveApex(e.symbol); const v = Number(e.price); if(k && isFinite(v)) px[k] = v; });
       if(Object.keys(px).length){ _preciosVivos = px; _preciosVivosTs = Date.now(); }
     }catch(_){}
-    let s="[👁️ GRÁFICOS EN VIVO ("+pares.length+" par(es), leído(s) hace "+(d.edad_seg||0)+"s por el Puente Apex — ES REAL, úsalo como verdad):\n";
+    /* 🎯 v7.327 — los que opera, con todo; los que solo tiene abiertos, en UNA línea (salvo
+       que Rey nombre ese par en su mensaje: entonces también va entero, porque lo pide). */
+    const pide = String(pedido || "").toUpperCase().replace(/[^A-Z]/g, "");
+    const opera = pares.filter(e => esParQueOpera(e.symbol));
+    const mira  = pares.filter(e => !esParQueOpera(e.symbol));
+    const nombrado = (e) => { const k = parClaveApexSeguro(e.symbol).slice(0, 6); return k.length === 6 && pide.indexOf(k) >= 0; };
+    const enteros = opera.concat(mira.filter(nombrado));
+    let s="[👁️ GRÁFICOS EN VIVO (leídos hace "+(d.edad_seg||0)+"s por el Puente Apex — ES REAL, úsalo como verdad):\n";
+    s+="🎯 REY OPERA SOLO "+paresOperaTxt()+" (su lista «Mis pares»). "+(opera.length?("Abiertos ahora de esos: "+opera.map(e=>e.symbol).join(", ")+"."):"⚠️ Ninguno de sus pares está abierto ahora en el Puente: díselo.")+"\n";
+    if(mira.length) s+="👁️ También tiene abiertos, pero NO los opera: "+mira.map(e=>e.symbol+(e.price!=null?(" ("+e.price+")"):"")).join(", ")+". Son para MIRAR (p. ej. el DXY del SMT): no les hagas análisis, ranking ni plan salvo que Rey te los pida por su nombre.\n";
     s+=marcasTxt;
-    pares.forEach(e=>{
-      s+="\n── "+(e.symbol||"?")+" · TF "+(e.resolution||"?")+" · Precio "+(e.price!=null?e.price:"?")+" ──\n";
+    enteros.forEach(e=>{
+      s+="\n── "+(esParQueOpera(e.symbol)?"⭐ ":"👁️ (no lo opera) ")+(e.symbol||"?")+" · TF "+(e.resolution||"?")+" · Precio "+(e.price!=null?e.price:"?")+" ──\n";
       if(Array.isArray(e.tablas) && e.tablas.length){ e.tablas.forEach(t=>(t.rows||[]).forEach(row=>{ s+="   "+row+"\n"; })); }
       if(Array.isArray(e.posiciones) && e.posiciones.length){
         s+="  Posición puesta por Rey (léela y valídala/rectifícala): "+e.posiciones.map(p=>p.dir+" ent "+p.entry+" SL "+p.sl+" TP "+p.tp+" RR 1:"+p.rr+" ("+(p.riesgo_pct!=null?p.riesgo_pct+"%":"?")+")"+(p.mae!=null?" · MAE "+p.mae+"R":"")+(p.mfe!=null?" · MFE "+p.mfe+"R":"")).join(" | ")+"\n";
@@ -22535,7 +22566,7 @@ async function iaGrafico(){
         if(abajo.length)  s+="  Niveles abajo: "+abajo.join(", ")+"\n";
       }
     });
-    s+="]\nCÓMO USAR ESTO: si Rey te nombra UN par ('analiza EUR/USD'), analiza ESE. Si NO especifica y hay VARIOS pares, compáralos y dile en CUÁL hay mejor oportunidad hoy (o si en ambos) y por qué, luego enfoca el/los que tengan setup válido. Nunca mezcles datos de un par con otro.";
+    s+="]\nCÓMO USAR ESTO: si Rey te nombra UN par ('analiza EUR/USD'), analiza ESE. Si NO especifica, trabaja SOLO con los pares que OPERA ("+paresOperaTxt()+"): compáralos y dile en CUÁL hay mejor oportunidad hoy (o si en ambos) y por qué. Los marcados 👁️ no se analizan. Nunca mezcles datos de un par con otro.";
     return s;
   }catch(_){ return "[👁️ GRÁFICO EN VIVO: no pude leer el puente en este instante.]"; }
 }
@@ -27107,7 +27138,7 @@ async function iaEnviar(textoForzado, promptExtra){
   await Promise.race([
     (async()=>{
       try{ const ev=await cargarCalendarioCache(); calTxt=iaCalendarioContexto(ev)+"\n"; }catch(_){ calTxt=""; }
-      try{ grafTxt=await iaGrafico()+"\n"; }catch(_){ grafTxt=""; }
+      try{ const ult=c.msgs[c.msgs.length-1]; grafTxt=await iaGrafico(ult&&ult.content)+"\n"; }catch(_){ grafTxt=""; }
       /* 📱 v7.101 — Y EL TELÉFONO DONDE VIVE. Rey (12-09) preguntó si Roberto ya sabía de su
          batería y su teléfono: el sensor estaba puesto y los avisos salían, pero a ÉL no le
          llegaba nada — o sea que los avisos eran del teléfono, no suyos, y si Rey le
