@@ -1,5 +1,40 @@
-APEX v7.327 — TRADING DESK
+APEX v7.328 — TRADING DESK
 =========================
+
+APEX 7.328 — LA LIBRA FUERA. TUS PARES SON EUR/USD Y USD/JPY
+════════════════════════════════════════════════════════════════════════════════
+
+  «hasta tú estás poniendo GBP/USD en vez de USD/JPY y ya no estoy operando GBP, no debería
+   aparecer por ningún lado porque no está en mis configuraciones»
+
+Tenías razón, y yo mismo lo repetí en el mensaje de la 7.327. Busqué GBP en toda Apex:
+
+  · Roberto lo leía en SU PERFIL: «hoy pueden ser EUR/USD y GBP/USD», y en su guía de
+    mercados: «su mercado actual: EUR/USD, GBP/USD». Ahora dice: tus pares son SIEMPRE los
+    de «Mis pares», y un par que no está ahí no es tuyo ni se nombra como tuyo.
+  · Los ejemplos de sus manos decían GBP/USD (guardar plan, pares del Ejecutor, abrir
+    gráfico). Ahora EUR/USD y USD/JPY.
+  · Si «Mis pares» quedaba vacío, Apex volvía a EUR/USD y GBP/USD. Ahora a EUR/USD y USD/JPY.
+  · Los cuadros de «Mis pares» y del filtro de noticias sugerían «EUR/USD, GBP/USD, XAU/USD».
+  · El informe decía «Pares: EUR/USD · GBP/USD» escrito a mano: ahora sale de tu lista.
+  · La nota del lotaje decía que GBP/USD vale $10/pip. Ahora avisa que USD/JPY NO vale $10.
+  · Filtro de NOTICIAS: si todavía tenía GBP/USD, se lo quito UNA vez (lo pediste tú).
+  · Al abrir Apex se manda a la nube tu lista de pares, para que el Puente no siga abriendo
+    pestañas de pares viejos.
+
+LO QUE SE QUEDA (es historia, no configuración): el backtest de agosto, hecho con EUR/USD y
+GBP/USD, y la lección del 13-11 «GBP/USD era el EUR/USD» — que es justo POR QUÉ dejaste la
+libra. El backtest ahora dice expresamente que GBP/USD ya no lo operas.
+
+⚠️ MIRA TÚ UNA COSA: el 🤖 Ejecutor de MT5 tiene SU PROPIA lista de pares en la nube.
+Pregúntale a Roberto «¿qué pares tiene el Ejecutor?». Si sale GBPUSD: «quita GBPUSD del
+Ejecutor».
+
+COMPROBADO en un navegador real: sin datos, Apex arranca con EUR/USD y USD/JPY; con tu lista
+y un filtro de noticias que aún tenía la libra, queda EUR/USD y USD/JPY; ni el perfil de
+Roberto, ni el semanal, ni el diario, ni su guía de mercados dicen GBP. 0 errores.
+
+
 
 APEX 7.327 — EL ANÁLISIS ES DE LOS PARES QUE OPERAS, NO DE LOS QUE TIENES ABIERTOS
 ════════════════════════════════════════════════════════════════════════════════

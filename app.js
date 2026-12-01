@@ -808,7 +808,7 @@ const PATRON_DEF = {
   fecha: "2026-08-26", periodo: "5 jul → 26 ago 2026 (7,5 semanas)", version: "v3.6",
   n: 85, ganadas: 53, perdidas: 30, be: 2,
   wr: 62.4, pf: 2.5, expR: 0.41, ddPct: 1.5, peorPerdidaR: 1.0,
-  pares: "EUR/USD y GBP/USD",
+  pares: "EUR/USD y GBP/USD (backtest de agosto; GBP/USD ya NO lo opera)",
   nota: "EUR/USD 39 ops · 61,5% · PF 2,386 · DD 1,45% || GBP/USD 46 ops · 63,0% · PF 2,619 · DD 1,36%. Con los filtros del Ejecutor: grado A+/B, riesgo 0,5%, máx 2 al día.",
 };
 let PATRON = load(K.patron, null) || PATRON_DEF;
@@ -3065,7 +3065,7 @@ function ejecFormHTML(cfg){
     '<div class="desc" style="grid-column:1/3;font-size:11.5px;line-height:1.45;margin:-2px 0 8px">Con <b>solo su sesión</b>, una posición abierta en Londres <b>no te bloquea</b> la señal de Nueva York en ese par. Con <b>todo el día</b>, sí — como era antes.<br>⚠️ Ojo: con «solo su sesión» puedes acabar con <b>dos posiciones a la vez en el mismo par</b>, o sea el doble de riesgo en ese símbolo.<br>🗓️ El 17-09 a las 09:01 te rechazó una señal de EURUSD de NY por una posición que venía de Londres. Eso es lo que arregla esto.</div>'+
 
     '<label style="grid-column:1/3;font-size:.85em">🎯 Objetivo en R (0 = el que mande el indicador)<input class="inp ia-ejec-objrr" type="number" step="0.1" min="0" max="10" value="'+esc(String(cfg.objetivoRR!=null?cfg.objetivoRR:0))+'"></label>'+
-    '<div class="desc" style="grid-column:1/3;font-size:11.5px;line-height:1.45;margin:-2px 0 8px">Cuántas veces lo arriesgado quieres ganar. Con <b>0</b> se usa el del indicador (hoy, <b>3R</b>) y <b>tu indicador no se toca</b>: el Ejecutor recoloca el objetivo sobre tu precio real de entrada y tu stop.<br>📊 <b>Medido el 16-09:</b> 1,5R se alcanza <b>2 de cada 3 veces</b> · 2R, <b>1 de cada 2</b> · <b>3R solo 1 de cada 4</b>. Y la comisión pesa menos cuanto mayor es el objetivo: <b>16,2%</b> con 1,5R contra <b>8,5%</b> con 2,5R.<br>🧪 La mejor combinación medida en EURUSD fue <b>objetivo 2R + stop a la entrada SÍ + reloj NO</b>. En GBPUSD solo hubo 9 operaciones: <b>ahí no hay dato que valga</b>.</div>'+
+    '<div class="desc" style="grid-column:1/3;font-size:11.5px;line-height:1.45;margin:-2px 0 8px">Cuántas veces lo arriesgado quieres ganar. Con <b>0</b> se usa el del indicador (hoy, <b>3R</b>) y <b>tu indicador no se toca</b>: el Ejecutor recoloca el objetivo sobre tu precio real de entrada y tu stop.<br>📊 <b>Medido el 16-09:</b> 1,5R se alcanza <b>2 de cada 3 veces</b> · 2R, <b>1 de cada 2</b> · <b>3R solo 1 de cada 4</b>. Y la comisión pesa menos cuanto mayor es el objetivo: <b>16,2%</b> con 1,5R contra <b>8,5%</b> con 2,5R.<br>🧪 La mejor combinación medida en EURUSD fue <b>objetivo 2R + stop a la entrada SÍ + reloj NO</b>.</div>'+
 
     '<div class="desc" style="grid-column:1/3;font-size:11.5px;line-height:1.4;margin:-2px 0 6px">El gatillo es <b>por sesión, no por par</b> (lo corregiste el 07-09, y aquella misma madrugada recuperaste dos señales de Nueva York que se estaban descartando). Con 1 aquí, puede entrar una vez en Londres y otra en NY — dentro de tu máximo del día.</div>'+
     '<label style="font-size:.85em">🔻 Tope de HOY: pérdida máx. del DÍA % (se apaga solo)<input class="inp ia-ejec-maxdd" type="number" step="0.5" min="0.5" max="20" value="'+esc(String(cfg.maxPerdidaDiaPct!=null?cfg.maxPerdidaDiaPct:2))+'"></label>'+
@@ -5812,8 +5812,13 @@ let CUENTAS = load(K.cuentas, []);
 function guardarCuentas(){ save(K.cuentas, CUENTAS); if(typeof syncRiesgo==="function") syncRiesgo(true); }
 
 /* Pares que sigue Rey (configurables; con el puente vendrán de TradingView) */
-let PARES = load(K.pares, ["EUR/USD","GBP/USD"]);
-if(!Array.isArray(PARES) || !PARES.length) PARES = ["EUR/USD","GBP/USD"];
+/* 🎯 v7.328 (01-12) — EL PAR POR DEFECTO YA NO ES GBP/USD. Rey dejó la libra y opera
+   EUR/USD y USD/JPY; aun así quedaban «GBP/USD» escritos a mano como respaldo en 3 sitios y
+   en los textos que lee Roberto. Rey: «ya no estoy operando GBP, no debería aparecer por
+   ningún lado». El respaldo vive AQUÍ, en uno solo; lo que manda siempre es «Mis pares». */
+const PARES_DEF = ["EUR/USD","USD/JPY"];
+let PARES = load(K.pares, PARES_DEF.slice());
+if(!Array.isArray(PARES) || !PARES.length) PARES = PARES_DEF.slice();
 function guardarPares(){ save(K.pares, PARES); }
 /* 🔧 v7.315 (13-11) — LOS SELECTORES DE PAR SALEN DE SUS PARES, NO DE UNA LISTA ESCRITA.
    ─────────────────────────────────────────────────────────────────────────────────────
@@ -6546,6 +6551,25 @@ async function pushSubscribe(){
   }catch(e){ return false; }
 }
 /* Actualiza en el worker los pares que vigila el aviso automático de noticias */
+/* 🎯 v7.328 (01-12) — UNA SOLA VEZ: la libra fuera del filtro de noticias si ya no es suya.
+   Rey: «ya no estoy operando GBP, no debería aparecer por ningún lado». El filtro de
+   noticias es suyo y normalmente no se toca ([[apex-no-elegir-por-rey]]), pero esto lo pidió
+   él con esas palabras. Sólo GBP/USD, sólo si no está en «Mis pares», y una vez. */
+try{
+  if(!localStorage.getItem("apex_sin_gbp_v7328")){
+    const fuera = x => /^GBP\s*\/?\s*USD$/i.test(String(x||"").trim());
+    if(Array.isArray(CAL_FILTRO) && !paresSeguidos().some(fuera) && CAL_FILTRO.some(fuera)){
+      CAL_FILTRO = CAL_FILTRO.filter(x => !fuera(x));
+      if(!CAL_FILTRO.length) CAL_FILTRO = paresSeguidos();
+      save(K.calpares, CAL_FILTRO);
+    }
+    localStorage.setItem("apex_sin_gbp_v7328","1");
+  }
+}catch(_){}
+/* Y la nube (y con ella el Puente, que abre una pestaña por par) recibe SUS pares al abrir
+   Apex, no sólo cuando pulsa Guardar: si la nube se quedó con una lista vieja, el Puente
+   seguía abriendo gráficos de pares que ya no opera. */
+setTimeout(()=>{ try{ pushConfigPares(); }catch(_){} }, 9000);
 async function pushConfigPares(){
   if(!IA.url) return;
   try{ await fetch(IA.url.replace(/\/+$/,"")+"/push/config",{
@@ -6742,7 +6766,7 @@ function viewNoticias(){
       <div class="nt-filtro">
         <label class="nt-lb" for="ntPares">Filtra por los pares que estés operando ahora:</label>
         <div class="nt-row">
-          <input class="inp" id="ntPares" placeholder="EUR/USD, GBP/USD, XAU/USD">
+          <input class="inp" id="ntPares" placeholder="EUR/USD, USD/JPY">
           <button class="btn gold" id="ntAceptar">✓ Aceptar</button>
         </div>
         <div class="nt-hint">Escribe los pares separados por coma y toca <b>✓ Aceptar</b> para traer solo sus noticias.</div>
@@ -9692,7 +9716,7 @@ function ctxLeer(raw, ts){
 async function hoyCargarCtx(){
   if(Date.now() - HOY_CTX_PIDE < 20000) return;
   HOY_CTX_PIDE = Date.now();
-  const pares = (Array.isArray(PARES)&&PARES.length) ? PARES : ["EUR/USD","GBP/USD"];
+  const pares = (Array.isArray(PARES)&&PARES.length) ? PARES : PARES_DEF;
   const claves = [...new Set(pares.map(ctxClave).filter(Boolean))];
   /* 1) EL GRÁFICO: la tabla literal que el Puente empuja cada 20 s */
   const delGrafico = {};
@@ -10748,7 +10772,7 @@ function viewRiesgo(){
     <div class="row"><div class="l" style="min-width:88px">Valor pip $<small>por lote · editable</small></div><input class="inp" id="cPv" inputmode="decimal" style="max-width:44%"></div>
     <div class="verd go" id="calcOut" style="margin-top:12px"></div>
     <div class="note" id="cQuienLoVe" style="margin-top:8px"></div>
-    <div class="note">EUR/USD y GBP/USD = $10/pip por lote exacto. Si tu bróker difiere o operas un cruce, edita el "Valor pip $" a mano y el lotaje se recalcula.</div>`;
+    <div class="note">EUR/USD = $10/pip por lote exacto; los pares con yen (USD/JPY) NO: valen ~$6–7/pip según el precio. Si tu bróker difiere o operas un cruce, edita el "Valor pip $" a mano y el lotaje se recalcula.</div>`;
   v.appendChild(calc);
 
   const lim=el("div","card alert");
@@ -11336,7 +11360,7 @@ function barraContexto(onChange){
 
 async function definirEstrategia(nombre){
   const def=ESTR_DEFS[nombre]||{};
-  const inst=await pedirTexto("Instrumento(s) de \""+nombre+"\" (ej. Forex EUR/USD-GBP/USD, Oro XAU/USD, Índices US30/NAS100, Acciones):", def.instrumento||"");
+  const inst=await pedirTexto("Instrumento(s) de \""+nombre+"\" (ej. Forex EUR/USD-USD/JPY, Oro XAU/USD, Índices US30/NAS100, Acciones):", def.instrumento||"");
   if(inst===null) return; // canceló
   const aj=await pedirTexto("Reglas / ajustes / aprendizajes de \""+nombre+"\" (lo que Roberto debe respetar y adaptar en esta estrategia — escribe libre, se puede editar cuando quieras):", def.ajustes||"");
   if(aj===null) return;
@@ -13870,7 +13894,7 @@ function viewPlan(){
     <div style="font-size:40px;font-weight:800;letter-spacing:6px;color:var(--gold);margin:2px 0 10px">APEX</div>
     <div style="font-style:italic;color:var(--txt2);font-size:15px">SMC · Candle Range Theory · Liquidez</div>
     <div style="color:var(--txt2);font-size:14.5px;margin-top:16px;line-height:1.8">
-      Operador: Rey<br>Pares: EUR/USD · GBP/USD<br>
+      Operador: Rey<br>Pares: ${esc(paresSeguidos().join(" · "))}<br>
       FundedNext · fondeada 6K + desafío 6K<br>Versión ${APP_VERSION}</div>
     <div class="quote" style="text-align:left;margin-top:18px">"La disciplina pesa gramos; el arrepentimiento pesa toneladas. No pierdo por no saber leer el gráfico. Pierdo cuando rompo mis reglas."</div>`;
   v.appendChild(port);
@@ -15266,7 +15290,7 @@ function semillaDelRespaldo(k){
     case K.ctx:      return hay(typeof CTX!=="undefined"?CTX:undefined, { modo:"real", estrategia:"CRT Elite" });
     case K.estr:     return hay(typeof ESTRATEGIAS!=="undefined"?ESTRATEGIAS:undefined, ["CRT Elite"]);
     case K.estrdef:  return hay(typeof ESTR_DEFS!=="undefined"?ESTR_DEFS:undefined, {});
-    case K.pares:    return hay(typeof PARES!=="undefined"?PARES:undefined, ["EUR/USD","GBP/USD"]);
+    case K.pares:    return hay(typeof PARES!=="undefined"?PARES:undefined, PARES_DEF.slice());
     case K.calpares: return hay(typeof CAL_FILTRO!=="undefined"?CAL_FILTRO:undefined, null);
     case K.notif:    return hay(typeof NOTIF!=="undefined"?NOTIF:undefined, { on:false, killzone:true, cuentaDD:true, mayordomo:true });
     case K.vigila:   return hay(typeof VIGILA!=="undefined"?VIGILA:undefined, {on:true});
@@ -16509,7 +16533,7 @@ const IA_SYSTEM_BASE = ""; // 🧠 El CEREBRO de Roberto vive ahora en la NUBE (
 /* Perfil fijo de Rey (lo que yo ya sé de él de tanto trabajar juntos) */
 const PERFIL_REY =
 "PERFIL DEL ALUMNO (Rey / Reinier):\n"+
-"- Trader de Forex/mercados. Los PARES que sigue AHORA te llegan en el contexto de cada mensaje (son configurables y pueden cambiar: hoy pueden ser EUR/USD y GBP/USD, mañana oro (XAU/USD) u otros). Adáptate a los pares que te indique el contexto, no asumas siempre los mismos.\n"+
+"- Trader de Forex/mercados. Los PARES que sigue AHORA te llegan en el contexto de cada mensaje (son configurables y cambian: los vigentes son SIEMPRE los de su lista «Mis pares» que te llega en el contexto; un par que ya no está en esa lista NO lo opera y no lo nombres como suyo). Adáptate a los pares que te indique el contexto, no asumas siempre los mismos.\n"+
 "- Estructura de temporalidades: Daily = bias/dirección; H4 = zonas (el DÓNDE); 1H y 15M = validación, sweep + MSS (el CUÁNDO); 5M y 3M = gatillo fino de entrada (el punto EXACTO, NO se valida aquí). El bias SEMANAL manda sobre el diario.\n"+
 "- Vive en Brasil, zona horaria UTC−3 FIJA (Brasil no tiene horario de verano). Sus killzones están en hora de Nueva York. DESFASE EXACTO Brasil↔NY: Nueva York es UTC−5 en invierno (EST, ~nov a mar) y UTC−4 en verano (EDT, ~mar a nov). Por tanto Brasil va 2 horas ADELANTE de NY en invierno y 1 hora ADELANTE en verano. Para pasar una hora de NY a hora de Brasil: en invierno súmale 2h, en verano súmale 1h. Ejemplo: Pre-NY Killzone 7:30–9:30 AM NY = en verano 8:30–10:30 hora Brasil, en invierno 9:30–11:30 hora Brasil. El indicador ya maneja el cambio EST/EDT automáticamente; la fila 'Killzone' del panel (Dentro/Fuera) es la fuente de verdad — si dice Fuera, no se opera aunque el setup se vea bien.\n"+
 "- Cuentas: tiene cuentas fondeadas de $6K y está por comprar 5 cuentas de reto/fondeo más para hacer los exámenes. Objetivo inmediato: pasar esos challenges y no romper reglas. Riesgo FIJO 0.5% por trade.\n"+
@@ -16545,7 +16569,7 @@ const INDICADOR_DOSSIER =
    se adapte al mercado que Rey esté operando (hoy FX, mañana quizá otro). */
 const MERCADOS_DOSSIER =
 "CONOCIMIENTO DE MERCADOS — DÍAS Y HORARIOS (SIN LÍMITES): Rey opera AHORA Forex, pero esto NO es fijo (puede pasar a índices, oro, cripto…). Debes conocer a fondo CUÁNDO abre y cierra CADA mercado y adaptarte al que él opere. Antes de cualquier consejo de entrada o de decir 'ventana operativa', ten SIEMPRE presente el DÍA de la semana (te llega en el [Reloj EN VIVO]) y si ese mercado está ABIERTO. NUNCA le digas que puede operar ni que está en killzone si el mercado que opera está CERRADO.\n"+
-"- FOREX (su mercado actual: EUR/USD, GBP/USD, etc.): abre DOMINGO ~17:00 NY y cierra VIERNES ~17:00 NY. SÁBADO todo el día y DOMINGO hasta las 17:00 NY = CERRADO (fin de semana): nada que operar, ninguna killzone. Sesiones dentro de la semana (hora NY): Asia/Sídney-Tokio (20:00–00:00), Londres (~2:00–5:00), solape Londres–NY y Nueva York (~7:00–12:00). ⚠️ DESDE EL 10-11 LAS TRES SON KILLZONES SUYAS: Asia dejó de ser «ruido, no operar» y es su TERCERA ventana operativa — lo decidió él el 09-11 y se midió en el laboratorio (45 días, 3 pares: +57 entradas de grado A+/B, de 3,11 a 4,38 al día). En el reloj de Rey, Asia es 22:00–02:00, así que cae en su noche: si te pregunta por Asia, cuenta con que puede estar acostándose. Si es sábado o domingo y pregunta '¿opero?', la respuesta honesta es NO: dile que descanse o haga backtest.\n"+
+"- FOREX (su mercado actual; sus pares, los de «Mis pares»): abre DOMINGO ~17:00 NY y cierra VIERNES ~17:00 NY. SÁBADO todo el día y DOMINGO hasta las 17:00 NY = CERRADO (fin de semana): nada que operar, ninguna killzone. Sesiones dentro de la semana (hora NY): Asia/Sídney-Tokio (20:00–00:00), Londres (~2:00–5:00), solape Londres–NY y Nueva York (~7:00–12:00). ⚠️ DESDE EL 10-11 LAS TRES SON KILLZONES SUYAS: Asia dejó de ser «ruido, no operar» y es su TERCERA ventana operativa — lo decidió él el 09-11 y se midió en el laboratorio (45 días, 3 pares: +57 entradas de grado A+/B, de 3,11 a 4,38 al día). En el reloj de Rey, Asia es 22:00–02:00, así que cae en su noche: si te pregunta por Asia, cuenta con que puede estar acostándose. Si es sábado o domingo y pregunta '¿opero?', la respuesta honesta es NO: dile que descanse o haga backtest.\n"+
 "- ORO (XAU/USD) y plata: horario tipo Forex/CME (dom 17:00 → vie 17:00 NY, con micro-pausa diaria ~17:00–18:00 NY). CERRADO el fin de semana.\n"+
 "- ÍNDICES US (US30/Dow, NAS100, SP500) y ACCIONES USA: sesión regular 9:30–16:00 NY, lun–vie; pre-market 4:00–9:30 y after-hours 16:00–20:00; los FUTUROS corren casi 24h de domingo noche a viernes, pero CERRADO el fin de semana y en festivos de EE.UU. (que a veces acortan sesión).\n"+
 "- CRIPTO (BTC, ETH…): 24/7, TODOS los días, también sábado y domingo — es el ÚNICO donde 'fin de semana' NO significa cerrado (aunque suele haber menos volumen). Si algún día Rey pasa a cripto, ahí sí puede operar el finde: adáptate.\n"+
@@ -16714,7 +16738,7 @@ const PUENTE_DOSSIER =
 const ANALISIS_SEMANAL_PROM =
 "Eres mi MENTOR y ANALISTA ELITE. Hazme el ANÁLISIS SEMANAL de los pares que OPERO (los ⭐ del gráfico en vivo). FUENTE OBLIGATORIA: el bloque [👁️ GRÁFICO EN VIVO] que ya tienes (mi indicador CRT Elite YA calculó las temporalidades W/D/4H/1H y marcó niveles y etiquetas). NO inventes: si un dato no está en el bloque, dilo. Método SMC/CRT/liquidez. Si la PC no está conectada (no hay lectura viva), dímelo y pídeme encender el Puente.\n"+
 "⚡ SÉ CONCISO Y DIRECTO: completo pero BREVE, máximo ~600 palabras POR PAR. Usa bullets y frases cortas, cero relleno (el chat se corta si te alargas demasiado).\n"+
-"🎯 SOLO LOS PARES QUE OPERO (v7.327 — Rey lo exige): el bloque vivo te dice cuáles OPERO («🎯 REY OPERA SOLO …», marcados ⭐). Analiza ESOS y NINGUNO más: los marcados 👁️ están abiertos en mi TradingView solo para mirar y NO llevan ranking, ficha ni plan. Si uno de mis pares no está abierto en el Puente, dilo en su propia sección ('GBPUSD: no lo tengo abierto en el Puente, ábrelo para analizarlo') — no lo sustituyas por otro. (1) EMPIEZA con un RANKING de MIS pares — en cuál está la mejor oportunidad de la semana y por qué; (2) luego la ficha COMPLETA de CADA uno de mis pares — NINGUNO se omite en silencio: si no tiene oportunidad, dilo EXPLÍCITAMENTE con el porqué. Solo si Rey te nombra un par concreto analizas únicamente ese.\n"+
+"🎯 SOLO LOS PARES QUE OPERO (v7.327 — Rey lo exige): el bloque vivo te dice cuáles OPERO («🎯 REY OPERA SOLO …», marcados ⭐). Analiza ESOS y NINGUNO más: los marcados 👁️ están abiertos en mi TradingView solo para mirar y NO llevan ranking, ficha ni plan. Si uno de mis pares no está abierto en el Puente, dilo en su propia sección ('ese par no lo tengo abierto en el Puente, ábrelo para analizarlo') — no lo sustituyas por otro. (1) EMPIEZA con un RANKING de MIS pares — en cuál está la mejor oportunidad de la semana y por qué; (2) luego la ficha COMPLETA de CADA uno de mis pares — NINGUNO se omite en silencio: si no tiene oportunidad, dilo EXPLÍCITAMENTE con el porqué. Solo si Rey te nombra un par concreto analizas únicamente ese.\n"+
 /* 🔍 v7.327 — «ademas de no estar como antes con detalles claros». Con cuatro fichas
    repartiéndose el espacio, cada sección se quedaba en una frase genérica. Ahora son dos
    fichas y se le dice QUÉ es detalle: el número, no el adjetivo. */
@@ -17859,7 +17883,7 @@ function iaInit(){
              obligatorio: si un día le molesta, lo apaga él ([[apex-nada-obligatorio-nada-gasta-solo]]). -->
         <label class="ia-chk"><input type="checkbox" id="iaNotifMayordomo"> 🤵 El mayordomo me avisa solo (sin stop, cuenta al borde, Diario descuadrado)</label>
         <div class="fl" style="margin-top:10px">Mis pares (separados por coma)</div>
-        <input class="inp" id="iaPares" placeholder="EUR/USD, GBP/USD, XAU/USD">
+        <input class="inp" id="iaPares" placeholder="EUR/USD, USD/JPY">
         <button class="btn" id="iaParesSave" style="margin-top:8px">Guardar pares</button>
         <button class="btn" id="iaNotifNews" style="margin-top:8px">📰 ¿Hay noticias rojas hoy en mis pares?</button>
         <button class="btn gold" id="iaPushTest" style="margin-top:8px">📲 Probar aviso con la app CERRADA</button>
@@ -23998,7 +24022,7 @@ const IA_TOOLS = [
   { name:"guardar_plan_semanal", description:"Guarda/actualiza el PLAN DE LA SEMANA de Rey para RECORDARLO toda la semana y detectar si se invalida. Úsalo al terminar el análisis semanal, o cuando el plan CAMBIE por una ruptura del nivel de invalidación o una noticia fuerte. Confírmalo siempre.",
     input_schema:{ type:"object", properties:{
       bias:{type:"string",description:"COMPRAS / VENTAS / RANGO-ESPERAR"},
-      par:{type:"string",description:"Par(es) del plan, ej. GBP/USD"},
+      par:{type:"string",description:"UN par del plan, ej. EUR/USD"},
       zona_principal:{type:"string",description:"Zona de interés principal con precio"},
       zona_secundaria:{type:"string"},
       nivel_invalidacion:{type:"string",description:"Precio que INVALIDA el bias si el precio lo rompe"},
@@ -24041,7 +24065,7 @@ const IA_TOOLS = [
   { name:"avanzar_fase", description:"Avanza una cuenta a la siguiente fase (Examen F1→F2→Fondeada→Real→Propia).",
     input_schema:{ type:"object", properties:{ alias:{type:"string",description:"Alias o firma de la cuenta"} }, required:["alias"] } },
   { name:"cambiar_par", description:"Cambia el PAR (símbolo) que muestra el gráfico de TradingView de Rey en su PC, por el Puente Apex. Úsalo cuando Rey te pida ver o cambiar a otro par. Requiere la PC encendida con el Puente. Rey lo aprueba con una tarjeta.",
-    input_schema:{ type:"object", properties:{ symbol:{type:"string",description:"Símbolo TradingView, ej. 'GBPUSD', 'OANDA:EURUSD', 'XAUUSD'"}, target:{type:"string",description:"(opcional) par ACTUAL de la pestaña a cambiar, si hay varias abiertas"} }, required:["symbol"] } },
+    input_schema:{ type:"object", properties:{ symbol:{type:"string",description:"Símbolo TradingView, ej. 'USDJPY', 'OANDA:EURUSD', 'XAUUSD'"}, target:{type:"string",description:"(opcional) par ACTUAL de la pestaña a cambiar, si hay varias abiertas"} }, required:["symbol"] } },
   { name:"cambiar_temporalidad", description:"Cambia la TEMPORALIDAD del gráfico de Rey por el Puente. Requiere PC con Puente. Rey aprueba.",
     input_schema:{ type:"object", properties:{ timeframe:{type:"string",description:"Código TradingView: '1','3','5','15','30','60','240','D','W'"}, target:{type:"string",description:"Par del gráfico donde ejecutar, ej. 'EURUSD'. Ponlo SIEMPRE (el par del que estáis hablando); si su pestaña no está abierta, el Puente la abre solo."} }, required:["timeframe","target"] } },
   { name:"cambiar_tipo_grafico", description:"Cambia el TIPO de gráfico (velas, línea, Heikin Ashi…) por el Puente. Requiere PC con Puente. Rey aprueba.",
@@ -24099,7 +24123,7 @@ const IA_TOOLS = [
   { name:"editar_estrategia", description:"Define o edita las REGLAS/ajustes de una de las estrategias de Rey, para ADAPTARLA a lo que van aprendiendo, o para definir una NUEVA (Oro, índices, acciones, etc.) con su instrumento y sus reglas. Por defecto edita la estrategia ACTIVA. Úsalo cuando Rey y tú acuerden un cambio/mejora en su método o al crear una estrategia nueva. Rey lo aprueba con tarjeta.",
     input_schema:{ type:"object", properties:{ nombre:{type:"string",description:"(opcional) estrategia a editar; por defecto la activa"}, instrumento:{type:"string",description:"(opcional) instrumento(s), ej. 'Oro XAU/USD', 'Índices US30/NAS100'"}, ajustes:{type:"string",description:"(opcional) reglas/ajustes/aprendizajes de la estrategia, en texto"} }, required:[] } },
   { name:"buscar_memoria", description:"Busca en TODA tu memoria (incluidos los recuerdos ANTIGUOS que no aparecen en tu contexto). Úsala cuando necesites recordar algo que no ves en tu bloque de memoria actual, o cuando Rey te pregunte por un ÁREA concreta ('¿qué sabes de mi psicología?', '¿qué has aprendido del EUR/USD?'): en ese caso filtra por tema. Es SOLO LECTURA y automática (sin tarjeta). El resultado te llega como texto para seguir razonando.",
-    input_schema:{ type:"object", properties:{ consulta:{type:"string",description:"Qué buscar (palabras clave), ej. 'lunes', 'revancha', 'GBP'. Puedes omitirlo si filtras por tema."}, tema:{type:"string", enum:["psicologia","gestion","estrategia","pares","mercado","indicador","resultados","visual","personal","general"], description:"(opcional) Filtra por área de tu memoria."} }, required:[] } },
+    input_schema:{ type:"object", properties:{ consulta:{type:"string",description:"Qué buscar (palabras clave), ej. 'lunes', 'revancha', 'yen'. Puedes omitirlo si filtras por tema."}, tema:{type:"string", enum:["psicologia","gestion","estrategia","pares","mercado","indicador","resultados","visual","personal","general"], description:"(opcional) Filtra por área de tu memoria."} }, required:[] } },
   { name:"registrar_retiro", description:"Registra un RETIRO/PAYOUT que Rey cobró de una de sus cuentas (dinero real ganado). Suma al total retirado de esa cuenta (y ajusta su balance si lo lleva manual). Úsalo cuando Rey te diga que cobró/retiró dinero. Rey lo aprueba con tarjeta.",
     input_schema:{ type:"object", properties:{ cuenta:{type:"string",description:"Alias o firma de la cuenta (ej. 'FundedNext fondeada')"}, monto:{type:"number",description:"Monto retirado en USD"}, nota:{type:"string",description:"(opcional) nota"} }, required:["monto"] } },
   { name:"revisar_indicador", description:"LEE los ajustes ACTUALES del indicador CRT Elite de Rey en su gráfico (pivotes por temporalidad y sus tolerancias, killzones/sesiones, sesgo/giro, entradas, gestión y riesgo) para AUDITARLOS. Es SOLO LECTURA. Úsalo cuando Rey te pida revisar/auditar su indicador, o cuando quieras comprobar que su configuración es coherente antes de sugerir algo. Cuando tengas los ajustes, dile en claro qué está BIEN y qué conviene AJUSTAR y por qué, y ofrécete a cambiarlo con ajustar_indicador. Requiere PC con Puente.",
@@ -24114,9 +24138,9 @@ const IA_TOOLS = [
      recibe ese aviso y sabe qué hacer con él es Roberto. */
   { name:"ejecutor_reiniciar", description:"REINICIA el 🤖 Ejecutor de MT5 de Rey: se cierra y su lanzador lo vuelve a abrir en unos segundos, ya con el código al día.\n\nCUÁNDO USARLO: cuando el propio Ejecutor avise de que está corriendo CÓDIGO VIEJO («me actualizaron pero sigo con el código viejo en memoria»), o cuando Rey te lo pida. PROPÓNSELO TÚ en cuanto veas ese aviso — es tuyo el trabajo de que no se quede atrás; no esperes a que él se acuerde.\n\n⚠️ CON POSICIONES ABIERTAS EL EJECUTOR SE NIEGA, y hace bien: al reiniciarse pierde lo que sabe de cada posición (a qué R iba, si ya hizo el parcial, si movió el stop a break-even) y durante unos segundos no vigila nada. Si sabes que hay posiciones abiertas, NO se lo propongas: dile que espere a que cierren y por qué. Si lo pides igual, te contestará que no y te dirá cuántas hay.\n\nNO es lo mismo que ejecutor_switch: esto NO lo apaga ni lo enciende, solo lo levanta de nuevo con el código nuevo. SIEMPRE con la tarjeta de Rey.",
     input_schema:{ type:"object", properties:{ motivo:{type:"string",description:"(opcional) por qué hace falta reiniciarlo, en una frase"} } } },
-  { name:"ejecutor_config", description:"Cambia UNA o varias reglas del 🤖 Ejecutor de Rey. Pasa SOLO los campos a cambiar — el resto queda intacto (la nube fusiona). Úsalo cuando Rey te pida un ajuste ('bájale el riesgo a 0.25', 'solo señales A+', 'quita GBPUSD') o propón tú una mejora justificada. La config vigente la tienes en tu memoria (⚙️ CONFIG VIGENTE). SIEMPRE con la tarjeta de Rey.",
+  { name:"ejecutor_config", description:"Cambia UNA o varias reglas del 🤖 Ejecutor de Rey. Pasa SOLO los campos a cambiar — el resto queda intacto (la nube fusiona). Úsalo cuando Rey te pida un ajuste ('bájale el riesgo a 0.25', 'solo señales A+', 'quita USDJPY') o propón tú una mejora justificada. La config vigente la tienes en tu memoria (⚙️ CONFIG VIGENTE). SIEMPRE con la tarjeta de Rey.",
     input_schema:{ type:"object", properties:{
-      pares:{type:"array",items:{type:"string"},description:"Lista COMPLETA de pares que operará, ej. ['EURUSD','GBPUSD'] (reemplaza la actual)"},
+      pares:{type:"array",items:{type:"string"},description:"Lista COMPLETA de pares que operará, ej. ['EURUSD','USDJPY'] (reemplaza la actual)"},
       riesgoPct:{type:"number",description:"Riesgo % por operación (0-5). ⚠️ NO tiene valor por defecto: el vigente está en ⚙️ CONFIG VIGENTE — nunca supongas uno"},
       maxOpsDia:{type:"number",description:"Máx. operaciones al día (1-20)"},
       maxOpsSesion:{type:"number",description:"Máx. entradas por SESIÓN (1-10). El gatillo es POR SESIÓN, no por par: Londres y Nueva York cuentan aparte. Lo corrigió Rey el 07-09 porque perdía señales de NY"},
@@ -24766,7 +24790,7 @@ async function ejecutarTool(name, i){
          dice en vez de guardarle un par que no existe ([[apex-roberto-no-inventa]]). */
       const _par = String(i.par||"").trim();
       if(/\sy\s|,|\/.*\//.test(_par.replace(/^[A-Z]{3}\/[A-Z]{3}$/i,"")) && !/^[A-Z]{3}\/?[A-Z]{3}$/i.test(_par))
-        return {ok:false,msg:"«"+_par+"» no es UN par: un plan es de un par. Llama a guardar_plan_semanal una vez por cada uno (una para EUR/USD y otra para GBP/USD)."};
+        return {ok:false,msg:"«"+_par+"» no es UN par: un plan es de un par. Llama a guardar_plan_semanal una vez por cada uno (una por cada par: "+paresSeguidos().join(", ")+")."};
       /* 🗓️ v7.136 — se guarda POR PAR y sin pisar el otro (antes el segundo borraba al primero) */
       const lista = planSemGuardar({ bias:i.bias||"", par:i.par||"", zonaP:i.zona_principal||"", zonaS:i.zona_secundaria||"", invalid:i.nivel_invalidacion||"", mejorDia:i.mejor_dia||"", evitar:i.dias_evitar||"", notas:i.notas||"", fecha:hoyISO() });
       /* 🌙 v6.39: el plan viaja a la nube para que el dossier nocturno lo conozca.
