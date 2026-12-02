@@ -1,68 +1,74 @@
-APEX v7.329 — TRADING DESK
+APEX v7.330 — TRADING DESK
 =========================
 
-APEX 7.329 — ROBERTO ANALIZA LOS PARES QUE OPERAS, Y VUELVE UN AVISO QUE SE PERDIÓ
+APEX 7.330 — TU TELÉFONO NO PUEDE VOLVER A SONAR SIN PARAR
 ════════════════════════════════════════════════════════════════════════════════
 
-Esta entrega te trae TRES versiones de golpe: la 7.327 y la 7.328, que ya estaban en tu web
-desde la madrugada pero NO en tu teléfono, y la 7.329, que arregla algo que esas dos se
-llevaron por delante sin querer.
+Hoy, 02-12, a las 04:00, en plena killzone de Londres:
+
+  «no deja de sonar en mi teléfono una tras otra… me va a romper el teléfono tantas
+   notificaciones seguidas sin parar»
 
 
-1 · LOS PARES QUE OPERAS MANDAN, NO LOS QUE TIENES ABIERTOS   (7.327)
+1 · QUÉ ESTABA PASANDO (medido en tu teléfono, no supuesto)
 
-Hasta ahora, cuando le pedías el análisis del día o el semanal, Roberto analizaba TODO lo que
-estuviera abierto en tu TradingView. Si tenías AUD/JPY abierto solo para mirarlo, te lo metía
-en el ranking como si fuera una oportunidad tuya.
+Tu teléfono lleva una lista de «esto ya te lo enseñé» para no repetirte avisos. Estaba así:
 
-Ahora distingue:
+  · 90 entradas, el tope máximo… y solo 34 DISTINTAS. 56 eran duplicados.
+    Algunos ids estaban repetidos CINCO veces.
 
-  ⭐ los de «Mis pares» → los que OPERAS. Esos van en el ranking y llevan ficha completa.
-  👁️ los demás abiertos → solo para mirar. Ni ranking, ni ficha, ni plan.
+Y tu nube tenía 40 avisos en cola, el más viejo de hace 11 horas (los de ayer a las 16:57,
+las cajas que se quedaron sin lote cuando despertó la PC).
 
-Y NINGUNO de los tuyos se omite en silencio: si uno no tiene oportunidad, te lo dice con el
-porqué. Si uno de tus pares no está abierto en el Puente, te lo dice también ("ábrelo para
-analizarlo") en vez de cambiártelo por otro.
+Con la lista reventada de duplicados y pegada a su tope, cada vez que entraba algo nuevo
+expulsaba entradas por delante — y expulsaba ids QUE SEGUÍAN EN LA COLA. Al caerse de la
+lista, el vigía los veía otra vez como nuevos, los juzgaba demasiado viejos para enseñar, y
+te soltaba «⏳ 21 avisos te llegaron TARDE». Y vuelta a empezar. Cada ronda, sin fin.
 
+De los 40 de la cola, 5 no estaban apuntados. Esos cinco eran tu bucle.
 
-2 · NINGÚN PAR ESCRITO A MANO   (7.328)
-
-Tu ley, otra vez con tus palabras:
-
-  «nada debe ser fijo, es de acuerdo a los que yo configure en Apex, no solo a los que tengo»
-
-«EUR/USD» y «GBP/USD» estaban escritos a mano en 15 sitios de la app: en la portada, en la
-calculadora de lotaje, en los formularios, en el manual de Roberto. El día que cambiaras de
-pares, la mitad de Apex se habría quedado hablando de los de antes. Ahora todos salen de tu
-lista de «Mis pares».
+Te limpié la lista a mano (39 entradas, todas distintas). En 15 minutos volvía a estar en 90
+con 34 distintas: se realimenta sola.
 
 
-3 · Y LO QUE ESAS DOS SE LLEVARON POR DELANTE   (7.329)
+2 · TE DIGO LA VERDAD: NO SÉ POR QUÉ SE DUPLICAN
 
-Al barrer los pares escritos a mano, se borró esta frase de la sección de gestión:
+Solo hay un sitio que escribe esa lista y los dos caminos que la tocan comprueban antes de
+añadir. No he conseguido deducir del código de dónde salen los duplicados, y no me lo voy a
+inventar.
 
-  «En GBPUSD solo hubo 9 operaciones: ahí no hay dato que valga.»
-
-Eso NO era un par escrito a mano: era una ADVERTENCIA MEDIDA. Y quedó de la peor manera
-posible, porque la frase de al lado sí se quedó:
-
-  «La mejor combinación medida en EURUSD fue objetivo 2R + stop a la entrada SÍ + reloj NO.»
-
-O sea: leías un resultado medido y ya no leías el aviso de que en el otro par no había muestra
-suficiente para fiarse. Peor que haber quitado las dos. Ya está devuelta.
-
-Un nombre de par dentro de un RESULTADO MEDIDO no es un par escrito a mano: es decir dónde se
-midió. Eso no se toca.
+Así que el arreglo NO persigue la causa: hace IMPOSIBLE el efecto.
 
 
-4 · POR QUÉ TE LO CUENTO ASÍ
+3 · TRES CANDADOS, Y HAY QUE ROMPER LOS TRES
 
-La 7.327 y la 7.328 se publicaron en tu web SIN pasar la regresión. Al traerlas al proyecto y
-pasarlas por los 467 bancos, tres se pusieron rojos: dos eran bancos míos demasiado literales
-(el código estaba bien) y el tercero era este aviso perdido, de verdad.
+  1) Al LEER la lista se descartan duplicados → repara sola una lista ya envenenada, sin
+     esperar a nada.
+  2) Al GUARDARLA también, y ANTES de recortar → así los 90 huecos son 90 avisos de verdad,
+     más del doble de los 40 que cabe tener en la cola.
+  3) Y el aviso de «llegaron TARDE» no puede salir más de UNA VEZ CADA 3 HORAS, pase lo que
+     pase. Ese aviso es informativo —te dice que tu teléfono no te está avisando a tiempo— y
+     nunca es accionable: una señal vieja apunta a un precio que ya no existe. Repetirlo no
+     te aporta nada y te rompe el teléfono.
 
-Tu regla de no instalar nada sin el verde no es burocracia: hoy ha cazado exactamente lo que
-tenía que cazar.
+Aunque mañana volvieran los duplicados, el tercer candado solo no deja que te martillee.
+
+
+4 · LO QUE HICE MIENTRAS TANTO
+
+Te quité el permiso de notificaciones del teléfono para que parara en el acto, y te lo
+devuelvo al instalar esto. Mientras estuvo quitado no te llegó nada: tenlo en cuenta si
+esperabas alguna alarma de Londres en esos minutos.
+
+
+5 · Y QUEDA UN LADO SIN ARREGLAR, QUE ES TUYO SUBIR
+
+El worker sirve avisos de 11 horas por `/push/pending`, cuando su propio código dice que la
+cola es de «40 avisos durante 8 horas». La cola se reescribe entera cada vez que entra un
+aviso nuevo, y eso le renueva la caducidad a TODO lo que hay dentro: lo viejo no caduca nunca.
+
+Eso va en un worker aparte. Con los tres candados de arriba tu teléfono ya está a salvo
+aunque la cola siga sirviendo cosas viejas, pero el arreglo completo son los dos lados.
 
 NOVEDADES v7.18  (🕵️ COMPROBÉ LA AUDITORÍA DE ROBERTO)
 ========================================================
