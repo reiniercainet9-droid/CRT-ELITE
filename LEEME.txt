@@ -1,155 +1,68 @@
-APEX v7.328 — TRADING DESK
+APEX v7.329 — TRADING DESK
 =========================
 
-APEX 7.328 — NINGÚN PAR ESCRITO A MANO: MANDA LO QUE TÚ CONFIGURAS
+APEX 7.329 — ROBERTO ANALIZA LOS PARES QUE OPERAS, Y VUELVE UN AVISO QUE SE PERDIÓ
 ════════════════════════════════════════════════════════════════════════════════
 
-  «nada debe ser fijo, es de acuerdo a los que yo configure en Apex, no solo a los que tengo
-   ahora y queden fijos»
-
-Primero cambié GBP/USD por USD/JPY, y era el mismo error con otro nombre. Ahora Apex no
-lleva escrito como «tuyo» NINGÚN par:
-
-  · Roberto lee que tus pares son SIEMPRE los de «Mis pares», sean los que sean; un par que
-    no está ahí no es tuyo aunque lo hayas operado antes. Su perfil y su guía de mercados
-    ya no nombran ningún par.
-  · Si «Mis pares» está vacío, la lista sale de TU Diario (los pares que de verdad operaste,
-    del más reciente). Si tampoco hay Diario, queda vacía y Roberto te pide configurarla.
-  · Los ejemplos de sus manos (plan, pares del Ejecutor, abrir gráfico, buscar en memoria),
-    los cuadros de texto, el informe, el gesto de «¡Señal!» y la nota del lotaje: sin pares.
-    La nota del lotaje ahora explica la regla (si la segunda divisa no es USD, el pip no vale
-    $10), que sirve para cualquier par.
-  · Al abrir Apex se le manda a la nube tu lista, para que el Puente abra SOLO tus gráficos.
-
-LO QUE QUEDA CON NOMBRE es historia con fecha: el backtest de agosto (dice que eran los pares
-de AQUEL backtest y que los de hoy son los de «Mis pares») y lecciones como la del 13-11.
-
-DOS LISTAS MÁS QUE SON TUYAS Y DEBES MIRAR (no las toco yo, son tu configuración):
-  · 📰 Filtro de noticias: si dejaste ahí un par que ya no operas, quítalo.
-  · 🤖 Ejecutor de MT5: pregúntale a Roberto «¿qué pares tiene el Ejecutor?».
-
-COMPROBADO en un navegador real con cuatro casos: sin nada configurado → lista vacía y
-Roberto te lo pide; sin «Mis pares» pero con Diario → tus pares del Diario; con «Mis pares»
-= NZD/USD y US30 → exactamente esos; y ningún texto de Roberto nombra un par. 0 errores.
+Esta entrega te trae TRES versiones de golpe: la 7.327 y la 7.328, que ya estaban en tu web
+desde la madrugada pero NO en tu teléfono, y la 7.329, que arregla algo que esas dos se
+llevaron por delante sin querer.
 
 
-APEX 7.327 — EL ANÁLISIS ES DE LOS PARES QUE OPERAS, NO DE LOS QUE TIENES ABIERTOS
-════════════════════════════════════════════════════════════════════════════════
+1 · LOS PARES QUE OPERAS MANDAN, NO LOS QUE TIENES ABIERTOS   (7.327)
 
-Me dijiste, sobre el análisis semanal del 30-11:
+Hasta ahora, cuando le pedías el análisis del día o el semanal, Roberto analizaba TODO lo que
+estuviera abierto en tu TradingView. Si tenías AUD/JPY abierto solo para mirarlo, te lo metía
+en el ranking como si fuera una oportunidad tuya.
 
-  «me realizó el análisis de 4 pares en vez de solo los dos que estoy operando… además de
-   no estar como antes con detalles claros, y eso que ahora son solo dos pares».
+Ahora distingue:
 
+  ⭐ los de «Mis pares» → los que OPERAS. Esos van en el ranking y llevan ficha completa.
+  👁️ los demás abiertos → solo para mirar. Ni ranking, ni ficha, ni plan.
 
-1 · LA CAUSA
-
-El guion del semanal (y el del diario) le decía a Roberto, palabra por palabra: «en el
-bloque vivo vienen TODOS los pares que Rey tiene abiertos en el Puente. DEBES cubrirlos
-TODOS». Pero lo que tienes abierto en TradingView no es lo que operas: abres otros gráficos
-para mirar (el DXY del SMT, un par que vigilas). Roberto obedecía al guion y te hacía cuatro.
-
-Y lo de los detalles es la misma causa: cuatro fichas repartiéndose el espacio, cada
-sección se quedaba en una frase sin números.
-
-La lista buena ya existía —«Mis pares» en ⚙️, la que usan las noticias— y nadie se la
-cruzaba al gráfico.
+Y NINGUNO de los tuyos se omite en silencio: si uno no tiene oportunidad, te lo dice con el
+porqué. Si uno de tus pares no está abierto en el Puente, te lo dice también ("ábrelo para
+analizarlo") en vez de cambiártelo por otro.
 
 
-2 · CÓMO VA AHORA
+2 · NINGÚN PAR ESCRITO A MANO   (7.328)
 
-  · Roberto recibe ENTEROS solo tus pares (marcados ⭐) y una línea con lo demás que tengas
-    abierto (👁️ «no lo opera»), para que sepa que existe y no lo analice.
-  · Semanal y diario: ranking y fichas SOLO de tus pares. Si uno de tus pares no está abierto
-    en el Puente, te lo dice — no lo cambia por otro.
-  · DETALLE CLARO: cada sección con sus números del indicador (precios, zona con su %,
-    alineación, CRT H4, SMT, invalidación). «Zona de descuento» sin precio ya no vale.
-  · Si le preguntas por un par que no operas, nombrándolo («¿y el AUDUSD?»), ese sí le llega
-    entero y te contesta.
+Tu ley, otra vez con tus palabras:
 
+  «nada debe ser fijo, es de acuerdo a los que yo configure en Apex, no solo a los que tengo»
 
-3 · LO QUE TIENES QUE MIRAR TÚ (1 minuto)
-
-  ⚙️ → «Mis pares»: que diga SOLO tus dos pares (por ejemplo «EUR/USD, GBP/USD»). Si todavía
-  tiene tres o cuatro, Roberto seguirá analizándolos, porque esa lista es la que manda.
+«EUR/USD» y «GBP/USD» estaban escritos a mano en 15 sitios de la app: en la portada, en la
+calculadora de lotaje, en los formularios, en el manual de Roberto. El día que cambiaras de
+pares, la mitad de Apex se habría quedado hablando de los de antes. Ahora todos salen de tu
+lista de «Mis pares».
 
 
-COMPROBADO en un navegador real: con 4 gráficos abiertos (EURUSD, GBPUSD, AUDUSD, DXY) y
-«Mis pares» = EUR/USD y GBP/USD, a Roberto le llegan enteros solo EURUSD y GBPUSD; el
-AUDUSD y el DXY van en una línea. Preguntando por el AUDUSD, ése llega entero.
+3 · Y LO QUE ESAS DOS SE LLEVARON POR DELANTE   (7.329)
+
+Al barrer los pares escritos a mano, se borró esta frase de la sección de gestión:
+
+  «En GBPUSD solo hubo 9 operaciones: ahí no hay dato que valga.»
+
+Eso NO era un par escrito a mano: era una ADVERTENCIA MEDIDA. Y quedó de la peor manera
+posible, porque la frase de al lado sí se quedó:
+
+  «La mejor combinación medida en EURUSD fue objetivo 2R + stop a la entrada SÍ + reloj NO.»
+
+O sea: leías un resultado medido y ya no leías el aviso de que en el otro par no había muestra
+suficiente para fiarse. Peor que haber quitado las dos. Ya está devuelta.
+
+Un nombre de par dentro de un RESULTADO MEDIDO no es un par escrito a mano: es decir dónde se
+midió. Eso no se toca.
 
 
-APEX v7.326 — TRADING DESK
-=========================
+4 · POR QUÉ TE LO CUENTO ASÍ
 
-APEX 7.326 — TU TOPE DEL DÍA ES 1% DE RIESGO, NO DOS OPERACIONES
-════════════════════════════════════════════════════════════════════════════════
+La 7.327 y la 7.328 se publicaron en tu web SIN pasar la regresión. Al traerlas al proyecto y
+pasarlas por los 467 bancos, tres se pusieron rojos: dos eran bancos míos demasiado literales
+(el código estaba bien) y el tercero era este aviso perdido, de verdad.
 
-Te propuse bajar el tope de 2 operaciones a 1, y me corregiste:
-
-  «Lo del tope está bien ahí en dos operaciones pero las dos no pueden pasar del 1%, por eso
-   ahora mismo si estoy arriesgando el 1% en la operación solo tengo un gatillo no dos porque
-   sino ya estuviera arriesgando 2% al día.»
-
-Tenías razón y yo tenía mal el mecanismo entero. Tu regla no es un número de entradas: es un
-PRESUPUESTO. El número de gatillos SE CALCULA.
-
-
-1 · LO QUE ESTABA MAL
-
-El «2» estaba escrito a mano en cuatro sitios de la app, contra tu propia ley de que en tu
-sistema nada es fijo. Y el cartel te decía «Te queda 1 trade disponible» incluso el día que
-arriesgas el 1% — es decir, te prometía un gatillo que ya no tenías.
-
-
-2 · CÓMO FUNCIONA AHORA
-
-  gatillos = tope del día ÷ riesgo por entrada   (y nunca más de tu máximo de entradas)
-
-  · tope 1% · riesgo 1%   →  1 gatillo
-  · tope 1% · riesgo 0,5% →  2 gatillos
-  · tope 1% · riesgo 0,2% →  el dinero daría para 5, pero tu tope de 2 manda
-
-MEDIDO con tus cuentas de verdad:
-
-  FundedNext 6k exámen   riesgo 1%    →  1 gatillo
-  FundedNext 6k          riesgo 0,5%  →  2 gatillos
-  Backtesting Demo       riesgo 0,5%  →  2 (y el backtest no gasta presupuesto: es tu gimnasio)
-  Pepperstone Demo       riesgo 0,5%  →  2
-
-Y tu Ejecutor: 0,5% × 2 entradas = 1% justo. Cabe en tu tope, así que no te avisa de nada.
-Si algún día esa cuenta pasa del tope (por ejemplo 0,5% × 4 = 2%), Roberto te lo dice y te
-propone el número — pero NO le toca la configuración a tu bot. Esas reglas las mueves tú.
-
-Tres cosas más, a propósito:
-  · una operación ABIERTA ya gastó su riesgo. El riesgo se compromete al ENTRAR, no al cerrar:
-    si no contara, te quedaría un gatillo que en realidad ya estás usando.
-  · si una operación no trae su % apuntado, se estima con el riesgo de la cuenta y te lo dice
-    como ESTIMADO. Nunca se te da por tuyo un número que no pusiste.
-  · lo de otra cuenta, lo de ayer y el backtest no te gastan nada.
-
-
-3 · Y SE CAMBIA DICIÉNDOSELO, SIN TOCAR CÓDIGO
-
-Tu tope (1%) y tu máximo de entradas (2) son ahora campos de la cuenta. Le dices a Roberto
-«pon el tope del día al 0,8% en la fondeada» y lo cambia. Nada fijo, como mandas.
-
-Dónde lo ves:
-  · en el Diario, el cartel dice «Te queda 0,5% = 1 gatillo al 0,5%» en vez de «1 trade»; y
-    cuando no queda, «🚦 SIN GATILLOS HOY» con lo gastado y tu tope;
-  · al registrar una que se pase, el aviso te dice los dos números (lo comprometido y lo que
-    sumaría), no una regla abstracta;
-  · y Roberto recibe «TOPE DEL DÍA: 1% · comprometido 0,5% · queda 0,5% = 1 gatillo al 0,5%»,
-    así que puede frenarte con el número delante.
-
-
-4 · EL BANCO
-
-31 comprobaciones que EJECUTAN la cuenta con tus combinaciones, no que lean el texto: así
-vale para cualquier % que pongas mañana. Probado en rojo cambiando la fórmula por la de antes
-(gatillos = número de entradas): 5 de 31 cantan, y la primera es «al 1% sólo tiene un gatillo».
-
-Nada que subir: esto es todo app.
+Tu regla de no instalar nada sin el verde no es burocracia: hoy ha cazado exactamente lo que
+tenía que cazar.
 
 NOVEDADES v7.18  (🕵️ COMPROBÉ LA AUDITORÍA DE ROBERTO)
 ========================================================
