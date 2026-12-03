@@ -12027,7 +12027,14 @@ function renderDiario(){
             ${t.fueraLimite?'<span class="pill br">R6</span>':""}
             <span class="trade-p">${esc(t.par)} · ${esc(t.dir)}</span></div>
           <div style="display:flex;align-items:center;gap:6px">
-            <span class="trade-r ${col}">${t.abierta?"abierta":((t.r>0?"+":"")+r1(t.r)+"R")}</span></div></div>
+            <span class="trade-r ${col}">${t.abierta?"abierta":((t.r>0?"+":"")+r1(t.r)+"R")}</span><!-- 💵 v7.331 (03-12) — EL RIESGO Y EL DINERO, AL LADO DE LA R.
+       Rey, hoy: «dice −1R y debería poner lo real perdido… así es como si hubiera perdido
+       −1R completo cuando fue 0,5». Y es verdad: la MISMA etiqueta «−1R» son 28,97 USD con
+       el riesgo al 0,5% y 57,94 con el 1%. Sin el riesgo al lado, una R no dice cuánto
+       dinero fue. Los dos datos YA estaban guardados: «riesgoPct» lo puso él y «netoMT5»
+       lo midió su MT5; aquí no se calcula nada.
+       ⚠️ Y NO se pinta «% de la cuenta»: la ficha no guarda el balance de aquel día y usar
+       el de hoy sería un número falso ([[apex-roberto-no-inventa]]). -->${(!t.abierta && (t.riesgoPct || t.netoMT5!=null)) ? `<span class="trade-r2">${[t.riesgoPct?("riesgo "+t.riesgoPct+"%"):null,t.netoMT5!=null?((+t.netoMT5>0?"+":"")+r2(+t.netoMT5)+" USD"):null].filter(Boolean).join(" \u00b7 ")}</span>` : ""}</div></div>
           <div class="trade-m">${t.abierta&&t.entrada!=null?("Entrada "+t.entrada+(t.sl!=null?" · SL "+t.sl:"")+(t.tp!=null?" · TP "+t.tp:"")+(t.rr?" · RR 1:"+t.rr:"")+(t.riesgoPct?" · riesgo "+t.riesgoPct+"%":"")+"<br>"):""}${fechaCorta(t.fecha)} ${esc(t.dia||"")}${t.hora?" · "+esc(t.hora):""} · ${esc(t.ventana)}<br>
             ${t.nconf||0}/5 confluencias · ${esc(t.zona||"—")} · ${esc(t.poi||"—")} · ${esc(t.emo)}
             ${t.mae!=null?" · MAE "+r1(t.mae)+"R":""}${t.mfe!=null?" · MFE "+r1(t.mfe)+"R":""}</div>

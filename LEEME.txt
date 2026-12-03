@@ -1,74 +1,72 @@
-APEX v7.330 — TRADING DESK
+APEX v7.331 — TRADING DESK
 =========================
 
-APEX 7.330 — TU TELÉFONO NO PUEDE VOLVER A SONAR SIN PARAR
+APEX 7.331 — TU DIARIO YA DICE CUÁNTO DINERO FUE, NO SOLO «−1R»
 ════════════════════════════════════════════════════════════════════════════════
 
-Hoy, 02-12, a las 04:00, en plena killzone de Londres:
+Tú, hoy 03-12, con la captura del Diario:
 
-  «no deja de sonar en mi teléfono una tras otra… me va a romper el teléfono tantas
-   notificaciones seguidas sin parar»
+  «dice −1R y debería poner lo real perdido… perdí 0,5 y tanto en dinero, así debería
+   decir y quedar registrado, porque así es como si hubiera perdido −1R completo cuando
+   fue 0,5»
 
-
-1 · QUÉ ESTABA PASANDO (medido en tu teléfono, no supuesto)
-
-Tu teléfono lleva una lista de «esto ya te lo enseñé» para no repetirte avisos. Estaba así:
-
-  · 90 entradas, el tope máximo… y solo 34 DISTINTAS. 56 eran duplicados.
-    Algunos ids estaban repetidos CINCO veces.
-
-Y tu nube tenía 40 avisos en cola, el más viejo de hace 11 horas (los de ayer a las 16:57,
-las cajas que se quedaron sin lote cuando despertó la PC).
-
-Con la lista reventada de duplicados y pegada a su tope, cada vez que entraba algo nuevo
-expulsaba entradas por delante — y expulsaba ids QUE SEGUÍAN EN LA COLA. Al caerse de la
-lista, el vigía los veía otra vez como nuevos, los juzgaba demasiado viejos para enseñar, y
-te soltaba «⏳ 21 avisos te llegaron TARDE». Y vuelta a empezar. Cada ronda, sin fin.
-
-De los 40 de la cola, 5 no estaban apuntados. Esos cinco eran tu bucle.
-
-Te limpié la lista a mano (39 entradas, todas distintas). En 15 minutos volvía a estar en 90
-con 34 distintas: se realimenta sola.
+Tenías razón.
 
 
-2 · TE DIGO LA VERDAD: NO SÉ POR QUÉ SE DUPLICAN
+1 · POR QUÉ «−1R» NO DICE NADA POR SÍ SOLO
 
-Solo hay un sitio que escribe esa lista y los dos caminos que la tocan comprueban antes de
-añadir. No he conseguido deducir del código de dónde salen los duplicados, y no me lo voy a
-inventar.
+«−1R» es la MISMA etiqueta para dos cantidades de dinero que se diferencian en el doble.
+Con tu balance de hoy (5.794,31):
 
-Así que el arreglo NO persigue la causa: hace IMPOSIBLE el efecto.
+      −1R con el riesgo al 0,5%  =  28,97 USD
+      −1R con el riesgo al 1,0%  =  57,94 USD
 
-
-3 · TRES CANDADOS, Y HAY QUE ROMPER LOS TRES
-
-  1) Al LEER la lista se descartan duplicados → repara sola una lista ya envenenada, sin
-     esperar a nada.
-  2) Al GUARDARLA también, y ANTES de recortar → así los 90 huecos son 90 avisos de verdad,
-     más del doble de los 40 que cabe tener en la cola.
-  3) Y el aviso de «llegaron TARDE» no puede salir más de UNA VEZ CADA 3 HORAS, pase lo que
-     pase. Ese aviso es informativo —te dice que tu teléfono no te está avisando a tiempo— y
-     nunca es accionable: una señal vieja apunta a un precio que ya no existe. Repetirlo no
-     te aporta nada y te rompe el teléfono.
-
-Aunque mañana volvieran los duplicados, el tercer candado solo no deja que te martillee.
+Tu tarjeta ponía «−1.0R» a secas. Lo que perdiste fueron 32,76 USD.
 
 
-4 · LO QUE HICE MIENTRAS TANTO
+2 · LO QUE VES AHORA
 
-Te quité el permiso de notificaciones del teléfono para que parara en el acto, y te lo
-devuelvo al instalar esto. Mientras estuvo quitado no te llegó nada: tenlo en cuenta si
-esperabas alguna alarma de Londres en esos minutos.
+      EUR/USD · Venta                            −1.0R
+                                     riesgo 0.5% · −32.76 USD
+
+Los DOS datos ya estaban guardados y simplemente no se enseñaban:
+  · el RIESGO con el que entraste — lo pusiste tú, y es lo que convierte una R en dinero
+  · el DINERO real que movió tu cuenta — lo midió tu MT5, no lo escribiste tú
+
+Aquí no se calcula nada nuevo. Se enseña lo que ya había.
 
 
-5 · Y QUEDA UN LADO SIN ARREGLAR, QUE ES TUYO SUBIR
+3 · Y LO QUE NO VAS A VER, A PROPÓSITO
 
-El worker sirve avisos de 11 horas por `/push/pending`, cuando su propio código dice que la
-cola es de «40 avisos durante 8 horas». La cola se reescribe entera cada vez que entra un
-aviso nuevo, y eso le renueva la caducidad a TODO lo que hay dentro: lo viejo no caduca nunca.
+El «% de la cuenta». La ficha NO guarda el balance del día de aquella operación, y usar
+el de hoy daría un número bonito y falso. De la de hoy te puedo decir que fue el 0,565%
+porque lo medí; en la tarjeta no voy a poner una cuenta que no puedo sostener.
 
-Eso va en un worker aparte. Con los tres candados de arriba tu teléfono ya está a salvo
-aunque la cola siga sirviendo cosas viejas, pero el arreglo completo son los dos lados.
+Si lo quieres ahí, se puede: hay que guardar el balance en cada operación cuando el Puente
+la cuadra con MT5. Es otro trabajo y te lo propongo aparte.
+
+
+4 · CÓMO QUEDA CADA CASO
+
+      la de hoy             −1.0R   riesgo 0.5% · −32.76 USD
+      la del 30-11          −1.0R   −56.09 USD        (sin riesgo anotado: no se inventa)
+      una ganadora          +2.1R   riesgo 0.5% · +106.50 USD
+      sin cuadrar con MT5   −1.0R   riesgo 1%         (sin dinero: no se inventa)
+      abierta             abierta   —
+
+Y salir a cero SE DICE («0.00 USD»): no es lo mismo que «no lo sé».
+
+
+5 · Y EN LA PC, DOS COSAS MÁS DE HOY (no hace falta que hagas nada)
+
+  · Tu comisión real son 5,00 USD por lote, medido en tus 18 operaciones de MT5 sin una
+    sola excepción. Tenías configurado 7, así que el lote que te cantaba era un poco más
+    pequeño del que te tocaba. Ya está corregido.
+
+  · El Puente vigila ahora el riesgo REAL de la orden que tienes puesta en MT5: coge el
+    lote y el stop de verdad, calcula lo que perderías y lo compara con tu presupuesto.
+    Si te pasas, te lo dice ANTES de que salte, con el número y con cuántos lotes sí te
+    caben. Eso es lo que te faltó esta madrugada.
 
 NOVEDADES v7.18  (🕵️ COMPROBÉ LA AUDITORÍA DE ROBERTO)
 ========================================================
