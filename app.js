@@ -16804,6 +16804,7 @@ const ANALISIS_SEMANAL_PROM =
    manos ya no son el final de nada, son el principio ([[apex-lo-importante-va-primero]],
    [[apex-el-gasto-es-guardar-su-historial]]). */
 "🧭 EL ORDEN DE TRABAJO, Y ES ASÍ POR ALGO: (1) LEE el bloque vivo y DECIDE para cada par su bias, zonas y nivel de invalidación; (2) LLAMA YA a las manos, todas juntas y antes de escribir el análisis — guardar_plan_semanal UNA VEZ POR PAR (bias, zona principal, zona secundaria, nivel de invalidación y mejor día) y organizar_chat (fijar:true) para fijar este chat; (3) y SOLO ENTONCES escribe el análisis, UNA SOLA VEZ, completo, y PARA.\n"+
+"🔍 Y AQUÍ NO SE AUDITA EL INDICADOR: `revisar_indicador` NO entra en este análisis. El 07-12 Rey pidió su semanal y lo primero que vio fueron DOS tarjetas y 120 líneas de ajustes del CRT (60 por par) antes de una sola palabra de análisis — dos vueltas enteras gastadas, con el dossier del gráfico reenviado en cada una. Si algo de su configuración te chirría, dilo en UNA línea dentro de 📝 NOTAS DEL MENTOR y ofrécete a auditarlo aparte.\n"+
 "⛔ Y NO LO REPITAS: si vuelves de una mano y ya habías escrito el análisis (o parte), NO lo reescribas ni lo resumas otra vez. Contesta con UNA línea corta ('plan guardado, sigo') o con nada. Repetir el análisis entero se lo cobra tres veces y en su teléfono le hace scroll por el mismo texto.\n"+
 /* 🧹 25-10 — LA LIMPIEZA DOMINICAL YA NO VA PEGADA AL ANÁLISIS.
    Rey, el 25-10: «ahí está parado». Medido en su teléfono: el análisis salió PERFECTO en
@@ -16844,6 +16845,7 @@ const ANALISIS_DIARIO_PROM =
 "⛔ NUNCA USES TABLAS, ni en 🏦 POR CUENTA ni en ningún sitio: nada de «|» ni de «---». UNA LÍNEA POR CUENTA, con viñeta y el nombre en negrita. Rey lo lee en un teléfono y una tabla no le cabe en la pantalla. Y no repitas NUNCA un carácter muchas veces seguidas para alinear nada.\n"+
 "Regla: el semanal manda sobre el diario; si el setup va contra el bias semanal, NO operar. No dibujes en el gráfico todavía; dame análisis y plan en texto.\n"+
 "COMPARA con el [🗓️ PLAN SEMANAL VIGENTE] que ya tienes: EMPIEZA diciéndome si sigue VÁLIDO o si CAMBIÓ/SE INVALIDÓ (porque el precio en vivo rompió su nivel de invalidación o una noticia fuerte cambió el panorama). Si cambió, dímelo claro y ADÁPTALO con guardar_plan_semanal antes de darme el plan del día.\n"+
+"🔍 Y AQUÍ NO SE AUDITA EL INDICADOR: `revisar_indicador` NO entra en este análisis (ver lo que pasó el 07-12 en el guion del semanal). Si algo de su configuración te chirría, dilo en UNA línea y ofrécete a auditarlo aparte.\n"+
 "📆 AL TERMINAR, GUÁRDAME EL PLAN DE HOY con la mano guardar_plan_dia, UNA VEZ POR PAR, y SIEMPRE con el nivel que lo invalidaría y su lado ('sobre 1.1290' o 'bajo 1.3250'). Esto NO es burocracia: es lo único que permite avisarme a media sesión si mi plan del día ha muerto — Rey lo pidió así el 17-10 («si se anula un análisis semanal o diário él debe saberlo y detectarlo y cantármelo rápido sin pedírselo»). Sin ese nivel, el plan de hoy no se puede vigilar y hay que decírselo.\n"+
 "😈 CIERRA SIEMPRE con '❓ LA PREGUNTA QUE NO ME HICISTE' (v6.43): el ataque más fuerte al plan de HOY — qué lo invalidaría, qué estoy ignorando, dónde me confiaría de más. Una pregunta afilada con dato, no un sermón.";
 /* 🗓️ 25-10 — EL TÍTULO LLEVA LA FECHA. Rey tenía CUATRO chats llamados igual, y Roberto
@@ -24130,7 +24132,7 @@ const IA_TOOLS = [
     input_schema:{ type:"object", properties:{ consulta:{type:"string",description:"Qué buscar (palabras clave), ej. 'lunes', 'revancha', o el nombre de un par. Puedes omitirlo si filtras por tema."}, tema:{type:"string", enum:["psicologia","gestion","estrategia","pares","mercado","indicador","resultados","visual","personal","general"], description:"(opcional) Filtra por área de tu memoria."} }, required:[] } },
   { name:"registrar_retiro", description:"Registra un RETIRO/PAYOUT que Rey cobró de una de sus cuentas (dinero real ganado). Suma al total retirado de esa cuenta (y ajusta su balance si lo lleva manual). Úsalo cuando Rey te diga que cobró/retiró dinero. Rey lo aprueba con tarjeta.",
     input_schema:{ type:"object", properties:{ cuenta:{type:"string",description:"Alias o firma de la cuenta (ej. 'FundedNext fondeada')"}, monto:{type:"number",description:"Monto retirado en USD"}, nota:{type:"string",description:"(opcional) nota"} }, required:["monto"] } },
-  { name:"revisar_indicador", description:"LEE los ajustes ACTUALES del indicador CRT Elite de Rey en su gráfico (pivotes por temporalidad y sus tolerancias, killzones/sesiones, sesgo/giro, entradas, gestión y riesgo) para AUDITARLOS. Es SOLO LECTURA. Úsalo cuando Rey te pida revisar/auditar su indicador, o cuando quieras comprobar que su configuración es coherente antes de sugerir algo. Cuando tengas los ajustes, dile en claro qué está BIEN y qué conviene AJUSTAR y por qué, y ofrécete a cambiarlo con ajustar_indicador. Requiere PC con Puente.",
+  { name:"revisar_indicador", description:"LEE los ajustes ACTUALES del indicador CRT Elite de Rey en su gráfico (pivotes por temporalidad y sus tolerancias, killzones/sesiones, sesgo/giro, entradas, gestión y riesgo) para AUDITARLOS. Es SOLO LECTURA. Úsalo SOLO cuando Rey te pida revisar/auditar su indicador. ⛔ NO la uses dentro de un análisis (ni del día ni semanal) aunque te parezca que ayudaría: son 60 ajustes por gráfico, una tarjeta por par y una vuelta entera cada una — y Rey pidió un análisis, no una auditoría. Si viendo el análisis te huele que algo está mal configurado, DILO CON PALABRAS en una línea y ofrécele auditarlo después. Cuando tengas los ajustes, dile en claro qué está BIEN y qué conviene AJUSTAR y por qué, y ofrécete a cambiarlo con ajustar_indicador. Requiere PC con Puente.",
     input_schema:{ type:"object", properties:{ target:{type:"string",description:"Par del gráfico a leer, ej. 'EURUSD'. Ponlo SIEMPRE: cada gráfico tiene SU copia del indicador con sus propios ajustes."} }, required:["target"] } },
   /* 🖐️ v6.31 — MANOS DE SISTEMA: Roberto también gobierna el sistema (siempre con tarjeta) */
   { name:"ejecutor_switch", description:"ENCIENDE (on:true) o DETIENE (on:false) el 🤖 Ejecutor de MT5 de Rey (su bot, fase demo). Encendido queda EN GUARDIA: solo entra cuando el indicador dispare una señal 🔔 que pase sus reglas y el veto. Úsalo cuando Rey te lo pida ('enciende el ejecutor') o propónlo tú cuando detectes que su estado no cuadra (ej. domingo antes de abrir el mercado y sigue apagado del finde). SIEMPRE con la tarjeta de Rey.",
@@ -25339,7 +25341,49 @@ function histRobertoModal(){
    las tarjetas" y no salía ninguna), y cualquier repintado del chat las borraba a media
    confirmación. Ahora viven aquí y se repintan siempre que se pinta el chat. */
 const IA_TOOL_PEND=[];
+/* 👻 v7.332 — MIS MANOS DE VERDAD, SACADAS DE `IA_TOOLS` (07-12-2026).
+   Es la MISMA lista que viaja al modelo, así que si mañana se añade o se quita una mano,
+   esto va solo detrás: no hay ninguna lista de nombres escrita a mano que mantener. */
+let _IA_MIS_MANOS = null;
+function iaEsManoMia(name){
+  if(!_IA_MIS_MANOS){
+    _IA_MIS_MANOS = new Set();
+    try{ (IA_TOOLS||[]).forEach(t=>{ if(t&&t.name) _IA_MIS_MANOS.add(String(t.name)); }); }catch(_){}
+  }
+  /* si por lo que sea la lista no se pudo leer, NO se bloquea nada: sin lista no se puede
+     saber, y quedarse sin tarjetas sería mucho peor que una tarjeta de más. */
+  if(!_IA_MIS_MANOS.size) return true;
+  return _IA_MIS_MANOS.has(String(name));
+}
 function confirmarTool(tu){
+  /* 👻 v7.332 — UNA MANO QUE NO TENGO NO LE SACA TARJETA A REY
+     ══════════════════════════════════════════════════════════════════════════════════════
+     Rey pidió su análisis SEMANAL con el teléfono conectado y le salió una tarjeta para
+     aprobar que decía, literal:
+
+         web_search {}
+
+     La confirmó —«ya había confirmado la tarjeta pero no se confirmó ninguna acción»— y no
+     pasó nada: `ejecutarAccion` recorrió sus 64 ramas, no encontró ninguna y devolvió
+     «⚠️ Acción desconocida». Detrás, la vuelta murió con «La respuesta no llegó» y se quedó
+     sin su semanal.
+
+     `web_search` es una herramienta DEL SERVIDOR: la resuelve el worker contra la API y
+     jamás se pide aquí. El tapón de verdad va allí (worker v5.316), que es quien tiene la
+     lista delante. ÉSTE ES EL SEGUNDO CANDADO, por si un día entra por otra puerta: una
+     tarjeta solo se pinta si el nombre es una de MIS manos.
+
+     Y mira la PROPIEDAD —¿está en `IA_TOOLS`?—, no una lista de nombres a mano. Un fallo
+     de camino se arregla en TODOS los caminos
+     ([[apex-el-comentario-que-avisaba-del-otro-lado]], [[apex-mecanismos-no-leyes]]).
+
+     Rey no se entera de nada: ni tarjeta, ni mensaje, ni vibración. Al modelo se le dice la
+     verdad en el tool_result y la conversación sigue sola. */
+  if(!iaEsManoMia(tu.name)){
+    try{ if(typeof preguntaTraza==="function") preguntaTraza("mano que no existe: "+tu.name); }catch(_){}
+    return Promise.resolve({ confirmed:true, silencio:true, res:{ ok:false,
+      msg:"La mano «"+tu.name+"» no existe en Apex y Rey no puede aprobarla. Si era para BUSCAR EN INTERNET, la búsqueda se hace sola cuando está disponible: no es una mano que se pida. Sigue con los datos que ya tienes y respóndele." } });
+  }
   // 🗂️ Organizar chats, 🧠 buscar en memoria, 🧭 marcar paso, 🎯 veredicto: automáticos, SIN tarjeta.
   /* 🖐️ v7.114 — LAS DEL TELÉFONO QUE NO LLEVAN TARJETA, y por qué:
      son instantáneas, no tocan a nadie más y se deshacen solas. Pedirle a Rey que confirme
@@ -25718,7 +25762,9 @@ async function iaLoop(msgs, c){
         const dec=await confirmarTool(tu);
         if(dec.confirmed){
           const rr=dec.res||{ok:false,msg:"sin resultado"};
-          c.msgs.push({role:"assistant",content:(rr.ok?"✅ ":"⚠️ ")+rr.msg}); iaGuardarConvs(); pintarIAChat();
+          /* 👻 v7.332 — `silencio` = una mano que no existe: al modelo se le contesta, pero a
+             Rey no se le escribe nada (no era suya y no tendría qué hacer con el aviso). */
+          if(!dec.silencio){ c.msgs.push({role:"assistant",content:(rr.ok?"✅ ":"⚠️ ")+rr.msg}); iaGuardarConvs(); pintarIAChat(); }
           results.push({type:"tool_result", tool_use_id:tu.id, content:(rr.ok?"HECHO: ":"NO SE PUDO: ")+rr.msg});
         }else{
           c.msgs.push({role:"assistant",content:"🚫 Cancelaste esta acción."}); iaGuardarConvs(); pintarIAChat();
@@ -26180,15 +26226,13 @@ async function iaBgStart(msgs, c, motor){
   const jobId = Date.now().toString(36)+Math.random().toString(36).slice(2,8);
   iaPendGuardar({ jobId, convId:c.id, msgs, motor:motorMsg, ts:Date.now() });
   try{
-    const ctl = (typeof AbortController!=="undefined") ? new AbortController() : null;
-    const tmr = ctl ? setTimeout(()=>{ try{ ctl.abort(); }catch(_){} }, 150000) : null;
-    const r=await fetch(iaBase()+"/chat/bg",{method:"POST",headers:{"content-type":"application/json"},
-      body:JSON.stringify({jobId, sostener:true, system:iaSystemFull(), messages:msgs, clientTools:IA_TOOLS, motor:motorMsg, motorFijo}),
-      signal: ctl?ctl.signal:undefined});
-    if(tmr) clearTimeout(tmr);
-    const d=await r.json().catch(()=>({}));
-    if(d && d.done && d.resultado && (d.resultado.ready || d.resultado.error)){
-      iaBgResuelto(jobId, d.resultado);   /* 🎯 respuesta directa, cero almacenes, cero push */
+    /* 🕸️ v7.332 — por la MISMA puerta que todas las demás vueltas. Ésta era la ÚNICA que
+       llevaba `sostener` escrito a mano, y esa diferencia es exactamente la que mató su
+       análisis semanal el 07-12: lo que funciona en un camino y no en los otros tres no es
+       un mecanismo, es una casualidad ([[apex-el-comentario-que-avisaba-del-otro-lado]]). */
+    const directo = await iaMandarVuelta(jobId, {system:iaSystemFull(), messages:msgs, clientTools:IA_TOOLS, motor:motorMsg, motorFijo});
+    if(directo){
+      iaBgResuelto(jobId, directo);   /* 🎯 respuesta directa, cero almacenes, cero push */
       return;
     }
   }catch(_){
@@ -26204,13 +26248,51 @@ async function iaBgStart(msgs, c, motor){
     }
     if(sonda && sonda.missing){
       /* el trabajo NUNCA arrancó: un reintento clásico con el MISMO jobId (sin duplicar) */
-      try{ await fetch(iaBase()+"/chat/bg",{method:"POST",headers:{"content-type":"application/json"},
-        body:JSON.stringify({jobId, system:iaSystemFull(), messages:msgs, clientTools:IA_TOOLS, motor:motorMsg})}); }catch(_3){}
+      /* 🕸️ v7.332 — también sostenida: si sale encolada, nadie la recoge y muere callada */
+      try{ await iaMandarVuelta(jobId, {system:iaSystemFull(), messages:msgs, clientTools:IA_TOOLS, motor:motorMsg}); }catch(_3){}
     }
     /* si el trabajo existe, sigue vivo en la nube (waitUntil): solo hay que esperarlo */
   }
   /* Camino clásico de respaldo con el MISMO jobId: sondeo cada 3 s + push si se cierra la app */
   iaPollJob(jobId);
+}
+/* ══════════════════════════════════════════════════════════════════════════════════════
+   🕸️ v7.332 — TODA VUELTA SE SOSTIENE, NO SOLO LA PRIMERA (07-12-2026)
+   ══════════════════════════════════════════════════════════════════════════════════════
+   Rey pidió su análisis SEMANAL dos veces y no llegó NINGUNA. Medido en los dos lados:
+     · bitácora de la nube: SEIS trabajos en «⏳ pensando» —que se escribe al ENTRAR—, o sea
+       que nunca llegaron a ejecutarse;
+     · registro del Puente: 6 de 6 «trabajo no encontrado (¿ya ejecutado?)».
+
+   Y los que SÍ funcionaron ese mismo día fueron los PRIMEROS envíos. La diferencia estaba
+   AQUÍ, en una palabra: el primer envío manda `sostener:true` y el trabajo corre dentro de
+   su propia llamada. Las demás vueltas —la de después de una tarjeta, el reintento
+   automático y el de rescate— NO la mandaban. Sin ella la nube encola el trabajo y espera a
+   que el Puente venga a buscarlo, y eso depende de que una llave de KV haya viajado entre
+   dos colos distintos. El propio worker lo tiene escrito desde la v5.96: «el teléfono en 4G
+   entra por OTRO colo y ni KV (propagación 1-2 min) ni el push le entregaban a tiempo».
+
+   Así que el semanal moría SIEMPRE que hubiera pasado por una tarjeta — y el 07-12 pasó por
+   tres. Visto desde el teléfono: puntitos para siempre.
+
+   ⚠️ NO SE ARREGLA PEGANDO «sostener:true» EN CADA SITIO: eso es lo que ya pasó, un camino
+   con la palabra y tres sin ella. Se arregla con UNA puerta por la que salen TODAS las
+   vueltas, para que la cuarta que alguien escriba nazca ya sostenida
+   ([[apex-mecanismos-no-leyes]], [[apex-el-comentario-que-avisaba-del-otro-lado]]).
+   ══════════════════════════════════════════════════════════════════════════════════════ */
+function iaNuevoJobId(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,8); }
+/* Manda una vuelta del chat SOSTENIDA. Devuelve el resultado si la nube lo trae en el cuerpo
+   (lo normal), o null si hay que esperarlo por el sondeo de siempre. */
+async function iaMandarVuelta(jobId, cuerpo, ms){
+  const ctl = (typeof AbortController!=="undefined") ? new AbortController() : null;
+  const tmr = ctl ? setTimeout(()=>{ try{ ctl.abort(); }catch(_){} }, ms||150000) : null;
+  try{
+    const r = await fetch(iaBase()+"/chat/bg",{ method:"POST", headers:{"content-type":"application/json"},
+      body: JSON.stringify(Object.assign({ jobId:jobId, sostener:true }, cuerpo)),
+      signal: ctl?ctl.signal:undefined });
+    const d = await r.json().catch(()=>({}));
+    return (d && d.done && d.resultado && (d.resultado.ready || d.resultado.error)) ? d.resultado : null;
+  } finally { if(tmr) clearTimeout(tmr); }
 }
 /* ============================================================
    🆘 CUANDO ALGO SE CORTA: BOTONES DE VERDAD, NO TEXTO
@@ -26384,15 +26466,13 @@ async function iaAutoReintento(jobId, parcial, motivo){
   iaPendBorrar(jobId);
   toast("Se me cortó el pensamiento — lo reintento yo solo 🔁");
   try{
-    const r=await fetch(iaBase()+"/chat/bg",{method:"POST",headers:{"content-type":"application/json"},
-      body:JSON.stringify({system:iaSystemFull(), messages:limpios, clientTools:IA_TOOLS, motor:pend.motor||iaMotor()})});
-    const d=await r.json().catch(()=>({}));
-    if(d && d.jobId){
-      iaPendGuardar({jobId:d.jobId, convId:pend.convId, msgs:limpios, motor:pend.motor, retries:n+1, ts:Date.now()});
-      IA.busy=true; iaVigilarBusy(); pintarIAChat();
-      iaPollJob(d.jobId);
-      return;
-    }
+    /* 🕸️ v7.332 — por la misma puerta sostenida: un reintento encolado es otra muerte igual */
+    const jid = iaNuevoJobId();
+    iaPendGuardar({jobId:jid, convId:pend.convId, msgs:limpios, motor:pend.motor, retries:n+1, ts:Date.now()});
+    IA.busy=true; iaVigilarBusy(); pintarIAChat();
+    const directo = await iaMandarVuelta(jid,{system:iaSystemFull(), messages:limpios, clientTools:IA_TOOLS, motor:pend.motor||iaMotor()});
+    if(directo){ iaBgResuelto(jid, directo); } else { iaPollJob(jid); }
+    return;
   }catch(_){}
   rendirse();
 }
@@ -26503,7 +26583,7 @@ async function iaBgResuelto(jobId, d){
     const results=[];
     for(const tu of tus){
       const dec=await confirmarTool(tu);
-      if(dec.confirmed){ const rr=dec.res||{ok:false,msg:"sin resultado"}; c.msgs.push({role:"assistant",content:(rr.ok?"✅ ":"⚠️ ")+rr.msg}); iaGuardarConvs(); pintarIAChat(); results.push({type:"tool_result",tool_use_id:tu.id,content:(rr.ok?"HECHO: ":"NO SE PUDO: ")+rr.msg}); }
+      if(dec.confirmed){ const rr=dec.res||{ok:false,msg:"sin resultado"}; if(!dec.silencio){ c.msgs.push({role:"assistant",content:(rr.ok?"✅ ":"⚠️ ")+rr.msg}); iaGuardarConvs(); pintarIAChat(); } results.push({type:"tool_result",tool_use_id:tu.id,content:(rr.ok?"HECHO: ":"NO SE PUDO: ")+rr.msg}); }
       else{ c.msgs.push({role:"assistant",content:"🚫 Cancelaste esta acción."}); iaGuardarConvs(); pintarIAChat(); results.push({type:"tool_result",tool_use_id:tu.id,content:"El usuario CANCELÓ esta acción; no la hagas."}); }
     }
     baseMsgs.push({role:"user", content:results});
@@ -26513,11 +26593,15 @@ async function iaBgResuelto(jobId, d){
        tarjeta de fallo con sus botones de verdad. */
     let enviado=false;
     for(let i=0;i<2 && !enviado;i++){
+      /* 🕸️ v7.332 — ESTA es la vuelta que mataba su semanal: salía SIN sostener y se quedaba
+         encolada esperando al Puente. Ahora sale por la misma puerta que la primera. */
+      const jid = iaNuevoJobId();
       try{
-        const r=await fetch(iaBase()+"/chat/bg",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({system:iaSystemFull(),messages:baseMsgs,clientTools:IA_TOOLS,motor:(pend&&pend.motor)||iaMotor()})});
-        const dd=await r.json().catch(()=>({}));
-        if(dd&&dd.jobId){ iaPendGuardar({jobId:dd.jobId,convId:c.id,msgs:baseMsgs,motor:(pend&&pend.motor)||iaMotor(),ts:Date.now()}); iaPollJob(dd.jobId); enviado=true; }
-      }catch(_){}
+        iaPendGuardar({jobId:jid,convId:c.id,msgs:baseMsgs,motor:(pend&&pend.motor)||iaMotor(),ts:Date.now()});
+        const directo = await iaMandarVuelta(jid,{system:iaSystemFull(),messages:baseMsgs,clientTools:IA_TOOLS,motor:(pend&&pend.motor)||iaMotor()});
+        if(directo){ iaBgResuelto(jid, directo); } else { iaPollJob(jid); }
+        enviado=true;
+      }catch(_){ try{ iaPendBorrar(jid); }catch(_2){} }
     }
     if(!enviado){ IA.busy=false; iaBarrerFallos(c); c.msgs.push(iaMsgFallo("")); iaGuardarUltimo(c); iaGuardarConvs(); pintarIAChat(); }
     return;

@@ -1,72 +1,36 @@
-APEX v7.331 — TRADING DESK
+APEX v7.332 — TRADING DESK
 =========================
 
-APEX 7.331 — TU DIARIO YA DICE CUÁNTO DINERO FUE, NO SOLO «−1R»
-════════════════════════════════════════════════════════════════════════════════
+APEX 7.332 — tu análisis semanal vuelve a llegar
+=================================================
 
-Tú, hoy 03-12, con la captura del Diario:
+QUÉ TE PASABA (07-12)
+Pediste tu ANÁLISIS SEMANAL dos veces y no llegó ninguna. Puntitos para siempre y
+después «La respuesta no llegó». Y antes de eso te salió una tarjeta para aprobar que
+decía, literal, «web_search {}»; la confirmaste y no se ejecutó nada.
 
-  «dice −1R y debería poner lo real perdido… perdí 0,5 y tanto en dinero, así debería
-   decir y quedar registrado, porque así es como si hubiera perdido −1R completo cuando
-   fue 0,5»
+1) TU SEMANAL MORÍA DESPUÉS DE CADA TARJETA  ← la causa de fondo
+   Tu chat manda al modelo por cuatro caminos. Solo el PRIMER envío iba «sostenido»; la
+   vuelta de después de una tarjeta, el reintento automático y el de rescate salían sin
+   sostener, se quedaban encolados en la nube y nadie los ejecutaba nunca.
+   Medido: 6 trabajos muertos en «pensando» y 6 de 6 «trabajo no encontrado».
+   Ahora TODAS las vueltas salen por la misma puerta. Lo que funciona en un camino y no
+   en los otros tres no es un mecanismo: es una casualidad.
 
-Tenías razón.
+2) NO MÁS TARJETAS DE COSAS QUE NO EXISTEN
+   «web_search» es una herramienta del SERVIDOR, no una mano de tu app. Nunca debió
+   llegar a tu teléfono. Ahora solo se te pinta tarjeta de una mano que tu app TIENE de
+   verdad; lo demás se resuelve solo y tú ni te enteras.
 
+3) EL ANÁLISIS YA NO SE PARA A AUDITAR TU INDICADOR
+   Ese día, antes de una sola palabra de análisis, viste DOS tarjetas y 120 líneas de
+   ajustes del CRT (60 por par). Lo pedía su propio guion. Ya no: si algo de tu
+   configuración chirría, te lo dice en una línea y te ofrece auditarlo aparte.
+   Vale para el semanal Y para el del día.
 
-1 · POR QUÉ «−1R» NO DICE NADA POR SÍ SOLO
-
-«−1R» es la MISMA etiqueta para dos cantidades de dinero que se diferencian en el doble.
-Con tu balance de hoy (5.794,31):
-
-      −1R con el riesgo al 0,5%  =  28,97 USD
-      −1R con el riesgo al 1,0%  =  57,94 USD
-
-Tu tarjeta ponía «−1.0R» a secas. Lo que perdiste fueron 32,76 USD.
-
-
-2 · LO QUE VES AHORA
-
-      EUR/USD · Venta                            −1.0R
-                                     riesgo 0.5% · −32.76 USD
-
-Los DOS datos ya estaban guardados y simplemente no se enseñaban:
-  · el RIESGO con el que entraste — lo pusiste tú, y es lo que convierte una R en dinero
-  · el DINERO real que movió tu cuenta — lo midió tu MT5, no lo escribiste tú
-
-Aquí no se calcula nada nuevo. Se enseña lo que ya había.
-
-
-3 · Y LO QUE NO VAS A VER, A PROPÓSITO
-
-El «% de la cuenta». La ficha NO guarda el balance del día de aquella operación, y usar
-el de hoy daría un número bonito y falso. De la de hoy te puedo decir que fue el 0,565%
-porque lo medí; en la tarjeta no voy a poner una cuenta que no puedo sostener.
-
-Si lo quieres ahí, se puede: hay que guardar el balance en cada operación cuando el Puente
-la cuadra con MT5. Es otro trabajo y te lo propongo aparte.
-
-
-4 · CÓMO QUEDA CADA CASO
-
-      la de hoy             −1.0R   riesgo 0.5% · −32.76 USD
-      la del 30-11          −1.0R   −56.09 USD        (sin riesgo anotado: no se inventa)
-      una ganadora          +2.1R   riesgo 0.5% · +106.50 USD
-      sin cuadrar con MT5   −1.0R   riesgo 1%         (sin dinero: no se inventa)
-      abierta             abierta   —
-
-Y salir a cero SE DICE («0.00 USD»): no es lo mismo que «no lo sé».
-
-
-5 · Y EN LA PC, DOS COSAS MÁS DE HOY (no hace falta que hagas nada)
-
-  · Tu comisión real son 5,00 USD por lote, medido en tus 18 operaciones de MT5 sin una
-    sola excepción. Tenías configurado 7, así que el lote que te cantaba era un poco más
-    pequeño del que te tocaba. Ya está corregido.
-
-  · El Puente vigila ahora el riesgo REAL de la orden que tienes puesta en MT5: coge el
-    lote y el stop de verdad, calcula lo que perderías y lo compara con tu presupuesto.
-    Si te pasas, te lo dice ANTES de que salte, con el número y con cuántos lotes sí te
-    caben. Eso es lo que te faltó esta madrugada.
+TAMBIÉN HACE FALTA
+   · worker 5.316 (está en esta misma carpeta, con su LEEME)
+   · Puente v4.90 (ya en tu PC)
 
 NOVEDADES v7.18  (🕵️ COMPROBÉ LA AUDITORÍA DE ROBERTO)
 ========================================================
