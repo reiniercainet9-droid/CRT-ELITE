@@ -1,29 +1,54 @@
-APEX v7.335 — TRADING DESK
+APEX v7.336 — TRADING DESK
 =========================
 
-🩹 Un campo de tu ficha ya no puede decir cualquier cosa — y se rectifica solo
-Tu operación del 09-12 quedó con «ventana: activa». Activa no es ninguna de tus cinco
-ventanas, así que ese campo no medía nada y encima ensuciaba los cortes del Diario por
-ventana. Y era un dato que Apex YA TENÍA: la ficha guarda la hora (04:10) y la tabla de
-tus ventanas está en la app — las 04:10 tuyas son las 02:10 de Nueva York, o sea LONDRES.
-Ahora: la ventana sale de tu hora (calculando el desfase con NY día por día, que con el
-horario de verano de allí no es fijo), Roberto solo puede mandar una de tus cinco, y si una
-ficha vieja está mal escrita el cuadre con MT5 la rectifica SOLO y te lo dice en tu tarjeta
-de cambios. No depende de que tú estés pendiente.
+🚪 Ningún desplegable de tu ficha vuelve a rellenarse solo — y esta vez de verdad
+Ayer te dije que «lo que nadie anotó queda vacío». Era verdad a medias y hoy lo medí: lo
+arreglé en el camino de la entrada detectada, pero el FORMULARIO del Diario seguía poniendo
+el primero de cada lista. O sea que abrir una ficha para tocar cualquier cosa y guardarla te
+escribía tres campos que tú no elegiste: la ventana en «Pre-NY Kill Zone», la zona en
+«Discount» y el POI en «FVG».
+Lo que eso te hizo, contado con tus datos: de tus 5 fichas «Pre-NY», CUATRO no son Pre-NY —
+y Pre-NY es justo la que tu propia tabla llama «mejor ventana». Y 7 de tus 15 fichas llevan
+una ventana que contradice la hora que tiene la ficha. Tu ganadora de hoy decía «Discount»
+en una VENTA que el panel había puesto en PREMIUM ocho minutos antes.
+Ahora los tres empiezan en «— sin anotar —», la ventana se te propone desde TU HORA (no
+desde el primero de la lista), y al limpiar el formulario no se queda pegada la zona de la
+operación anterior.
 
-🫙 «0/5» y «nadie lo anotó» ya no se ven igual
-Tu ficha decía 0/5 confluencias y «Discount · FVG», y ninguna de las tres las anotaste tú:
-la zona salía de la DIRECCIÓN (compra → Discount, siempre) y el POI venía puesto en FVG por
-defecto. Eso es grave en tus métricas: entrar en descuento es uno de los pocos filtros que
-te sobrevivieron a la medición, y rellenarlo solo lo deja al 100% de cumplimiento siempre,
-o sea que deja de medir. Ahora, lo que nadie anotó queda VACÍO y la tarjeta lo dice con
-letras: «confluencias sin anotar», «ventana sin anotar». Un 0 es un dato («las miré y no
-había ninguna»); no saberlo es otra cosa, y Roberto ya lee la diferencia.
+🔎 Y si la ventana no cuadra con la hora, te lo dice — pero no te la cambia
+Hoy te dije que tu ficha de las 03:53 debía decir «Fuera de ventana» (entraste a las 01:50
+de Nueva York y tu Londres abre a las 02:00) y tú dijiste «que diga Londres». Manda tu
+palabra. Lo único que no puede pasar es que la contradicción sea invisible: ahora el detalle
+de la ficha añade «· su hora dice Fuera de ventana» en gris, y el dato sigue siendo tuyo.
 
-✂️ Y lo de antes, en esta misma versión
-Roberto ya no te inventa un parcial que no hiciste (tu MT5 manda), el bloque del Ejecutor
-dice si está apagado, cada cierre lleva los niveles que tenías PUESTOS en el mercado con su
-R:R, y la ficha dice el dinero que tenías en riesgo: en la del 09-12, 49,50 USD.
+🏷️ Tu EUR/USD estaba partido en dos pares
+Tú escribes «EUR/USD» y el cuadre con MT5 escribía «EURUSD»: 10 fichas de uno y 1 del otro
+(y en el GBP, 2 y 1). Para emparejar daba igual; para CONTAR no — cualquier corte por par te
+repartía las operaciones en dos montones. Desde ahora la ficha nace con el nombre de TU
+lista, y la que quedó escrita como MT5 se rectifica al cuadrar (es el mismo instrumento con
+otra ortografía, no un criterio tuyo).
+
+🏁 Un solo vocabulario para el resultado — y sin R ya no sale «BE»
+Había dos: tu mano escribe Win/Loss/BE y el cuadre escribía «Ganado»/«Perdido» al crear una
+ficha sola, con una tercera copia de la regla escondida en otro sitio. Ahora manda una sola
+función, que sigue entendiendo el español de Roberto y guarda siempre en tu vocabulario.
+De paso salió otro: una operación SIN R apuntado te salía como «BE» en tu cierre de semana,
+porque un vacío se leía como cero. Un break-even que no ocurrió deja de contarse.
+
+✂️ Roberto ya puede leer tu nota entera (worker 5.317)
+Al subir tus operaciones a la nube la nota se cortaba a 200 caracteres, y de tus 22 fichas
+LAS 22 pasan de 200 (la media ronda 450; las dos de hoy, 1.122 y 1.188). O sea que Roberto
+no había leído una nota tuya completa ni una vez, y el forense de una operación —el que te
+analiza «con el más mínimo detalle»— pedía 600 y recibía 200. El recorte estaba al guardar,
+que destruye el dato; ahora está al usarlo, que no cuesta nada.
+
+🧠 Y tu respaldo ya se lleva nuestra memoria
+Me pediste revisar el respaldo porque no puedes perder «ni una coma». Medido: faltaban las
+288 notas donde está el POR QUÉ de cada cosa, los 104 ficheros sueltos de tu raíz (tus
+DONDE-QUEDAMOS y pendientes), registros/ y la transcripción entera de nuestras sesiones.
+Ahora entran: lo suelto se barre en vez de nombrarse a mano, la memoria viaja en los dos
+paquetes y un paquete SIN ella se rechaza a sí mismo. La conversación entera va a su propio
+zip en la PC (1.535 MB → 458 MB).
 
 NOVEDADES v7.18  (🕵️ COMPROBÉ LA AUDITORÍA DE ROBERTO)
 ========================================================

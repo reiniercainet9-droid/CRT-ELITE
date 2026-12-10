@@ -11234,6 +11234,30 @@ function fichaEsBasura(campo, val){
     return L.indexOf(String(val)) < 0;
   }catch(_){ return false; }
 }
+/* 🏁 v7.336 (10-12) — UN SOLO VOCABULARIO PARA EL RESULTADO
+   Apex entiende "Win"/"Loss"/"BE" en todas partes: el color de la fila del Diario, los
+   botones de la ficha y sus cortes por resultado. Pero el cuadre con MT5 escribía
+   "Ganado"/"Perdido" al crear una ficha sola, y la mano de Roberto tenía su propia copia de
+   esta regla dentro de un manejador. Dos vocabularios parten sus estadísticas por resultado
+   en dos montones, y dos copias de una regla siempre acaban separándose: desde aquí manda
+   UNA ([[apex-una-sola-fuente-para-una-clave-derivada]], [[apex-el-comentario-que-avisaba-del-otro-lado]]).
+   Se SIGUE entendiendo lo que llegue en español: tolerante al leer, uno solo al guardar. */
+function fichaResNorm(v){
+  const s = String(v == null ? "" : v).toLowerCase();
+  if(/ganad|win/.test(s)) return "Win";
+  if(/perdid|loss/.test(s)) return "Loss";
+  if(/^be$|break/.test(s)) return "BE";
+  return null;
+}
+function fichaResDeR(r){
+  /* ⚠️ sin R NO hay resultado. Aquí ponía solo `Number(r)`, y `Number(null)` es 0: una
+     operación sin R apuntado salía como BE. Lo cazó su banco nuevo el mismo día, y es el
+     mismo fallo que «un 0 no es una medición» ([[apex-roberto-no-inventa]]). */
+  if(r == null || r === "") return null;
+  const x = Number(r);
+  if(!isFinite(x)) return null;
+  return x > 0.05 ? "Win" : (x < -0.05 ? "Loss" : "BE");
+}
 function fichaBiasDe(txt, dir){
   try{
     const s = String(txt||"").toUpperCase();
@@ -11423,7 +11447,12 @@ function cargarGatilloDiario(){
   FORM.par=esParSuyo(par)?par:"Otro";
   FORM.poi=poi;
   FORM.disp = poi==="FVG" ? "FVG 50%" : poi==="Order Block" ? "Order Block" : "Otro";
-  FORM.zona = GAT.dir==="Compra" ? "Discount" : "Premium";
+  /* 🚪 v7.336 — antes ponía `GAT.dir==="Compra" ? "Discount" : "Premium"`: la zona salía
+     de la DIRECCIÓN, así que toda compra era Discount y toda venta Premium. Eso no mide nada
+     — es la propia dirección escrita con otro nombre — y es uno de sus filtros MEDIDOS
+     (exigir descuento gana en 4 de 5 pares): con el campo relleno solo, el filtro salía
+     cumplido el 100% de las veces. Sin dato del panel, SIN ANOTAR ([[apex-el-grifo-cerrado]]). */
+  FORM.zona = "";
   FORM.bias = GAT.arm.bias ? "A favor" : "En contra";
   FORM.momento="En confirmación"; FORM.gtf="5M";
 
@@ -11712,16 +11741,16 @@ function viewDiario(){
   <div class="fl">Setup</div><div class="seg c3" id="sgSetup"></div>
 
   <div class="fld"><div class="fl">Ventana</div>
-    <select class="inp" id="fVentana">${VENTANAS_DIARIO.map(x=>`<option>${x}</option>`).join("")}</select></div>
+    <select class="inp" id="fVentana"><option value="">— sin anotar —</option>${VENTANAS_DIARIO.map(x=>`<option>${x}</option>`).join("")}</select></div>
 
   <div class="fl">Confluencias presentes</div>
   <div id="sgConf" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px"></div>
 
   <div class="g2">
     <div><div class="fl">Zona de valor</div><select class="inp" id="fZona">
-      <option>Discount</option><option>Premium</option><option>Tierra de nadie</option></select></div>
+      <option value="">— sin anotar —</option><option>Discount</option><option>Premium</option><option>Tierra de nadie</option></select></div>
     <div><div class="fl">POI de entrada</div><select class="inp" id="fPoi">
-      <option>FVG</option><option>Order Block</option><option>Breaker</option><option>Otro</option></select></div>
+      <option value="">— sin anotar —</option><option>FVG</option><option>Order Block</option><option>Breaker</option><option>Otro</option></select></div>
   </div>
 
   <div class="g3">
@@ -11921,6 +11950,9 @@ function limpiarForm(){
      anterior se guardaría en el siguiente sin que él lo escriba. */
   ["fEnt","fSl","fTp","fR","fMae","fMfe","fNota","fParOtro","fRRplan","fParcPct","fParcR"].forEach(i=>{ const e=$("#"+i); if(e) e.value=""; });
   if($("#fSalida")) $("#fSalida").value="";
+  /* 🚪 v7.336 — y los tres desplegables vuelven a SIN ANOTAR. Si no, el de la ficha
+     anterior se queda pegado y la siguiente nace con la zona de la otra operación. */
+  ["fVentana","fZona","fPoi"].forEach(i=>{ const e=$("#"+i); if(e) e.value=""; });
   $("#fNconf").value="";
   setConfBtns([]);
   $("#fParOtro").style.display="none";
@@ -12051,9 +12083,25 @@ function editarTrade(id){
   FORM.plan=t.plan; $("#sgPlan").querySelectorAll("button").forEach(b=>b.className=(b.textContent==="Sí"&&t.plan==="Si")||(b.textContent==="No"&&t.plan==="No")?("on "+(t.plan==="Si"?"g":"r")):"");
   FORM.emo=t.emo;   $("#sgEmo").querySelectorAll("button").forEach(b=>b.className=b.textContent===t.emo?"on":"");
 
-  $("#fVentana").value=t.ventana||VENTANAS_DIARIO[0];
-  $("#fZona").value=t.zona||"Discount";
-  $("#fPoi").value=t.poi||"FVG";
+  /* ══════════════════════════════════════════════════════════════════════
+     🚪 v7.336 (10-12) — UN DESPLEGABLE NO PUEDE INVENTAR UNA MEDICIÓN
+     ══════════════════════════════════════════════════════════════════════
+     Aquí ponía `t.ventana || VENTANAS_DIARIO[0]`, `t.zona || "Discount"` y `t.poi || "FVG"`.
+     O sea: abrir una ficha con el campo SIN ANOTAR y guardarla — aunque fuera para tocar otra
+     cosa — le escribía «Pre-NY Kill Zone», «Discount» y «FVG» sin que él los eligiera.
+     MEDIDO el 10-12 en sus 15 fichas de la nube: de sus 5 fichas «Pre-NY», CUATRO no son
+     Pre-NY, y 7 de las 15 llevan una ventana que contradice su propia hora. Pre-NY es
+     justamente su «mejor ventana»: el valor por defecto le llenaba de entradas la ventana que
+     más le importa medir. Y su ficha ganadora de hoy dice «Discount» en una VENTA que el panel
+     puso en PREMIUM 8 minutos antes.
+     Es el mismo fallo que «un 0 no es una medición», en un sitio donde no lo había mirado:
+     un desplegable con valor por defecto es indistinguible de una respuesta suya.
+     AHORA: vacío = SIN ANOTAR, y la ventana sale de SU HORA (que Apex ya tiene), no de la
+     primera fila de la lista. Lo que él elija manda siempre
+     ([[apex-la-ley-escrita-no-es-un-mecanismo]], [[apex-registrar-es-registrar]]). */
+  $("#fVentana").value=t.ventana||(typeof fichaVentanaDeHora==="function"?(fichaVentanaDeHora(t.fecha,t.hora)||""):"");
+  $("#fZona").value=t.zona||"";
+  $("#fPoi").value=t.poi||"";
   /* 🚪 v7.245 — al editar, vuelve a salir lo que dijo. Si el motivo venía del Ejecutor y no
      es ninguna de las opciones, el `select` se queda en «no lo sé» y GUARDARÍA vacío: eso
      borraría un dato bueno. Así que si no está en la lista, se añade como opción para que
@@ -12512,7 +12560,19 @@ function verTrade(id){
     </div>
     <div class="dt-badge">${t.modo==="real"?"💵 Real":"🧪 Backtest"} · ${esc(t.estrategia||"—")}</div>
     ${fila("Fecha", fechaCorta(t.fecha)+" ("+esc(t.dia||"")+")"+(t.hora?" · "+esc(t.hora):""))}
-    ${fila("Ventana", esc(t.ventana))}
+    ${fila("Ventana", (t.ventana?esc(t.ventana):"— sin anotar —") + (()=>{
+      /* 🔎 v7.336 — SE AVISA, NO SE CORRIGE. Rey, 10-12, sobre su ficha de las 03:53:
+         «que diga Londres». Entró a las 01:50 de Nueva York y su tabla abre Londres a las
+         02:00, pero la ficha es suya y su palabra manda. Lo que no puede pasar es que la
+         contradicción sea INVISIBLE: aquí se ve, y decide él
+         ([[apex-no-elegir-por-rey]], [[apex-mecanismos-no-leyes]]). */
+      try{
+        if(typeof fichaVentanaDeHora!=="function") return "";
+        const dice=fichaVentanaDeHora(t.fecha,t.hora);
+        if(!dice || dice===t.ventana) return "";
+        return ` <span style="color:var(--txt3);font-size:12px">· su hora dice «${esc(dice)}»</span>`;
+      }catch(_){ return ""; }
+    })())}
     ${fila("Resultado", t.res)}
     ${fila("Zona de valor", esc(t.zona||"—"))}
     ${fila("POI de entrada", esc(t.poi||"—"))}
@@ -14265,6 +14325,23 @@ function mt5MismoPar(a, b){
       === String(b || "").toUpperCase().replace(/[^A-Z]/g, "");
 }
 
+/* 🏷️ v7.336 (10-12) — EL MISMO PAR ESCRITO DE DOS FORMAS SON DOS PARES
+   ════════════════════════════════════════════════════════════════════
+   MEDIDO el 10-12 en sus 15 fichas de la nube: "EUR/USD" 10 y "EURUSD" 1; "GBP/USD" 2 y
+   "GBPUSD" 1. Las de la barra las escribe ÉL; las otras las creó el cuadre con el nombre
+   que usa MT5. Para emparejar ya daba igual (`mt5MismoPar` quita lo que no es letra), pero
+   para CONTAR no: cualquier corte por par le reparte las operaciones en dos montones, y una
+   medición hecha sobre la mitad de sus datos no es una medición.
+   La regla es la MISMA que la de emparejar, a propósito: dos copias de una regla de nombres
+   siempre acaban separándose ([[apex-una-sola-fuente-para-una-clave-derivada]]). */
+function mt5ParDeApex(p){
+  try{
+    const lista = (typeof PARES !== "undefined" && Array.isArray(PARES)) ? PARES : [];
+    for(const x of lista){ if(mt5MismoPar(x, p)) return x; }
+  }catch(_){}
+  return String(p || "");
+}
+
 /* 📅 v7.272 (17-10) — SU SISTEMA EMPIEZA EN SU PRIMERA OPERACIÓN, Y ESA FECHA NO SE MUEVE
    ═══════════════════════════════════════════════════════════════════════════════════════
    Rey, 17-10: «no quiero tantas complicaciones, el objetivo del sistema es ayudarme y
@@ -14754,13 +14831,13 @@ function mt5CuadrarDiario(){
         TRADES.push({
           id: op.tsEntrada || Date.now(),
           fecha: op.fecha, hora: String(op.hora || "").slice(0,5),
-          modo: "real", par: op.par, dir: op.dir,
+          modo: "real", par: mt5ParDeApex(op.par), dir: op.dir,   /* 🏷️ v7.336: el nombre de SU lista, no el de MT5 */
           /* 📐 v7.280 — ya NO entra sin R: MT5 guarda el SL, así que el R se MIDE.
              Lo que sigue sin saberse es su criterio (setup, ventana, momento, bias, zona):
              eso se le pide, y la nota lo dice. El R ya no. */
           r: (op.rMedido != null && isFinite(Number(op.rMedido))) ? Math.round(Number(op.rMedido)*100)/100 : null,
           rMt5: (op.rMedido != null && isFinite(Number(op.rMedido))) ? Math.round(Number(op.rMedido)*100)/100 : undefined,
-          res: (op.rMedido == null) ? null : (Number(op.rMedido) > 0.05 ? "Ganado" : (Number(op.rMedido) < -0.05 ? "Perdido" : "BE")),
+          res: (op.rMedido == null) ? null : fichaResDeR(op.rMedido),   /* 🏁 v7.336: el vocabulario de Apex, no otro */
           sl: op.sl != null ? op.sl : undefined, tp: op.tp != null ? op.tp : undefined,
           entrada: op.precioEntrada, salida: op.precioSalida,
           parcialHecho: op.huboParcial === true,
@@ -14817,6 +14894,12 @@ function mt5CuadrarDiario(){
          cambiado su operación: su plan era 1:2,23 y lo que tenía puesto era 1:1,17 porque el
          stop entró al doble de ancho. Si no se puede medir, no se escribe nada. */
       { const _rk = mt5RiesgoUSD(op); if(_rk != null) pon("riesgoUSD", _rk); }
+      /* 🏷️ v7.336 — y el NOMBRE del par, si quedó escrito como lo escribe MT5. Esto no es
+         criterio suyo: es el MISMO instrumento con otra ortografía, y mientras sean dos
+         nombres sus estadísticas por par van partidas en dos. Solo se toca si no es uno de
+         los suyos Y es el mismo instrumento; queda en su tarjeta de cambios como todo. */
+      { const _par = mt5ParDeApex(op.par);
+        if(_par && t.par && _par !== t.par && !esParSuyo(t.par) && mt5MismoPar(_par, t.par)) pon("par", _par); }
       /* ═══════════════════════════════════════════════════════════════════════════════
          🩹 v7.335 — Y SE RECTIFICA ÉL SOLO LO QUE ESTÁ MAL ESCRITO EN LA FICHA
          ═══════════════════════════════════════════════════════════════════════════════
@@ -17210,7 +17293,10 @@ const EVAL_SEMANA_PROM = "Rey quiere el CIERRE DE SEMANA, como su mentor. Abajo 
 function tradesTexto(list){
   return list.map(t=>{
     const rr=(t.r!=null&&t.r!=="")?(t.r+"R"):"?";
-    const res=t.res||(parseFloat(t.r)>0?"Ganado":parseFloat(t.r)<0?"Perdido":"BE");
+    /* 🏁 v7.336 — la MISMA regla que guarda la ficha, y «?» si no hay R: aquí un trade
+       sin R apuntado le salía como BE en su cierre de semana (ganados/perdidos/BE), que es
+       contarle un break-even que nunca ocurrió. */
+    const res=fichaResNorm(t.res)||fichaResDeR(t.r)||"?";
     return "• "+(t.fecha||"?")+" "+(t.par||"?")+" "+(t.dir||"")+" · "+res+" "+rr
       +(t.setup?(" · setup "+t.setup):"")+(t.ventana?(" · "+t.ventana):"")
       +(t.momento?(" · '"+t.momento+"'"):"")+(t.zona?(" · "+t.zona):"")
@@ -24899,7 +24985,7 @@ async function ejecutarTool(name, i){
       const f=hoyISO();
       const modoOp=(i.modo==="real"||i.modo==="backtest")?i.modo:CTX.modo;   /* 📋 v6.33: Rey confirma el libro */
       const t={ id:Date.now(), modo:modoOp, estrategia:CTX.estrategia, fecha:f, dia:diaSemana(f), hora:new Date().toTimeString().slice(0,5),
-        par:i.par||"?", dir:i.dir||"", setup:i.setup||"", res:i.res||(R>0?"Ganado":(R<0?"Perdido":"BE")), r:R,
+        par:i.par||"?", dir:i.dir||"", setup:i.setup||"", res:fichaResNorm(i.res)||fichaResDeR(R), r:R,   /* 🏁 v7.336 */
         ventana:i.ventana||"", momento:i.momento||"", bias:i.bias||"", nconf:parseInt(i.nconf)||0,
         plan:i.plan||"Sí", emo:"", nota:i.nota||"", cuenta:i.cuenta||"", fueraLimite:false, confs:[] };
       fichaLimpiarDeLaMano(t);   /* 🚿 v7.335 — ni una ventana inventada ni un 0/5 que nadie contó */
@@ -25071,12 +25157,9 @@ async function ejecutarTool(name, i){
          2) ponía `abierta:false` en vez de QUITAR la marca, al contrario de lo que hace su
             cierre a mano y de lo que dice la regla tres líneas arriba: el respaldo sólo se
             lleva `abierta` cuando es true, así que un `false` se arrastra para siempre. */
-      const resNorm = (v)=>{ const s=String(v||"").toLowerCase();
-        if(/ganad|win/.test(s)) return "Win";
-        if(/perdid|loss/.test(s)) return "Loss";
-        if(/^be$|break/.test(s)) return "BE";
-        return null; };
-      delete t.abierta; t.r=R; t.res=resNorm(i.res)||(R>0.05?"Win":R<-0.05?"Loss":"BE");
+      /* 🏁 v7.336 — aquí vivía una COPIA de la regla del resultado. Ahora delega en la
+         única (`fichaResNorm`), que es la que usan también el cuadre y el registro. */
+      delete t.abierta; t.r=R; t.res=fichaResNorm(i.res)||fichaResDeR(R);
       try{ if(!VERED.some(x=>x.trade===t.id)) veredEnlazar(t); veredActualizar(t); }catch(_){}   /* 🎯 cierra el círculo de la lectura de Roberto */
       if(i.precio_cierre!=null) t.precioCierre=parseFloat(i.precio_cierre);
       if(i.mae!=null && !isNaN(parseFloat(i.mae))) t.mae=parseFloat(i.mae);
