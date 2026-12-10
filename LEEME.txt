@@ -1,36 +1,29 @@
-APEX v7.332 — TRADING DESK
+APEX v7.335 — TRADING DESK
 =========================
 
-APEX 7.332 — tu análisis semanal vuelve a llegar
-=================================================
+🩹 Un campo de tu ficha ya no puede decir cualquier cosa — y se rectifica solo
+Tu operación del 09-12 quedó con «ventana: activa». Activa no es ninguna de tus cinco
+ventanas, así que ese campo no medía nada y encima ensuciaba los cortes del Diario por
+ventana. Y era un dato que Apex YA TENÍA: la ficha guarda la hora (04:10) y la tabla de
+tus ventanas está en la app — las 04:10 tuyas son las 02:10 de Nueva York, o sea LONDRES.
+Ahora: la ventana sale de tu hora (calculando el desfase con NY día por día, que con el
+horario de verano de allí no es fijo), Roberto solo puede mandar una de tus cinco, y si una
+ficha vieja está mal escrita el cuadre con MT5 la rectifica SOLO y te lo dice en tu tarjeta
+de cambios. No depende de que tú estés pendiente.
 
-QUÉ TE PASABA (07-12)
-Pediste tu ANÁLISIS SEMANAL dos veces y no llegó ninguna. Puntitos para siempre y
-después «La respuesta no llegó». Y antes de eso te salió una tarjeta para aprobar que
-decía, literal, «web_search {}»; la confirmaste y no se ejecutó nada.
+🫙 «0/5» y «nadie lo anotó» ya no se ven igual
+Tu ficha decía 0/5 confluencias y «Discount · FVG», y ninguna de las tres las anotaste tú:
+la zona salía de la DIRECCIÓN (compra → Discount, siempre) y el POI venía puesto en FVG por
+defecto. Eso es grave en tus métricas: entrar en descuento es uno de los pocos filtros que
+te sobrevivieron a la medición, y rellenarlo solo lo deja al 100% de cumplimiento siempre,
+o sea que deja de medir. Ahora, lo que nadie anotó queda VACÍO y la tarjeta lo dice con
+letras: «confluencias sin anotar», «ventana sin anotar». Un 0 es un dato («las miré y no
+había ninguna»); no saberlo es otra cosa, y Roberto ya lee la diferencia.
 
-1) TU SEMANAL MORÍA DESPUÉS DE CADA TARJETA  ← la causa de fondo
-   Tu chat manda al modelo por cuatro caminos. Solo el PRIMER envío iba «sostenido»; la
-   vuelta de después de una tarjeta, el reintento automático y el de rescate salían sin
-   sostener, se quedaban encolados en la nube y nadie los ejecutaba nunca.
-   Medido: 6 trabajos muertos en «pensando» y 6 de 6 «trabajo no encontrado».
-   Ahora TODAS las vueltas salen por la misma puerta. Lo que funciona en un camino y no
-   en los otros tres no es un mecanismo: es una casualidad.
-
-2) NO MÁS TARJETAS DE COSAS QUE NO EXISTEN
-   «web_search» es una herramienta del SERVIDOR, no una mano de tu app. Nunca debió
-   llegar a tu teléfono. Ahora solo se te pinta tarjeta de una mano que tu app TIENE de
-   verdad; lo demás se resuelve solo y tú ni te enteras.
-
-3) EL ANÁLISIS YA NO SE PARA A AUDITAR TU INDICADOR
-   Ese día, antes de una sola palabra de análisis, viste DOS tarjetas y 120 líneas de
-   ajustes del CRT (60 por par). Lo pedía su propio guion. Ya no: si algo de tu
-   configuración chirría, te lo dice en una línea y te ofrece auditarlo aparte.
-   Vale para el semanal Y para el del día.
-
-TAMBIÉN HACE FALTA
-   · worker 5.316 (está en esta misma carpeta, con su LEEME)
-   · Puente v4.90 (ya en tu PC)
+✂️ Y lo de antes, en esta misma versión
+Roberto ya no te inventa un parcial que no hiciste (tu MT5 manda), el bloque del Ejecutor
+dice si está apagado, cada cierre lleva los niveles que tenías PUESTOS en el mercado con su
+R:R, y la ficha dice el dinero que tenías en riesgo: en la del 09-12, 49,50 USD.
 
 NOVEDADES v7.18  (🕵️ COMPROBÉ LA AUDITORÍA DE ROBERTO)
 ========================================================

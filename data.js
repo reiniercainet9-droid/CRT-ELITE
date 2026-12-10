@@ -3,7 +3,7 @@
    Todo el contenido del plan operativo de Rey.
    ============================================================ */
 
-const APP_VERSION = "7.332";
+const APP_VERSION = "7.335";
 
 /* --- CHECKLIST OPERATIVO (4 bloques) --- */
 const CHECKLIST = [
@@ -83,6 +83,38 @@ const VENTANAS = [
 ];
 
 const VENTANAS_DIARIO = ["Pre-NY Kill Zone","NY Apertura","Londres","Asia","Fuera de ventana"];   /* 🌏 10-11: Asia */
+
+/* ═══════════════════════════════════════════════════════════════════════════════════
+   🚪 v7.335 (09-12-2026) — LOS CAMPOS DE UNA FICHA QUE SOLO ADMITEN CIERTOS VALORES
+   ═══════════════════════════════════════════════════════════════════════════════════
+   Rey, hoy: «datos mal registrados en Apex es métrica engañosa… datos que él tiene a la
+   mano… y no se rectifica él mismo: si no estoy pendiente y me doy cuenta, se queda así».
+   SU FICHA DEL 09-12, LEÍDA DE SU TELÉFONO, tenía CUATRO campos con basura dentro, y los
+   cuatro salían del panel de su indicador copiado tal cual:
+       ventana: "activa"                      ← del panel «KZ: ✅activa»
+       momento: "Swp▫️ MSS✅ Zna▫️"            ← del panel «F3: …»
+       bias:    "BAJISTA  estructural H415M…" ← del panel «Sesgo: 🔴 BAJISTA»
+       poi:     "FVG"                          ← clavado a mano, con el panel diciendo «sin setup»
+   Los dos del medio son los que más duelen: `momento` es el campo que mide su fuga de
+   entrar en el toque, y `bias` el que dice si operó CONTRA el sesgo (aquí sí: el panel
+   decía bajista y él compró). Con una frase dentro, esos dos campos no miden nada.
+   ESTA TABLA ES LA PUERTA: lo que no esté en su lista no entra en la ficha. Y vive aquí,
+   con las demás listas de su sistema, para que no haya dos vocabularios
+   ([[apex-tres-sitios-decian-cuando-acaba-el-dia]]).
+   ⚠️ `res` admite los DOS vocabularios que su sistema usa de verdad: la pantalla escribe
+   Win/Loss/BE y la mano de Roberto escribe Ganado/Perdido/BE. Eso es un cajón partido que
+   hay que unificar, pero NO a costa de reescribirle el historial sin su palabra: por ahora
+   se aceptan los dos y queda apuntado.
+   ═══════════════════════════════════════════════════════════════════════════════════ */
+const FICHA_LISTAS = {
+  setup:   ["A+","B","C"],
+  res:     ["Win","Loss","BE","Ganado","Perdido","Abierta"],
+  momento: ["En confirmación","En el toque","Anticipé"],
+  bias:    ["A favor","En contra"],
+  ventana: VENTANAS_DIARIO,
+  zona:    ["Discount","Premium","Tierra de nadie"],
+  poi:     ["FVG","Order Block","Breaker","Otro"],
+};
 
 /* 🚪 POR DÓNDE SALIÓ LA OPERACIÓN (v7.245, 09-10)
    ═══════════════════════════════════════════════════════════════════════════════════════

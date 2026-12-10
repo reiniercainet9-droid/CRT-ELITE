@@ -33,7 +33,7 @@
   .rob-svg [data-cuerpo="flota"]   .rob-todo{animation:robFlota 3.6s ease-in-out infinite}
   .rob-todo{transform-origin:180px 300px}
   .rob-svg{--rj:#22305f;--rj2:#16204a;--rmad:#f4ac3c;--rmad2:#d3841c;--roro:#f0c95c;--roro2:#b8933a;
-           --rcam:#fbf7ec;--rgu:#fdfcf7;--rgu2:#c9c2ac;--rtz:#3a2a10;--rcor:#ff6f61;--rteal:#4fe0c0;
+           --rcam:#fbf7ec;--rgu:#fdfcf7;--rgu2:#c9c2ac;--rtz:#3a2a10;--rcor:#ff6f61;--rverde:#00E08A; --rrojo:#FF3B5C; --rteal:#4fe0c0;
            --rsud:#3d6bb5;--rsud2:#2d5292;--rbata:#7a5aa8;--rbata2:#5f4489}
   /* ⚠️ TODAS sus animaciones llevan !important A PROPÓSITO (31-08): Apex tiene una regla
      global *{animation:none!important} para "menos movimiento", y sin esto Roberto se
@@ -231,7 +231,16 @@
     <circle cx="-10" cy="11" r="7.5" fill="var(--rgu)" stroke="var(--rgu2)" stroke-width="2.2"/></g>`;
 
   /* ── las 33 poses, cada una con brazos + manos propios (ninguna repetida) ── */
-  function brazo(d) { return '<path d="' + d + '" stroke="var(--rj)" stroke-width="16" fill="none" stroke-linecap="round"/>'; }
+  /* 🦾 v7.334 — EL BRAZO DEJA DE SER UNA RAYA. Dos trazos sobre el MISMO camino: el color
+     de la manga y, encima, un degradado que va de luz arriba a sombra abajo. El degradado
+     se mide sobre la CAJA DE CADA BRAZO (objectBoundingBox), así que cada postura recibe su
+     propia luz sin escribir nada: el ojo lee un tubo, no una línea.
+     Se hace con DOS caminos y no con tres a propósito: cada camino de más se multiplica por
+     los 60 pares de brazos que viven en el dibujo, y eso lo paga su moto g54. */
+  function brazo(d) {
+    return '<path d="' + d + '" stroke="var(--rj)" stroke-width="16" fill="none" stroke-linecap="round"/>' +
+           '<path d="' + d + '" stroke="url(#robManga)" stroke-width="16" fill="none" stroke-linecap="round"/>';
+  }
   function mano(id, t) { return '<use href="#' + id + '" transform="' + t + '"/>'; }
   /* 📱 EL MÓVIL AGARRADO — el teléfono más los cuatro dedos cruzando el canto (con hueco
      entre ellos, que es lo que los hace leerse como dedos) y el pulgar en la pantalla.
@@ -828,7 +837,172 @@
               '<rect x="152" y="244" width="40" height="14" rx="3" fill="#7fd7c8"/>' +
               '<circle cx="158" cy="268" r="3.6" fill="#dfe6f2"/><circle cx="172" cy="268" r="3.6" fill="#dfe6f2"/><circle cx="186" cy="268" r="3.6" fill="#dfe6f2"/>' +
               '<circle cx="158" cy="282" r="3.6" fill="#dfe6f2"/><circle cx="172" cy="282" r="3.6" fill="#dfe6f2"/><circle cx="186" cy="282" r="3.6" fill="var(--roro)"/>',
+
   };
+
+    /* ══════════════════════════════════════════════════════════════════════════════
+       🧰 v7.333 — LAS HERRAMIENTAS DE ROBERTO (08-12-2026)
+       Rey: «herramientas y objetos que saque en el momento adecuado, con mercado
+       abierto o cerrado, animados, y que los use donde van».
+       Ocho objetos, todos en VECTOR con material (metal con bandas, madera con veta,
+       cristal) y todos ATADOS A UN MOMENTO QUE EL SISTEMA YA CONOCE — no a una hora
+       escrita a mano. Quién los saca y cuándo está abajo, en MOMENTOS.
+       ⚠️ Y VIVEN FUERA DE POSES, que es EL ARMARIO que se le encarga al diseñador: el
+       exportador y su hoja leen de ahí. Metidas dentro, la hoja decía «68 pares de brazos»
+       cuando en la carpeta hay 60, y Rey habría encargado un armario que no es. Lo cazó
+       test-la-hoja-del-diseno-no-miente, que para eso existe. Se funden con POSES al cargar,
+       así que para el resto del sistema son una postura más.
+       ══════════════════════════════════════════════════════════════════════════════ */
+  var HERRAMIENTAS = {
+    /* ⏳ RELOJ DE ARENA — faltan minutos para su ventana. La arena CAE de verdad:
+       el montón de arriba baja, el de abajo sube y el chorro no para. */
+    arena:    brazo("M145 296 Q114 318 122 350") + mano("rgMano", "translate(123,354)") +
+              brazo("M215 296 Q258 288 266 250") + mano("rgMano", "translate(267,246)") +
+              '<g class="rob-arena" transform="translate(14,4)">' +
+              '<rect x="236" y="158" width="48" height="9" rx="4" fill="url(#robMetal)"/>' +
+              '<rect x="236" y="231" width="48" height="9" rx="4" fill="url(#robMetal)"/>' +
+              '<path d="M242 167 L278 167 L264 199 L278 231 L242 231 L256 199 Z" fill="rgba(206,230,255,.34)" stroke="var(--roro2)" stroke-width="2.4"/>' +
+              '<path d="M245 170 L275 170 L262 196 Z" fill="#e8c266" class="rob-arena-arriba"/>' +
+              '<path d="M246 228 L274 228 L260 212 Z" fill="#e8c266" class="rob-arena-abajo"/>' +
+              '<rect x="259" y="196" width="2.6" height="20" fill="#e8c266" class="rob-arena-cae"/>' +
+              '<path d="M246 171 L250 186" stroke="#fff" stroke-width="2" opacity=".5" stroke-linecap="round"/></g>',
+
+    /* 🔔 CAMPANA DE APERTURA — suena la campana de Nueva York. Se balancea, el badajo
+       la golpea y salen las ondas. Es el gesto de las 9:30. */
+    campana:  brazo("M145 296 Q114 318 122 350") + mano("rgMano", "translate(123,354)") +
+              brazo("M215 296 Q258 278 262 230") + mano("rgMano", "translate(263,226)") +
+              '<g class="rob-campana">' +
+              '<rect x="259" y="186" width="8" height="14" rx="3" fill="url(#robMetal)"/>' +
+              '<path d="M263 196 Q238 200 234 232 L292 232 Q288 200 263 196 Z" fill="url(#robMetal)" stroke="var(--roro2)" stroke-width="2"/>' +
+              '<rect x="231" y="230" width="64" height="8" rx="4" fill="url(#robMetal)"/>' +
+              '<path d="M243 206 Q240 220 241 230" stroke="#fff" stroke-width="3" fill="none" opacity=".45" stroke-linecap="round"/>' +
+              '<circle cx="263" cy="243" r="6" fill="var(--roro2)" class="rob-badajo"/></g>' +
+              '<g class="rob-onda" fill="none" stroke="var(--roro)" stroke-width="3" stroke-linecap="round">' +
+              '<path d="M300 200 Q310 216 300 232"/><path d="M226 200 Q216 216 226 232"/></g>',
+
+    /* 🔭 CATALEJO — mercado abierto y todavía sin señal: lo saca y BARRE el horizonte.
+       Es su «en guardia» de verdad, no una mano de visera. */
+    catalejo: brazo("M145 296 Q114 318 122 350") + mano("rgMano", "translate(123,354)") +
+              brazo("M215 290 Q244 250 240 212") + mano("rgMano", "translate(238,206)") +
+              '<g class="rob-catalejo">' +
+              '<rect x="206" y="184" width="40" height="17" rx="5" fill="url(#robMetal)" stroke="var(--roro2)" stroke-width="1.6"/>' +
+              '<rect x="244" y="180" width="38" height="25" rx="6" fill="url(#robMetal)" stroke="var(--roro2)" stroke-width="1.6"/>' +
+              '<rect x="280" y="176" width="34" height="33" rx="7" fill="url(#robMetal)" stroke="var(--roro2)" stroke-width="1.6"/>' +
+              '<rect x="241" y="178" width="6" height="29" rx="3" fill="var(--roro2)"/>' +
+              '<rect x="277" y="174" width="6" height="37" rx="3" fill="var(--roro2)"/>' +
+              '<ellipse cx="315" cy="192" rx="5" ry="17" fill="rgba(180,220,255,.5)" stroke="var(--roro2)" stroke-width="1.6"/>' +
+              '<path d="M211 188 L238 188 M250 184 L276 184" stroke="#fff" stroke-width="2.2" opacity=".40" stroke-linecap="round"/>' +
+              '<circle cx="315" cy="185" r="3.4" fill="#fff" class="rob-destello"/></g>',
+
+    /* ☕ EL CAFÉ — mercado cerrado y de madrugada: espera con su taza, y el vapor sube.
+       No duerme nunca (eso lo pidió Rey), pero tampoco finge que hay trabajo. */
+    cafe:     brazo("M145 296 Q114 318 122 350") + mano("rgMano", "translate(123,354)") +
+              brazo("M215 296 Q250 292 254 272") + mano("rgMano", "translate(255,268)") +
+              '<g class="rob-taza">' +
+              '<path d="M236 240 L276 240 L272 268 Q256 274 240 268 Z" fill="var(--rcam)" stroke="var(--rtz)" stroke-width="2.4"/>' +
+              '<path d="M276 246 Q288 248 286 256 Q284 263 274 262" fill="none" stroke="var(--rtz)" stroke-width="3.4"/>' +
+              '<path d="M239 246 L273 246 L272 252 Q256 257 240 252 Z" fill="#6b4323"/>' +
+              '<ellipse cx="256" cy="247" rx="16" ry="3.4" fill="#8a5a2e" opacity=".8"/></g>' +
+              '<path d="M246 236 Q242 224 248 214" stroke="#cfd6e0" stroke-width="3" fill="none" stroke-linecap="round" class="rob-humo"/>' +
+              '<path d="M262 236 Q258 222 264 212" stroke="#cfd6e0" stroke-width="3" fill="none" stroke-linecap="round" class="rob-humo" style="animation-delay:1.1s"/>',
+
+    /* 🚪 EL CARTEL DE CERRADO — fin de semana o divisas cerradas. Cuelga de su cuerda
+       y se mece. Dice la verdad sin que haya que leer un aviso. */
+    cerrado:  brazo("M145 296 Q114 318 122 350") + mano("rgMano", "translate(123,354)") +
+              brazo("M215 296 Q258 282 266 244") + mano("rgMano", "translate(267,240)") +
+              '<g class="rob-cartel">' +
+              '<path d="M250 238 Q266 252 282 238" fill="none" stroke="var(--rtz)" stroke-width="2.6"/>' +
+              '<rect x="230" y="250" width="78" height="40" rx="7" fill="var(--rmad)" stroke="var(--rtz)" stroke-width="2.6"/>' +
+              '<rect x="230" y="250" width="78" height="40" rx="7" fill="url(#robMaderaV)"/>' +
+              '<text x="269" y="276" text-anchor="middle" font-family="system-ui,sans-serif" font-size="14" font-weight="800" fill="var(--rtz)">CERRADO</text></g>',
+
+    /* 🛡️ EL ESCUDO DEL RIESGO — cuando ya gastó uno de sus dos stops, o cuando el
+       Ejecutor entra en recuperación. Lo planta delante y le cruza un brillo. */
+    escudo:   brazo("M145 296 Q126 314 148 332") + mano("rgMano", "translate(149,336)") +
+              brazo("M215 296 Q234 314 212 332") + mano("rgMano", "translate(211,336)") +
+              '<g class="rob-escudo">' +
+              '<path d="M180 282 L216 294 Q216 338 180 356 Q144 338 144 294 Z" fill="url(#robMetal)" stroke="var(--rtz)" stroke-width="2.6"/>' +
+              '<path d="M180 290 L208 299 Q208 334 180 348 Q152 334 152 299 Z" fill="var(--rj2)" opacity=".85"/>' +
+              '<text x="180" y="326" text-anchor="middle" font-family="system-ui,sans-serif" font-size="19" font-weight="800" fill="var(--roro)">0.5%</text>' +
+              '<path d="M152 288 L168 288 L146 348 L140 330 Z" fill="#fff" opacity=".22" class="rob-brillo"/></g>',
+
+    /* 💻 EL PORTÁTIL — cuando está midiendo de verdad (backtest, auditoría, cuentas).
+       Las velas se dibujan solas en la pantalla: se ve que está TRABAJANDO. */
+    portatil: brazo("M145 296 Q130 322 152 338") + mano("rgMano", "translate(153,342)") +
+              brazo("M215 296 Q230 322 208 338") + mano("rgMano", "translate(207,342)") +
+              '<g class="rob-portatil">' +
+              '<path d="M136 352 L224 352 L232 362 L128 362 Z" fill="#c9ccd4" stroke="var(--rtz)" stroke-width="2"/>' +
+              '<rect x="144" y="292" width="72" height="60" rx="4" fill="#2a2d36" stroke="var(--rtz)" stroke-width="2.4"/>' +
+              '<rect x="149" y="297" width="62" height="50" rx="2" fill="#10131a"/>' +
+              '<rect x="149" y="297" width="62" height="50" rx="2" fill="#1b3a46" opacity=".5" class="rob-pantalla"/>' +
+              '<g class="rob-velas">' +
+              '<rect x="155" y="326" width="5" height="12" fill="var(--rverde)"/><rect x="157" y="320" width="1.4" height="24" fill="var(--rverde)"/>' +
+              '<rect x="165" y="316" width="5" height="16" fill="var(--rverde)"/><rect x="167" y="310" width="1.4" height="28" fill="var(--rverde)"/>' +
+              '<rect x="175" y="318" width="5" height="14" fill="var(--rrojo)"/><rect x="177" y="312" width="1.4" height="26" fill="var(--rrojo)"/>' +
+              '<rect x="185" y="308" width="5" height="18" fill="var(--rverde)"/><rect x="187" y="302" width="1.4" height="30" fill="var(--rverde)"/>' +
+              '<rect x="195" y="312" width="5" height="12" fill="var(--rrojo)"/><rect x="197" y="306" width="1.4" height="24" fill="var(--rrojo)"/></g>' +
+              '<path d="M151 344 L209 344" stroke="#3b4150" stroke-width="1.4"/></g>',
+
+    /* 📅 LA HOJA DE NOTICIAS — hay una roja a la vista. La hoja tiembla y el punto late.
+       Es el aviso que NO quiere que se le pase por estar mirando el gráfico. */
+    noticia:  brazo("M145 296 Q114 318 122 350") + mano("rgMano", "translate(123,354)") +
+              brazo("M215 296 Q252 288 256 254") + mano("rgMano", "translate(257,250)") +
+              '<g class="rob-hoja">' +
+              '<rect x="226" y="196" width="62" height="56" rx="6" fill="var(--rcam)" stroke="var(--rtz)" stroke-width="2.4"/>' +
+              '<rect x="226" y="196" width="62" height="14" rx="6" fill="var(--rrojo)"/>' +
+              '<rect x="226" y="204" width="62" height="6" fill="var(--rrojo)"/>' +
+              '<path d="M236 216 L278 216 M236 226 L278 226 M236 236 L266 236" stroke="#9aa0ad" stroke-width="3" stroke-linecap="round"/>' +
+              '<circle cx="276" cy="240" r="8" fill="var(--rrojo)" class="rob-late"/></g>',
+
+  };
+  Object.keys(HERRAMIENTAS).forEach(function (k) { if (!POSES[k]) POSES[k] = HERRAMIENTAS[k]; });
+
+  /* ═══════════════════════════════════════════════════════════════════════════════════
+     🖼️ v7.333 — LAS PIEZAS QUE NO EXISTEN EN VECTOR (08-12-2026)
+     De las 138 que volvieron del diseñador, 124 eran el MISMO dibujo que ya corre aquí
+     (medido: mediana de cambio 0,6%; 72 de 124 por debajo del 1%). Esas no entran: Roberto
+     sigue siendo SVG, 138 KB, que es lo más ligero y lo más nítido.
+     Lo que entra son las 14 que NO existían: 5 mudas, 5 gestos y los pies. Van como imagen
+     porque no hay vector de ellas, y pesan 97 KB las catorce.
+
+     LA REGLA, que es un mecanismo y no una lista: una pieza se dibuja como IMAGEN solo si
+     no existe en vector. El día que alguien la dibuje en SVG, se escribe encima de la clave
+     y la imagen desaparece sola, sin tocar nada más.
+
+     La caja "48 28 264 462" es la del exportador AL REVÉS: así se devolvieron las
+     plantillas a 1200x2100, así vuelven a su sitio exacto sin medir nada a mano.
+     ═══════════════════════════════════════════════════════════════════════════════════ */
+  var PIEL = "piel/";
+  function imagenCuerpo(fichero) {
+    return '<image href="' + PIEL + fichero + '" x="48" y="28" width="264" height="462" ' +
+           'preserveAspectRatio="xMidYMid meet"/>';
+  }
+  /* mudas nuevas: nombre → [fichero, color de la manga, clase de ropa] */
+  var ROPAS_FOTO = {
+    trajeOro:      ["ropa-trajeOro.webp",      "#8a6a1f", "formal"],
+    chalecoTrader: ["ropa-chalecoTrader.webp", "#1d3461", "formal"],
+    hoodieTrading: ["ropa-hoodieTrading.webp", "#15161b", "calle"],
+    camisaVelas:   ["ropa-camisaVelas.webp",   "#44474f", "calle"],
+    smokingNoche:  ["ropa-smokingNoche.webp",  "#101014", "formal"],
+  };
+  var GESTOS_FOTO = {
+    campanaNY:      "brazos-campanaNY.webp",
+    fondeado:       "brazos-fondeado.webp",
+    ideaAplus:      "brazos-ideaAplus.webp",
+    protegeCapital: "brazos-protegeCapital.webp",
+    analizaGrafico: "brazos-analizaGrafico.webp",
+  };
+  Object.keys(ROPAS_FOTO).forEach(function (k) {
+    if (ROPAS[k]) return;                       /* si algún día existe en vector, manda el vector */
+    ROPAS[k] = imagenCuerpo(ROPAS_FOTO[k][0]);
+    /* la manga y la clase de la prenda se apuntan más abajo, donde nacen esas dos
+       tablas: aquí todavía no existen y tocarlas dejaría a Roberto sin brazos. */
+  });
+  Object.keys(GESTOS_FOTO).forEach(function (k) {
+    if (POSES[k]) return;
+    POSES[k] = imagenCuerpo(GESTOS_FOTO[k]);
+  });
+
 
   /* 🩹 FIX (31-08, lo cazó Rey mirando la demo: "Roberto no tiene brazos ni manos"):
      `.rob-pose{display:none}` los ocultaba TODOS y no había ninguna regla que mostrara el
@@ -855,6 +1029,12 @@ var MANGAS = {
   chandalAzul: "#1f3b73", chandalVerde: "#204b3b", poloVerde: "#2f6f5c", poloVino: "#7c2f3d",
   hawaiana: "#0f6f7a", hawaianaRoja: "#a63b2f"
 };
+/* 🖼️ v7.333 — el color de la manga de las mudas nuevas. Va aquí, pegado a la tabla, porque
+   tres líneas más abajo se GENERA el CSS con Object.keys(MANGAS): si se apunta después,
+   las prendas nuevas salen con la manga del color de otra y nadie se entera. */
+Object.keys(ROPAS_FOTO).forEach(function (k) {
+  if (MANGAS[k] === undefined) MANGAS[k] = ROPAS_FOTO[k][1];
+});
 /* 🔄 v7.54 — EL GIRO. De frente por defecto (data-vista no puesto o "frente"); con
    data-vista="espalda" se ve por detrás. La clase rob-girando lo achata medio segundo:
    ese achatado es lo que hace que el ojo lea "se ha dado la vuelta" en vez de "lo han
@@ -892,6 +1072,33 @@ ROB_CSS += `
   .rob-pantalla{animation:robPantalla 2.4s ease-in-out infinite!important}
   .rob-auri{animation:robPantalla 1.8s ease-in-out infinite!important}
   .rob-vapor{transform-origin:248px 300px; animation:robVapor 2.8s ease-in-out infinite!important}
+  /* 🧰 v7.334 — las herramientas, vivas. Con !important como el resto de su ropa:
+     son parte de él, no un adorno, y obedecen al "menos movimiento" global de la app. */
+  .rob-arena-cae{transform-origin:260px 196px; animation:robCae2 1.1s linear infinite!important}
+  .rob-arena-arriba{transform-origin:260px 170px; animation:robMengua 9s linear infinite!important}
+  .rob-arena-abajo{transform-origin:260px 228px; animation:robCrece 9s linear infinite!important}
+  .rob-campana{transform-origin:263px 190px; animation:robTanido 1.6s ease-in-out infinite!important}
+  .rob-badajo{transform-origin:263px 200px; animation:robTanido 1.6s ease-in-out infinite reverse!important}
+  .rob-onda{transform-origin:263px 216px; animation:robOnda 1.6s ease-out infinite!important}
+  .rob-catalejo{transform-origin:238px 196px; animation:robBarre 5.4s ease-in-out infinite!important}
+  .rob-destello{animation:robChispazo 3.2s ease-in-out infinite!important}
+  .rob-humo{transform-origin:254px 236px; animation:robVapor 2.8s ease-in-out infinite!important}
+  .rob-cartel{transform-origin:266px 240px; animation:robCuelga 3.8s ease-in-out infinite!important}
+  .rob-brillo{animation:robBrilloCruza 3.4s ease-in-out infinite!important}
+  .rob-velas{animation:robVelas 4.2s steps(5,end) infinite!important}
+  .rob-hoja{transform-origin:257px 250px; animation:robTiembla 2.6s ease-in-out infinite!important}
+  .rob-late{transform-origin:276px 240px; animation:robLatido 1.2s ease-in-out infinite!important}
+  @keyframes robCae2{0%{transform:scaleY(0);opacity:.9}100%{transform:scaleY(1);opacity:.9}}
+  @keyframes robMengua{0%{transform:scaleY(1)}100%{transform:scaleY(.12)}}
+  @keyframes robCrece{0%{transform:scaleY(.12)}100%{transform:scaleY(1)}}
+  @keyframes robTanido{0%,100%{transform:rotate(-11deg)}50%{transform:rotate(11deg)}}
+  @keyframes robOnda{0%{opacity:0;transform:scale(.78)}40%{opacity:.9}100%{opacity:0;transform:scale(1.18)}}
+  @keyframes robBarre{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(8deg)}}
+  @keyframes robChispazo{0%,86%,100%{opacity:.25}92%{opacity:1}}
+  @keyframes robCuelga{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
+  @keyframes robBrilloCruza{0%,70%,100%{transform:translateX(0);opacity:.0}78%{opacity:.30}85%{transform:translateX(52px);opacity:.0}}
+  @keyframes robVelas{0%{clip-path:inset(0 46% 0 0)}100%{clip-path:inset(0 0 0 0)}}  /* nunca tapa más de la mitad: si la animación no corre, las velas SE VEN */
+  @keyframes robLatido{0%,100%{transform:scale(1);opacity:.95}50%{transform:scale(1.28);opacity:.55}}
   @keyframes robCorbata{0%,100%{transform:rotate(-3.5deg)}50%{transform:rotate(3.5deg)}}
   @keyframes robCordon{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg)}}
   @keyframes robPantalla{0%,100%{opacity:.62}50%{opacity:1}}
@@ -989,22 +1196,102 @@ ROB_CSS += "\n" + Object.keys(POSES).map(function (k) { return '[data-pose="' + 
           '<stop offset="60%" stop-color="#fff" stop-opacity="0"/>' +
           '<stop offset="100%" stop-color="#000" stop-opacity=".30"/>' +
         '</linearGradient>' +
+        /* ═══ 🪵 v7.334 — MATERIAL DE VERDAD, SIN UNA SOLA IMAGEN ═══════════════════
+           Rey (08-12): «más realismo». Lo que hace que un dibujo plano parezca materia
+           no es el detalle: es cómo responde CADA material a la luz. La madera es mate y
+           tiene veta; el metal rebota la luz en bandas duras; la goma es mate y absorbe;
+           el grafito brilla en una línea fina. Son cuatro degradados y unas cuantas
+           líneas: ni un filtro (feTurbulence se recalcula en cada fotograma y su moto g54
+           lo paga), ni una imagen, ni una forma movida. 0 KB. */
+        /* METAL: bandas duras, que es lo que distingue el metal del plástico amarillo */
+        '<linearGradient id="robMetal" x1="0" y1="0" x2="1" y2="0">' +
+          '<stop offset="0%" stop-color="#7a6220"/>' +
+          '<stop offset="12%" stop-color="#d8b657"/>' +
+          '<stop offset="26%" stop-color="#fff6d0"/>' +
+          '<stop offset="38%" stop-color="#d4af45"/>' +
+          '<stop offset="54%" stop-color="#8d6f22"/>' +
+          '<stop offset="68%" stop-color="#e8c766"/>' +
+          '<stop offset="84%" stop-color="#9d7c28"/>' +
+          '<stop offset="100%" stop-color="#5d4a18"/>' +
+        '</linearGradient>' +
+        /* GOMA: mate. Luz arriba a la izquierda, se apaga enseguida, y sombra donde entra
+           en la virola. Nada de brillo de plástico. */
+        '<linearGradient id="robGoma" x1=".18" y1="0" x2=".85" y2="1">' +
+          '<stop offset="0%" stop-color="#fff" stop-opacity=".34"/>' +
+          '<stop offset="38%" stop-color="#fff" stop-opacity=".05"/>' +
+          '<stop offset="72%" stop-color="#000" stop-opacity=".06"/>' +
+          '<stop offset="100%" stop-color="#000" stop-opacity=".30"/>' +
+        '</linearGradient>' +
+        /* MADERA a lo largo: más clara arriba (la luz cae de arriba) y más oscura al
+           acercarse al corte, donde la mano la ha manoseado */
+        '<linearGradient id="robMaderaV" x1="0" y1="0" x2="0" y2="1">' +
+          '<stop offset="0%" stop-color="#fff" stop-opacity=".10"/>' +
+          '<stop offset="22%" stop-color="#fff" stop-opacity=".02"/>' +
+          '<stop offset="78%" stop-color="#000" stop-opacity=".05"/>' +
+          '<stop offset="100%" stop-color="#000" stop-opacity=".16"/>' +
+        '</linearGradient>' +
+        /* GRAFITO: una sola línea de brillo. El grafito no brilla entero, brilla en el filo */
+        /* MANGA: luz arriba, sombra abajo, medido sobre la caja de cada brazo */
+        '<linearGradient id="robManga" x1="0" y1="0" x2="0" y2="1">' +
+          '<stop offset="0%" stop-color="#fff" stop-opacity=".26"/>' +
+          '<stop offset="34%" stop-color="#fff" stop-opacity=".04"/>' +
+          '<stop offset="62%" stop-color="#000" stop-opacity=".05"/>' +
+          '<stop offset="100%" stop-color="#000" stop-opacity=".30"/>' +
+        '</linearGradient>' +
+        '<linearGradient id="robGrafito" x1="0" y1="0" x2="1" y2="0">' +
+          '<stop offset="0%" stop-color="#6b6659"/>' +
+          '<stop offset="30%" stop-color="#8e887a" stop-opacity=".9"/>' +
+          '<stop offset="46%" stop-color="#2a2822"/>' +
+          '<stop offset="100%" stop-color="#15140f"/>' +
+        '</linearGradient>' +
       "</defs><g class=\"rob-todo\">" +
       /* lápiz */
       '<path d="M144 64 Q180 40 216 64 L216 106 L144 106 Z" fill="var(--rcor)"/>' +
       '<path d="M144 64 Q180 40 216 64 L216 78 Q180 56 144 78 Z" fill="#ff9086"/>' +
-      '<path d="M144 64 Q180 40 216 64 L216 106 L144 106 Z" fill="url(#robLuzGoma)"/>' +
-      '<rect x="138" y="104" width="84" height="27" rx="8" fill="var(--roro)"/>' +
-      '<rect x="138" y="104" width="84" height="27" rx="8" fill="url(#robLuzGoma)"/>' +
-      '<rect x="138" y="111" width="84" height="3.6" fill="var(--roro2)"/><rect x="138" y="121" width="84" height="3.6" fill="var(--roro2)"/>' +
+      /* 🧽 la goma, mate: el brillo se apaga rápido y abajo hay sombra, no luz */
+      '<path d="M144 64 Q180 40 216 64 L216 106 L144 106 Z" fill="url(#robGoma)"/>' +
+      '<path d="M144 97 L216 97 L216 106 L144 106 Z" fill="#000" opacity=".07"/>' +
+      /* 🧽 poro de la goma: ocho motas mates. Es lo que separa una goma de un plástico */
+      '<g fill="#000" opacity=".07"><circle cx="158" cy="72" r="2.1"/><circle cx="176" cy="66" r="1.6"/>' +
+        '<circle cx="196" cy="71" r="2"/><circle cx="208" cy="83" r="1.7"/><circle cx="150" cy="86" r="1.9"/>' +
+        '<circle cx="170" cy="90" r="1.5"/><circle cx="190" cy="92" r="2.1"/><circle cx="203" cy="60" r="1.4"/></g>' +
+      /* 🔩 la virola: metal con bandas, su pliegue y su filo de luz */
+      '<rect x="138" y="104" width="84" height="27" rx="8" fill="url(#robMetal)"/>' +
+      '<rect x="138" y="111" width="84" height="3.6" fill="#000" opacity=".22"/>' +
+      '<rect x="138" y="121" width="84" height="3.6" fill="#000" opacity=".22"/>' +
+      '<rect x="138" y="114.6" width="84" height="1.1" fill="#fff" opacity=".30"/>' +
+      '<rect x="138" y="124.6" width="84" height="1.1" fill="#fff" opacity=".24"/>' +
+      '<rect x="138" y="104" width="84" height="1.6" rx="0.8" fill="#fff" opacity=".35"/>' +
+      '<rect x="138" y="129" width="84" height="2" fill="#000" opacity=".22"/>' +
+      /* 🪵 la madera: el cuerpo, sus TRES CARAS (un lápiz es hexagonal, no un tubo) y la
+         veta. Las caras son lo que más realismo da y lo que menos cuesta: dos líneas. */
       '<path d="M142 131 L218 131 L213 394 L147 394 Z" fill="var(--rmad)"/>' +
+      '<path d="M142 131 L161 131 L164 394 L147 394 Z" fill="#000" opacity=".10"/>' +
+      '<path d="M199 131 L218 131 L213 394 L196 394 Z" fill="#000" opacity=".16"/>' +
+      '<path d="M161 131 L199 131 L196 394 L164 394 Z" fill="#fff" opacity=".055"/>' +
+      '<path d="M161 131 L164 394" stroke="#000" stroke-width="1" opacity=".13"/>' +
+      '<path d="M199 131 L196 394" stroke="#000" stroke-width="1" opacity=".13"/>' +
+      '<path d="M151 131 L155 394" stroke="var(--rmad2)" stroke-width="1.3" opacity=".22"/>' +
+      '<path d="M172 131 L173 394" stroke="var(--rmad2)" stroke-width="1" opacity=".13"/>' +
+      '<path d="M188 131 L187 394" stroke="var(--rmad2)" stroke-width="1.1" opacity=".16"/>' +
+      '<path d="M207 131 L204 394" stroke="var(--rmad2)" stroke-width="1.4" opacity=".20"/>' +
+      '<path d="M142 131 L218 131 L213 394 L147 394 Z" fill="url(#robMaderaV)"/>' +
       '<path d="M197 131 L218 131 L213 394 L194 394 Z" fill="var(--rmad2)" opacity=".35"/>' +
       /* 🧊 la luz del cilindro sobre su madera: va encima del color y por debajo de la cara,
          la ropa y los brazos, para que le dé volumen sin ensuciar nada de lo de delante */
       '<path d="M142 131 L218 131 L213 394 L147 394 Z" fill="url(#robLuz)"/>' +
+      /* ✏️ el afilado: un sacapuntas deja FACETAS, no un cono liso. Tres caras y el
+         canto donde la cuchilla levantó la viruta. */
       '<path d="M147 394 L213 394 L180 472 Z" fill="#fae2b4"/>' +
-      '<path d="M147 394 L213 394 L180 472 Z" fill="url(#robLuz)" opacity=".75"/>' +
-      '<path d="M167 424 L193 424 L180 472 Z" fill="#33302a"/>' +
+      '<path d="M147 394 L166 394 L180 472 Z" fill="#000" opacity=".11"/>' +
+      '<path d="M194 394 L213 394 L180 472 Z" fill="#000" opacity=".17"/>' +
+      '<path d="M166 394 L194 394 L180 472 Z" fill="#fff" opacity=".10"/>' +
+      '<path d="M166 394 L180 472" stroke="#b99a62" stroke-width=".9" opacity=".45"/>' +
+      '<path d="M194 394 L180 472" stroke="#b99a62" stroke-width=".9" opacity=".45"/>' +
+      '<path d="M147 394 L213 394" stroke="#c7aa76" stroke-width="1.4" opacity=".5"/>' +
+      '<path d="M147 394 L213 394 L180 472 Z" fill="url(#robLuz)" opacity=".62"/>' +
+      '<path d="M167 424 L193 424 L180 472 Z" fill="url(#robGrafito)"/>' +
+      '<path d="M171.5 424 L180 472" stroke="#b9b3a2" stroke-width="1.6" opacity=".45"/>' +
       /* cejas */
       '<g class="rob-ci"><path d="M130 152 Q150 139 169 149" stroke="var(--rtz)" stroke-width="7.5" fill="none" stroke-linecap="round"/></g>' +
       '<g class="rob-cd"><path d="M191 149 Q210 139 230 152" stroke="var(--rtz)" stroke-width="7.5" fill="none" stroke-linecap="round"/></g>' +
@@ -1014,6 +1301,16 @@ ROB_CSS += "\n" + Object.keys(POSES).map(function (k) { return '[data-pose="' + 
       '<g class="rob-oj rob-oj-ab"><g class="rob-globos"><g class="rob-parpadeo">' +
         '<ellipse cx="152" cy="190" rx="22" ry="27" fill="#fff" stroke="var(--rtz)" stroke-width="3"/>' +
         '<ellipse cx="208" cy="190" rx="22" ry="27" fill="#fff" stroke="var(--rtz)" stroke-width="3"/>' +
+        /* 👁️ la sombra del párpado sobre el globo: es lo que mete el ojo DENTRO de la cara
+           en vez de dejarlo pegado encima. Recortada al propio globo. */
+        '<clipPath id="robOjoI"><ellipse cx="152" cy="190" rx="22" ry="27"/></clipPath>' +
+        '<clipPath id="robOjoD"><ellipse cx="208" cy="190" rx="22" ry="27"/></clipPath>' +
+        '<linearGradient id="robParpado" x1="0" y1="0" x2="0" y2="1">' +
+          '<stop offset="0%" stop-color="#000" stop-opacity=".20"/>' +
+          '<stop offset="100%" stop-color="#000" stop-opacity="0"/>' +
+        '</linearGradient>' +
+        '<g clip-path="url(#robOjoI)"><rect x="128" y="163" width="48" height="22" fill="url(#robParpado)"/></g>' +
+        '<g clip-path="url(#robOjoD)"><rect x="184" y="163" width="48" height="22" fill="url(#robParpado)"/></g>' +
         '<g class="rob-pup"><circle cx="156" cy="194" r="9" fill="#1f1a0c"/><circle cx="212" cy="194" r="9" fill="#1f1a0c"/>' +
         '<circle cx="159.5" cy="190" r="3" fill="#fff"/><circle cx="215.5" cy="190" r="3" fill="#fff"/></g></g></g></g>' +
       '<g class="rob-oj rob-oj-parp">' +
@@ -1079,6 +1376,17 @@ ROB_CSS += "\n" + Object.keys(POSES).map(function (k) { return '[data-pose="' + 
     idea:     {c:1, chip:"💡 ¡Idea!",         ojos:"brillo",   cejas:"muyaltas",boca:"sonrisota", pose:"indice",  cuerpo:"flota",  fx:"chispa", piensa:1, ico:"💡", lbl:"¡Se me ocurrió algo!", frase:"Lo que pensó de madrugada en su Pensadero."},
     apunta:   {c:1, chip:"✍️ Lo apunto",      ojos:"lado",     cejas:"altas",   boca:"hmm",       pose:"escribe", cuerpo:"lento",  ico:"✍️", lbl:"Lo anoto en tu diario", frase:"Es un lápiz: cuando registra algo, lo escribe de verdad."},
     tiempo:   {c:1, chip:"⏰ Es la hora",     ojos:"grandes",  cejas:"altas",   boca:"o",         pose:"reloj",   cuerpo:"tiembla",ico:"⏰", lbl:"Killzone en 5 min",     frase:"Señalando su reloj cuando se acerca tu ventana."},
+    /* 🧰 v7.334 — los estados que sacan herramienta. La cara va con el objeto: con el
+       reloj de arena mira el tiempo, con el catalejo entrecierra, con el escudo se pone
+       serio. Cuándo sale cada uno se decide en MOMENTOS (app.js), con el estado de verdad. */
+    cuenta:   {c:1, chip:"⏳ Falta poco",      ojos:"lado",     cejas:"altas",   boca:"o",        pose:"arena",    cuerpo:"lento",  ico:"⏳", lbl:"Tu ventana está al caer", frase:"Saca el reloj de arena cuando faltan minutos para tu killzone."},
+    abre:     {c:2, chip:"🔔 ¡Abre Nueva York!",ojos:"felices", cejas:"muyaltas",boca:"grito",    pose:"campana",  cuerpo:"brinca", urgente:1, ico:"🔔", lbl:"¡Campana de apertura!", frase:"Toca la campana en los primeros minutos de la apertura."},
+    otea:     {c:2, chip:"🔭 Oteando",         ojos:"entrecerrados",cejas:"duda",boca:"recta",    pose:"catalejo", cuerpo:"lento",  piensa:1, ico:"🔭", lbl:"Barriendo el mercado", frase:"Mercado abierto y todavía sin setup: saca el catalejo."},
+    cafecito: {c:4, chip:"☕ Con su café",     ojos:"normales", cejas:"alegres", boca:"sonrisa",  pose:"cafe",     cuerpo:"flota",  ico:"☕", lbl:"Esperando, con café",   frase:"Mercado cerrado de madrugada: espera despierto, con su taza."},
+    persiana: {c:4, chip:"🚪 Cerrado",         ojos:"normales", cejas:"serias",  boca:"recta",    pose:"cerrado",  cuerpo:"firme",  ico:"🚪", lbl:"Divisas cerradas",       frase:"Fin de semana: cuelga el cartel y no hay nada que operar."},
+    protege:  {c:2, chip:"🛡️ Protegiendo",    ojos:"grandes",  cejas:"serias",  boca:"recta",    pose:"escudo",   cuerpo:"firme",  urgente:1, ico:"🛡️", lbl:"Queda un solo stop",   frase:"Gastó uno de sus dos stops: planta el escudo del riesgo."},
+    mide:     {c:1, chip:"💻 Midiendo",        ojos:"lado",     cejas:"duda",    boca:"hmm",      pose:"portatil", cuerpo:"lento",  piensa:1, ico:"💻", lbl:"Midiendo tus datos",    frase:"Saca el portátil cuando corre un backtest o una auditoría."},
+    prensa:   {c:2, chip:"📰 Noticia roja",    ojos:"grandes",  cejas:"muyaltas",boca:"o",        pose:"noticia",  cuerpo:"tiembla",urgente:1, ico:"📰", lbl:"Noticia roja a la vista", frase:"Levanta la hoja cuando hay una noticia de impacto cerca."},
     /* mercado */
     tetoca:   {c:1, chip:"👉 TE toca a TI",   ojos:"normales", cejas:"altas",   boca:"sonrisota", pose:"apuntaTi",cuerpo:"firme",  ico:"👉", lbl:"Esto lo haces TÚ", frase:"Te señala a TI, el dedo saliendo de la pantalla: cuando te manda hacer algo, te mira a los ojos y te apunta."},
     aprueba:  {c:2, chip:"👍 GO",             ojos:"felices",  cejas:"alegres", boca:"sonrisota", pose:"pulgar",  cuerpo:"flota",  ico:"👍", lbl:"Vía libre",             frase:"Tu setup pasó todos los filtros."},
@@ -1512,6 +1820,11 @@ ROB_CSS += "\n" + Object.keys(POSES).map(function (k) { return '[data-pose="' + 
     pijamaRayas: "dormir", pijamaGris: "dormir"
     /* todo lo demás (sudaderas, polos, camisas, chándals, hawaianas) es "calle" */
   };
+  /* 🖼️ v7.333 — y aquí las mudas nuevas dicen de qué color es su manga y con qué
+     pega cada una. Va DESPUÉS de las dos tablas a propósito: antes no existen. */
+  Object.keys(ROPAS_FOTO).forEach(function (k) {
+    if (CLASE_ROPA[k] === undefined) CLASE_ROPA[k] = ROPAS_FOTO[k][2];
+  });
   function claseDe(ropa) { return CLASE_ROPA[ropa] || "calle"; }
   /* qué pieza le pega a qué clase de ropa */
   function pegaConLaRopa(pieza, ropa) {

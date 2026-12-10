@@ -1,0 +1,1264 @@
+{
+ "hecho": "2026-12-08",
+ "origen": "🎨 ROBERTO NUEVO (lo que vuelve del diseñador)",
+ "calidad": 0.86,
+ "caja": {
+  "cuerpo": {
+   "x": 48,
+   "y": 28,
+   "w": 264,
+   "h": 462
+  },
+  "cara": {
+   "x": 96,
+   "y": 96,
+   "w": 168,
+   "h": 200
+  }
+ },
+ "total": 138,
+ "piezas": [
+  {
+   "tipo": "acc",
+   "nombre": "antifaz",
+   "clase": "rob-a-antifaz",
+   "fichero": "accesorio-antifaz.webp",
+   "lienzo": "1200x2100",
+   "cara": false,
+   "bytes": 4534
+  },
+  {
+   "tipo": "acc",
+   "nombre": "auriculares",
+   "clase": "rob-a-auriculares",
+   "fichero": "accesorio-auriculares.webp",
+   "lienzo": "1200x2100",
+   "cara": false,
+   "bytes": 7748
+  },
+  {
+   "tipo": "acc",
+   "nombre": "bufanda",
+   "clase": "rob-a-bufanda",
+   "fichero": "accesorio-bufanda.webp",
+   "lienzo": "1200x2100",
+   "cara": false,
+   "bytes": 5758
+  },
+  {
+   "tipo": "acc",
+   "nombre": "gafasSol",
+   "clase": "rob-a-gafasSol",
+   "fichero": "accesorio-gafasSol.webp",
+   "lienzo": "1200x2100",
+   "cara": false,
+   "bytes": 5460
+  },
+  {
+   "tipo": "acc",
+   "nombre": "gorra",
+   "clase": "rob-a-gorra",
+   "fichero": "accesorio-gorra.webp",
+   "lienzo": "1200x2100",
+   "cara": false,
+   "bytes": 4934
+  },
+  {
+   "tipo": "acc",
+   "nombre": "gorroDormir",
+   "clase": "rob-a-gorroDormir",
+   "fichero": "accesorio-gorroDormir.webp",
+   "lienzo": "1200x2100",
+   "cara": false,
+   "bytes": 6650
+  },
+  {
+   "tipo": "acc",
+   "nombre": "lapizOreja",
+   "clase": "rob-a-lapizOreja",
+   "fichero": "accesorio-lapizOreja.webp",
+   "lienzo": "1200x2100",
+   "cara": false,
+   "bytes": 4288
+  },
+  {
+   "tipo": "acc",
+   "nombre": "manta",
+   "clase": "rob-a-manta",
+   "fichero": "accesorio-manta.webp",
+   "lienzo": "1200x2100",
+   "cara": false,
+   "bytes": 8448
+  },
+  {
+   "tipo": "acc",
+   "nombre": "sombrero",
+   "clase": "rob-a-sombrero",
+   "fichero": "accesorio-sombrero.webp",
+   "lienzo": "1200x2100",
+   "cara": false,
+   "bytes": 4830
+  },
+  {
+   "tipo": "acc",
+   "nombre": "taza",
+   "clase": "rob-a-taza",
+   "fichero": "accesorio-taza.webp",
+   "lienzo": "1200x2100",
+   "cara": false,
+   "bytes": 4622
+  },
+  {
+   "tipo": "base",
+   "nombre": "completo-vestido",
+   "clase": "",
+   "fichero": "roberto-completo-vestido.webp",
+   "lienzo": "1200x2100",
+   "cara": false,
+   "bytes": 28176
+  },
+  {
+   "tipo": "base",
+   "nombre": "cuerpo-sin-ropa",
+   "clase": "",
+   "fichero": "roberto-cuerpo-sin-ropa.webp",
+   "lienzo": "1200x2100",
+   "cara": false,
+   "bytes": 20300
+  },
+  {
+   "tipo": "base",
+   "nombre": "solo-la-cara",
+   "clase": "",
+   "fichero": "roberto-solo-la-cara.webp",
+   "lienzo": "900x1071",
+   "cara": true,
+   "bytes": 15808
+  },
+  {
+   "tipo": "boca",
+   "nombre": "carc",
+   "clase": "rob-bo-carc",
+   "fichero": "boca-carc.webp",
+   "lienzo": "900x1071",
+   "cara": true,
+   "bytes": 5154
+  },
+  {
+   "tipo": "boca",
+   "nombre": "die",
+   "clase": "rob-bo-die",
+   "fichero": "boca-die.webp",
+   "lienzo": "900x1071",
+   "cara": true,
+   "bytes": 3588
+  },
+  {
+   "tipo": "boca",
+   "nombre": "grito",
+   "clase": "rob-bo-grito",
+   "fichero": "boca-grito.webp",
+   "lienzo": "900x1071",
+   "cara": true,
+   "bytes": 3670
+  },
+  {
+   "tipo": "boca",
+   "nombre": "hmm",
+   "clase": "rob-bo-hmm",
+   "fichero": "boca-hmm.webp",
+   "lienzo": "900x1071",
+   "cara": true,
+   "bytes": 2606
+  },
+  {
+   "tipo": "boca",
+   "nombre": "len",
+   "clase": "rob-bo-len",
+   "fichero": "boca-len.webp",
+   "lienzo": "900x1071",
+   "cara": true,
+   "bytes": 4076
+  },
+  {
+   "tipo": "boca",
+   "nombre": "mue",
+   "clase": "rob-bo-mue",
+   "fichero": "boca-mue.webp",
+   "lienzo": "900x1071",
+   "cara": true,
+   "bytes": 2436
+  },
+  {
+   "tipo": "boca",
+   "nombre": "o",
+   "clase": "rob-bo-o",
+   "fichero": "boca-o.webp",
+   "lienzo": "900x1071",
+   "cara": true,
+   "bytes": 2578
+  },
+  {
+   "tipo": "boca",
+   "nombre": "pic",
+   "clase": "rob-bo-pic",
+   "fichero": "boca-pic.webp",
+   "lienzo": "900x1071",
+   "cara": true,
+   "bytes": 3126
+  },
+  {
+   "tipo": "boca",
+   "nombre": "recta",
+   "clase": "rob-bo-recta",
+   "fichero": "boca-recta.webp",
+   "lienzo": "900x1071",
+   "cara": true,
+   "bytes": 1858
+  },
+  {
+   "tipo": "boca",
+   "nombre": "son",
+   "clase": "rob-bo-son",
+   "fichero": "boca-son.webp",
+   "lienzo": "900x1071",
+   "cara": true,
+   "bytes": 3374
+  },
+  {
+   "tipo": "boca",
+   "nombre": "sonta",
+   "clase": "rob-bo-sonta",
+   "fichero": "boca-sonta.webp",
+   "lienzo": "900x1071",
+   "cara": true,
+   "bytes": 4648
+  },
+  {
+   "tipo": "boca",
+   "nombre": "tri",
+   "clase": "rob-bo-tri",
+   "fichero": "boca-tri.webp",
+   "lienzo": "900x1071",
+   "cara": true,
+   "bytes": 3192
+  },
+  {
+   "tipo": "boca",
+   "nombre": "viva",
+   "clase": "rob-bo-viva",
+   "fichero": "boca-viva.webp",
+   "lienzo": "900x1071",
+   "cara": true,
+   "bytes": 2334
+  },
+  {
+   "tipo": "boca",
+   "nombre": "zzz",
+   "clase": "rob-bo-zzz",
+   "fichero": "boca-zzz.webp",
+   "lienzo": "900x1071",
+   "cara": true,
+   "bytes": 2298
+  },
+  {
+   "tipo": "ceja",
+   "nombre": "derecha",
+   "clase": "rob-cderecha",
+   "fichero": "ceja-derecha.webp",
+   "lienzo": "900x1071",
+   "cara": true,
+   "bytes": 2722
+  },
+  {
+   "tipo": "ceja",
+   "nombre": "izquierda",
+   "clase": "rob-cizquierda",
+   "fichero": "ceja-izquierda.webp",
+   "lienzo": "900x1071",
+   "cara": true,
+   "bytes": 2722
+  },
+  {
+   "tipo": "ojos",
+   "nombre": "ab",
+   "clase": "rob-oj-ab",
+   "fichero": "ojos-ab.webp",
+   "lienzo": "900x1071",
+   "cara": true,
+   "bytes": 8764
+  },
+  {
+   "tipo": "ojos",
+   "nombre": "cor",
+   "clase": "rob-oj-cor",
+   "fichero": "ojos-cor.webp",
+   "lienzo": "900x1071",
+   "cara": true,
+   "bytes": 6338
+  },
+  {
+   "tipo": "ojos",
+   "nombre": "dor",
+   "clase": "rob-oj-dor",
+   "fichero": "ojos-dor.webp",
+   "lienzo": "900x1071",
+   "cara": true,
+   "bytes": 3976
+  },
+  {
+   "tipo": "ojos",
+   "nombre": "fel",
+   "clase": "rob-oj-fel",
+   "fichero": "ojos-fel.webp",
+   "lienzo": "900x1071",
+   "cara": true,
+   "bytes": 4672
+  },
+  {
+   "tipo": "ojos",
+   "nombre": "gaf",
+   "clase": "rob-oj-gaf",
+   "fichero": "ojos-gaf.webp",
+   "lienzo": "900x1071",
+   "cara": true,
+   "bytes": 5520
+  },
+  {
+   "tipo": "ojos",
+   "nombre": "gui",
+   "clase": "rob-oj-gui",
+   "fichero": "ojos-gui.webp",
+   "lienzo": "900x1071",
+   "cara": true,
+   "bytes": 6588
+  },
+  {
+   "tipo": "ojos",
+   "nombre": "parp",
+   "clase": "rob-oj-parp",
+   "fichero": "ojos-parp.webp",
+   "lienzo": "900x1071",
+   "cara": true,
+   "bytes": 4186
+  },
+  {
+   "tipo": "ojos",
+   "nombre": "star",
+   "clase": "rob-oj-star",
+   "fichero": "ojos-star.webp",
+   "lienzo": "900x1071",
+   "cara": true,
+   "bytes": 4188
+  },
+  {
+   "tipo": "pies",
+   "nombre": "golpecito",
+   "clase": "rob-pie-golpecito",
+   "fichero": "pies-golpecito.webp",
+   "lienzo": "1200x2100",
+   "cara": false,
+   "bytes": 5062
+  },
+  {
+   "tipo": "pies",
+   "nombre": "paso1",
+   "clase": "rob-pie-paso1",
+   "fichero": "pies-paso1.webp",
+   "lienzo": "1200x2100",
+   "cara": false,
+   "bytes": 3534
+  },
+  {
+   "tipo": "pies",
+   "nombre": "paso2",
+   "clase": "rob-pie-paso2",
+   "fichero": "pies-paso2.webp",
+   "lienzo": "1200x2100",
+   "cara": false,
+   "bytes": 3592
+  },
+  {
+   "tipo": "pies",
+   "nombre": "quieto",
+   "clase": "rob-pie-quieto",
+   "fichero": "pies-quieto.webp",
+   "lienzo": "1200x2100",
+   "cara": false,
+   "bytes": 3520
+  },
+  {
+   "tipo": "pose",
+   "nombre": "abiertos",
+   "clase": "rob-p-abiertos",
+   "fichero": "brazos-abiertos.webp",
+   "lienzo": "1200x2100",
+   "cara": false,
+   "bytes": 9112
+  },
+  {
+   "tipo": "pose",
+   "nombre": "alarma",
+   "clase": "rob-p-alarma",
+   "fichero": "brazos-alarma.webp",
+   "lienzo": "1200x2100",
+   "cara": false,
+   "bytes": 8682
+  },
+  {
+   "tipo": "pose",
+   "nombre": "almohada",
+   "clase": "rob-p-almohada",
+   "fichero": "brazos-almohada.webp",
+   "lienzo": "1200x2100",
+   "cara": false,
+   "bytes": 8002
+  },
+  {
+   "tipo": "pose",
+   "nombre": "alto",
+   "clase": "rob-p-alto",
+   "fichero": "brazos-alto.webp",
+   "lienzo": "1200x2100",
+   "cara": false,
+   "bytes": 8008
+  },
+  {
+   "tipo": "pose",
+   "nombre": "analizaGrafico",
+   "clase": "rob-p-analizaGrafico",
+   "fichero": "brazos-analizaGrafico.webp",
+   "lienzo": "1200x2100",
+   "cara": false,
+   "bytes": 7622
+  },
+  {
+   "tipo": "pose",
+   "nombre": "aplaude",
+   "clase": "rob-p-aplaude",
+   "fichero": "brazos-aplaude.webp",
+   "lienzo": "1200x2100",
+   "cara": false,
+   "bytes": 10118
+  },
+  {
+   "tipo": "pose",
+   "nombre": "apreton",
+   "clase": "rob-p-apreton",
+   "fichero": "brazos-apreton.webp",
+   "lienzo": "1200x2100",
+   "cara": false,
+   "bytes": 7022
+  },
+  {
+   "tipo": "pose",
+   "nombre": "apuntaTi",
+   "clase": "rob-p-apuntaTi",
+   "fichero": "brazos-apuntaTi.webp",
+   "lienzo": "1200x2100",
+   "cara": false,
+   "bytes": 9136
+  },
+  {
+   "tipo": "pose",
+   "nombre": "arriba",
+   "clase": "rob-p-arriba",
+   "fichero": "brazos-arriba.webp",
+   "lienzo": "1200x2100",
+   "cara": false,
+   "bytes": 11382
+  },
+  {
+   "tipo": "pose",
+   "nombre": "asiAsi",
+   "clase": "rob-p-asiAsi",
+   "fichero": "brazos-asiAsi.webp",
+   "lienzo": "1200x2100",
+   "cara": false,
+   "bytes": 7814
+  },
+  {
+   "tipo": "pose",
+   "nombre": "atento",
+   "clase": "rob-p-atento",
+   "fichero": "brazos-atento.webp",
+   "lienzo": "1200x2100",
+   "cara": false,
+   "bytes": 6606
+  },
+  {
+   "tipo": "pose",
+   "nombre": "baja",
+   "clase": "rob-p-baja",
+   "fichero": "brazos-baja.webp",
+   "lienzo": "1200x2100",
+   "cara": false,
+   "bytes": 10948
+  },
+  {
+   "tipo": "pose",
+   "nombre": "bolsillos",
+   "clase": "rob-p-bolsillos",
+   "fichero": "brazos-bolsillos.webp",
+   "lienzo": "1200x2100",
+   "cara": false,
+   "bytes": 6444
+  },
+  {
+   "tipo": "pose",
+   "nombre": "bosteza",
+   "clase": "rob-p-bosteza",
+   "fichero": "brazos-bosteza.webp",
+   "lienzo": "1200x2100",
+   "cara": false,
+   "bytes": 7830
+  },
+  {
+   "tipo": "pose",
+   "nombre": "cachetes",
+   "clase": "rob-p-cachetes",
+   "fichero": "brazos-cachetes.webp",
+   "lienzo": "1200x2100",
+   "cara": false,
+   "bytes": 10754
+  },
+  {
+   "tipo": "pose",
+   "nombre": "calcula",
+   "clase": "rob-p-calcula",
+   "fichero": "brazos-calcula.webp",
+   "lienzo": "1200x2100",
+   "cara": false,
+   "bytes": 7434
+  },
+  {
+   "tipo": "pose",
+   "nombre": "campanaNY",
+   "clase": "rob-p-campanaNY",
+   "fichero": "brazos-campanaNY.webp",
+   "lienzo": "1200x2100",
+   "cara": false,
+   "bytes": 9220
+  },
+  {
+   "tipo": "pose",
+   "nombre": "codito",
+   "clase": "rob-p-codito",
+   "fichero": "brazos-codito.webp",
+   "lienzo": "1200x2100",
+   "cara": false,
+   "bytes": 8452
+  },
+  {
+   "tipo": "pose",
+   "nombre": "codo",
+   "clase": "rob-p-codo",
+   "fichero": "brazos-codo.webp",
+   "lienzo": "1200x2100",
+   "cara": false,
+   "bytes": 5698
+  },
+  {
+   "tipo": "pose",
+   "nombre": "corazon",
+   "clase": "rob-p-corazon",
+   "fichero": "brazos-corazon.webp",
+   "lienzo": "1200x2100",
+   "cara": false,
+   "bytes": 7278
+  },
+  {
+   "tipo": "pose",
+   "nombre": "cruzados",
+   "clase": "rob-p-cruzados",
+   "fichero": "brazos-cruzados.webp",
+   "lienzo": "1200x2100",
+   "cara": false,
+   "bytes": 5734
+  },
+  {
+   "tipo": "pose",
+   "nombre": "cuchichea",
+   "clase": "rob-p-cuchichea",
+   "fichero": "brazos-cuchichea.webp",
+   "lienzo": "1200x2100",
+   "cara": false,
+   "bytes": 8194
+  },
+  {
+   "tipo": "pose",
+   "nombre": "dinero",
+   "clase": "rob-p-dinero",
+   "fichero": "brazos-dinero.webp",
+   "lienzo": "1200x2100",
+   "cara": false,
+   "bytes": 7374
+  },
+  {
+   "tipo": "pose",
+   "nombre": "encogido",
+   "clase": "rob-p-encogido",
+   "fichero": "brazos-encogido.webp",
+   "lienzo": "1200x2100",
+   "cara": false,
+   "bytes": 9336
+  },
+  {
+   "tipo": "pose",
+   "nombre": "escribe",
+   "clase": "rob-p-escribe",
+   "fichero": "brazos-escribe.webp",
+   "lienzo": "1200x2100",
+   "cara": false,
+   "bytes": 7554
+  },
+  {
+   "tipo": "pose",
+   "nombre": "escucha",
+   "clase": "rob-p-escucha",
+   "fichero": "brazos-escucha.webp",
+   "lienzo": "1200x2100",
+   "cara": false,
+   "bytes": 8326
+  },
+  {
+   "tipo": "pose",
+   "nombre": "explica",
+   "clase": "rob-p-explica",
+   "fichero": "brazos-explica.webp",
+   "lienzo": "1200x2100",
+   "cara": false,
+   "bytes": 9070
+  },
+  {
+   "tipo": "pose",
+   "nombre": "facepalm",
+   "clase": "rob-p-facepalm",
+   "fichero": "brazos-facepalm.webp",
+   "lienzo": "1200x2100",
+   "cara": false,
+   "bytes": 10136
+  },
+  {
+   "tipo": "pose",
+   "nombre": "firme",
+   "clase": "rob-p-firme",
+   "fichero": "brazos-firme.webp",
+   "lienzo": "1200x2100",
+   "cara": false,
+   "bytes": 7546
+  },
+  {
+   "tipo": "pose",
+   "nombre": "fondeado",
+   "clase": "rob-p-fondeado",
+   "fichero": "brazos-fondeado.webp",
+   "lienzo": "1200x2100",
+   "cara": false,
+   "bytes": 10276
+  },
+  {
+   "tipo": "pose",
+   "nombre": "frena",
+   "clase": "rob-p-frena",
+   "fichero": "brazos-frena.webp",
+   "lienzo": "1200x2100",
+   "cara": false,
+   "bytes": 9972
+  },
+  {
+   "tipo": "pose",
+   "nombre": "gafasP",
+   "clase": "rob-p-gafasP",
+   "fichero": "brazos-gafasP.webp",
+   "lienzo": "1200x2100",
+   "cara": false,
+   "bytes": 8118
+  },
+  {
+   "tipo": "pose",
+   "nombre": "ideaAplus",
+   "clase": "rob-p-ideaAplus",
+   "fichero": "brazos-ideaAplus.webp",
+   "lienzo": "1200x2100",
+   "cara": false,
+   "bytes": 12638
+  },
+  {
+   "tipo": "pose",
+   "nombre": "indice",
+   "clase": "rob-p-indice",
+   "fichero": "brazos-indice.webp",
+   "lienzo": "1200x2100",
+   "cara": false,
+   "bytes": 7552
+  },
+  {
+   "tipo": "pose",
+   "nombre": "jarras",
+   "clase": "rob-p-jarras",
+   "fichero": "brazos-jarras.webp",
+   "lienzo": "1200x2100",
+   "cara": false,
+   "bytes": 7102
+  },
+  {
+   "tipo": "pose",
+   "nombre": "lupa",
+   "clase": "rob-p-lupa",
+   "fichero": "brazos-lupa.webp",
+   "lienzo": "1200x2100",
+   "cara": false,
+   "bytes": 11816
+  },
+  {
+   "tipo": "pose",
+   "nombre": "militar",
+   "clase": "rob-p-militar",
+   "fichero": "brazos-militar.webp",
+   "lienzo": "1200x2100",
+   "cara": false,
+   "bytes": 8714
+  },
+  {
+   "tipo": "pose",
+   "nombre": "movil",
+   "clase": "rob-p-movil",
+   "fichero": "brazos-movil.webp",
+   "lienzo": "1200x2100",
+   "cara": false,
+   "bytes": 9008
+  },
+  {
+   "tipo": "pose",
+   "nombre": "musculo",
+   "clase": "rob-p-musculo",
+   "fichero": "brazos-musculo.webp",
+   "lienzo": "1200x2100",
+   "cara": false,
+   "bytes": 8930
+  },
+  {
+   "tipo": "pose",
+   "nombre": "ok",
+   "clase": "rob-p-ok",
+   "fichero": "brazos-ok.webp",
+   "lienzo": "1200x2100",
+   "cara": false,
+   "bytes": 8686
+  },
+  {
+   "tipo": "pose",
+   "nombre": "olisquea",
+   "clase": "rob-p-olisquea",
+   "fichero": "brazos-olisquea.webp",
+   "lienzo": "1200x2100",
+   "cara": false,
+   "bytes": 8758
+  },
+  {
+   "tipo": "pose",
+   "nombre": "panza",
+   "clase": "rob-p-panza",
+   "fichero": "brazos-panza.webp",
+   "lienzo": "1200x2100",
+   "cara": false,
+   "bytes": 7154
+  },
+  {
+   "tipo": "pose",
+   "nombre": "piensa",
+   "clase": "rob-p-piensa",
+   "fichero": "brazos-piensa.webp",
+   "lienzo": "1200x2100",
+   "cara": false,
+   "bytes": 8226
+  },
+  {
+   "tipo": "pose",
+   "nombre": "pistola",
+   "clase": "rob-p-pistola",
+   "fichero": "brazos-pistola.webp",
+   "lienzo": "1200x2100",
+   "cara": false,
+   "bytes": 8108
+  },
+  {
+   "tipo": "pose",
+   "nombre": "poquito",
+   "clase": "rob-p-poquito",
+   "fichero": "brazos-poquito.webp",
+   "lienzo": "1200x2100",
+   "cara": false,
+   "bytes": 7916
+  },
+  {
+   "tipo": "pose",
+   "nombre": "protegeCapital",
+   "clase": "rob-p-protegeCapital",
+   "fichero": "brazos-protegeCapital.webp",
+   "lienzo": "1200x2100",
+   "cara": false,
+   "bytes": 11344
+  },
+  {
+   "tipo": "pose",
+   "nombre": "pulgar",
+   "clase": "rob-p-pulgar",
+   "fichero": "brazos-pulgar.webp",
+   "lienzo": "1200x2100",
+   "cara": false,
+   "bytes": 7428
+  },
+  {
+   "tipo": "pose",
+   "nombre": "pulgarNo",
+   "clase": "rob-p-pulgarNo",
+   "fichero": "brazos-pulgarNo.webp",
+   "lienzo": "1200x2100",
+   "cara": false,
+   "bytes": 7352
+  },
+  {
+   "tipo": "pose",
+   "nombre": "rasca",
+   "clase": "rob-p-rasca",
+   "fichero": "brazos-rasca.webp",
+   "lienzo": "1200x2100",
+   "cara": false,
+   "bytes": 8366
+  },
+  {
+   "tipo": "pose",
+   "nombre": "reloj",
+   "clase": "rob-p-reloj",
+   "fichero": "brazos-reloj.webp",
+   "lienzo": "1200x2100",
+   "cara": false,
+   "bytes": 8482
+  },
+  {
+   "tipo": "pose",
+   "nombre": "reposo",
+   "clase": "rob-p-reposo",
+   "fichero": "brazos-reposo.webp",
+   "lienzo": "1200x2100",
+   "cara": false,
+   "bytes": 7112
+  },
+  {
+   "tipo": "pose",
+   "nombre": "reza",
+   "clase": "rob-p-reza",
+   "fichero": "brazos-reza.webp",
+   "lienzo": "1200x2100",
+   "cara": false,
+   "bytes": 7474
+  },
+  {
+   "tipo": "pose",
+   "nombre": "saluda",
+   "clase": "rob-p-saluda",
+   "fichero": "brazos-saluda.webp",
+   "lienzo": "1200x2100",
+   "cara": false,
+   "bytes": 8906
+  },
+  {
+   "tipo": "pose",
+   "nombre": "senala",
+   "clase": "rob-p-senala",
+   "fichero": "brazos-senala.webp",
+   "lienzo": "1200x2100",
+   "cara": false,
+   "bytes": 7518
+  },
+  {
+   "tipo": "pose",
+   "nombre": "senalaAbajo",
+   "clase": "rob-p-senalaAbajo",
+   "fichero": "brazos-senalaAbajo.webp",
+   "lienzo": "1200x2100",
+   "cara": false,
+   "bytes": 8018
+  },
+  {
+   "tipo": "pose",
+   "nombre": "shh",
+   "clase": "rob-p-shh",
+   "fichero": "brazos-shh.webp",
+   "lienzo": "1200x2100",
+   "cara": false,
+   "bytes": 7764
+  },
+  {
+   "tipo": "pose",
+   "nombre": "sube",
+   "clase": "rob-p-sube",
+   "fichero": "brazos-sube.webp",
+   "lienzo": "1200x2100",
+   "cara": false,
+   "bytes": 11118
+  },
+  {
+   "tipo": "pose",
+   "nombre": "sueltos",
+   "clase": "rob-p-sueltos",
+   "fichero": "brazos-sueltos.webp",
+   "lienzo": "1200x2100",
+   "cara": false,
+   "bytes": 7084
+  },
+  {
+   "tipo": "pose",
+   "nombre": "tapanariz",
+   "clase": "rob-p-tapanariz",
+   "fichero": "brazos-tapanariz.webp",
+   "lienzo": "1200x2100",
+   "cara": false,
+   "bytes": 7390
+  },
+  {
+   "tipo": "pose",
+   "nombre": "teVigilo",
+   "clase": "rob-p-teVigilo",
+   "fichero": "brazos-teVigilo.webp",
+   "lienzo": "1200x2100",
+   "cara": false,
+   "bytes": 9660
+  },
+  {
+   "tipo": "pose",
+   "nombre": "trofeo",
+   "clase": "rob-p-trofeo",
+   "fichero": "brazos-trofeo.webp",
+   "lienzo": "1200x2100",
+   "cara": false,
+   "bytes": 11312
+  },
+  {
+   "tipo": "pose",
+   "nombre": "unaCadera",
+   "clase": "rob-p-unaCadera",
+   "fichero": "brazos-unaCadera.webp",
+   "lienzo": "1200x2100",
+   "cara": false,
+   "bytes": 7104
+  },
+  {
+   "tipo": "pose",
+   "nombre": "victoria",
+   "clase": "rob-p-victoria",
+   "fichero": "brazos-victoria.webp",
+   "lienzo": "1200x2100",
+   "cara": false,
+   "bytes": 9380
+  },
+  {
+   "tipo": "pose",
+   "nombre": "vigila",
+   "clase": "rob-p-vigila",
+   "fichero": "brazos-vigila.webp",
+   "lienzo": "1200x2100",
+   "cara": false,
+   "bytes": 9268
+  },
+  {
+   "tipo": "pose",
+   "nombre": "visor",
+   "clase": "rob-p-visor",
+   "fichero": "brazos-visor.webp",
+   "lienzo": "1200x2100",
+   "cara": false,
+   "bytes": 10562
+  },
+  {
+   "tipo": "ropa",
+   "nombre": "bataVerde",
+   "clase": "rob-r-bataVerde",
+   "fichero": "ropa-bataVerde.webp",
+   "lienzo": "1200x2100",
+   "cara": false,
+   "bytes": 4278
+  },
+  {
+   "tipo": "ropa",
+   "nombre": "bataVino",
+   "clase": "rob-r-bataVino",
+   "fichero": "ropa-bataVino.webp",
+   "lienzo": "1200x2100",
+   "cara": false,
+   "bytes": 4556
+  },
+  {
+   "tipo": "ropa",
+   "nombre": "camisaCuadros",
+   "clase": "rob-r-camisaCuadros",
+   "fichero": "ropa-camisaCuadros.webp",
+   "lienzo": "1200x2100",
+   "cara": false,
+   "bytes": 5764
+  },
+  {
+   "tipo": "ropa",
+   "nombre": "camisaVelas",
+   "clase": "rob-r-camisaVelas",
+   "fichero": "ropa-camisaVelas.webp",
+   "lienzo": "1200x2100",
+   "cara": false,
+   "bytes": 5388
+  },
+  {
+   "tipo": "ropa",
+   "nombre": "casa",
+   "clase": "rob-r-casa",
+   "fichero": "ropa-casa.webp",
+   "lienzo": "1200x2100",
+   "cara": false,
+   "bytes": 4614
+  },
+  {
+   "tipo": "ropa",
+   "nombre": "casual",
+   "clase": "rob-r-casual",
+   "fichero": "ropa-casual.webp",
+   "lienzo": "1200x2100",
+   "cara": false,
+   "bytes": 5820
+  },
+  {
+   "tipo": "ropa",
+   "nombre": "chalecoTrader",
+   "clase": "rob-r-chalecoTrader",
+   "fichero": "ropa-chalecoTrader.webp",
+   "lienzo": "1200x2100",
+   "cara": false,
+   "bytes": 6968
+  },
+  {
+   "tipo": "ropa",
+   "nombre": "chandalAzul",
+   "clase": "rob-r-chandalAzul",
+   "fichero": "ropa-chandalAzul.webp",
+   "lienzo": "1200x2100",
+   "cara": false,
+   "bytes": 5266
+  },
+  {
+   "tipo": "ropa",
+   "nombre": "chandalGris",
+   "clase": "rob-r-chandalGris",
+   "fichero": "ropa-chandalGris.webp",
+   "lienzo": "1200x2100",
+   "cara": false,
+   "bytes": 4558
+  },
+  {
+   "tipo": "ropa",
+   "nombre": "chandalVerde",
+   "clase": "rob-r-chandalVerde",
+   "fichero": "ropa-chandalVerde.webp",
+   "lienzo": "1200x2100",
+   "cara": false,
+   "bytes": 5344
+  },
+  {
+   "tipo": "ropa",
+   "nombre": "fiesta",
+   "clase": "rob-r-fiesta",
+   "fichero": "ropa-fiesta.webp",
+   "lienzo": "1200x2100",
+   "cara": false,
+   "bytes": 5958
+  },
+  {
+   "tipo": "ropa",
+   "nombre": "hawaiana",
+   "clase": "rob-r-hawaiana",
+   "fichero": "ropa-hawaiana.webp",
+   "lienzo": "1200x2100",
+   "cara": false,
+   "bytes": 7366
+  },
+  {
+   "tipo": "ropa",
+   "nombre": "hawaianaRoja",
+   "clase": "rob-r-hawaianaRoja",
+   "fichero": "ropa-hawaianaRoja.webp",
+   "lienzo": "1200x2100",
+   "cara": false,
+   "bytes": 7106
+  },
+  {
+   "tipo": "ropa",
+   "nombre": "hoodieTrading",
+   "clase": "rob-r-hoodieTrading",
+   "fichero": "ropa-hoodieTrading.webp",
+   "lienzo": "1200x2100",
+   "cara": false,
+   "bytes": 5830
+  },
+  {
+   "tipo": "ropa",
+   "nombre": "navidad",
+   "clase": "rob-r-navidad",
+   "fichero": "ropa-navidad.webp",
+   "lienzo": "1200x2100",
+   "cara": false,
+   "bytes": 5768
+  },
+  {
+   "tipo": "ropa",
+   "nombre": "pijamaGris",
+   "clase": "rob-r-pijamaGris",
+   "fichero": "ropa-pijamaGris.webp",
+   "lienzo": "1200x2100",
+   "cara": false,
+   "bytes": 5208
+  },
+  {
+   "tipo": "ropa",
+   "nombre": "pijamaRayas",
+   "clase": "rob-r-pijamaRayas",
+   "fichero": "ropa-pijamaRayas.webp",
+   "lienzo": "1200x2100",
+   "cara": false,
+   "bytes": 5894
+  },
+  {
+   "tipo": "ropa",
+   "nombre": "poloBlanco",
+   "clase": "rob-r-poloBlanco",
+   "fichero": "ropa-poloBlanco.webp",
+   "lienzo": "1200x2100",
+   "cara": false,
+   "bytes": 5058
+  },
+  {
+   "tipo": "ropa",
+   "nombre": "poloVerde",
+   "clase": "rob-r-poloVerde",
+   "fichero": "ropa-poloVerde.webp",
+   "lienzo": "1200x2100",
+   "cara": false,
+   "bytes": 5256
+  },
+  {
+   "tipo": "ropa",
+   "nombre": "poloVino",
+   "clase": "rob-r-poloVino",
+   "fichero": "ropa-poloVino.webp",
+   "lienzo": "1200x2100",
+   "cara": false,
+   "bytes": 5382
+  },
+  {
+   "tipo": "ropa",
+   "nombre": "smokingNoche",
+   "clase": "rob-r-smokingNoche",
+   "fichero": "ropa-smokingNoche.webp",
+   "lienzo": "1200x2100",
+   "cara": false,
+   "bytes": 6592
+  },
+  {
+   "tipo": "ropa",
+   "nombre": "sudaderaApex",
+   "clase": "rob-r-sudaderaApex",
+   "fichero": "ropa-sudaderaApex.webp",
+   "lienzo": "1200x2100",
+   "cara": false,
+   "bytes": 5846
+  },
+  {
+   "tipo": "ropa",
+   "nombre": "sudaderaAzul",
+   "clase": "rob-r-sudaderaAzul",
+   "fichero": "ropa-sudaderaAzul.webp",
+   "lienzo": "1200x2100",
+   "cara": false,
+   "bytes": 5448
+  },
+  {
+   "tipo": "ropa",
+   "nombre": "sudaderaGranate",
+   "clase": "rob-r-sudaderaGranate",
+   "fichero": "ropa-sudaderaGranate.webp",
+   "lienzo": "1200x2100",
+   "cara": false,
+   "bytes": 5396
+  },
+  {
+   "tipo": "ropa",
+   "nombre": "sudaderaVerde",
+   "clase": "rob-r-sudaderaVerde",
+   "fichero": "ropa-sudaderaVerde.webp",
+   "lienzo": "1200x2100",
+   "cara": false,
+   "bytes": 5190
+  },
+  {
+   "tipo": "ropa",
+   "nombre": "trajeAzul",
+   "clase": "rob-r-trajeAzul",
+   "fichero": "ropa-trajeAzul.webp",
+   "lienzo": "1200x2100",
+   "cara": false,
+   "bytes": 6602
+  },
+  {
+   "tipo": "ropa",
+   "nombre": "trajeGranate",
+   "clase": "rob-r-trajeGranate",
+   "fichero": "ropa-trajeGranate.webp",
+   "lienzo": "1200x2100",
+   "cara": false,
+   "bytes": 6220
+  },
+  {
+   "tipo": "ropa",
+   "nombre": "trajeGris",
+   "clase": "rob-r-trajeGris",
+   "fichero": "ropa-trajeGris.webp",
+   "lienzo": "1200x2100",
+   "cara": false,
+   "bytes": 6522
+  },
+  {
+   "tipo": "ropa",
+   "nombre": "trajeNegro",
+   "clase": "rob-r-trajeNegro",
+   "fichero": "ropa-trajeNegro.webp",
+   "lienzo": "1200x2100",
+   "cara": false,
+   "bytes": 6506
+  },
+  {
+   "tipo": "ropa",
+   "nombre": "trajeOro",
+   "clase": "rob-r-trajeOro",
+   "fichero": "ropa-trajeOro.webp",
+   "lienzo": "1200x2100",
+   "cara": false,
+   "bytes": 7284
+  },
+  {
+   "tipo": "ropa",
+   "nombre": "trajeVerde",
+   "clase": "rob-r-trajeVerde",
+   "fichero": "ropa-trajeVerde.webp",
+   "lienzo": "1200x2100",
+   "cara": false,
+   "bytes": 6894
+  },
+  {
+   "tipo": "ropa",
+   "nombre": "wallstreet",
+   "clase": "rob-r-wallstreet",
+   "fichero": "ropa-wallstreet.webp",
+   "lienzo": "1200x2100",
+   "cara": false,
+   "bytes": 7222
+  }
+ ]
+}

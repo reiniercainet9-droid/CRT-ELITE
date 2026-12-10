@@ -1380,6 +1380,143 @@ html[data-tema="claro"] .aj-seg{background:rgba(16,16,20,.05)}
 .col-b.on .col-m{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--acc)}
 .col-n{margin:12px 0 0;font-size:12.5px;line-height:1.6;color:var(--txt3)}
 .col-n b{color:var(--txt2)}
+
+/* ═══════════════════════════════════════════════════════════════════════════════════
+   ✨ v7.333 — LA PIEL NUEVA DE APEX (08-12-2026)
+   De lo que devolvió Muse me quedo con lo único que no había: PROFUNDIDAD.
+   Cristal en las tarjetas, metal en los botones, relieve en los selectores.
+
+   Tres reglas que no se rompen aquí:
+     1. NO cambia una sola medida, ni un tamaño de letra, ni la densidad de datos.
+        Solo añade luz y sombra. Si se borra este bloque, Apex vuelve a ser la de ayer.
+     2. NO toca el verde ni el rojo. Ningún brillo pasa por encima de ellos: dicen si
+        gana o pierde dinero y tienen que gritar igual.
+     3. NADA se esconde detrás de una animación. El prototipo de Muse arrancaba las
+        tarjetas en opacidad 0 y solo aparecían si la animación terminaba — y Rey tiene
+        las animaciones del teléfono APAGADAS. Aquí todo se ve quieto; el movimiento,
+        si lo hay, solo adorna.
+
+   Para apagarla entera:  <html data-piel="plana">   (o borrar este bloque)
+   ═══════════════════════════════════════════════════════════════════════════════════ */
+html:not([data-piel="plana"]) .card{
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.035), rgba(255,255,255,0) 38%),
+    linear-gradient(180deg,var(--card2),var(--card));
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.085),
+    inset 0 -1px 0 rgba(0,0,0,.30),
+    0 1px 2px rgba(0,0,0,.40),
+    0 22px 46px -30px rgba(0,0,0,.95);
+}
+html:not([data-piel="plana"]) .card:active{ transform:translateY(-1px) }
+
+/* la cabecera flota por encima de todo, y la marca es metal */
+html:not([data-piel="plana"]) .hdr{
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.11),
+    inset 0 -1px 0 rgba(0,0,0,.35),
+    0 20px 46px -28px rgba(0,0,0,.9);
+}
+html:not([data-piel="plana"]) .hdr-t{
+  background:linear-gradient(180deg,var(--acc-2),var(--acc) 55%,var(--acc-3));
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+
+/* EL BOTÓN PRINCIPAL: metal. Luz arriba, sombra dentro abajo, y se hunde al pulsar */
+html:not([data-piel="plana"]) .btn.gold{
+  background:linear-gradient(180deg,var(--acc-2),var(--acc) 48%,var(--acc-3));
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.45),
+    inset 0 -2px 0 rgba(0,0,0,.18),
+    0 14px 28px -16px var(--acc);
+}
+html:not([data-piel="plana"]) .btn.gold:active{
+  box-shadow:inset 0 2px 5px rgba(0,0,0,.30), 0 6px 14px -12px var(--acc);
+  transform:translateY(1px);
+}
+/* el secundario: relieve, sin brillo */
+html:not([data-piel="plana"]) .btn:not(.gold):not(.green):not(.danger){
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.07), 0 10px 22px -18px rgba(0,0,0,.9);
+}
+html:not([data-piel="plana"]) .btn:not(.gold):active{ transform:translateY(1px) }
+
+/* LOS SELECTORES: hundidos los apagados, levantado el elegido */
+html:not([data-piel="plana"]) .seg{
+  box-shadow:inset 0 2px 6px rgba(0,0,0,.35);
+}
+html:not([data-piel="plana"]) .seg button.on,
+html:not([data-piel="plana"]) .pan-tab.on{
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35), 0 6px 14px -8px rgb(var(--acc-rgb)/.55);
+}
+html:not([data-piel="plana"]) .pan-tab:not(.on){
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.05);
+}
+
+/* LO QUE ROBERTO TE EXIGE: el aviso se despega del fondo */
+html:not([data-piel="plana"]) .rule{
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.09),
+    0 16px 34px -26px rgba(0,0,0,.95),
+    0 0 0 1px rgb(var(--acc-rgb)/.10);
+}
+
+/* EL PANEL DEL GRÁFICO: la tabla gana un surco, para que las 18 filas se sigan con el dedo */
+html:not([data-piel="plana"]) .card.pan{
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.085),
+    inset 0 -1px 0 rgba(0,0,0,.35),
+    0 24px 50px -30px rgba(0,0,0,1);
+}
+
+/* ── MODO CLARO: el mismo relieve, al revés. Sobre blanco la luz no se pinta con blanco ── */
+html[data-tema="claro"]:not([data-piel="plana"]) .card,
+html[data-tema="claro"]:not([data-piel="plana"]) .card.pan{
+  background:linear-gradient(180deg,#fff,var(--card2));
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.9),
+    inset 0 -1px 0 rgba(16,16,20,.07),
+    0 1px 2px rgba(16,16,20,.06),
+    0 14px 30px -24px rgba(16,16,20,.35);
+}
+html[data-tema="claro"]:not([data-piel="plana"]) .hdr{
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.9), 0 14px 30px -24px rgba(16,16,20,.35);
+}
+html[data-tema="claro"]:not([data-piel="plana"]) .btn.gold{
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35), inset 0 -2px 0 rgba(0,0,0,.12),
+    0 12px 24px -18px var(--acc);
+}
+html[data-tema="claro"]:not([data-piel="plana"]) .seg{ box-shadow:inset 0 2px 5px rgba(16,16,20,.10) }
+html[data-tema="claro"]:not([data-piel="plana"]) .rule{
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.9), 0 12px 26px -22px rgba(16,16,20,.4);
+}
+
+/* ── EL MOVIMIENTO: solo si Rey lo tiene encendido (html.rob-anim-on), porque su teléfono
+      pide menos movimiento y Apex obedece. Y aunque no llegue a correr, no esconde nada:
+      la tarjeta YA está visible antes de empezar (sin fill-mode, sin opacidad 0 de base). ── */
+@keyframes apex-entra{ from{ transform:translateY(9px) } to{ transform:translateY(0) } }
+html.rob-anim-on:not([data-piel="plana"]) .view.on > .card,
+html.rob-anim-on:not([data-piel="plana"]) .view.on > .rule{
+  animation:apex-entra .26s cubic-bezier(.16,1,.3,1);
+}
+
+/* LOS RELOJES: cristal, como las tarjetas (son lo primero que se ve al abrir) */
+html:not([data-piel="plana"]) .clock{
+  background:linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,0) 40%), var(--card);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.085), inset 0 -1px 0 rgba(0,0,0,.28),
+    0 16px 34px -28px rgba(0,0,0,.95);
+}
+html[data-tema="claro"]:not([data-piel="plana"]) .clock{
+  background:#fff;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.9), 0 12px 26px -22px rgba(16,16,20,.35);
+}
+/* LOS BOTONES DE LA CABECERA: relieve y se hunden al tocarlos */
+html:not([data-piel="plana"]) .hdr-ic{
+  background:linear-gradient(180deg,var(--card3),var(--card2));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.10), 0 8px 18px -14px rgba(0,0,0,.9);
+}
+html:not([data-piel="plana"]) .hdr-ic:active{ transform:translateY(1px);
+  box-shadow:inset 0 2px 5px rgba(0,0,0,.35) }
+
 </style>
 </head>
 <body>
