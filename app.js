@@ -14877,6 +14877,21 @@ function mt5CuadrarDiario(){
                              campo, antes: t[campo], ahora: valor });
         t[campo] = valor; n++;
       };
+      /* 🕐 v7.337 (11-12) — LA HORA, SOLO EN LAS FICHAS QUE CREÓ APEX.
+         ═══════════════════════════════════════════════════════════════════════════════════
+         MEDIDO hoy en su teléfono: su ficha del EUR/USD sin querer decía las **11:25** y MT5
+         dice las **09:25**. Dos horas justas: la ficha nació del import ANTES de que esta
+         noche se arreglara el reloj del servidor de MT5, y `hora` no estaba en esta lista de
+         hechos, así que no se corregía NUNCA. Una hora mala no es un adorno: por la hora se
+         decide la killzone, y 09:25 es Pre-NY mientras 11:25 no es nada.
+         ⚠️ Y SOLO si la ficha la creó Apex (`datosDe === "mt5"`). Si la escribió él, la hora
+         es SUYA y aquí no se toca ni aunque MT5 diga otra cosa: eso se avisa, no se corrige
+         ([[apex-un-desplegable-no-inventa-una-medicion]], [[apex-no-elegir-por-rey]]).
+         El cambio queda en su tarjeta como todos, con el antes y el después. */
+      if(t.datosDe === "mt5"){
+        pon("fecha", op.fecha);
+        pon("hora", String(op.hora || "").slice(0,5));
+      }
       /* los HECHOS, tal y como los registró la plataforma */
       pon("parcialHecho", op.huboParcial === true);
       pon("parcialPct",  op.huboParcial ? op.pctPrimerTrozo : null);
@@ -14970,7 +14985,16 @@ function mt5CuadrarDiario(){
           /* 🔚 v7.317 — pero si la entrada sigue ABIERTA, su `r` es el 0 con el que nace, no
              un número que escribiera él: guardarlo como «lo que Rey apuntó» le enseñaría en
              el parte un 0 que nunca puso. Sólo se conserva su R si ya la había cerrado él. */
-          if(t.rApuntado === undefined && !t.abierta && t.r != null && Number(t.r) !== medido) t.rApuntado = t.r;
+          /* 🏷️ v7.337 (11-12) — Y SOLO LA PRIMERA VEZ DE VERDAD.
+             Medido hoy con su USD/JPY 302840668: a las 06:35 MT5 daba R 2,89 y Apex lo
+             guardo en `t.r`; a las 11:53 salio el ultimo trozo y el medido paso a 2,71.
+             En esa segunda vuelta `rApuntado` seguia sin existir, asi que esta linea
+             guardaba el 2,89 —UNA LECTURA MIA— como «el R que apuntaste», y su ficha le
+             iba a ensenar un numero que el nunca escribio.
+             En la rama `yaAplicado`, `t.r` ES `t.rMt5` por definicion: nunca es suyo. Su R
+             solo puede estar ahi la primera vez, cuando el medido no se habia aplicado
+             jamas ([[apex-nada-suyo-se-borra-sin-lapida]], [[apex-roberto-no-inventa]]). */
+          if(nuncaAplicado && t.rApuntado === undefined && !t.abierta && t.r != null && Number(t.r) !== medido) t.rApuntado = t.r;
           pon("r", medido);
           t.rMt5 = medido;
         }else{
