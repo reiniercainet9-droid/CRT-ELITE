@@ -1,16 +1,37 @@
-APEX v7.337 — TRADING DESK
+APEX v7.338 — TRADING DESK
 =========================
 
-Se acabó la Asia del viernes con el mercado cerrado.
+Apex 7.338 — Asia en los avisos del teléfono, y Roberto con tu extracto del bróker
 
-El aviso de killzone decidía el fin de semana por el DÍA (sábado y domingo enteros), y eso
-fallaba en los dos sentidos y solo en Asia: mandaba la del VIERNES 20:00 NY, con el forex
-cerrado desde las 17:00, y se callaba la del DOMINGO 20:00 NY, que es la de verdad —la
-liquidez que Londres viene a barrer el lunes—. Las otras cuatro ventanas caen antes de las
-17:00 NY, por eso no se había notado nunca.
+🌏 ASIA YA SUENA EN EL TELÉFONO, Y EL VIERNES NO
+Apex se programa sola, por adelantado, los avisos de killzone para que te lleguen SIN RED.
+Esa lista estaba escrita a mano con tres ventanas —Londres, Pre-NY y NY Apertura— al lado
+de la lista de verdad. Asia entró como tercera killzone el 10-11 y aquí no entró nunca: con
+red te llegaba por el worker, sin red no te llegaba.
+Y en las mismas tres líneas estaba el QUINTO sitio del fallo del fin de semana: decidía por
+el DÍA, no por el mercado. Meter Asia sin arreglarlo habría llevado el fallo entero al
+teléfono, porque Asia es la única ventana que cruza el cierre del viernes (17:00 NY) y la
+apertura del domingo (17:00 NY).
+Ahora la lista sale de tus VENTANAS —con tus horas, y si cambias una en el panel los avisos
+del teléfono cambian con ella, que antes tampoco pasaba— y el fin de semana lo decide
+robMercadoAbierto, la única fuente. Probado ejecutándolo: 4 ventanas × 7 días, 28 casos.
 
-Ahora pregunta por el MERCADO con la función que ya existía en el propio worker desde el
-19-09: la semana del forex abre el domingo a las 17:00 NY y cierra el viernes a las 17:00 NY.
+🏦 ROBERTO YA CITA TU EXTRACTO, NO SOLO TU CUADERNO
+Todo lo que Roberto tenía medido venía del laboratorio o de tus fichas: R que apuntas tú,
+sin comisión y sin el tope de tu cuenta fondeada. El 12-12 se midieron tus 135 POSICIONES
+CERRADAS DE VERDAD en MT5 (11-08-2025 a 11-12-2026), deal por deal, con la comisión que te
+cobró el bróker y el SL de cada orden. Seis líneas nuevas, DELANTE de las del laboratorio, y
+la regla de que cuando choquen manda el extracto y él tiene que decir que chocan.
+Lo que ahora sabe y antes no: que vas +176,27 (+2,94%) y te faltan 303,73 para pasar la
+fase; que el 07-10 estuviste a 136,57 dólares de perder la cuenta; que la comisión se come el
+63% de lo que ganas; que la apertura de las 09:30 te costó -395,71 con 81% de operaciones en
+rojo; que desde octubre vas +624,74 con el 50% de acierto; y que el Ejecutor no ha abierto
+ni una operación real en 16 meses.
+
+📐 Y UN BANCO QUE MEDÍA CON UNA REGLA DE CARACTERES
+Al entrar esas seis líneas, un banco cantó que faltaban cuatro veredictos que estaban ahí
+mismo: miraba los primeros 6.000 caracteres y se quedó corto. Anclado por conteo de
+corchetes. Es la cuarta vez que muerde ese molde, y el trinquete baja de 170 a 169.
 
 NOVEDADES v7.18  (🕵️ COMPROBÉ LA AUDITORÍA DE ROBERTO)
 ========================================================

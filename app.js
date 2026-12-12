@@ -6145,6 +6145,17 @@ function horaNY(){
   return { h, m, wd, dec:h+m/60, txt:String(h).padStart(2,"0")+":"+String(m).padStart(2,"0"),
            dia:p.weekday.charAt(0).toUpperCase()+p.weekday.slice(1) };
 }
+/* 🗓️ 12-12 — EL RELOJ DE NY DE UN INSTANTE QUE TODAVÍA NO HA LLEGADO.
+   horaNY() solo sabe de AHORA, y para programar un aviso de pasado mañana hace falta
+   saber qué día y qué hora serán EN NUEVA YORK en ese momento. Antes se usaba
+   `new Date(when).getDay()`, que es el día del reloj de Rey, no el de NY: coinciden casi
+   siempre porque Brasil va 2 h por delante, pero «casi siempre» no es una medición. */
+function nyDe(ts){
+  const f=new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",hour:"2-digit",minute:"2-digit",hour12:false,weekday:"short"});
+  const p={}; f.formatToParts(new Date(ts)).forEach(x=>p[x.type]=x.value);
+  const WD={Sun:0,Mon:1,Tue:2,Wed:3,Thu:4,Fri:5,Sat:6};
+  return { wd: (WD[p.weekday]!=null?WD[p.weekday]:0), dec: ((+p.hour)%24)+(+p.minute)/60 };
+}
 /* ¿Está el mercado FOREX abierto? Cerrado sábado todo el día, domingo hasta las
    17:00 NY, y viernes desde las 17:00 NY. (El indicador y sus killzones son de
    Forex; para cripto —24/7— esto no aplica, pero su operativa actual es FX.) */
@@ -6346,14 +6357,33 @@ function notifProgramarKillzones(){
       prev.forEach(n=>{ if(n.tag && n.tag.indexOf("kzp")===0) n.close(); });
     }catch(_){}
     const nowDec=horaNY().dec, now=Date.now();
-    const kz=[{h:2.0,n:"Londres"},{h:7.5,n:"Pre-NY Kill Zone"},{h:9.5,n:"NY Apertura"}];
+    /* 🌏 12-12 — DOS FALLOS EN TRES LÍNEAS, Y LOS DOS DEL MISMO MOLDE.
+       ════════════════════════════════════════════════════════════════════════════════════
+       (a) FALTABA ASIA. Esta lista estaba ESCRITA A MANO con tres ventanas y sus horas,
+       al lado de VENTANAS (data.js), que es la lista de verdad, la que Rey puede cambiar
+       en el panel y la que manda en toda la app. Asia entró como tercera killzone el
+       10-11 y aquí no entró nunca: con red le llegaba por el worker, y SIN red no le
+       llegaba. Y si Rey movía una hora en el panel, estos avisos del teléfono seguían
+       con la vieja, sin decir nada. Ahora SALEN DE VENTANAS: lo operable (sin `bad`) con
+       su hora de verdad, los overrides suyos ya aplicados, y la «mejor ventana» marcada
+       igual que en el aviso de la app ([[apex-una-etiqueta-escrita-a-mano-no-la-compara-nadie]]).
+       (b) EL FINDE NO ES «SÁBADO Y DOMINGO» — QUINTO SITIO. `wd===0||wd===6` es lo mismo
+       que tenía el worker, y con Asia dentro habría importado el fallo entero al
+       teléfono: viernes 20:00 NY el FX cerró a las 17:00 y le habría sonado igual, y
+       domingo 20:00 NY lleva 3 h abierto y se habría callado. Ahora decide
+       robMercadoAbierto(), la ÚNICA fuente, con el reloj de NY de ESE instante futuro
+       ([[apex-el-finde-no-es-sabado-y-domingo]]). */
+    const kz=VENTANAS.filter(v=>!v.bad && v.s!=null).map(v=>({ h:v.s, n:v.n, best:v.cls==="hl" }));
     for(let d=0; d<4; d++){
       kz.forEach(z=>{
         const deltaH=(z.h-nowDec)+d*24;
         if(deltaH<=0.03) return;
-        const when=now+deltaH*3600000, wd=new Date(when).getDay();
-        if(wd===0||wd===6) return;
-        try{ reg.showNotification("⏰ "+z.n, { body:"Entraste en ventana operativa. Repasa el checklist antes de operar.",
+        const when=now+deltaH*3600000, t=nyDe(when);
+        const abierto = (typeof robMercadoAbierto==="function")
+          ? robMercadoAbierto(t.wd, t.dec)
+          : !(t.wd===6 || (t.wd===0&&t.dec<17) || (t.wd===5&&t.dec>=17));
+        if(!abierto) return;
+        try{ reg.showNotification("⏰ "+z.n, { body:(z.best?"Tu MEJOR ventana. ":"")+"Entraste en ventana operativa. Repasa el checklist antes de operar.",
           tag:"kzp"+d+"-"+z.h, icon:"caras/rob-tiempo.png", badge:"icon-192.png",
           showTrigger:new window.TimestampTrigger(when) }); }catch(_){}
       });
@@ -23421,6 +23451,34 @@ function iaPlanFijado(){
    «medido el 26-11 en cinco pares, +3.212 contra +1.785» ([[apex-roberto-no-inventa]]).
    ⚠️ CUANDO SE MIDA ALGO NUEVO, ENTRA AQUÍ. Si no, vuelve a pasar lo del 26-11. */
 const MEDIDO = [
+  /* 🏦 12-12 — LAS SEIS PRIMERAS LÍNEAS QUE SALEN DEL EXTRACTO DEL BRÓKER.
+     ═════════════════════════════════════════════════════════════════════════════
+     Hasta hoy, TODO lo medido que Roberto tenía vaya del laboratorio o de las FICHAS que
+     Rey escribe a mano: R que él apunta, ventana que él elige, sin comisión y sin el tope
+     de su cuenta fondeada. Y su «cómo voy» (progresoDigest) también sale de las fichas.
+     El 12-12 se midieron sus 135 POSICIONES CERRADAS DE VERDAD en MT5 (11-08-2025 →
+     11-12-2026), deal por deal, con la comisión que le cobró el bróker y el SL de cada
+     orden de entrada. Es el dinero, no su cuaderno. Por eso estas líneas van PRIMERAS:
+     cuando el laboratorio y el extracto se contradigan, manda el extracto
+     ([[apex-roberto-no-inventa]], [[apex-una-etiqueta-escrita-a-mano-no-la-compara-nadie]]). */
+  { f:"12-12", t:"SU CUENTA DE VERDAD: 135 cerradas, +176,27 USD, y el borde a 136 dólares",
+    n:"MT5, cuenta REAL FundedNext Stellar 2-Step Fase 1 nº 13679261 · 135 posiciones cerradas del 11-08-2025 al 11-12-2026 en 87 días operados · neto +176,27 USD (+2,94% de 6.000) · acierto 31,9% · profit factor 1,08 · esperanza +0,11R · su balance más bajo fue 5.536,57 el 07-10-2026, o sea −7,72% con el tope en −10%: estuvo a 136,57 USD de perder la cuenta · nunca pasó el tope diario (su peor día, −151,72 = −2,53%) · 31 días en verde contra 56 en rojo · racha perdedora máxima 11 seguidas (23-02 al 02-03-2026, −402,43)",
+    q:"ÉSTA es su foto, no la de las fichas. Va +2,94% y le faltan 303,73 USD para pasar la fase. Lo que hay que decirle cuando pregunte cómo va: está en verde por poco, y ya ha estado a un pelo de perderla una vez. Si pregunta por su acierto, el 31,9% no es el problema — ver la línea de las perdedoras." },
+  { f:"12-12", t:"Su ventaja NO es el acierto ni el objetivo: es que sus perdedoras valen 0,70R",
+    n:"R medido con el SL de la orden de entrada en 132 de las 135 · R medio +0,112 · mediana −0,38 · ganadoras +1,91R de media · perdedoras −0,70R de media · SOLO 2 de 132 salieron peor que −1R, y la peor fue −1,06R · con 31,9% de acierto el equilibrio estaría en ganadoras de 2,13R, y está en 1,91R",
+    q:"Lo que le mantiene en verde es que corta: pierde 0,70R donde el plan permite 1R. Sus stops se respetan — eso está impecable y es lo más sólido que tiene. El número flojo es el otro: sus ganadoras se quedan a 0,22R del equilibrio para su acierto. O sube el objetivo o sube el acierto; recortar más las pérdidas ya casi no le queda." },
+  { f:"12-12", t:"La comisión se come el 63% de lo que gana",
+    n:"bruto +473,65 USD · comisión −297,40 · swap +0,02 · neto +176,27 · 59,48 lotes operados a 5,00 $/lote EXACTOS (medido sobre las 135, no estimado)",
+    q:"De cada 100 dólares que saca del mercado, 63 se los lleva el bróker. No es un detalle: es la mitad larga de su resultado. Dos consecuencias: (1) operar menos y más grande paga más que operar mucho y pequeño, porque la comisión va por LOTE y no por operación; (2) su objetivo de 2R es más caro de lo que parece en papel." },
+  { f:"12-12", t:"NY Apertura le cuesta dinero de verdad, y la Pre-NY está plana",
+    n:"dinero real, por hora de NY de la apertura · NY Apertura (09:30–12:30): 26 ops, −395,71 USD, 19,2% de acierto, PF 0,36 · Pre-NY (07:30–09:30): 50 ops, −58,34, 36,0%, PF 0,94 · Londres (02:00–05:00): 14 ops, +150,43, 35,7%, PF 1,76 · fuera de ventana: 44 ops, +460,53 (de ellas 19 a las 05:00 NY y 16 a las 06:00 NY, justo DETRÁS de Londres)",
+    q:"⚠️ ESTO CONTRADICE la línea del 29-11, que con 304 fichas daba NY +0,32R/op y la Pre-NY 07:30–08:00 como el mejor tramo del día. No se borra ninguna de las dos: una son fichas y laboratorio, la otra es su extracto. Cuando choquen, se cita el extracto y se dice que choca. Lo único claro con dinero: la apertura de las 09:30 es, con mucho, su peor ventana — 26 operaciones ya no son un indicio. Lo de las 05:00–06:00 NY (35 ops, el arrastre de Londres) merece medirse aparte antes de proponerle nada." },
+  { f:"12-12", t:"Desde octubre opera distinto, y se le nota",
+    n:"antes de oct-2026: 111 ops, −448,47 USD, 27,9% de acierto, −4,04/op · desde oct-2026: 24 ops, +624,74, 50,0%, +26,03/op · su subida de 5.536,57 (07-10) a 6.176,27 (hoy) es prácticamente toda de esta racha · quitando su mejor operación (+234,30) siguen siendo +390,44 en 23, o sea +16,98/op",
+    q:"Son 24 operaciones: INDICIO fuerte, no veredicto. Pero es el único tramo de los 16 meses con el acierto en el 50% y la media por operación en dos cifras, y coincide con el sistema construido. Si Rey pregunta si está mejorando, la respuesta honesta es SÍ y con número — y que 24 operaciones se tuercen con cinco malas." },
+  { f:"12-12", t:"El Ejecutor NUNCA ha abierto una operación real",
+    n:"las 135 posiciones cerradas llevan magic 0 y comentario vacío · el Ejecutor firma sus órdenes con magic 20260825 (ejecutor-apex.py línea 208) · cero coincidencias en 16 meses de historial",
+    q:"Todo lo del Ejecutor —su lotaje, su comisión medida, su recuperación— está sin estrenar en dinero real. Roberto NO puede hablar de «cómo lo hace el Ejecutor» como si tuviera historial: no lo tiene. Y los 135 resultados son de la mano de Rey, no de un robot: cuando se juzgue la ejecución, se juzga a ÉL." },
   { f:"29-11", t:"La apertura ES la sesión, y Londres es su mejor sesión",
     n:"304 fichas en 5 pares · LONDRES +0,45R/op (89 ops, 57%) · NY +0,32R (115) · ASIA +0,25R (100). El 56% de las entradas de Londres caen en su PRIMERA MEDIA HORA (02:00–02:30 NY), que es justo la suya, y pagan +0,40R/op. El mejor tramo de todo el día es la Pre-NY 07:30–08:00 NY: +1,12R/op en 24 operaciones. Después de las 10:00 NY, NY devuelve lo ganado (−0,47R/op de 10:30 a 11:00)",
     q:"Su limitación horaria NO le está costando Londres: su media hora es la que concentra las entradas. Y si alguna vez puede ampliar, el tramo que paga es 07:30–08:00 NY, no la apertura de las 09:30. Los tramos de 6–13 operaciones son indicios, no veredictos: dilos así." },
