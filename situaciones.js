@@ -264,9 +264,29 @@ const ROB_AVISOS = [
      suelta del cuerpo mandando sobre el título. Por eso van aquí, con título fijo.
      ⚠️ Y llegan con DOS prefijos: la mejor ventana con «⭐» y las demás con «⏰» (worker:
      title = (z.best ? "⭐ " : "⏰ ") + z.n), así que la regla acepta los dos. */
-  { id:"killzone", gesto:"tiempo", re:/^\s*[⭐⏰]\s*(Londres|Pre-NY Kill Zone|NY Apertura|NY Lunch)\s*$/i,
+  /* 🏷️ 12-12 — ESTOS CUATRO NOMBRES ESTABAN ESCRITOS A MANO, Y FALTABAN DOS.
+     ASIA entró en VENTANAS el 10-11 y aquí NUNCA: el worker le manda «⏰ Asiática», esta
+     regla no lo reconocía, y entonces la línea de más abajo (`esSuyo`) lo tomaba por un
+     aviso de SU PROPIA RUTINA, porque el modo de saber que un ⏰ es suyo es justamente que
+     ninguna regla de aquí lo reconozca. Un mes entero de avisos de Asia leídos como si Rey
+     se los hubiera programado él. Y hoy entra Pre-Londres, que habría hecho lo mismo.
+     ⚠️ POR QUÉ NO VALE UN REGEX GENERAL («⏰ cualquier cosa»): rompería `esSuyo` del todo y
+     TODOS los avisos de su rutina — «Reset de disciplina», «Sesión cerrada» — pasarían por
+     killzones. Tienen que ser los nombres EXACTOS. Así que se construyen en el momento
+     desde VENTANAS (data.js), con un getter: data.js se carga DESPUÉS de este fichero, pero
+     el getter no se evalúa hasta que llega un aviso, y entonces ya está. Los cuatro de
+     antes quedan de respaldo por si VENTANAS no estuviera. */
+  { id:"killzone", gesto:"tiempo",
+    get re(){
+      let ns = [];
+      try{ if(typeof VENTANAS!=="undefined" && Array.isArray(VENTANAS)) ns = VENTANAS.map(v=>v.n).filter(Boolean); }catch(_){}
+      if(!ns.length) ns = ["Londres","Pre-NY Kill Zone","NY Apertura","NY Lunch"];
+      const esc = ns.map(n=>String(n).replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).sort((a,b)=>b.length-a.length);
+      return new RegExp("^\\s*[⭐⏰]\\s*(" + esc.join("|") + ")\\s*$","i");
+    },
     lee:(b,t)=>{
-      const n = (String(t||"").match(/(Londres|Pre-NY Kill Zone|NY Apertura|NY Lunch)/i)||[])[1]||"";
+      const m = String(t||"").match(/^\s*[⭐⏰]\s*(.+?)\s*$/);
+      const n = m ? m[1] : "";
       const cual = n.toLowerCase();
       if(/lunch/.test(cual))
         return { gesto:"frena", frase:"Rey, entra el NY Lunch: baja liquidez y trampas. No abras entradas nuevas." };
@@ -274,8 +294,12 @@ const ROB_AVISOS = [
          nubecita Y oírse de un tirón con el teléfono en el bolsillo. */
       if(/pre-ny/.test(cual))
         return { frase:"Rey, se abre tu MEJOR ventana, la Pre-NY. Espera la vela de confirmación." };
-      return { frase:"Rey, se abre tu ventana de " + (/londres/.test(cual) ? "Londres" : "Nueva York")
-             + ". Repasa el checklist antes de operar." };
+      /* 🌙 12-12: el nombre sale del aviso, no de un if por ventana. Antes cualquier cosa
+         que no fuera Londres caía en «Nueva York» — Asia incluida, el día que se reconociera. */
+      const comoSeLlama = /londres/.test(cual) && !/pre-/.test(cual) ? "Londres"
+                        : /apertura|nueva york/.test(cual) ? "Nueva York"
+                        : n;
+      return { frase:"Rey, se abre tu ventana de " + comoSeLlama + ". Repasa el checklist antes de operar." };
     } },
 
   /* 💻 v7.74 — LOS AVISOS DE SU PROPIA PC. Rey, 07-09, enseñando el de las 14:06: «me saltó

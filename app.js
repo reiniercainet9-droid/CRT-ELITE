@@ -3082,7 +3082,14 @@ function ejecFormHTML(cfg){
        las MISMAS 96 operaciones, PF 2,294 vs 2,273 y drawdown 2,83% vs 3,00%.
        Viene APAGADO: no gana más dinero, hace que −1R sea −1R. Lo enciende Rey. */
     '<label style="grid-column:1/3;font-size:.85em">💰 Contar la comisión al calcular el lote<select class="inp ia-ejec-comon"><option value="0"'+(cfg.contarComision?"":" selected")+'>No — como hasta ahora (una pérdida limpia sale a −1,1R)</option><option value="1"'+(cfg.contarComision?" selected":"")+'>Sí — que −1R sea −1R de verdad</option></select></label>'+
-    '<label style="font-size:.85em">Comisión por lote (ida y vuelta, $)<input class="inp ia-ejec-comlote" type="number" step="0.5" min="0" max="60" value="'+esc(String(cfg.comisionPorLote!=null?cfg.comisionPorLote:7))+'"></label>'+
+    /* 💰 12-12 — EL DEFECTO ERA 7 Y SU BRÓKER COBRA 5,00 EXACTOS. La config viva ya
+       decía 5 desde ayer, pero este 7 es el que vuelve si la config se pierde o se resetea,
+       y entonces el Ejecutor calcularía los lotes con un coste que no existe. Medido hoy en
+       sus 135 posiciones cerradas de MT5: 297,40 USD de comisión sobre 59,48 lotes = 5,00
+       $/lote justos, en 16 meses (antes el número salía de 24 operaciones). Rey, hoy: «ok
+       baja la comisión de 7 a 5». ⚠️ Sigue siendo un campo que ÉL cambia: si cambia de
+       bróker o de cuenta, esto se edita — no es fijo, es el punto de partida medido. */
+    '<label style="font-size:.85em">Comisión por lote (ida y vuelta, $)<input class="inp ia-ejec-comlote" type="number" step="0.5" min="0" max="60" value="'+esc(String(cfg.comisionPorLote!=null?cfg.comisionPorLote:5))+'"></label>'+
     '<label style="grid-column:1/3;font-size:.85em">🛑 Veto (revisión ANTES de entrar)<select class="inp ia-ejec-veto"><option value="1"'+(cfg.veto!==false?" selected":"")+'>Activado — Roberto revisa noticias y contexto y puede frenar la entrada</option><option value="0"'+(cfg.veto===false?" selected":"")+'>Apagado — ejecuta directo con tus reglas</option></select></label>'+
     '<label style="font-size:.85em">Sin noticias fuertes (± minutos)<input class="inp ia-ejec-vetomin" type="number" step="5" min="5" max="120" value="'+esc(String(cfg.vetoNoticiasMin!=null?cfg.vetoNoticiasMin:15))+'"></label>'+
     /* 🎤 v7.215 (22-09) — QUÉ IMPACTO FRENA, DECIDES TÚ.
@@ -22315,7 +22322,7 @@ const ROB_MOMENTOS = [
     di:(e)=> "cuidando tu " + e.posicion },
   { id:"persiana", emo:"persiana", cuando:(e)=> e.fxCerrado,
     di:(e)=> "divisas cerradas" + (e.motivo ? " — " + e.motivo : "") },
-  { id:"campana",  emo:"abre",     cuando:(e)=> e.dentro && /York/.test(e.kz) && e.desde != null && e.desde <= 5,
+  { id:"campana",  emo:"abre",     cuando:(e)=> e.dentro && e.campana,   /* 🔔 12-12: por la HORA de Wall Street, no por /York/ en un nombre que ya cambió */
     di:()=> "¡abre Nueva York!" },
   { id:"prensa",   emo:"prensa",   cuando:(e)=> e.noticiaRoja && (e.dentro || (e.faltan != null && e.faltan <= 60)),
     di:(e)=> "noticia roja a la vista" + (e.noticiaRoja.cuando ? " (" + e.noticiaRoja.cuando + ")" : "") },
@@ -22383,6 +22390,7 @@ async function robVigilante(){
     const kz=robKillzoneAhora();
     const e={
       dentro: !!kz.dentro, kz: kz.nombre||"", faltan: kz.faltan, desde: kz.desde,
+      campana: !!kz.campana,   /* 🔔 12-12: la apertura REAL de Wall Street (09:30 NY), no el nombre de una ventana */
       fxCerrado: !!kz.cerrado, motivo: "",
       posicion: "", recup:false, ejecCaido:false,
       stops: robStopsHoy(), noticiaRoja: robNoticiaRoja(),
@@ -22445,12 +22453,27 @@ function robKillzoneAhora(){
     const p=new Intl.DateTimeFormat("en-GB",{timeZone:"America/New_York",hour:"2-digit",minute:"2-digit",hour12:false}).formatToParts(new Date());
     let H=0,M=0; p.forEach(x=>{ if(x.type==="hour")H=parseInt(x.value,10); if(x.type==="minute")M=parseInt(x.value,10); });
     const m=H*60+M;
-    /* 🌏 10-11: Asia es la tercera killzone. 20:00-00:00 NY (= 22:00-02:00 de su reloj). */
-    const KZ=[{n:"Asia",i:20*60,f:24*60},{n:"Londres",i:2*60,f:5*60},{n:"Pre-NY",i:7*60+30,f:9*60+30},{n:"Nueva York",i:9*60+30,f:11*60+30}];
-    for(const k of KZ) if(m>=k.i && m<k.f) return {dentro:true,nombre:k.n,faltan:null,desde:m-k.i};
+    /* 🏷️ 12-12 — ESTA LISTA ESTABA ESCRITA A MANO AL LADO DE VENTANAS, Y YA MENTÍA.
+       Decía «Nueva York 9:30–11:30» y VENTANAS (data.js) dice 9:30–12:30 desde la v6.15:
+       dos horas enteras en las que el cuerpo de Roberto creía estar fuera de killzone y el
+       panel decía que dentro. Y Asia se añadió aquí a mano el 10-11, o sea que cada ventana
+       nueva había que acordarse de copiarla (Pre-Londres, hoy, no estaba). Nadie compara una
+       etiqueta a mano con lo medido que tiene al lado. Ahora sale de VENTANAS, que es la
+       lista de verdad Y la que Rey puede cambiar desde ⏰ Ventanas.
+       🔔 LA CAMPANA: antes se reconocía con /York/ sobre el nombre de esta lista. Los
+       nombres de VENTANAS son otros («NY Apertura» no contiene «York»), así que el test
+       habría dejado de acertar en silencio para siempre. Y pensado dos veces: la campana de
+       apertura es de WALL STREET, suena a las 09:30 de Nueva York pase lo que pase con las
+       ventanas de Rey — es un hecho del mercado, no una etiqueta suya. Va por la hora. */
+    const KZ=(typeof VENTANAS!=="undefined"&&Array.isArray(VENTANAS)?VENTANAS:[])
+      .filter(v=>!v.bad && v.s!=null && v.e!=null)
+      .map(v=>({n:v.n,i:Math.round(v.s*60),f:Math.round(v.e*60)}));
+    const campana = (m>=9*60+30 && m<9*60+35);
+    if(!KZ.length) return {dentro:false,nombre:"",faltan:null,campana:campana};
+    for(const k of KZ) if(m>=k.i && m<k.f) return {dentro:true,nombre:k.n,faltan:null,desde:m-k.i,campana:campana};
     let mejor=null;
     for(const k of KZ){ const d=(k.i-m+1440)%1440; if(mejor===null||d<mejor.faltan) mejor={nombre:k.n,faltan:d}; }
-    return {dentro:false,nombre:mejor.nombre,faltan:mejor.faltan};
+    return {dentro:false,nombre:mejor.nombre,faltan:mejor.faltan,campana:campana};
   }catch(_){ return {dentro:false,faltan:null,nombre:""}; }
 }
 /* Deja el gesto un rato y vuelve a su cara de guardia */
@@ -23528,6 +23551,116 @@ function iaMedido(){
     MEDIDO.forEach(m => { s += "  · " + m.f + " — " + m.t + "\n      " + m.n + "\n      → " + m.q + "\n"; });
     return s + "⚠️ Si Rey te cuenta algo que choca con uno de estos números, no discutas: dile que eso está\n"
       + "MEDIDO, con la fecha, y ofrécele volver a medirlo. Una medición sólo la tumba otra medición.]\n";
+  }catch(_){ return ""; }
+}
+/* ═══════════════════════════════════════════════════════════════════════════════════════
+   🏦 12-12 — EL EXTRACTO DEL BRÓKER, EN VIVO Y MEDIDO AQUÍ
+   ═══════════════════════════════════════════════════════════════════════════════════════
+   Rey, hoy: «dale a Roberto el extracto en vivo».
+   POR QUÉ HACÍA FALTA: hasta hoy TODO lo que Roberto sabía de su rendimiento salía de dos
+   sitios, y ninguno era su cuenta — `progresoDigest()` lee sus FICHAS (lo que él apuntó,
+   en R, y filtrado por el libro abierto), y `MEDIDO` son líneas que yo escribo A MANO con
+   su fecha. Las seis que metí hoy con sus 135 operaciones ya son las mejores que tiene…
+   y envejecen solas: mañana cierra una operación y siguen diciendo 135.
+   Su extracto real YA viajaba a la nube (el Puente → POST /pc/operaciones) y se usaba para
+   cuadrar el Diario — nadie lo había puesto nunca delante de Roberto para que lo juzgue.
+   ⚠️ NO SE LE DAN LAS OPERACIONES CRUDAS: ahogarían el contexto, y él no necesita la tabla
+   sino el juicio. Se le dan los agregados, CALCULADOS cada vez que habla.
+   ⚠️ LAS VENTANAS SALEN DE VENTANAS (data.js), no de una lista a mano: el día que Rey mueva
+   una hora en ⏰ Ventanas, este reparto se mueve con ella. Hoy ya cuenta Pre-Londres.
+   ⚠️ Y ESTO MANDA SOBRE EL LABORATORIO Y SOBRE SUS FICHAS cuando choquen, porque es dinero
+   cobrado. Se dice que choca y se citan los dos números; no se borra lo otro (su ley: se
+   avisa, no se corrige). */
+function iaExtractoVivo(){
+  try{
+    const o = (typeof _opsMT5 !== "undefined") ? _opsMT5 : null;
+    if(!o || !Array.isArray(o.operaciones)) return "";
+    const ops = o.operaciones.filter(x => x && x.neto != null);
+    if(ops.length < 5) return "";
+    const n2 = (v) => (Math.round(v*100)/100).toFixed(2);
+    const n1 = (v) => (Math.round(v*10)/10).toFixed(1);
+    const sg = (v) => (v >= 0 ? "+" : "") + n2(v);
+
+    const neto = ops.reduce((a,x)=>a+(+x.neto||0),0);
+    const gan = ops.filter(x=>+x.neto>0), per = ops.filter(x=>+x.neto<0);
+    const sumG = gan.reduce((a,x)=>a+(+x.neto||0),0);
+    const sumP = Math.abs(per.reduce((a,x)=>a+(+x.neto||0),0));
+    const pf = sumP > 0 ? sumG/sumP : null;
+    const com = ops.reduce((a,x)=>a+Math.abs(+x.comision||0),0);
+    const bruto = ops.reduce((a,x)=>a+(+x.profit||0),0);
+    const conR = ops.filter(x=>x.rMedido!=null);
+    const rMed = conR.length ? conR.reduce((a,x)=>a+(+x.rMedido||0),0)/conR.length : null;
+    const rG = conR.filter(x=>+x.rMedido>0), rP = conR.filter(x=>+x.rMedido<0);
+    const rGm = rG.length ? rG.reduce((a,x)=>a+(+x.rMedido||0),0)/rG.length : null;
+    const rPm = rP.length ? rP.reduce((a,x)=>a+(+x.rMedido||0),0)/rP.length : null;
+    const peor1R = conR.filter(x=>+x.rMedido < -1).length;
+
+    /* reparte las operaciones por lo que diga `fn` y devuelve n, neto y acierto de cada grupo */
+    const corte = (fn) => {
+      const g = {};
+      ops.forEach(x=>{ const k = fn(x); if(k==null || k==="") return; (g[k]=g[k]||[]).push(x); });
+      return Object.keys(g).map(k=>{
+        const L = g[k], nt = L.reduce((a,x)=>a+(+x.neto||0),0);
+        return { k:k, n:L.length, neto:nt, wr:L.filter(x=>+x.neto>0).length/L.length };
+      }).sort((a,b)=>b.neto-a.neto);
+    };
+    const linea = (c) => c.map(x=>x.k+" ("+x.n+" ops, "+sg(x.neto)+" USD, "+Math.round(x.wr*100)+"%)").join(" · ");
+
+    /* 🕐 la hora de NUEVA YORK de la apertura. Con Intl, no con el reloj de nadie. */
+    const nyDeTs = (ts) => {
+      try{
+        const f = new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",hour:"2-digit",minute:"2-digit",hour12:false,weekday:"short"});
+        const p = {}; f.formatToParts(new Date(+ts)).forEach(x=>p[x.type]=x.value);
+        return { dec: ((+p.hour)%24)+(+p.minute)/60, wd: p.weekday };
+      }catch(_){ return null; }
+    };
+    const ventDe = (x) => {
+      const t = nyDeTs(x.tsEntrada); if(!t) return null;
+      try{
+        if(typeof VENTANAS !== "undefined" && Array.isArray(VENTANAS))
+          for(const v of VENTANAS){ if(v.s!=null && v.e!=null && !v.bad && t.dec>=v.s && t.dec<v.e) return v.n; }
+      }catch(_){}
+      return "FUERA de ventana";
+    };
+    const diaDe  = (x) => { const t = nyDeTs(x.tsEntrada); return t ? t.wd : null; };
+    const horaDe = (x) => { const t = nyDeTs(x.tsEntrada); return t ? (String(Math.floor(t.dec)).padStart(2,"0")+":00 NY") : null; };
+
+    let s = "[🏦 SU EXTRACTO DEL BRÓKER, EN VIVO — cuenta " + (o.cuenta||"?") + ", " + ops.length + " operaciones CERRADAS\n"
+      + "⚠️ ESTO ES DINERO COBRADO, no sus fichas ni el laboratorio. Cuando choque con «LO QUE YA ESTÁ\n"
+      + "MEDIDO» o con lo que él apuntó, MANDA ESTO — y dile que choca, citando los dos números.\n";
+    s += "  · RESULTADO: " + sg(neto) + " USD neto · acierto " + Math.round(gan.length/ops.length*100)
+       + "% (" + gan.length + "/" + ops.length + ") · profit factor " + (pf!=null ? n2(pf) : "—") + "\n";
+    s += "  · COMISIÓN: " + n2(com) + " USD, el " + (bruto>0 ? Math.round(com/bruto*100) : "—")
+       + "% de lo que gana en bruto (" + n2(bruto) + ")\n";
+    if(rMed != null)
+      s += "  · EN R (las " + conR.length + " con SL conocido): medio " + sg(rMed) + "R · ganadoras "
+         + (rGm!=null ? ("+"+n2(rGm)+"R") : "—") + " · perdedoras " + (rPm!=null ? (n2(rPm)+"R") : "—")
+         + " · peores que −1R: " + peor1R + " de " + conR.length + "\n";
+    s += "  · POR VENTANA (hora NY de la APERTURA, sale de SUS ventanas): " + linea(corte(ventDe)) + "\n";
+    s += "  · POR PAR: " + linea(corte(x=>x.par)) + "\n";
+    s += "  · POR DIRECCIÓN: " + linea(corte(x=>x.dir)) + "\n";
+    s += "  · POR DÍA (NY): " + linea(corte(diaDe)) + "\n";
+    const hs = corte(horaDe).filter(x=>x.n>=3);
+    if(hs.length >= 2)
+      s += "  · SUS HORAS (solo n≥3) — MEJORES: " + linea(hs.slice(0,3)) + "  ||  PEORES: " + linea(hs.slice(-2)) + "\n";
+    const cp = ops.filter(x=>x.huboParcial), sp = ops.filter(x=>!x.huboParcial);
+    if(cp.length)
+      s += "  · GESTIÓN: " + cp.length + " de " + ops.length + " con parcial (" + n1(cp.length/ops.length*100) + "%)"
+         + " · con parcial " + sg(cp.reduce((a,x)=>a+(+x.neto||0),0)/cp.length) + " USD/op"
+         + " vs sin parcial " + (sp.length ? sg(sp.reduce((a,x)=>a+(+x.neto||0),0)/sp.length) : "—") + " USD/op\n";
+    /* 📅 lo que hace AHORA contra lo que hacía. 60 días es el único número elegido que queda
+       aquí, y está para separar su etapa de ahora — se dice en el texto, no se esconde. */
+    const frontera = Date.now() - 60*86400000;
+    const rec = ops.filter(x=>+x.tsEntrada>=frontera), ant = ops.filter(x=>+x.tsEntrada<frontera);
+    if(rec.length>=3 && ant.length>=3){
+      const nr = rec.reduce((a,x)=>a+(+x.neto||0),0), na = ant.reduce((a,x)=>a+(+x.neto||0),0);
+      s += "  · ÚLTIMOS 60 DÍAS vs ANTES: ahora " + rec.length + " ops " + sg(nr) + " USD ("
+         + Math.round(rec.filter(x=>+x.neto>0).length/rec.length*100) + "%)  ||  antes " + ant.length
+         + " ops " + sg(na) + " USD (" + Math.round(ant.filter(x=>+x.neto>0).length/ant.length*100) + "%)\n";
+    }
+    s += "⚠️ Si Rey te pregunta «cómo voy», ÉSTE es el número — no el de sus fichas. Y si una ventana\n"
+      + "suya sale en rojo aquí, dísela con su número, aunque su panel la tenga de «mejor ventana».]\n";
+    return s;
   }catch(_){ return ""; }
 }
 
@@ -27709,6 +27842,14 @@ async function iaEnviar(textoForzado, promptExtra){
      el chat y al día siguiente no quedaba nada de ella. */
   try{ reyCorrige(texto); }catch(_){}
   if(!IA.url){ toast("Configura el puente (⚙️)"); $("#iaCfg").click(); return; }
+  /* 🏦 12-12 — EL EXTRACTO, ANTES DE ARMARLE EL CONTEXTO.
+     `iaExtractoVivo()` lee `_opsMT5`, y eso lo rellenaba SÓLO el cuadre del Diario
+     (`mt5Lectura`), que corre detrás del balance: si el balance no llega — PC apagada, MT5
+     cerrado, un fallo — `_opsMT5` se queda en null y Roberto se habría quedado sin extracto
+     justo cuando no se le puede preguntar a MT5. Pedirlo aquí cuesta una llamada a la nube
+     (el dato ya está guardado allí, no hace falta la PC) y no depende de nada más.
+     Si falla, `iaExtractoVivo()` devuelve "" y el aviso de «no te llegó» lo dice solo. */
+  try{ if(typeof opsMT5Refrescar === "function") await opsMT5Refrescar(); }catch(_){}
   if(!texto && img) texto="Analiza este gráfico según mi estrategia CRT: par/temporalidad, bias, sweep, MSS y zona. Dime si hay un setup válido (A+/B/C) y qué harías.";
   /* ⚡ v7.115 — EL CEREBRO LOCAL, LO PRIMERO DE TODO.
      Va aquí a propósito: antes de preguntar por el motor, antes de vaciar la caja y antes
@@ -27891,6 +28032,7 @@ async function iaEnviar(textoForzado, promptExtra){
     ["las operaciones borradas del Diario", iaLapidas(), "tuyo"],
     /* 📐 v7.319 — los veredictos MEDIDOS de su sistema */
     ["lo que ya está medido en tu sistema", iaMedido(), "dato"],
+    ["el extracto de su bróker, en vivo", iaExtractoVivo(), "dato"],   /* 🏦 12-12 */
     /* ⏱️ v7.322 — y lo medido DEL TRAMO en el que está ahora mismo.
        Declarado aquí y cableado abajo en el `inj`, las dos cosas a la vez: un bloque en una
        lista y no en la otra es justo [[apex-declarar-no-es-dar]] */
@@ -27923,7 +28065,7 @@ async function iaEnviar(textoForzado, promptExtra){
     + "Decir «no puedo» sobre algo que sí tienes le hace dudar de ti, y con razón." + NL;
   /* 🤵 v7.319 — el índice del mayordomo va DELANTE de todo lo demás, que para eso es el
      índice: si Roberto lo leyera al final, ya habría decidido con qué abrir. */
-  const inj=_cabecera+iaMayordomo()+entTxt+dondeTxt+"\n"+climaTxt+iaReloj()+iaTramo()+"\n"+grafTxt+calTxt+iaContexto()+"\n"+iaEstrategiaDef()+"\n"+guardianRiesgo()+iaRuina()+iaBaches()+iaLapidas()+iaMedido()+"\n"+iaPlan()+"\n"+iaAciertos()+"\n"+(estadoRecuperacionFreno().block||"")+iaFugas()+"\n"+iaRacha()+"\n"+iaPatrones()+"\n"+iaDatosSueltos()+"\n"+iaHitos()+"\n"+iaChats()+"\n"+iaPendientes()+"\n"+iaPlanSemanal()+"\n"+iaPlanDia()+"\n"+iaPlanFijado()+"\n"+iaMT5Cambios()+"\n"+iaPatron()+"\n"+iaAvisos()+"\n"+iaPosicionesVivas()+iaMT5Vivo()+iaCierresRecientes()+iaEntradasAbiertas()+iaEjecutorArchivo()+iaEjecutorHoy()+iaTemplo()+iaLeyes(texto)+marco+iaEjecutorCfgTxt()+pcTxtVivo()+iaNovedadesTxt()+"\n=== FIN DEL CONTEXTO — responde al mensaje de Rey del bloque anterior ===";
+  const inj=_cabecera+iaMayordomo()+entTxt+dondeTxt+"\n"+climaTxt+iaReloj()+iaTramo()+"\n"+grafTxt+calTxt+iaContexto()+"\n"+iaEstrategiaDef()+"\n"+guardianRiesgo()+iaRuina()+iaBaches()+iaLapidas()+iaMedido()+iaExtractoVivo()+"\n"+iaPlan()+"\n"+iaAciertos()+"\n"+(estadoRecuperacionFreno().block||"")+iaFugas()+"\n"+iaRacha()+"\n"+iaPatrones()+"\n"+iaDatosSueltos()+"\n"+iaHitos()+"\n"+iaChats()+"\n"+iaPendientes()+"\n"+iaPlanSemanal()+"\n"+iaPlanDia()+"\n"+iaPlanFijado()+"\n"+iaMT5Cambios()+"\n"+iaPatron()+"\n"+iaAvisos()+"\n"+iaPosicionesVivas()+iaMT5Vivo()+iaCierresRecientes()+iaEntradasAbiertas()+iaEjecutorArchivo()+iaEjecutorHoy()+iaTemplo()+iaLeyes(texto)+marco+iaEjecutorCfgTxt()+pcTxtVivo()+iaNovedadesTxt()+"\n=== FIN DEL CONTEXTO — responde al mensaje de Rey del bloque anterior ===";
   const last=msgs[msgs.length-1];
   const textoMsg=c.msgs[c.msgs.length-1].content;   /* EXACTAMENTE lo guardado (texto + nota del doc) */
   let bloquesMsg = Array.isArray(last.content) ? last.content.filter(b=>b.type==="image") : [];   /* la foto va delante */

@@ -3,7 +3,7 @@
    Todo el contenido del plan operativo de Rey.
    ============================================================ */
 
-const APP_VERSION = "7.338";
+const APP_VERSION = "7.339";
 
 /* --- CHECKLIST OPERATIVO (4 bloques) --- */
 const CHECKLIST = [
@@ -69,6 +69,20 @@ const REGLAS = [
    la que Rey amplió) — antes el cartel decía "Fuera de ventana" a las 11:49 NY mientras
    el indicador y el Ejecutor seguían activos. Una sola verdad de horarios. */
 const VENTANAS = [
+  /* 🌙 12-12 — PRE-LONDRES: LA VENTANA DONDE REY GANA DE VERDAD Y QUE NO EXISTIA.
+     Medido hoy en sus 135 posiciones cerradas de MT5 (analisis/mt5-135-cerradas-hasta-11-12-2026.json):
+     sus 4 mejores operaciones recientes — +379,48 USD, el grueso de todo noviembre y
+     diciembre — caen en 01:00–02:00 de Nueva York, y ese tramo NO estaba en esta lista.
+     Londres empezaba a las 02:00, así que la app le decía «fuera de ventana» a la hora en
+     que mejor opera, su PC se despierta a las 03:00 de su reloj (= 01:00 NY) para una
+     ventana que su propio sistema no reconocía, y el desplegable de la ficha no tenía
+     dónde registrarlo. Rey, hoy: «áhí fue donde comenzó el inicio de aprovechar las caídas
+     del mercado», «operar todo el recorrido de la vela del día a favor de ella».
+     ⚠️ Y LO DIJO EL MISMO: «puede que no sea siempre así y a esa hora pero me tengo que
+     adaptar al mercado». Por eso entra como las demás: con hora EDITABLE desde el panel
+     ⏰ Ventanas (los overrides de app.js la pisan igual que a Londres o a Asia). No es una
+     hora fija, es el sitio donde hoy aparecen sus oportunidades. */
+  { n:"Pre-Londres",    sub:"el recorrido del día", h:"1:00−2:00 AM", s:1, e:2, cls:"ok", v:"Pre-Londres" },
   { n:"Londres",         sub:"",              h:"2:00−5:00 AM",   s:2,    e:5,    cls:"ok",  v:"Londres" },
   { n:"Pre-NY Kill Zone",sub:"mejor ventana", h:"7:30−9:30 AM",   s:7.5,  e:9.5,  cls:"hl",  v:"Pre-NY Kill Zone" },
   { n:"NY Apertura",     sub:"",              h:"9:30−12:30 PM",  s:9.5,  e:12.5, cls:"ok",  v:"NY Apertura" },
@@ -82,7 +96,7 @@ const VENTANAS = [
   { n:"Viernes tarde",   sub:"solo gestión",  h:"tras 12 PM",     s:null, e:null, cls:"bad", bad:true }
 ];
 
-const VENTANAS_DIARIO = ["Pre-NY Kill Zone","NY Apertura","Londres","Asia","Fuera de ventana"];   /* 🌏 10-11: Asia */
+const VENTANAS_DIARIO = ["Pre-Londres","Pre-NY Kill Zone","NY Apertura","Londres","Asia","Fuera de ventana"];   /* 🌏 10-11: Asia · 🌙 12-12: Pre-Londres, o no podría registrar una ficha en la ventana donde más gana */
 
 /* ═══════════════════════════════════════════════════════════════════════════════════
    🚪 v7.335 (09-12-2026) — LOS CAMPOS DE UNA FICHA QUE SOLO ADMITEN CIERTOS VALORES
