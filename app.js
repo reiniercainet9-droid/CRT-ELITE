@@ -51,6 +51,7 @@ const K = {
      registro ([[apex-nada-en-un-solo-aparato]]). Aquí va la ficha ENTERA, con la hora y de
      qué puerta vino la orden, para poder devolverla y para poder decirle quién la borró. */
   trlapidas:"crtelite_trlapidas_v1",
+  usotab:"crtelite_usotab_v1",   /* 13-12: cuanto usa cada seccion, para ordenar su menu */
   /* 🧪 v7.281 — lo que su estrategia hace EN EL LABORATORIO, para poder compararse */
   patron:"crtelite_patron_v1",
   /* 📓 v7.318 (28-11) — el marcador de Roberto y las correcciones de Rey, con sus palabras.
@@ -130,7 +131,7 @@ function planesSync(cual){
 const NUBE_KEYS = ["crtelite_negocio_v1","crtelite_trades_v2",/* 📅 v7.272 — su fecha de inicio: si viviera solo en el teléfono, al cambiar de aparato
      se recalcularía y le entrarían las operaciones de junio ([[apex-nada-en-un-solo-aparato]]) */"crtelite_desde_v1","crtelite_cuentas_v3","crtelite_reminders_v3","crtelite_chk_v2","crtelite_conf_v2","crtelite_reglas_v2","crtelite_balance_v2","crtelite_ctx_v3","crtelite_estrategias_v3","crtelite_estrdefs_v1","crtelite_pares_v3","crtelite_calpares_v3","crtelite_notif_v3","crtelite_vigila_v3","crtelite_fabpos_v3","crtelite_iavoz_v3","crtelite_shots_v1","crtelite_shots_borradas","crtelite_ventanas_v1","crtelite_plansem_v1",
   /* 📆 v7.277 — si el plan del día viviera solo en el teléfono, al cambiar de aparato
-     Roberto perdería el análisis de hoy ([[apex-nada-en-un-solo-aparato]]) */"crtelite_plandia_v1","crtelite_plansemlog_v1","crtelite_mt5cambios_v1","crtelite_trborrados_v1",/* 🪦 v7.325 — LAS LAPIDAS VIAJAN. Son fichas SUYAS: si vivieran en el telefono, el dia que cambie de aparato perderia la copia de lo borrado, que es justo lo que hoy no existia cuando me dijo «no aparece por ningun lado». Son 60 como mucho ([[apex-nada-en-un-solo-aparato]]) */"crtelite_trlapidas_v1","crtelite_patron_v1","crtelite_iaconvs_v3",/* 🧹 v7.304 — el apunte de las limpiezas VIAJA con los chats que explica. Si se quedara en un aparato, al cambiar de teléfono le volverían los chats sin su explicación y Roberto le diría otra vez «te faltan chats, puede ser una anomalía» — que es el fallo del 27-10 ([[apex-nada-en-un-solo-aparato]]). Son 12 apuntes como mucho: no pesa. */"crtelite_limpiezas_v1",/* 📓 v7.318 — sus correcciones a Roberto, con sus palabras: es memoria SUYA y no puede vivir en un solo aparato */"crtelite_baches_v1","crtelite_iaact_v3","crtelite_ejectrades_v1","crtelite_llamamodo",
+     Roberto perdería el análisis de hoy ([[apex-nada-en-un-solo-aparato]]) */"crtelite_plandia_v1","crtelite_plansemlog_v1","crtelite_mt5cambios_v1","crtelite_trborrados_v1",/* 🗂️ 13-12 — EL ORDEN APRENDIDO DE SU MENÚ VIAJA. Son sus hábitos medidos: si vivieran solo en el teléfono, al cambiar de aparato el menú volvería al orden de fábrica y habría que reaprenderlo desde cero, con la lista de 20 secciones otra vez en el orden de octubre ([[apex-nada-en-un-solo-aparato]]). Pesa unos bytes. */"crtelite_usotab_v1",/* 🪦 v7.325 — LAS LAPIDAS VIAJAN. Son fichas SUYAS: si vivieran en el telefono, el dia que cambie de aparato perderia la copia de lo borrado, que es justo lo que hoy no existia cuando me dijo «no aparece por ningun lado». Son 60 como mucho ([[apex-nada-en-un-solo-aparato]]) */"crtelite_trlapidas_v1","crtelite_patron_v1","crtelite_iaconvs_v3",/* 🧹 v7.304 — el apunte de las limpiezas VIAJA con los chats que explica. Si se quedara en un aparato, al cambiar de teléfono le volverían los chats sin su explicación y Roberto le diría otra vez «te faltan chats, puede ser una anomalía» — que es el fallo del 27-10 ([[apex-nada-en-un-solo-aparato]]). Son 12 apuntes como mucho: no pesa. */"crtelite_limpiezas_v1",/* 📓 v7.318 — sus correcciones a Roberto, con sus palabras: es memoria SUYA y no puede vivir en un solo aparato */"crtelite_baches_v1","crtelite_iaact_v3","crtelite_ejectrades_v1","crtelite_llamamodo",
   /* 🧭 v6.96 — LO QUE FALTABA, y lo descubrió Rey: "en la APK no me deja pasar a la fase 3
      cuando en la web ya estoy en ella". Su PLAN no viajaba, así que su progreso vivía en
      un solo aparato… y si perdía el teléfono, en ninguno. Con él van los VEREDICTOS de
@@ -221,6 +222,7 @@ const NUBE_NOMBRES = {
   "crtelite_cuerpo":"si el cuerpo pequeño de Roberto está puesto en Apex o retirado",
   "crtelite_iaconvs_v3":"vuestros chats",
   "crtelite_limpiezas_v1":"las limpiezas de chats que mandaste",
+  "crtelite_usotab_v1":"qué secciones usas más, para ordenar tu menú",
   "crtelite_baches_v1":"lo que le llevas corregido a Roberto y su marcador",
   "crtelite_iaact_v3":"el chat abierto",
   "crtelite_ejectrades_v1":"las operaciones del Ejecutor",
@@ -7269,10 +7271,37 @@ function irDestino(v){
     const idT=s.slice(7);
     try{ irA("diario"); }catch(_){}
     setTimeout(()=>{
-      const t=(Array.isArray(TRADES)?TRADES:[]).find(x=>x.id===idT);
-      if(!t){ toast("Esa operación ya no está en tu Diario"); return; }
+      const todas=(Array.isArray(TRADES)?TRADES:[]);
+      let t=todas.find(x=>x && String(x.id)===String(idT));
+      /* 🚪 13-12 — EL ID DEL AVISO NO ES SIEMPRE EL ID DE SU FICHA.
+         ════════════════════════════════════════════════════════════════════════════════
+         El aviso de «tocó tu stop / tu objetivo» lo manda el worker con el id de la POSICIÓN
+         que ve en su gráfico (`pos.id`), y la tarjeta se buscaba con ese id dentro de TRADES,
+         que usa el id de la FICHA (un `Date.now()` del momento en que se registró). Cuando no
+         coinciden —y no tienen por qué—, Rey tocaba el aviso, se le abría el Diario y no pasaba
+         NADA: un toast de dos segundos y a buscarla a mano, justo cuando el precio se mueve.
+         Un camino que falla así no avisa de que falló: parece que Apex no hizo nada.
+         Ahora, si el id no casa, se busca la operación por lo que sí es seguro —está ABIERTA—
+         y por su par si el aviso lo trae. Y si aun así no se puede decidir, NO se elige por él:
+         se le dice qué pasó y qué tiene delante ([[apex-no-elegir-por-rey]],
+         [[apex-el-rechazo-no-es-mudo]]). */
+      if(!t){
+        const abiertas=todas.filter(x=>x && x.abierta);
+        /* el aviso puede traer el par en el propio destino: «cerrar:<id>|EURUSD» */
+        const parAviso=(idT.indexOf("|")>0 ? idT.split("|")[1] : "").toUpperCase().replace(/[^A-Z]/g,"");
+        const mismoPar=(x)=>String(x.par||"").toUpperCase().replace(/[^A-Z]/g,"")===parAviso;
+        const cand = parAviso ? abiertas.filter(mismoPar) : abiertas;
+        if(cand.length===1) t=cand[0];
+        else if(!abiertas.length){
+          toast("No tienes ninguna operación abierta en el Diario — ¿la registraste?");
+          return;
+        }else{
+          toast("Tienes "+abiertas.length+" abiertas y el aviso no dice cuál: elígela aquí");
+          return;   /* el Diario ya está delante, con las suyas a la vista */
+        }
+      }
       if(!t.abierta){ toast("Esa operación ya estaba cerrada"); return; }
-      try{ cerrarEnApex(idT); }catch(_){}
+      try{ cerrarEnApex(t.id); }catch(_){}
     }, 420);
     return;
   }
@@ -9339,8 +9368,70 @@ function atrasArrancar(){
        que es justo lo que Android espera desde la pantalla principal */
   });
 }
+/* 🗂️ EL MENÚ SE ORDENA POR LO QUE REY USA — Y SE VA ORDENANDO SOLO
+   ════════════════════════════════════════════════════════════════════════════════════
+   13-12, Rey: «necesito un reajuste del menú, lo más importante primero por orden de
+   prioridad, y así va ordenándose».
+   MEDIDO antes de tocar nada: NADIE contaba qué secciones usa. El orden de las 20 era el
+   que tuvieran escrito desde octubre, y "lo más importante" no estaba decidido por ningún
+   dato — era una lista a mano, como la ⭐ de las ventanas.
+   Así que esto NO es un orden nuevo que yo decida: es un mecanismo que MIDE y se mueve.
+   · Los GRUPOS no se tocan: "El día", "Antes de entrar", "Después de operar"… son su forma
+     de trabajar y el orden de un día de trading, no una preferencia.
+   · DENTRO de cada grupo mandan sus visitas, y las RECIENTES pesan más: una sección que
+     usó mucho en octubre y nada desde entonces va bajando sola. Media vida de 30 días.
+   · Mientras una sección no tenga visitas se queda donde está: sin datos no se reordena
+     nada, igual que la ⭐ no se corona sin operaciones suficientes.
+   · El orden se calcula UNA VEZ al arrancar y se congela: si se recalculara en vivo, el
+     menú le bailaría bajo el dedo mientras lo usa.
+   El resultado: el primer día lo ve igual que siempre, y en una semana tiene arriba lo que
+   de verdad abre. Nada fijo, nada escrito a mano. */
+let USOTAB = load(K.usotab, {});
+let _tabsOrden = null;
+const USOTAB_MEDIAVIDA_D = 30;
+function tabApuntarUso(id){
+  try{
+    if(!id) return;
+    const u = USOTAB[id] || (USOTAB[id] = { n:0, ult:0 });
+    u.n = (u.n || 0) + 1;
+    u.ult = Date.now();
+    save(K.usotab, USOTAB);
+  }catch(_){}
+}
+/* la puntuación: visitas con el peso de lo reciente (media vida de 30 días) */
+function tabPeso(id){
+  try{
+    const u = USOTAB[id];
+    if(!u || !u.n) return 0;
+    const dias = u.ult ? (Date.now() - u.ult) / 86400000 : 999;
+    return u.n * Math.pow(0.5, dias / USOTAB_MEDIAVIDA_D);
+  }catch(_){ return 0; }
+}
+function tabsOrdenadas(){
+  if(_tabsOrden) return _tabsOrden;              /* congelado: no baila bajo el dedo */
+  try{
+    const grupos = [];
+    TABS.forEach((t, i) => {
+      let g = grupos.find(x => x.g === t.g);
+      if(!g){ g = { g:t.g, items:[] }; grupos.push(g); }   /* los grupos, en SU orden */
+      g.items.push({ t:t, i:i });
+    });
+    const fuera = [];
+    grupos.forEach(g => {
+      g.items.sort((a, b) => {
+        const d = tabPeso(b.t.id) - tabPeso(a.t.id);
+        if(Math.abs(d) > 1e-9) return d;
+        return a.i - b.i;                        /* sin datos: como estaba */
+      });
+      g.items.forEach(x => fuera.push(x.t));
+    });
+    _tabsOrden = fuera.length === TABS.length ? fuera : TABS.slice();
+  }catch(_){ _tabsOrden = TABS.slice(); }
+  return _tabsOrden;
+}
 function irA(id){
   if(id!==TAB) atrasApilar(id);   /* ⬅️ v7.239: deja huella para el botón atrás */
+  if(id!==TAB) tabApuntarUso(id); /* 🗂️ 13-12: así el menú aprende qué usa de verdad */
   TAB=id;
   document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id==="v-"+id));
   document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.t===id));
@@ -9380,7 +9471,7 @@ function irA(id){
 }
 function buildNav(){
   const n=$("#nav"); n.innerHTML="";
-  TABS.forEach(t=>{
+  tabsOrdenadas().forEach(t=>{
     const b=el("button",t.id===TAB?"on":"",`<span class="i">${t.ic}</span>${t.n}`);
     b.dataset.t=t.id; b.onclick=()=>irA(t.id); n.appendChild(b);
   });
@@ -9430,7 +9521,7 @@ function abrirMenu(){
 
   /* ── las secciones, por grupos ── */
   let html=rob, grupo=null;
-  TABS.forEach(t=>{
+  tabsOrdenadas().forEach(t=>{
     if(t.g!==grupo){ grupo=t.g; html+='<div class="menu-g">'+esc(grupo)+'</div>'; }
     html+='<div class="menu-item'+(t.id===TAB?" on":"")+'" data-go="'+t.id+'">'
       + '<span class="mi-ic">'+icono(t.id)+'</span><span class="mi-t">'+esc(t.n)+'</span>'
@@ -11449,6 +11540,124 @@ function fichaBiasDe(txt, dir){
     return compra ? "A favor" : "En contra";
   }catch(_){ return ""; }
 }
+/* \U0001f9ee RECTIFICAR AL REGISTRAR \u2014 PERO SOLO LO QUE SE PUEDE PROBAR
+   \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
+   13-12, Rey: \u00abpoder rectificar autom\u00e1ticamente datos err\u00f3neos en el diario al registrarla\u00bb.
+   Hab\u00eda un mecanismo as\u00ed, pero viv\u00eda SOLO en el cuadre con MT5, que corre con el Puente y horas
+   despu\u00e9s. Al registrar \u2014que es cuando Roberto escribe r\u00e1pido leyendo del gr\u00e1fico, que es cuando
+   se equivoca\u2014 nadie comprobaba un solo n\u00famero. Un fallo de camino se arregla en TODOS los
+   caminos ([[apex-el-comentario-que-avisaba-del-otro-lado]]).
+
+   LA L\u00cdNEA, y es la suya: se arregla lo que la ficha PRUEBA CONTRA S\u00cd MISMA \u2014 aritm\u00e9tica, no
+   criterio. Lo que depende de su cabeza (el setup, la zona, el momento, el sesgo) NO SE TOCA:
+   se avisa ([[apex-una-etiqueta-escrita-a-mano-no-la-compara-nadie]], \u00ab\u00bfQue diga Londres?\u00bb).
+
+   Y nada se arregla a escondidas: cada cambio deja su l\u00ednea en la nota, con el ANTES, para que
+   \u00e9l lo vea en su tarjeta y pueda deshacerlo ([[apex-nada-suyo-se-borra-sin-lapida]]). */
+function fichaRectificar(t){
+  const hechos = [], avisos = [];
+  try{
+    if(!t) return { hechos:hechos, avisos:avisos };
+    const num = (x) => { const v = Number(x); return (x != null && x !== "" && isFinite(v)) ? v : null; };
+    const dir  = String(t.dir || "").toLowerCase();
+    const esL  = /^(compra|long|buy|alc)/.test(dir);
+    const esS  = /^(venta|short|sell|baj)/.test(dir);
+    const e = num(t.entrada), sl = num(t.sl), tp = num(t.tp);
+    const apunta = (campo, antes, ahora, porque) => {
+      hechos.push({ campo:campo, antes:antes, ahora:ahora, porque:porque });
+    };
+
+    /* 1 \u00b7 EL STOP Y EL OBJETIVO CAMBIADOS DE SITIO.
+       Solo cuando LOS DOS est\u00e1n del lado contrario a la direcci\u00f3n: eso no es una opini\u00f3n, es
+       un intercambio, y pasa al leer r\u00e1pido el cuadro de posici\u00f3n del gr\u00e1fico. Si solo uno
+       est\u00e1 raro NO se toca nada \u2014 puede ser un stop al otro lado a prop\u00f3sito, y entonces lo
+       que corresponde es avisar, no decidir por \u00e9l. */
+    if(e != null && sl != null && tp != null && (esL || esS)){
+      const slMal = esL ? (sl > e) : (sl < e);
+      const tpMal = esL ? (tp < e) : (tp > e);
+      if(slMal && tpMal){
+        t.sl = tp; t.tp = sl;
+        apunta("sl", sl, t.sl, "el stop y el objetivo estaban cambiados de sitio para una " + (esL ? "compra" : "venta"));
+        apunta("tp", tp, t.tp, "el stop y el objetivo estaban cambiados de sitio para una " + (esL ? "compra" : "venta"));
+      }else if(slMal){
+        avisos.push("el stop (" + sl + ") queda " + (esL ? "por encima" : "por debajo") + " de tu entrada (" + e + ") en una " + (esL ? "compra" : "venta") + " \u2014 m\u00edralo t\u00fa, no lo toco");
+      }else if(tpMal){
+        avisos.push("el objetivo (" + tp + ") queda del lado de la p\u00e9rdida en una " + (esL ? "compra" : "venta") + " \u2014 m\u00edralo t\u00fa, no lo toco");
+      }
+    }
+
+    /* 2 \u00b7 EL RR ES UNA DIVISI\u00d3N, NO UNA OPINI\u00d3N. Con entrada, stop y objetivo puestos, el RR
+       sale solo; si el apuntado no cuadra, es que se escribi\u00f3 a ojo. Se rectifica, con margen
+       para el redondeo (0,15) y sin tocarlo si el riesgo es cero. */
+    {
+      const e2 = num(t.entrada), sl2 = num(t.sl), tp2 = num(t.tp), rr = num(t.rr);
+      if(e2 != null && sl2 != null && tp2 != null && Math.abs(e2 - sl2) > 1e-9){
+        const medido = Math.round(100 * Math.abs(tp2 - e2) / Math.abs(e2 - sl2)) / 100;
+        if(rr == null){
+          t.rr = medido; apunta("rr", null, medido, "sale de tu entrada, tu stop y tu objetivo");
+        }else if(Math.abs(medido - rr) > 0.15){
+          t.rr = medido; apunta("rr", rr, medido, "tu entrada, tu stop y tu objetivo dan " + medido + ", no " + rr);
+        }
+      }
+    }
+
+    /* 3 \u00b7 EL RESULTADO CONTRA EL SIGNO DEL R. Una ficha que dice \u00abGanancia\u00bb con R negativo se
+       contradice a s\u00ed misma; el resultado se deduce del n\u00famero, que es el dato duro. El BE con
+       R peque\u00f1o se respeta: un break-even real casi nunca sale clavado a 0,00. */
+    {
+      const r = num(t.r);
+      const res = String(t.res || "");
+      if(r != null && res && !t.abierta){
+        const esBE = /^BE/i.test(res);
+        if(!(esBE && Math.abs(r) < 0.1)){
+          const toca = (typeof fichaResDeR === "function") ? fichaResDeR(r) : null;
+          /* ⚠️ SE COMPARA NORMALIZADO, no la palabra. Lo cazó el banco al primer intento:
+             `fichaResDeR(3)` devuelve "Win" y su ficha pone "Ganada" — son LO MISMO, y
+             comparándolas en crudo le reescribía su propia palabra por la mía, con nota y
+             todo, sin que nada estuviera mal. Solo se toca cuando cambia el SENTIDO. */
+          const tiene = (typeof fichaResNorm === "function") ? fichaResNorm(res) : null;
+          if(toca && tiene !== toca){
+            t.res = toca; apunta("res", res, toca, "tu R es " + r + ", y eso es " + toca);
+          }
+        }
+      }
+    }
+
+    /* 4 \u00b7 LAS CONFLUENCIAS CONTADAS. Si est\u00e1n marcadas, el contador se cuenta; no se escribe
+       a mano. (Esto ya se hac\u00eda en el cuadre con MT5 y no al registrar.) */
+    if(Array.isArray(t.confs) && t.confs.length && t.nconf !== t.confs.length){
+      const antes = t.nconf; t.nconf = t.confs.length;
+      apunta("nconf", antes, t.nconf, "tienes " + t.confs.length + " confluencias marcadas");
+    }
+
+    /* 5 \u00b7 LA VENTANA SALE DE SU HORA, no de lo que suene bien. Ya exist\u00eda: aqu\u00ed solo se apunta
+       el ANTES, que es lo que faltaba para que \u00e9l pueda verlo. */
+    {
+      const antes = t.ventana;
+      const v = (typeof fichaVentanaArreglada === "function") ? fichaVentanaArreglada(t) : null;
+      if(v && v !== antes){
+        t.ventana = v; apunta("ventana", antes || "(vac\u00eda)", v, "a las " + (t.hora || "?") + " te toca " + v);
+      }
+    }
+
+    /* \u2714 LA CONSTANCIA. Sin esto ser\u00eda \u00abcorregirle la ficha por detr\u00e1s\u00bb, que es justo lo que
+       \u00e9l proh\u00edbe. Con firma, para que ma\u00f1ana no parezca que lo escribi\u00f3 \u00e9l. */
+    if(hechos.length){
+      t.rectificado = hechos.map(h => ({ campo:h.campo, antes:h.antes, ahora:h.ahora, porque:h.porque }));
+      t.rectificadoTs = Date.now();
+      t.rectificadoDe = "apex";
+      t.nota = (t.nota ? (t.nota + "\n") : "")
+        + "\u270f\ufe0f Apex rectific\u00f3 al registrar: "
+        + hechos.map(h => h.campo + " " + (h.antes == null || h.antes === "" ? "(vac\u00edo)" : h.antes) + " \u2192 " + h.ahora + " (" + h.porque + ")").join(" \u00b7 ")
+        + ". Si alguno no era as\u00ed, c\u00e1mbialo t\u00fa.";
+    }
+    if(avisos.length){
+      t.nota = (t.nota ? (t.nota + "\n") : "")
+        + "\u26a0\ufe0f Apex NO toc\u00f3 esto, pero no cuadra: " + avisos.join(" \u00b7 ") + ".";
+    }
+  }catch(_){}
+  return { hechos:hechos, avisos:avisos };
+}
 function fichaLimpiarDeLaMano(t){
   try{
     if(!t) return t;
@@ -11849,6 +12058,7 @@ async function posPendPinta(){
       nota:"Detectada en el gráfico"+(P.edadMin!=null?(" · panel de hace "+P.edadMin+" min"):"")
         +(P.panel?("\n"+String(P.panel).slice(0,400)):"") };
     fichaLimpiarDeLaMano(t);   /* 🚿 v7.335 — la ventana, de su hora; y sin ventanas que no existan */
+    try{ fichaRectificar(t); }catch(_){}   /* 🧮 13-12 — y los números que se prueban solos */
     TRADES.push(t); save(K.trades,TRADES);
     try{ veredEnlazar(t); }catch(_){}
     await cerrar();
@@ -12480,6 +12690,30 @@ async function czRefrescarSabido(){
 }
 function czSabidoDe(id){ try{ return _czSabido.map[String(id)] || null; }catch(_){ return null; } }
 
+/* 📸 TODA APERTURA Y TODO CIERRE PIDEN SU FOTO — VENGA DEL CAMINO QUE VENGA
+   ════════════════════════════════════════════════════════════════════════════════════
+   13-12, Rey: «al abrirla o al cerrarla él debe hacer TODAS las capturas y quedar
+   registradas». MEDIDO: la foto se pedía en tres sitios sueltos —la mano `registrar_entrada`,
+   la mano `cerrar_entrada` y el cuadre con MT5— cada uno con su línea copiada. Y el camino
+   que Rey usa de verdad, la TARJETA de cierre que rellena a mano, no pedía ninguna: cerraba
+   su operación y la ficha se quedaba sin la foto del momento.
+   Tres copias de la misma línea son tres sitios donde olvidarla; por eso ahora hay UNO solo
+   y todos pasan por aquí ([[apex-el-comentario-que-avisaba-del-otro-lado]]).
+   · No repite: si la ficha ya tiene esa foto, no se pide otra.
+   · No inventa: sin par no hay foto, y se dice que no se pudo.
+   · No bloquea: la petición va al Puente y el cierre sigue su camino pase lo que pase. */
+function fotoDeLaOperacion(t, cuando){
+  try{
+    if(!t || !t.id) return false;
+    const par = t.par || t.sym || "";
+    if(!par) return false;
+    const campo = (cuando === "open") ? "shotOpen" : "shotClose";
+    if(t[campo]) return false;                 /* ya la tiene: no se pide dos veces */
+    t[campo] = t.id + "_" + (cuando === "open" ? "open" : "close");
+    try{ nubeShotReq(par, t[campo]); }catch(_){}
+    return true;
+  }catch(_){ return false; }
+}
 function cerrarEnApex(id){
   const t=TRADES.find(x=>x.id===id);
   if(!t){ toast("No encuentro esa operación"); return; }
@@ -12665,6 +12899,32 @@ async function czGuardar(id){
      y un `false` ahí funciona igual, pero el respaldo (app.js, el export de trades) solo se
      lleva `abierta` cuando es true — dejarla puesta a false la arrastraría para siempre. */
   delete t.abierta;
+
+  /* 📸 13-12 — LA FOTO DEL CIERRE, QUE POR ESTE CAMINO NO SE PEDÍA NUNCA.
+     Es el camino que Rey usa a mano, y era el único de los cuatro sin foto. */
+  try{ fotoDeLaOperacion(t, "close"); }catch(_){}
+
+  /* 🔎 13-12 — Y LO QUE EL WORKER YA HABÍA MEDIDO, QUE SE ESTABA TIRANDO.
+     Rey: «al registrarla él debe registrar TODOS los datos posibles, él tiene manos y ojos
+     para eso». El worker, al ver tocar el TP o el SL, guarda en la nube el recorrido máximo
+     a favor (MFE), el máximo en contra (MAE) y cuántos minutos estuvo viva. La tarjeta ya
+     leía ese apunte para rellenar la puerta y el precio… y los otros tres los descartaba.
+     Eran datos MEDIDOS, no opiniones, y son justo los que su forense pide para juzgar una
+     operación ([[apex-declarar-no-es-dar]]).
+     ⚠️ No pisan nada suyo: solo entran si el campo está vacío, y queda dicho quién los puso. */
+  try{
+    const sab = (typeof czSabidoDe === "function") ? czSabidoDe(id) : null;
+    if(sab){
+      let puestos = [];
+      if(t.mfe == null && isFinite(Number(sab.mfe))){ t.mfe = Math.round(Number(sab.mfe)*100)/100; puestos.push("MFE "+t.mfe+"R"); }
+      if(t.mae == null && isFinite(Number(sab.mae))){ t.mae = Math.round(Number(sab.mae)*100)/100; puestos.push("MAE "+t.mae+"R"); }
+      if(t.minutosViva == null && isFinite(Number(sab.vivaMin))){ t.minutosViva = Number(sab.vivaMin); puestos.push(t.minutosViva+" min viva"); }
+      if(puestos.length){
+        t.mfeDe = "apex";       /* firma: esto lo midió el sistema, no lo escribió Rey */
+        t.nota = (t.nota ? (t.nota+"\n") : "") + "📏 Medido por Apex en el momento: " + puestos.join(" · ") + ".";
+      }
+    }
+  }catch(_){}
   save(K.trades,TRADES);
 
   /* 🚪 v7.269 — ya está cerrada: el apunte de la nube sobra, y dejarlo haría que mañana la
@@ -12818,7 +13078,33 @@ function galeriaCaps(){
     add(t.shotOpen,"Entrada"); add(t.shotClose,"Cierre"); (t.shots||[]).forEach((s,i)=>add(s,"Extra "+(i+1)));
   });
   (Array.isArray(SHOTS)?SHOTS:[]).forEach(s=>{ if(s&&s.id) caps.push({id:s.id, fecha:s.fecha, par:s.par||"—", tipo:s.tipo||"Manual"}); });
-  return caps.sort((a,b)=>String(b.fecha).localeCompare(String(a.fecha)));
+  /* 🖼️ 13-12 — Rey: «las capturas estan ordenadas por dia pero no por pares, estan ahi
+     regadas». Era verdad: se ordenaban SOLO por fecha, asi que dentro de un dia la del
+     EURUSD, la del GBPUSD y otra del EURUSD salian intercaladas y habia que ir mirando una
+     por una. Ahora, dentro del mismo dia, las de un par van juntas, y dentro del par la
+     Entrada va antes que el Cierre, que es el orden en que pasaron las cosas. */
+  const ordenTipo=(x)=>(x==="Entrada"?0:x==="Cierre"?1:2);
+  return caps.sort((a,b)=>{
+    const f=String(b.fecha||"").localeCompare(String(a.fecha||""));   /* el dia mas nuevo primero */
+    if(f) return f;
+    /* las que no llevan par apuntado, al FINAL del dia: un "~" no sirve de tope porque
+       localeCompare ordena la puntuacion ANTES que las letras y se colaban delante de todo */
+    const pa=String(a.par||""), pb=String(b.par||"");
+    if(!pa !== !pb) return pa ? -1 : 1;
+    const p=pa.localeCompare(pb);                                      /* y dentro, par por par */
+    if(p) return p;
+    return ordenTipo(a.tipo)-ordenTipo(b.tipo);
+  });
+}
+/* 🏷️ 13-12 — AGRUPAR POR PAR, no solo por tiempo. La galeria solo sabia partir por
+   dia/semana/mes/año: para ver todo lo del EURUSD habia que abrir dia por dia. Esta clave
+   acepta ademas "par", y entonces cada carpeta es un par con todas sus fotos dentro. */
+function galClave(c, modo){
+  if(modo==="par"){
+    const p=String((c&&c.par)||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
+    return p || "SIN PAR";
+  }
+  return galPeriodo(c&&c.fecha, modo);
 }
 function galPeriodo(fecha, modo){
   const s=String(fecha||""); const p=s.split("-"), Y=p[0], M=p[1];
@@ -12828,6 +13114,7 @@ function galPeriodo(fecha, modo){
   return s||"0000-00-00";
 }
 function galLabel(k, modo){
+  if(modo==="par") return (k==="SIN PAR") ? "Sin par apuntado" : k;
   if(modo==="año") return "Año "+k;
   if(modo==="mes"){ const pp=k.split("-"); const mn=["","enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"]; return (mn[parseInt(pp[1],10)]||pp[1])+" "+pp[0]; }
   if(modo==="semana") return "Semana del "+fechaCorta(k);
@@ -12835,7 +13122,7 @@ function galLabel(k, modo){
 }
 function renderGaleria(){
   const seg=$("#galSeg");
-  if(seg){ const modos=[["dia","Día"],["semana","Semana"],["mes","Mes"],["año","Año"]];
+  if(seg){ const modos=[["dia","Día"],["par","Par"],["semana","Semana"],["mes","Mes"],["año","Año"]];
     seg.innerHTML=modos.map(m=>`<button data-m="${m[0]}" class="${GAL_MODO===m[0]?'on':''}">${m[1]}</button>`).join("");
     seg.querySelectorAll("button").forEach(b=>b.onclick=()=>{ GAL_MODO=b.dataset.m; renderGaleria(); });
   }
@@ -12843,8 +13130,10 @@ function renderGaleria(){
   const caps=galeriaCaps();
   if(!caps.length){ body.innerHTML=`<div class="card"><p class="desc" style="text-align:center">Aún no hay capturas. Se guardan solas al registrar y cerrar tus entradas (con el Puente encendido), o cuando le pidas a Roberto "saca captura".</p></div>`; return; }
   const grupos={};
-  caps.forEach(c=>{ const k=galPeriodo(c.fecha, GAL_MODO); (grupos[k]=grupos[k]||[]).push(c); });
-  const keys=Object.keys(grupos).sort((a,b)=>b.localeCompare(a));
+  caps.forEach(c=>{ const k=galClave(c, GAL_MODO); (grupos[k]=grupos[k]||[]).push(c); });
+  /* por tiempo, lo mas reciente arriba; por par, en orden alfabetico (que es como los busca) */
+  const keys=Object.keys(grupos).sort((a,b)=> GAL_MODO==="par"
+    ? a.localeCompare(b) : b.localeCompare(a));
   // Lista de periodos plegables: tocas un día/semana/mes/año y se abren SUS capturas
   const gruposArr=keys.map(k=>grupos[k]);
   body.innerHTML=keys.map((k,idx)=>`
@@ -15264,7 +15553,7 @@ function mt5CuadrarDiario(){
           t.cerradaPorMT5 = true;    /* que se sepa quién la cerró y no parezca escrito por él */
           n++;
           /* 📸 la captura del cierre — lo otro que el 27-11 tuvo que pedir dos veces */
-          if(!t.shotClose){ t.shotClose = t.id + "_close"; try{ nubeShotReq(t.par, t.shotClose); }catch(_){} }
+          fotoDeLaOperacion(t, "close");   /* 13-12: un solo camino para las fotos */
           try{ veredActualizar(t); }catch(_){}
           try{ antiTiltCheck(t); }catch(_){}   /* su freno sigue entrando igual que si la cerrara él */
           parte.cerradas = parte.cerradas || [];
@@ -25463,6 +25752,7 @@ async function ejecutarTool(name, i){
         ventana:i.ventana||"", momento:i.momento||"", bias:i.bias||"", nconf:parseInt(i.nconf)||0,
         plan:i.plan||"Sí", emo:"", nota:i.nota||"", cuenta:i.cuenta||"", fueraLimite:false, confs:[] };
       fichaLimpiarDeLaMano(t);   /* 🚿 v7.335 — ni una ventana inventada ni un 0/5 que nadie contó */
+      try{ fichaRectificar(t); }catch(_){}   /* 🧮 13-12 — y los números que se prueban solos */
       TRADES.push(t); save(K.trades,TRADES); try{ veredEnlazar(t); veredActualizar(t); }catch(_){}
       if(typeof refrescarDiarioCtx==="function") refrescarDiarioCtx(); notifChequearCuentasDD(); syncRiesgo();
       try{ antiTiltCheck(t); }catch(_){}   /* 🚨 v6.36 */
@@ -25492,9 +25782,10 @@ async function ejecutarTool(name, i){
         poi:i.poi||"", disp:i.disp||((i.poi==="Order Block")?"Order Block":(i.poi==="Breaker")?"Breaker":(i.poi==="FVG")?"FVG 50%":""), gtf:i.gtf||"5M",
         plan:"Sí", emo:"", nota:i.nota||"", cuenta:i.cuenta||"", fueraLimite:false, confs:[] };
       fichaLimpiarDeLaMano(t);   /* 🚿 v7.335 — la ventana sale de su hora, no de lo que suene bien */
+      try{ fichaRectificar(t); }catch(_){}   /* 🧮 13-12 — y los números que se prueban solos */
       // Coherencia con el ⚡ Gatillo: refleja la dirección de la entrada registrada
       try{ if(typeof GAT!=="undefined"){ GAT.dir=(t.dir==="Venta"?"Venta":"Compra"); if(TAB==="gatillo") renderGatillo(); } }catch(_){}
-      t.shotOpen=t.id+"_open"; nubeShotReq(t.par, t.shotOpen); // 📸 captura de apertura
+      fotoDeLaOperacion(t, "open");   /* 📸 captura de apertura, por el camino único */
       TRADES.push(t); save(K.trades,TRADES); try{ veredEnlazar(t); }catch(_){}
       if(typeof refrescarDiarioCtx==="function") refrescarDiarioCtx();
       return {ok:true,msg:"Entrada registrada (ABIERTA): "+t.par+" "+t.dir+" ent "+(t.entrada!=null?t.entrada:"?")+" SL "+(t.sl!=null?t.sl:"?")+" TP "+(t.tp!=null?t.tp:"?")+(t.rr?(" RR 1:"+t.rr):"")+" · 📸 pedí captura del gráfico"};
@@ -25639,7 +25930,7 @@ async function ejecutarTool(name, i){
       if(i.mae!=null && !isNaN(parseFloat(i.mae))) t.mae=parseFloat(i.mae);
       if(i.mfe!=null && !isNaN(parseFloat(i.mfe))) t.mfe=parseFloat(i.mfe);
       if(i.nota) t.nota=(t.nota?t.nota+" · ":"")+i.nota;
-      t.shotClose=t.id+"_close"; nubeShotReq(t.par, t.shotClose); // 📸 captura de cierre
+      fotoDeLaOperacion(t, "close");   /* 📸 captura de cierre, por el camino único */
       save(K.trades,TRADES); if(typeof refrescarDiarioCtx==="function") refrescarDiarioCtx(); notifChequearCuentasDD();
       try{ antiTiltCheck(t); }catch(_){}   /* 🚨 v6.36 */
       return {ok:true,msg:"REGISTRO del Diario cerrado (la posición en MT5 NO se ha tocado): "+t.par+" "+t.res+" "+r1(t.r)+"R"+(t.precioCierre!=null?(" (cierre "+t.precioCierre+")"):"")+" · 📸 pedí captura del cierre"
