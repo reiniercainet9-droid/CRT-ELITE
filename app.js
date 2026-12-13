@@ -23487,9 +23487,16 @@ const MEDIDO = [
   { f:"12-12", t:"SU CUENTA DE VERDAD: 135 cerradas, +176,27 USD, y el borde a 136 dólares",
     n:"MT5, cuenta REAL FundedNext Stellar 2-Step Fase 1 nº 13679261 · 135 posiciones cerradas del 11-08-2025 al 11-12-2026 en 87 días operados · neto +176,27 USD (+2,94% de 6.000) · acierto 31,9% · profit factor 1,08 · esperanza +0,11R · su balance más bajo fue 5.536,57 el 07-10-2026, o sea −7,72% con el tope en −10%: estuvo a 136,57 USD de perder la cuenta · nunca pasó el tope diario (su peor día, −151,72 = −2,53%) · 31 días en verde contra 56 en rojo · racha perdedora máxima 11 seguidas (23-02 al 02-03-2026, −402,43)",
     q:"ÉSTA es su foto, no la de las fichas. Va +2,94% y le faltan 303,73 USD para pasar la fase. Lo que hay que decirle cuando pregunte cómo va: está en verde por poco, y ya ha estado a un pelo de perderla una vez. Si pregunta por su acierto, el 31,9% no es el problema — ver la línea de las perdedoras." },
-  { f:"12-12", t:"Su ventaja NO es el acierto ni el objetivo: es que sus perdedoras valen 0,70R",
-    n:"R medido con el SL de la orden de entrada en 132 de las 135 · R medio +0,112 · mediana −0,38 · ganadoras +1,91R de media · perdedoras −0,70R de media · SOLO 2 de 132 salieron peor que −1R, y la peor fue −1,06R · con 31,9% de acierto el equilibrio estaría en ganadoras de 2,13R, y está en 1,91R",
-    q:"Lo que le mantiene en verde es que corta: pierde 0,70R donde el plan permite 1R. Sus stops se respetan — eso está impecable y es lo más sólido que tiene. El número flojo es el otro: sus ganadoras se quedan a 0,22R del equilibrio para su acierto. O sube el objetivo o sube el acierto; recortar más las pérdidas ya casi no le queda." },
+  /* ✏️ CORREGIDO el 12-12, el mismo día, volviendo a medirlo contra el extracto que ya
+     viaja a la nube: los dos números de esta línea estaban mal contados, y eran MÍOS, no
+     campos suyos — así que se corrigen, no se avisan.
+       «−0,70R de media»: metí las 13 operaciones que salieron en BREAK-EVEN EXACTO (0,00R)
+       dentro de las perdedoras. Las 78 que de verdad perdieron valen −0,813R.
+       «SOLO 2 peores que −1R»: 2 son las peores que −1,05R. Peores que −1R hay 14.
+     El fondo no cambia (ninguna pasa de −1,06R: su stop se respeta), pero el número sí. */
+  { f:"12-12", t:"Su ventaja NO es el acierto ni el objetivo: es que sus perdedoras valen 0,81R",
+    n:"R medido con el SL de la orden de entrada en 132 de las 135 · R medio +0,112 · ganadoras +1,907R de media (41) · perdedoras −0,813R de media (78) · y 13 salieron en BREAK-EVEN exacto · 14 de 132 peores que −1R, todas entre −1,01 y −1,06, y solo 2 peores que −1,05R · con 31,9% de acierto el equilibrio estaría en ganadoras de 2,13R, y está en 1,91R",
+    q:"Lo que le mantiene en verde es que corta: pierde 0,81R donde el plan permite 1R, y 13 veces salió en tablas. Sus stops se respetan — ninguna pasa de −1,06R, y eso es lo más sólido que tiene. El número flojo es el otro: sus ganadoras se quedan a 0,22R del equilibrio para su acierto. O sube el objetivo o sube el acierto; recortar más las pérdidas ya casi no le queda." },
   { f:"12-12", t:"La comisión se come el 63% de lo que gana",
     n:"bruto +473,65 USD · comisión −297,40 · swap +0,02 · neto +176,27 · 59,48 lotes operados a 5,00 $/lote EXACTOS (medido sobre las 135, no estimado)",
     q:"De cada 100 dólares que saca del mercado, 63 se los lleva el bróker. No es un detalle: es la mitad larga de su resultado. Dos consecuencias: (1) operar menos y más grande paga más que operar mucho y pequeño, porque la comisión va por LOTE y no por operación; (2) su objetivo de 2R es más caro de lo que parece en papel." },
@@ -23606,11 +23613,33 @@ function iaExtractoVivo(){
     };
     const linea = (c) => c.map(x=>x.k+" ("+x.n+" ops, "+sg(x.neto)+" USD, "+Math.round(x.wr*100)+"%)").join(" · ");
 
-    /* 🕐 la hora de NUEVA YORK de la apertura. Con Intl, no con el reloj de nadie. */
+    /* 🕐 ⏰ LA HORA DE NUEVA YORK DE LA APERTURA — Y AQUÍ HAY QUE RESTAR 7 HORAS, NO 5.
+       ═══════════════════════════════════════════════════════════════════════
+       CASI LE DOY A ROBERTO EL REPARTO POR VENTANA DESPLAZADO DOS HORAS. La primera versión
+       de esto pedía `America/New_York` sobre `tsEntrada` y salía esto, corrido con sus datos
+       de verdad: «Londres 6 ops +402,22» y «su mejor hora, las 03:00 NY». Y lo medido a mano
+       en MT5 ese mismo día dice «Londres 14 ops +150,43» y «su mejor hora, la 01:00 NY»: las
+       MISMAS 4 operaciones y el MISMO importe (+379,48), dos horas más tarde.
+       LA CAUSA: `leer-cuenta-mt5.py` guarda la hora DEL SERVIDOR de MT5 como si fuera UTC.
+       Comprobado al segundo contra tres fichas suyas del 11-12: su ficha dice 03:33:14 y el
+       epoch del Puente leído en su propio reloj dice 05:33:14. Dos horas justas, que son el
+       GMT+2 del servidor de FundedNext ([[apex-el-reloj-de-mt5-va-dos-horas-adelantado]]).
+       LA CUENTA: su servidor va GMT+2 en invierno (con NY en EST) y GMT+3 en verano (con NY
+       en EDT), así que la resta sale IGUAL todo el año: **NY = hora de MT5 − 7 h**. Por eso
+       se resta sobre UTC y no se le pide la zona de NY a Intl: pedirla aplicaría otra vez el
+       −5 sobre una hora que ya es de servidor, que es justo el fallo.
+       ⚠️ NO SE ARREGLA EN EL PUENTE A PROPÓSITO: ese `tsEntrada` lo usa además el cuadre de
+       su Diario, que lleva meses emparejando con él; cambiarle el significado desde aquí, sin
+       medir qué hace el cuadre, es la clase de arreglo que rompe otra cosa por otro lado.
+       Queda dicho y propuesto aparte.
+       ⚠️ Y SI CAMBIA DE BRÓKER, ESTO SE REMIDE. No es una ley: es la calibración de SU
+       servidor, verificada el 12-12. Si un día las ventanas no le cuadran, es lo primero que
+       hay que volver a medir. */
+    const MT5_A_NY_H = 7;
     const nyDeTs = (ts) => {
       try{
-        const f = new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",hour:"2-digit",minute:"2-digit",hour12:false,weekday:"short"});
-        const p = {}; f.formatToParts(new Date(+ts)).forEach(x=>p[x.type]=x.value);
+        const f = new Intl.DateTimeFormat("en-US",{timeZone:"UTC",hour:"2-digit",minute:"2-digit",hour12:false,weekday:"short"});
+        const p = {}; f.formatToParts(new Date((+ts) - MT5_A_NY_H*3600000)).forEach(x=>p[x.type]=x.value);
         return { dec: ((+p.hour)%24)+(+p.minute)/60, wd: p.weekday };
       }catch(_){ return null; }
     };
@@ -23627,7 +23656,10 @@ function iaExtractoVivo(){
 
     let s = "[🏦 SU EXTRACTO DEL BRÓKER, EN VIVO — cuenta " + (o.cuenta||"?") + ", " + ops.length + " operaciones CERRADAS\n"
       + "⚠️ ESTO ES DINERO COBRADO, no sus fichas ni el laboratorio. Cuando choque con «LO QUE YA ESTÁ\n"
-      + "MEDIDO» o con lo que él apuntó, MANDA ESTO — y dile que choca, citando los dos números.\n";
+      + "MEDIDO» o con lo que él apuntó, MANDA ESTO — y dile que choca, citando los dos números.\n"
+      + "🕐 Las horas son de NUEVA YORK, calculadas restando 7 h al reloj de su servidor de MT5\n"
+      + "(calibrado el 12-12 contra sus fichas). Si algún día las ventanas no le cuadran, eso es lo\n"
+      + "primero que hay que volver a medir — no te lo inventes, díselo.\n";
     s += "  · RESULTADO: " + sg(neto) + " USD neto · acierto " + Math.round(gan.length/ops.length*100)
        + "% (" + gan.length + "/" + ops.length + ") · profit factor " + (pf!=null ? n2(pf) : "—") + "\n";
     s += "  · COMISIÓN: " + n2(com) + " USD, el " + (bruto>0 ? Math.round(com/bruto*100) : "—")

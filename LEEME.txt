@@ -1,42 +1,26 @@
 APEX v7.339 — TRADING DESK
 =========================
 
-🌙 PRE-LONDRES ES UNA VENTANA (01:00–02:00 NY)
-Es donde están tus 4 mejores operaciones recientes: +379,48 USD, el grueso de
-noviembre y diciembre. Ese tramo no existía en tu sistema — Londres empezaba a las
-02:00, así que la app te decía «fuera de ventana» a la hora en que mejor operas, y
-el worker te SILENCIABA las alarmas del indicador ahí. Tu PC se despierta a las
-03:00 de tu reloj (= 01:00 NY) para una ventana que tu sistema no reconocía.
-Entra en los SEIS sitios que decidían algo con las ventanas, no en uno:
-  · el panel ⏰ Ventanas y el desplegable de la ficha (ya puedes registrarla)
-  · lo que canta el cuerpo de Roberto en vivo
-  · el aviso del teléfono y lo que Roberto dice al recibirlo
-  · el filtro del worker que decide qué alarmas suenan (el caro)
-  · el dossier del amanecer
-Y su hora es EDITABLE desde el panel, como las demás: lo dijiste tú, «puede que no
-sea siempre así y a esa hora pero me tengo que adaptar al mercado».
+Pre-Londres (01:00-02:00 NY) entra como ventana, en los SEIS sitios donde habia una lista de
+ventanas escrita a mano. El worker le silenciaba las alarmas justo ahi, donde estan sus 4
+mejores operaciones recientes (+379,48 USD).
 
-🏦 ROBERTO YA VE TU EXTRACTO DEL BRÓKER, EN VIVO
-Hasta hoy todo lo que sabía de tu rendimiento salía de tus FICHAS o de líneas que yo
-escribía a mano. Tu cuenta real no la había visto nunca. Ahora recibe, calculado en
-cada mensaje: neto, acierto, profit factor, comisión, R de ganadoras y perdedoras,
-y el reparto por ventana, par, dirección, día y hora — y la regla de que cuando el
-dinero choque con el laboratorio, MANDA EL DINERO y te dice que choca.
-Y el extracto deja de llegar cortado a 120 días: ahora viaja tu historial entero.
+Roberto recibe su extracto del broker EN VIVO: neto, acierto, profit factor, comision, R, y el
+reparto por ventana, par, direccion, dia y hora, calculado en cada mensaje. Y el extracto deja
+de llegar cortado a 120 dias: ahora viaja su historial entero (135 operaciones).
 
-💰 LA COMISIÓN POR DEFECTO BAJA DE 7 A 5
-Tu bróker cobra 5,00 $/lote exactos — medido sobre 59,48 lotes en 16 meses. El valor
-vivo ya era 5; el 7 era el que volvía si se perdía la configuración.
+La comision por defecto baja de 7 a 5 (lo medido: 5,00 $/lote exactos en 16 meses).
 
-📏 EL RESPALDO DE NUESTRA CONVERSACIÓN MIRA EL CRECIMIENTO, NO EL RELOJ
-Hoy el respaldo corrió dos veces y las dos dijo «ya está guardada (hace 2,9 h)» con
-tres horas de trabajo sin copiar. Ahora copia cuando el fichero ha CRECIDO de verdad,
-y deja de cifrar medio giga cuando no ha cambiado nada.
+El freno del respaldo de la conversacion mira el CRECIMIENTO, no el reloj: sello con los MB de
+la ultima copia, umbral del 5% del propio fichero y un suelo de 1 h por coste de cifrar.
 
-🏷️ Y DE PASO, DOS DESFASES QUE NADIE COMPARABA
-El cuerpo de Roberto creía que NY acababa a las 11:30 y tus ventanas dicen 12:30: dos
-horas al día creyéndose fuera de killzone. Y tus avisos de Asia llevaban UN MES
-leyéndose como si fueran avisos que te habías programado tú.
+Arreglado un fallo que habria dejado a Roberto VACIO en el telefono: el constructor del APK
+pegaba los tres ficheros con String.replace y un "$&" del codigo se expandia, volviendo a
+escribir el <script src> en la burbuja. Arreglado en los tres pegados, y ahora el constructor
+PARA si tras incrustar queda cualquier <script src=...>.
+
+Corregidos dos numeros mios: las perdedoras valen -0,81R (no -0,70R: habia metido las 13 que
+salieron en break-even exacto), y peores que -1R hay 14 (no 2; los 2 son los peores que -1,05R).
 
 NOVEDADES v7.18  (🕵️ COMPROBÉ LA AUDITORÍA DE ROBERTO)
 ========================================================
