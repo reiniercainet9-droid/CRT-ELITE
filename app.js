@@ -14884,7 +14884,12 @@ function mt5CuadrarDiario(){
           precioEntrada: op.precioEntrada, precioSalida: op.precioSalida,
           volumen: op.volumen, posicionMT5: op.posicion,
           datosDe: "mt5", datosTs: o.ts || Date.now(),
-          nota: "Traída de tu MT5: faltaba en el Diario." + ((op.rMedido != null) ? (" El R está MEDIDO con el SL que guardó MT5 (" + op.rMedido + "R).") : " Falta tu R.") + " Falta tu setup, ventana, momento, bias y zona.",
+          /* 🏷️ v7.342 (13-12) — y QUIÉN la cerró, si su MT5 lo dice. La ficha la rellena él
+             después, pero esto no se lo puede contar nadie más: en el comentario de la última
+             salida MT5 escribe «[sl …]» o «[tp …]», y sin este dato una ficha automática no
+             distingue un stop de un cierre a mano. Si el campo no viene (worker anterior a la
+             v5.321) no se dice nada ([[apex-roberto-no-inventa]]). */
+          nota: "Traída de tu MT5: faltaba en el Diario." + ((op.rMedido != null) ? (" El R está MEDIDO con el SL que guardó MT5 (" + op.rMedido + "R).") : " Falta tu R.") + ((op.comentario != null) ? (/\bsl\b/i.test(String(op.comentario)) ? " La cerró tu STOP." : (/\btp\b/i.test(String(op.comentario)) ? " Llegó a tu OBJETIVO." : " Tu MT5 no apuntó ni stop ni objetivo: parece cierre a mano.")) : "") + " Falta tu setup, ventana, momento, bias y zona.",
         });
         parte.metidas++;
         parte.nuevas.push({ fecha: op.fecha, par: op.par, dir: op.dir, neto: op.neto });
@@ -23680,6 +23685,33 @@ function iaExtractoVivo(){
       s += "  · GESTIÓN: " + cp.length + " de " + ops.length + " con parcial (" + n1(cp.length/ops.length*100) + "%)"
          + " · con parcial " + sg(cp.reduce((a,x)=>a+(+x.neto||0),0)/cp.length) + " USD/op"
          + " vs sin parcial " + (sp.length ? sg(sp.reduce((a,x)=>a+(+x.neto||0),0)/sp.length) : "—") + " USD/op\n";
+    /* 🏷️ 13-12 — CÓMO ACABÓ CADA UNA, que es donde se decide su resultado entero.
+       ═══════════════════════════════════════════════════════════════════════════════
+       MT5 escribe en el comentario de la última salida «[sl 1.0543]», «[tp 1.0612]» o nada
+       —y nada es cierre a mano—. Ese campo lo mandaba el Puente y el worker lo TIRABA; lo
+       cazó el aviso de la v5.320 en su primera hora de vida, y desde la v5.321 llega.
+       Medido el 13-12 en sus 135 cerradas: 85 acaban en el stop SIN haber tomado nada antes
+       y le cuestan −2.107,67 USD con un 1% de aciertos, mientras que las 24 en las que tomó
+       parcial NO PERDIERON NI UNA (+1.623,89 USD, 100%) — incluidas las 7 a las que luego
+       les saltó el stop, que aun así acabaron en +366,92.
+       Va de PEOR a MEJOR a propósito: lo primero que tiene que leer Roberto es el agujero.
+       ⚠️ Si el worker que contesta es anterior a la v5.321 el campo no viene y esta línea NO
+       sale: más vale callar que contarle una gestión que no se ha medido
+       ([[apex-declarar-no-es-dar]], [[apex-roberto-no-inventa]]). */
+    if(ops.some(x=>x.comentario != null)){
+      const comoAcabo = (x) => {
+        const c = String(x.comentario||"").toLowerCase();
+        return (/\bsl\b/.test(c) ? "lo sacó el STOP" : (/\btp\b/.test(c) ? "llegó al TP" : "cerrada sin etiqueta"))
+             + (x.huboParcial ? ", con parcial antes" : ", de una vez");
+      };
+      const cubos = {};
+      ops.forEach(x=>{ const k = comoAcabo(x); const g = cubos[k] || (cubos[k] = {n:0, neto:0, gan:0});
+        g.n++; g.neto += (+x.neto||0); if(+x.neto > 0) g.gan++; });
+      const filas = Object.keys(cubos).map(k=>[k, cubos[k]]).sort((a,b)=>a[1].neto-b[1].neto)
+        .map(([k,g]) => k + " (" + g.n + " ops, " + sg(g.neto) + " USD, " + Math.round(100*g.gan/g.n) + "%)");
+      if(filas.length) s += "  · CÓMO ACABARON (lo dice su bróker, de peor a mejor): " + filas.join(" · ") + "\n"
+        + "    «sin etiqueta» = MT5 no apuntó ni sl ni tp, que casi siempre es que cerró él a mano.\n";
+    }
     /* 📅 lo que hace AHORA contra lo que hacía. 60 días es el único número elegido que queda
        aquí, y está para separar su etapa de ahora — se dice en el texto, no se esconde. */
     const frontera = Date.now() - 60*86400000;
@@ -24442,6 +24474,25 @@ function iaCierresRecientes(){
         l.push("     ✂️ SIN PARCIAL: su MT5 dice que salió de UNA sola vez, el 100% del volumen."
           +" NO hubo parcial en esta operación — no lo menciones, y JAMÁS le pongas encima el"
           +" parcial automático del Ejecutor (su 75% del camino) a una operación que hizo ÉL.");
+      }
+      /* 🏷️ v7.342 (13-12) — Y QUIÉN LA CERRÓ: el stop, el objetivo, o él.
+         ═══════════════════════════════════════════════════════════════════════════════════
+         Arriba ya se dicen el stop y el objetivo que tenía puestos; faltaba lo único que cierra
+         la historia: cuál de los dos se tocó. Lo escribe MT5 en el comentario de la última
+         salida («[sl 1.0543]», «[tp 1.0612]», o nada cuando cerró a mano), el Puente lo mandaba
+         desde el 18-10, y el worker lo tiraba hasta la v5.321.
+         Con un worker anterior el campo no llega y esto NO se dice: callar es correcto, inventar
+         quién cerró una operación no ([[apex-roberto-no-inventa]], [[apex-declarar-no-es-dar]]). */
+      if(x.comentario != null){
+        const c = String(x.comentario||"").toLowerCase();
+        l.push("     🏷️ LO CERRÓ: " + (/\bsl\b/.test(c)
+            ? "su STOP (lo dice su propio MT5). Medido en sus 135 cerradas, las que acaban aquí SIN"
+              + " haber tomado parcial antes son 85 y le cuestan −2.107,67 USD con un 1% de aciertos:"
+              + " es, de lejos, por donde se le va el dinero."
+            : (/\btp\b/.test(c)
+              ? "su OBJETIVO (lo dice su propio MT5): llegó donde lo había puesto."
+              : "no lo dice su MT5 — ni «sl» ni «tp» en el comentario, que casi siempre significa que"
+                + " cerró ÉL a mano. No afirmes más que esto.")));
       }
       return l.join("\n");
     }).join("\n");

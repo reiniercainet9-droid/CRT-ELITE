@@ -1,49 +1,35 @@
-APEX v7.341 — TRADING DESK
+APEX v7.342 — TRADING DESK
 =========================
 
-══════════════════════════════════════════════════════════════════════════════
-  WORKER 5.320 — PARA SUBIR A CLOUDFLARE
-══════════════════════════════════════════════════════════════════════════════
+APEX v7.342 — QUIÉN CERRÓ CADA OPERACIÓN: TU STOP, TU OBJETIVO, O TÚ
+domingo 13-12-2026 (tarde)
 
-QUÉ CAMBIA (dos cosas, las dos del mismo fallo de hoy)
+LO QUE TRAE
+  MT5 escribe en cada operación cerrada cómo acabó ("[sl 1.0543]", "[tp 1.0612]",
+  o nada cuando cerraste tú). Tu Puente lo mandaba desde el 18 de octubre y el
+  worker lo tiraba. Lo cazó el aviso que subimos esta mañana, en su primera hora.
 
-1 · El sobre de /pc/operaciones ya copia el RELOJ del bróker.
-    El Puente ahora manda, al lado de tus operaciones, qué desfase de reloj les
-    aplicó y de dónde salió ese número (medido / recordado / sin corregir). Hasta
-    hoy ese dato no existía en ningún sitio, así que no había forma de saber si
-    una hora venía corregida o cruda. Y la puerta del worker solo copia los
-    campos que nombra: sin este cambio, el dato llegaría y se caería callado.
+  Medido en tus 135 operaciones cerradas:
+    · lo sacó el STOP, de una vez .......  85 ops   -2.107,67 USD    1% aciertos
+    · lo sacó el STOP, con parcial antes    7 ops     +366,92 USD  100% aciertos
+    · llegó al TP (con y sin parcial) ...  15 ops   +1.239,28 USD  100% aciertos
+    · sin etiqueta (a mano) ............   28 ops     +677,74 USD
 
-2 · El aviso de «campos sin copiar» mira también EL SOBRE.
-    Ese aviso existe desde el 18-10 y solo miraba los campos de cada OPERACIÓN.
-    Los que van fuera, al lado de la lista, se caían igual de callados. Es la
-    misma trampa de siempre: la puerta solo copia lo que nombra.
+  Todo tu resultado cabe en la primera fila: 85 de 135 acaban en el stop sin haber
+  tomado nada antes. Y las 24 en las que tomaste parcial no perdieron NI UNA.
 
-POR QUÉ IMPORTA, MEDIDO HOY
+DÓNDE LO VES
+  1. en el resumen de tus 135 — una línea "CÓMO ACABARON", de peor a mejor
+  2. al preguntar por UNA operación — "LO CERRÓ: su STOP / su OBJETIVO"
+  3. en la ficha que Apex crea sola cuando a tu Diario le falta una operación
+  Si el worker es anterior al 5.321 los tres CALLAN: no se inventa quién cerró.
 
-  Tu USD/JPY del 11-12 (ticket 302840668) decía 03:33:14 en la auditoría de
-  aquel día, hecha con el mercado abierto, y 05:33:14 en el fichero regenerado
-  hoy, domingo. Dos horas justas, las mismas operaciones. El Puente mide el huso
-  de tu bróker con el último tick, y con el mercado cerrado ese tick es de hace
-  horas: el desfase caía a 0 y las horas salían crudas.
-  Arreglado en la raíz: ahora recuerda el último huso MEDIDO en vez de caer a 0.
+HACE FALTA
+  Subir también worker-elitepro-v5.321.js (está en esta misma carpeta con su LEEME).
 
-  Y de paso salió otra: el worker tenía guardado «forma: 1» con el fichero local
-  en «forma: 2» desde el 18-10. La `forma` es justo el campo que se inventó para
-  avisar de que los campos habían cambiado — llevaba dos meses mudo, porque el
-  Puente mandaba una lista de cinco nombres escrita a mano. Eso también queda
-  arreglado (en el Puente, no en el worker).
-
-CÓMO SE SUBE
-
-  Panel de Cloudflare → Workers → el worker de Apex → Quick edit → pegar el
-  contenido de worker-elitepro-v5.320.js → Deploy.
-
-CÓMO SE COMPRUEBA QUE SUBIÓ
-
-  Abre /salud y mira que diga 5.320.
-  Y cuando el Puente mande las operaciones, /pc/operaciones debe decir
-  «forma: 3» y traer el campo «reloj».
+NO CAMBIA NINGUNA REGLA TUYA
+  Es una medición, no una norma nueva. Ni el riesgo, ni los parciales, ni las
+  ventanas: nada de lo que decides tú se ha tocado.
 
 NOVEDADES v7.18  (🕵️ COMPROBÉ LA AUDITORÍA DE ROBERTO)
 ========================================================
