@@ -9386,7 +9386,11 @@ function atrasArrancar(){
      menú le bailaría bajo el dedo mientras lo usa.
    El resultado: el primer día lo ve igual que siempre, y en una semana tiene arriba lo que
    de verdad abre. Nada fijo, nada escrito a mano. */
-let USOTAB = load(K.usotab, {});
+/* ⚠️ 13-12 — `|| {}` NO es de adorno: verificado DENTRO de su teléfono, `USOTAB` salía
+   `null`, no `{}`. Con null, `tabApuntarUso` revienta en silencio dentro de su try y el
+   menú no habría aprendido NUNCA nada — verde por fuera y muerto por dentro
+   ([[apex-un-banco-verde-puede-no-vigilar-nada]]). */
+let USOTAB = load(K.usotab, {}) || {};
 let _tabsOrden = null;
 const USOTAB_MEDIAVIDA_D = 30;
 function tabApuntarUso(id){
@@ -13089,7 +13093,11 @@ function galeriaCaps(){
     if(f) return f;
     /* las que no llevan par apuntado, al FINAL del dia: un "~" no sirve de tope porque
        localeCompare ordena la puntuacion ANTES que las letras y se colaban delante de todo */
-    const pa=String(a.par||""), pb=String(b.par||"");
+    /* ⚠️ y el par se compara NORMALIZADO, como en galClave: verificado dentro de su
+       teléfono, tenía fichas con "EUR/USD" y otras con "EURUSD" y salían como dos montones
+       distintos del MISMO par — justo lo que me pidió arreglar. */
+    const nom=(x)=>String(x||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
+    const pa=nom(a.par), pb=nom(b.par);
     if(!pa !== !pb) return pa ? -1 : 1;
     const p=pa.localeCompare(pb);                                      /* y dentro, par por par */
     if(p) return p;

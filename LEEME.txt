@@ -1,78 +1,22 @@
-APEX v7.344 — TRADING DESK
+APEX v7.345 — TRADING DESK
 =========================
 
-APEX 7.344 — domingo 13-12-2026, antes de Londres
+﻿APEX 7.345 — domingo 13-12-2026, de madrugada
 
-Siete cosas. Las cinco primeras salieron de lo que me pediste anoche; las dos
-últimas, de lo que me pediste hace un rato.
+DOS ARREGLOS que destapó la verificación DENTRO de tu teléfono, no en mi PC.
+La 7.344 estaba instalada y "verde", y las dos cosas que más me pediste no
+funcionaban de verdad.
 
+1 · EL MENÚ NO ESTABA CONTANDO NADA
+   Lo monté para que aprendiera qué secciones abres. Al mirarlo dentro de tu
+   teléfono, el contador salía NULO, no vacío: la primera visita reventaba en
+   silencio y el menú NO HABRÍA APRENDIDO NUNCA NADA. Verde por fuera y muerto
+   por dentro, que es peor que no tenerlo. Arreglado y con banco que lo vigila.
 
-1 · EL AVISO DEL CIERRE YA NO TE DEJA MIRANDO
-   Me dijiste que al tocar el aviso del TP o del SL te llevaba al gráfico en vez
-   de a Apex. Lo medí y era peor: el aviso trae el id de la POSICIÓN de tu gráfico
-   y la tarjeta buscaba con el id de la FICHA de tu Diario. Dos números distintos.
-   Cuando no coincidían, tocabas y NO PASABA NADA — ni error ni mensaje.
-   Ahora te encuentra la operación por el par y por estar abierta. Si tienes varias
-   y el aviso no basta, no elige por ti: te deja el Diario delante y te lo dice.
-   (Necesita el worker 5.322, que está en 📤 PARA SUBIR HOY.)
-
-2 · TODAS LAS CAPTURAS, EN TODOS LOS CAMINOS
-   Se pedían en tres sitios con la línea copiada, y el camino que tú usas de verdad
-   —la tarjeta de cierre que rellenas a mano— no pedía NINGUNA. Ahora toda apertura
-   y todo cierre piden la suya, por un solo mecanismo, sin repetirse.
-
-3 · LO QUE APEX MIDIÓ DEJA DE TIRARSE
-   El worker ya medía el MFE, el MAE y los minutos que estuvo viva cada operación
-   al tocar tu TP o tu SL, y la tarjeta los descartaba. Ahora entran en la ficha,
-   firmados como medidos por Apex, y solo si el campo está vacío: nunca pisan un
-   dato tuyo.
-
-4 · TUS CAPTURAS SE BUSCAN POR PAR
-   Me dijiste que estaban «regadas». Era verdad: solo se podían partir por día,
-   semana, mes o año, así que para ver lo del EURUSD había que abrir día por día.
-   Ahora hay un botón «Par» en la Galería, y dentro de cada día las del mismo par
-   van juntas, con la Entrada antes que el Cierre.
-
-5 · EL MENÚ SE ORDENA POR LO QUE USAS
-   Me pediste «lo más importante primero». Al ir a mirarlo descubrí que NADIE
-   contaba qué secciones abres: el orden era el que tuviera escrito desde octubre.
-   Así que no te he puesto un orden mío. Ahora se cuenta cada visita y, dentro de
-   cada grupo, lo que más abres sube; lo reciente pesa más, así que una sección que
-   usabas en junio y ya no, baja sola. Los grupos no se tocan: son tu día de trabajo.
-   El primer día lo verás igual que siempre; en una semana tendrás arriba lo tuyo.
-
-6 · RECTIFICA LOS DATOS ERRÓNEOS AL REGISTRAR
-   Me pediste que pudiera rectificar solo los datos erróneos del Diario. Había un
-   mecanismo así y vivía SOLO en el cuadre con MT5, que corre horas después. Al
-   registrar —que es cuando Roberto escribe rápido leyendo del gráfico, que es
-   cuando se equivoca— no se comprobaba ni un número.
-   Ahora sí, y solo lo que se PUEDE PROBAR:
-     · el stop y el objetivo cambiados de sitio (los dos del lado contrario a la
-       dirección: eso no es una opinión, es un intercambio)
-     · el RR, que es una división, no una opinión
-     · el resultado que contradice el signo de tu R
-     · las confluencias, que se cuentan
-     · la ventana, que sale de tu hora
-   Y donde PARA: el setup, el momento, la zona, el sesgo y el precio de entrada NO
-   SE TOCAN. Si algo de eso no cuadra, se te DICE y se queda como lo pusiste.
-   Todo lo que rectifica queda escrito en la nota con el valor que había, firmado
-   y fechado. Nada se arregla por detrás.
-
-7 · EL ORDEN APRENDIDO DE TU MENÚ VIAJA
-   Como todo lo tuyo: cambias de teléfono y no vuelve al orden de fábrica.
-
-
-─────────────────────────────────────────────────────────────────────────────
-LO QUE ESTO NO ARREGLA, Y TE TOCA A TI
-─────────────────────────────────────────────────────────────────────────────
-
-· SUBIR EL WORKER 5.322. Sin él, el aviso del cierre sigue mandando el id a secas
-  y Roberto sigue sin ver los precios de tus operaciones. Está en 📤 PARA SUBIR HOY
-  con su LEEME.
-
-· Tu ⭐ sigue en Pre-NY. Con tu dinero medido, la mejor ahora es Londres. Tú decides.
-
-· Las 85 operaciones que mueren en el stop sin asegurar nada siguen ahí: −2.107,67.
+2 · "EUR/USD" Y "EURUSD" SEGUÍAN EN DOS MONTONES
+   En el modo Par sí se juntaban. En el orden dentro del día, NO: tienes fichas
+   escritas de las dos formas y salían separadas, que es justo lo que me dijiste
+   que te pasaba. Ahora el par se compara igual en los dos caminos.
 
 NOVEDADES v7.18  (🕵️ COMPROBÉ LA AUDITORÍA DE ROBERTO)
 ========================================================
