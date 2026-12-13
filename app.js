@@ -23613,33 +23613,29 @@ function iaExtractoVivo(){
     };
     const linea = (c) => c.map(x=>x.k+" ("+x.n+" ops, "+sg(x.neto)+" USD, "+Math.round(x.wr*100)+"%)").join(" · ");
 
-    /* 🕐 ⏰ LA HORA DE NUEVA YORK DE LA APERTURA — Y AQUÍ HAY QUE RESTAR 7 HORAS, NO 5.
-       ═══════════════════════════════════════════════════════════════════════
-       CASI LE DOY A ROBERTO EL REPARTO POR VENTANA DESPLAZADO DOS HORAS. La primera versión
-       de esto pedía `America/New_York` sobre `tsEntrada` y salía esto, corrido con sus datos
-       de verdad: «Londres 6 ops +402,22» y «su mejor hora, las 03:00 NY». Y lo medido a mano
-       en MT5 ese mismo día dice «Londres 14 ops +150,43» y «su mejor hora, la 01:00 NY»: las
-       MISMAS 4 operaciones y el MISMO importe (+379,48), dos horas más tarde.
-       LA CAUSA: `leer-cuenta-mt5.py` guarda la hora DEL SERVIDOR de MT5 como si fuera UTC.
-       Comprobado al segundo contra tres fichas suyas del 11-12: su ficha dice 03:33:14 y el
-       epoch del Puente leído en su propio reloj dice 05:33:14. Dos horas justas, que son el
-       GMT+2 del servidor de FundedNext ([[apex-el-reloj-de-mt5-va-dos-horas-adelantado]]).
-       LA CUENTA: su servidor va GMT+2 en invierno (con NY en EST) y GMT+3 en verano (con NY
-       en EDT), así que la resta sale IGUAL todo el año: **NY = hora de MT5 − 7 h**. Por eso
-       se resta sobre UTC y no se le pide la zona de NY a Intl: pedirla aplicaría otra vez el
-       −5 sobre una hora que ya es de servidor, que es justo el fallo.
-       ⚠️ NO SE ARREGLA EN EL PUENTE A PROPÓSITO: ese `tsEntrada` lo usa además el cuadre de
-       su Diario, que lleva meses emparejando con él; cambiarle el significado desde aquí, sin
-       medir qué hace el cuadre, es la clase de arreglo que rompe otra cosa por otro lado.
-       Queda dicho y propuesto aparte.
-       ⚠️ Y SI CAMBIA DE BRÓKER, ESTO SE REMIDE. No es una ley: es la calibración de SU
-       servidor, verificada el 12-12. Si un día las ventanas no le cuadran, es lo primero que
-       hay que volver a medir. */
-    const MT5_A_NY_H = 7;
+    /* 🕐 ⏰ LA HORA DE NUEVA YORK DE LA APERTURA — Y LO QUE COSTÓ ACERTARLA.
+       ═════════════════════════════════════════════════════════════════════════
+       ⏳ 12-12 — CASI LE DOY A ROBERTO EL REPARTO POR VENTANA DESPLAZADO DOS HORAS. La
+       primera versión pedía `America/New_York` sobre `tsEntrada` y salía «Londres 6 ops
+       +402,22» y «su mejor hora, las 03:00 NY», cuando lo medido a mano decía «Londres 14 ops
+       +150,43» y «la 01:00 NY»: las MISMAS 4 operaciones y el MISMO importe (+379,48), dos
+       horas más tarde. Se rodeó aquí restando 7 h sobre UTC.
+       ✅ 13-12 — Y EL RODEO ERA PEOR QUE EL FALLO. Se calibró un sábado, y medido hoy resulta
+       que el `tsEntrada` NO está siempre desplazado: lo está solo con el MERCADO CERRADO. El
+       Puente mide el huso del bróker con el último tick; en fin de semana ese tick es de hace
+       horas, el desfase caía a 0 y las horas salían crudas. La misma operación (USD/JPY
+       302840668 del 11-12) decía 03:33:14 en la auditoría del 11-12, hecha con el mercado
+       abierto, y 05:33:14 en el fichero regenerado el 13-12. O sea que el −7 h habría
+       acertado sábados y domingos y FALLADO de lunes a viernes, que es cuando él opera
+       ([[apex-el-reloj-de-mt5-va-dos-horas-adelantado]]).
+       Así que se arregló DONDE TOCA — el Puente recuerda el último huso MEDIDO en vez de caer
+       a 0, y escribe en el fichero qué desfase aplicó y de dónde salió — y aquí el
+       `tsEntrada` vuelve a ser un instante de verdad: la hora de NY se le pide a Intl, que es
+       quien sabe cuándo cambia el horario de verano. Una sola fuente. */
     const nyDeTs = (ts) => {
       try{
-        const f = new Intl.DateTimeFormat("en-US",{timeZone:"UTC",hour:"2-digit",minute:"2-digit",hour12:false,weekday:"short"});
-        const p = {}; f.formatToParts(new Date((+ts) - MT5_A_NY_H*3600000)).forEach(x=>p[x.type]=x.value);
+        const f = new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",hour:"2-digit",minute:"2-digit",hour12:false,weekday:"short"});
+        const p = {}; f.formatToParts(new Date(+ts)).forEach(x=>p[x.type]=x.value);
         return { dec: ((+p.hour)%24)+(+p.minute)/60, wd: p.weekday };
       }catch(_){ return null; }
     };
@@ -23657,9 +23653,13 @@ function iaExtractoVivo(){
     let s = "[🏦 SU EXTRACTO DEL BRÓKER, EN VIVO — cuenta " + (o.cuenta||"?") + ", " + ops.length + " operaciones CERRADAS\n"
       + "⚠️ ESTO ES DINERO COBRADO, no sus fichas ni el laboratorio. Cuando choque con «LO QUE YA ESTÁ\n"
       + "MEDIDO» o con lo que él apuntó, MANDA ESTO — y dile que choca, citando los dos números.\n"
-      + "🕐 Las horas son de NUEVA YORK, calculadas restando 7 h al reloj de su servidor de MT5\n"
-      + "(calibrado el 12-12 contra sus fichas). Si algún día las ventanas no le cuadran, eso es lo\n"
-      + "primero que hay que volver a medir — no te lo inventes, díselo.\n";
+      + "🕐 Las horas son de NUEVA YORK. El Puente MIDE el huso del servidor de su bróker y las\n"
+      + "deja ya corregidas; aquí solo se pasan a la zona de Nueva York.\n";
+    /* 🚨 y si el reloj llegó SIN corregir, se dice: una hora cruda del servidor va 2 h
+       adelantada y nadie lo nota mirando el número. */
+    if(o.reloj && String(o.reloj.fuente||"").indexOf("SIN CORREGIR") >= 0)
+      s += "⚠️ OJO: el Puente NO pudo medir el huso de su bróker esta vez, así que estas horas van\n"
+         + "CRUDAS (las del servidor, hasta 3 h adelantadas). No le des la ventana por buena: díselo.\n";
     s += "  · RESULTADO: " + sg(neto) + " USD neto · acierto " + Math.round(gan.length/ops.length*100)
        + "% (" + gan.length + "/" + ops.length + ") · profit factor " + (pf!=null ? n2(pf) : "—") + "\n";
     s += "  · COMISIÓN: " + n2(com) + " USD, el " + (bruto>0 ? Math.round(com/bruto*100) : "—")

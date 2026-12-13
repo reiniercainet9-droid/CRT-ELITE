@@ -1,26 +1,49 @@
-APEX v7.339 — TRADING DESK
+APEX v7.341 — TRADING DESK
 =========================
 
-Pre-Londres (01:00-02:00 NY) entra como ventana, en los SEIS sitios donde habia una lista de
-ventanas escrita a mano. El worker le silenciaba las alarmas justo ahi, donde estan sus 4
-mejores operaciones recientes (+379,48 USD).
+══════════════════════════════════════════════════════════════════════════════
+  WORKER 5.320 — PARA SUBIR A CLOUDFLARE
+══════════════════════════════════════════════════════════════════════════════
 
-Roberto recibe su extracto del broker EN VIVO: neto, acierto, profit factor, comision, R, y el
-reparto por ventana, par, direccion, dia y hora, calculado en cada mensaje. Y el extracto deja
-de llegar cortado a 120 dias: ahora viaja su historial entero (135 operaciones).
+QUÉ CAMBIA (dos cosas, las dos del mismo fallo de hoy)
 
-La comision por defecto baja de 7 a 5 (lo medido: 5,00 $/lote exactos en 16 meses).
+1 · El sobre de /pc/operaciones ya copia el RELOJ del bróker.
+    El Puente ahora manda, al lado de tus operaciones, qué desfase de reloj les
+    aplicó y de dónde salió ese número (medido / recordado / sin corregir). Hasta
+    hoy ese dato no existía en ningún sitio, así que no había forma de saber si
+    una hora venía corregida o cruda. Y la puerta del worker solo copia los
+    campos que nombra: sin este cambio, el dato llegaría y se caería callado.
 
-El freno del respaldo de la conversacion mira el CRECIMIENTO, no el reloj: sello con los MB de
-la ultima copia, umbral del 5% del propio fichero y un suelo de 1 h por coste de cifrar.
+2 · El aviso de «campos sin copiar» mira también EL SOBRE.
+    Ese aviso existe desde el 18-10 y solo miraba los campos de cada OPERACIÓN.
+    Los que van fuera, al lado de la lista, se caían igual de callados. Es la
+    misma trampa de siempre: la puerta solo copia lo que nombra.
 
-Arreglado un fallo que habria dejado a Roberto VACIO en el telefono: el constructor del APK
-pegaba los tres ficheros con String.replace y un "$&" del codigo se expandia, volviendo a
-escribir el <script src> en la burbuja. Arreglado en los tres pegados, y ahora el constructor
-PARA si tras incrustar queda cualquier <script src=...>.
+POR QUÉ IMPORTA, MEDIDO HOY
 
-Corregidos dos numeros mios: las perdedoras valen -0,81R (no -0,70R: habia metido las 13 que
-salieron en break-even exacto), y peores que -1R hay 14 (no 2; los 2 son los peores que -1,05R).
+  Tu USD/JPY del 11-12 (ticket 302840668) decía 03:33:14 en la auditoría de
+  aquel día, hecha con el mercado abierto, y 05:33:14 en el fichero regenerado
+  hoy, domingo. Dos horas justas, las mismas operaciones. El Puente mide el huso
+  de tu bróker con el último tick, y con el mercado cerrado ese tick es de hace
+  horas: el desfase caía a 0 y las horas salían crudas.
+  Arreglado en la raíz: ahora recuerda el último huso MEDIDO en vez de caer a 0.
+
+  Y de paso salió otra: el worker tenía guardado «forma: 1» con el fichero local
+  en «forma: 2» desde el 18-10. La `forma` es justo el campo que se inventó para
+  avisar de que los campos habían cambiado — llevaba dos meses mudo, porque el
+  Puente mandaba una lista de cinco nombres escrita a mano. Eso también queda
+  arreglado (en el Puente, no en el worker).
+
+CÓMO SE SUBE
+
+  Panel de Cloudflare → Workers → el worker de Apex → Quick edit → pegar el
+  contenido de worker-elitepro-v5.320.js → Deploy.
+
+CÓMO SE COMPRUEBA QUE SUBIÓ
+
+  Abre /salud y mira que diga 5.320.
+  Y cuando el Puente mande las operaciones, /pc/operaciones debe decir
+  «forma: 3» y traer el campo «reloj».
 
 NOVEDADES v7.18  (🕵️ COMPROBÉ LA AUDITORÍA DE ROBERTO)
 ========================================================
