@@ -6228,6 +6228,140 @@ function abrirVentanasCfg(){
         } },
     ]);
 }
+/* 🏅 LA «MEJOR VENTANA» LA DECIDE SU DINERO, Y SE MUEVE SOLA
+   ════════════════════════════════════════════════════════════════════════════════════
+   13-12 — la ⭐ vivía ESCRITA A MANO en VENTANAS (`cls:"hl"`) y llevaba meses en la
+   Pre-NY, que MEDIDA en sus 135 operaciones reales da −58,34 USD con un 36% de
+   aciertos: la cuarta de cinco. Nadie compara una etiqueta escrita a mano con lo que
+   sí es medible, así que puede estar años equivocada sin que salte nada.
+
+   Moverla a mano a la que hoy gana más sería cambiar SU etiqueta por la MÍA, y con 4
+   operaciones detrás. Lo que hacía falta no era otra etiqueta: es que la decida el
+   dinero y SE MUEVA cuando el mercado cambie — el mercado no es lineal ni igual todos
+   los días, y Rey, Roberto y el sistema entero tienen que adaptarse en vivo.
+
+   Cómo decide, y por qué NADA de esto es un número fijo de mercado:
+   · manda el dinero POR OPERACIÓN, no el total: una ventana no gana por ser la más
+     transitada (la Pre-NY tiene 50 de sus 135 y pierde);
+   · el mínimo de operaciones para poder ser coronada SALE DE SU PROPIO HISTORIAL —el
+     5%, nunca menos de 5—: hoy con 135 pide 7, con 400 pedirá 20. Se aprieta solo
+     según él opera;
+   · si ninguna llega al mínimo NO se inventa una ⭐: se queda la suya y se dice por qué;
+   · se recalcula con cada tanda de operaciones que entra, sin tocar nada a mano.
+   La etiqueta de Rey NO se borra: queda como respaldo mientras no haya datos, y si lo
+   medido la contradice, la app lo DICE en vez de corregirle la etiqueta por detrás. */
+let _mvCache = null, _mvSello = "";
+function ventanaMejorMedida(){
+  try{
+    const o = (typeof _opsMT5 !== "undefined") ? _opsMT5 : null;
+    const ops = (o && Array.isArray(o.operaciones)) ? o.operaciones : null;
+    if(!ops || !ops.length) return null;
+    const sello = ops.length + "|" + ((ops[ops.length-1] || {}).tsSalida || 0);
+    if(sello === _mvSello) return _mvCache;          /* no recalcular por recalcular */
+    const minOps = Math.max(5, Math.round(ops.length * 0.05));
+    const cubos = [];
+    for(const v of VENTANAS){
+      if(v.bad || v.s == null) continue;
+      const g = [];
+      for(const x of ops){
+        const ts = +x.tsEntrada; if(!ts) continue;
+        const dec = nyDe(ts).dec;
+        if(dec >= v.s && dec < v.e) g.push(x);
+      }
+      if(!g.length) continue;
+      let neto = 0, gan = 0;
+      for(const x of g){ const n = +x.neto || 0; neto += n; if(n > 0) gan++; }
+      cubos.push({ n:v.n, nOps:g.length, neto:neto, porOp:neto/g.length, gan:gan });
+    }
+    let res = null;
+    if(cubos.length){
+      const validos = cubos.filter(c => c.nOps >= minOps).sort((a,b) => b.porOp - a.porOp);
+      res = validos.length
+        ? { hay:true,  minOps:minOps, cubos:cubos, mejor:validos[0] }
+        : { hay:false, minOps:minOps, cubos:cubos,
+            porque:"aún no hay " + minOps + " operaciones en ninguna ventana" };
+    }
+    _mvSello = sello; _mvCache = res;
+    return res;
+  }catch(_){ return null; }
+}
+/* ¿Es ESTA la mejor ventana? Lo dice el dinero; mientras no haya datos, la etiqueta de Rey. */
+function esMejorVentana(v){
+  if(!v) return false;
+  const m = ventanaMejorMedida();
+  if(m && m.hay) return m.mejor.n === v.n;
+  return v.cls === "hl";
+}
+/* Lo que se le dice cuando está DENTRO de la mejor ventana: con su dinero delante. */
+function motivoMejorVentana(v){
+  const m = ventanaMejorMedida();
+  if(!(m && m.hay && v && m.mejor.n === v.n)) return null;
+  const q = m.mejor;
+  return "⭐ Tu mejor ventana MEDIDA: " + (q.neto >= 0 ? "+" : "") + q.neto.toFixed(2)
+       + " USD en " + q.nOps + " operaciones (" + Math.round(100 * q.gan / q.nOps) + "% aciertos).";
+}
+/* ¿Lo medido contradice la ⭐ que él tiene puesta? Entonces se le DICE, no se le corrige. */
+function avisoEstrellaDesfasada(){
+  const m = ventanaMejorMedida();
+  if(!(m && m.hay)) return null;
+  const suya = VENTANAS.filter(v => v.cls === "hl" && !v.bad).map(v => v.n);
+  if(!suya.length || suya.indexOf(m.mejor.n) >= 0) return null;
+  const c = m.cubos.filter(x => suya.indexOf(x.n) >= 0)[0];
+  return "Tu ⭐ está en " + suya[0] + (c ? " (" + (c.neto>=0?"+":"") + c.neto.toFixed(2)
+         + " USD en " + c.nOps + ")" : "") + ", pero con tu dinero la mejor ahora es "
+       + m.mejor.n + " (" + (m.mejor.neto>=0?"+":"") + m.mejor.neto.toFixed(2)
+       + " USD en " + m.mejor.nOps + "). Tú decides si la mueves.";
+}
+/* ⏱️ CÓMO LE HA IDO A Rey EN **ESTA** HORA — medido, y en vivo
+   ════════════════════════════════════════════════════════════════════════════════════
+   13-12 — sus VENTANAS son cinco cajones anchos escritos una vez, y al medir sus 135
+   operaciones con el reloj real de Nueva York salió que no coinciden con donde está su
+   dinero: DENTRO de sus ventanas pierde −36,64 USD y FUERA gana +212,91. Las 05:00 NY
+   le dan +242,97 en 17 operaciones y no son ventana para él; las 11:00 NY le quitan
+   −383,11 con un 8% de aciertos y sí lo son.
+
+   No se le tocan las ventanas: son suyas y las cambia él en su panel. Lo que hace esto
+   es DECIRLE, en la hora en la que está, lo que esa hora le ha dado de verdad — y se
+   mueve con cada operación nueva, porque el mercado no es igual todos los días.
+
+   Nada fijo aquí tampoco: el mínimo de operaciones para que una hora pueda hablar sale
+   de su propio historial (el 3%, nunca menos de 4). Si esa hora no llega, se calla, que
+   es lo honesto: con dos operaciones no se sabe nada. */
+let _hmCache = null, _hmSello = "";
+function horaMedida(decNY){
+  try{
+    const o = (typeof _opsMT5 !== "undefined") ? _opsMT5 : null;
+    const ops = (o && Array.isArray(o.operaciones)) ? o.operaciones : null;
+    if(!ops || !ops.length) return null;
+    const sello = ops.length + "|" + ((ops[ops.length-1] || {}).tsSalida || 0);
+    if(sello !== _hmSello){                       /* un solo barrido para las 24 horas */
+      const cubos = {};
+      for(const x of ops){
+        const ts = +x.tsEntrada; if(!ts) continue;
+        const h = Math.floor(nyDe(ts).dec);
+        const c = cubos[h] || (cubos[h] = { h:h, nOps:0, neto:0, gan:0 });
+        const n = +x.neto || 0;
+        c.nOps++; c.neto += n; if(n > 0) c.gan++;
+      }
+      _hmCache = { cubos:cubos, minOps: Math.max(4, Math.round(ops.length * 0.03)) };
+      _hmSello = sello;
+    }
+    const h = Math.floor((decNY != null ? decNY : horaNY().dec));
+    const c = _hmCache.cubos[h];
+    if(!c || c.nOps < _hmCache.minOps) return null;    /* sin datos, no se habla */
+    return { h:h, nOps:c.nOps, neto:c.neto, gan:c.gan,
+             porOp: c.neto / c.nOps, pct: Math.round(100 * c.gan / c.nOps) };
+  }catch(_){ return null; }
+}
+/* La frase que ve Rey. Devuelve null cuando no hay nada medido que decir. */
+function horaMedidaTexto(decNY){
+  const m = horaMedida(decNY);
+  if(!m) return null;
+  const dos = (x) => (x >= 0 ? "+" : "") + x.toFixed(2);
+  return (m.neto < 0 ? "⚠️ " : "📈 ") + "Las " + String(m.h).padStart(2, "0")
+       + ":00 NY te han dado " + dos(m.neto) + " USD en " + m.nOps + " operaciones ("
+       + m.pct + "% aciertos).";
+}
 function tickRelojes(){
   const ny=horaNY();
   $("#cNY").textContent=ny.txt;
@@ -6239,11 +6373,15 @@ function tickRelojes(){
   const abierto=forexAbierto(ny);
   let activa=null;
   if(abierto){ for(const v of VENTANAS){ if(v.s!=null && !v.bad && ny.dec>=v.s && ny.dec<v.e){ activa=v; break; } } }
-  box.className="vent "+(activa ? (activa.cls==="hl"?"best":"on") : "off");
+  box.className="vent "+(activa ? (esMejorVentana(activa)?"best":"on") : "off");
   notifChequearKillzone(activa);
   if(activa){
     t.textContent=activa.n+" · ACTIVA";
-    s.textContent = activa.cls==="hl" ? "Tu mejor ventana. Checklist antes de tocar nada." : "Ventana válida ("+activa.h+" NY)";
+    s.textContent = esMejorVentana(activa)
+      ? (motivoMejorVentana(activa) || "Tu mejor ventana. Checklist antes de tocar nada.")
+      : "Ventana válida ("+activa.h+" NY)";
+    /* ⏱️ y encima, lo que ESTA hora le ha dado de verdad (null = aún no hay con qué) */
+    try{ const hm = horaMedidaTexto(ny.dec); if(hm) s.textContent += "  " + hm; }catch(_){}
   }else if(!abierto){
     t.textContent="🔒 Mercado cerrado";
     s.textContent=fxCerradoMotivo(ny);
@@ -6252,6 +6390,9 @@ function tickRelojes(){
     let prox=null;
     for(const v of VENTANAS){ if(v.s!=null && !v.bad && v.s>ny.dec){ prox=v; break; } }
     s.textContent = prox ? "Próxima: "+prox.n+" a las "+prox.h.split("−")[0]+" NY" : "Espera la próxima killzone";
+    /* 42 de sus 135 operaciones caen FUERA de toda ventana suya y suman +212,91 USD:
+       estar fuera de ventana no es estar a ciegas, así que aquí también se le mide. */
+    try{ const hm = horaMedidaTexto(ny.dec); if(hm) s.textContent += "  " + hm; }catch(_){}
   }
 }
 
@@ -6348,7 +6489,7 @@ function notifChequearKillzone(activa){
   if(!_kzInit){ _kzPrev=nom; _kzInit=true; return; }   // primer tick al abrir: no avisar
   if(NOTIF.on && NOTIF.killzone && nom && nom!==_kzPrev){
     if(!notifYaHoy(hoyISO()+"|kz|"+nom)){
-      const best = activa.cls==="hl";
+      const best = esMejorVentana(activa);
       notifLanzar("⏰ "+nom, (best?"Tu MEJOR ventana. ":"")+"Estás en ventana operativa. Repasa el checklist antes de operar.", "kz");
     }
   }
@@ -6380,7 +6521,7 @@ function notifProgramarKillzones(){
        domingo 20:00 NY lleva 3 h abierto y se habría callado. Ahora decide
        robMercadoAbierto(), la ÚNICA fuente, con el reloj de NY de ESE instante futuro
        ([[apex-el-finde-no-es-sabado-y-domingo]]). */
-    const kz=VENTANAS.filter(v=>!v.bad && v.s!=null).map(v=>({ h:v.s, n:v.n, best:v.cls==="hl" }));
+    const kz=VENTANAS.filter(v=>!v.bad && v.s!=null).map(v=>({ h:v.s, n:v.n, best:esMejorVentana(v) }));
     for(let d=0; d<4; d++){
       kz.forEach(z=>{
         const deltaH=(z.h-nowDec)+d*24;
@@ -14563,7 +14704,13 @@ function mt5RRPuesto(op){
    Esto no pregunta ni pide permiso —él autorizó que se actualice solo— pero TIENE que
    poder verlo, campo a campo y de qué a qué. */
 const MT5_CAMPO_NOMBRE = {
-  r: "el resultado en R", rApuntado: "el R que apuntaste", rMt5: "el R medido",
+  r: "el resultado en R", rApuntado: "el R anterior de la ficha", rMt5: "el R medido",
+  /* 🏷️ 13-12 — antes decía «el R que apuntaste», y de los guardados ANTES del arreglo
+     del 11-12 no consta quién los puso: el fallo de aquel día guardaba una lectura de
+     MT5 bajo ese nombre (su USD/JPY 302840668: 2,89 a las 06:35, que a las 11:53 ya era
+     2,71). Afirmar «lo apuntaste tú» de un número que puso Apex es la etiqueta escrita a
+     mano de siempre, y encima con su nombre encima. Los nuevos sí llevan procedencia,
+     y entonces el nombre vuelve a ser el suyo ([[apex-roberto-no-inventa]]). */
   parcialHecho: "si hubo parcial", parcialPct: "el % del parcial", parcialR: "el R del parcial",
   nParciales: "las veces que partiste la posición", comision: "la comisión",
   netoMT5: "el neto en USD", precioEntrada: "el precio real de entrada",
@@ -15036,7 +15183,14 @@ function mt5CuadrarDiario(){
              En la rama `yaAplicado`, `t.r` ES `t.rMt5` por definicion: nunca es suyo. Su R
              solo puede estar ahi la primera vez, cuando el medido no se habia aplicado
              jamas ([[apex-nada-suyo-se-borra-sin-lapida]], [[apex-roberto-no-inventa]]). */
-          if(nuncaAplicado && t.rApuntado === undefined && !t.abierta && t.r != null && Number(t.r) !== medido) t.rApuntado = t.r;
+          if(nuncaAplicado && t.rApuntado === undefined && !t.abierta && t.r != null && Number(t.r) !== medido){
+            t.rApuntado = t.r;
+            /* 🏷️ 13-12 — Y SE DEJA DICHO DE DÓNDE SALE. Sin esto, un `rApuntado` a secas no se
+               distingue de los que guardó Apex por el fallo del 11-12, y la ficha acababa
+               afirmando «lo apuntaste tú» de un número que él nunca escribió. Aquí sí consta:
+               la entrada estaba cerrada por él y el medido no se había aplicado nunca. */
+            t.rApuntadoDe = "rey";
+          }
           pon("r", medido);
           t.rMt5 = medido;
         }else{
@@ -23709,6 +23863,28 @@ function iaExtractoVivo(){
         g.n++; g.neto += (+x.neto||0); if(+x.neto > 0) g.gan++; });
       const filas = Object.keys(cubos).map(k=>[k, cubos[k]]).sort((a,b)=>a[1].neto-b[1].neto)
         .map(([k,g]) => k + " (" + g.n + " ops, " + sg(g.neto) + " USD, " + Math.round(100*g.gan/g.n) + "%)");
+    /* 🏷️ 13-12 — LAS FICHAS QUE DICEN «EL R QUE APUNTASTE» SIN QUE CONSTE QUE FUE ÉL.
+       El fallo del 11-12 guardaba una lectura de MT5 bajo ese nombre (su USD/JPY
+       302840668: 2,89 a las 06:35, 2,71 a las 11:53). El código ya no lo hace y los
+       nuevos llevan `rApuntadoDe`, pero los guardados ANTES siguen ahí y NO se pueden
+       distinguir de los suyos: borrarlos sería inventar y son datos de su diario.
+       Así que no se borra ninguno — se le DICE cuántos son y cuáles, para que los mire
+       él, que es quien sabe lo que escribió ([[apex-roberto-no-inventa]],
+       [[apex-nada-suyo-se-borra-sin-lapida]]). Se cuenta aquí, en el extracto que ya
+       llega a su teléfono, porque el contador del cuadre se quedaba en una variable que
+       no leía nadie ([[apex-declarar-no-es-dar]]). */
+    try{
+      const dudosas = (typeof TRADES !== "undefined" && Array.isArray(TRADES) ? TRADES : [])
+        .filter(t => t && t.rApuntado !== undefined && t.rApuntadoDe === undefined);
+      if(dudosas.length){
+        const cual = dudosas.slice(-3).map(t => (t.par || "?") + " " + (t.fecha || "?")
+          + " (R " + t.rApuntado + ")").join(" · ");
+        s += "  · ⚠️ " + dudosas.length + " ficha(s) llevan un «R anterior» del que NO consta"
+          + " quién lo puso: pueden ser suyos o puede haberlos guardado Apex por el fallo del"
+          + " 11-12. No se toca ninguno. Las últimas: " + cual + ".\n"
+          + "    Si alguno no lo escribió él, que lo corrija en la ficha y ya queda con su firma.\n";
+      }
+    }catch(_){}
       if(filas.length) s += "  · CÓMO ACABARON (lo dice su bróker, de peor a mejor): " + filas.join(" · ") + "\n"
         + "    «sin etiqueta» = MT5 no apuntó ni sl ni tp, que casi siempre es que cerró él a mano.\n";
     }

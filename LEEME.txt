@@ -1,35 +1,19 @@
-APEX v7.342 — TRADING DESK
+APEX v7.343 — TRADING DESK
 =========================
 
-APEX v7.342 — QUIÉN CERRÓ CADA OPERACIÓN: TU STOP, TU OBJETIVO, O TÚ
-domingo 13-12-2026 (tarde)
+7.343 — la ⭐ la decide tu dinero, y Apex te dice lo que ESTA hora te ha dado
 
-LO QUE TRAE
-  MT5 escribe en cada operación cerrada cómo acabó ("[sl 1.0543]", "[tp 1.0612]",
-  o nada cuando cerraste tú). Tu Puente lo mandaba desde el 18 de octubre y el
-  worker lo tiraba. Lo cazó el aviso que subimos esta mañana, en su primera hora.
-
-  Medido en tus 135 operaciones cerradas:
-    · lo sacó el STOP, de una vez .......  85 ops   -2.107,67 USD    1% aciertos
-    · lo sacó el STOP, con parcial antes    7 ops     +366,92 USD  100% aciertos
-    · llegó al TP (con y sin parcial) ...  15 ops   +1.239,28 USD  100% aciertos
-    · sin etiqueta (a mano) ............   28 ops     +677,74 USD
-
-  Todo tu resultado cabe en la primera fila: 85 de 135 acaban en el stop sin haber
-  tomado nada antes. Y las 24 en las que tomaste parcial no perdieron NI UNA.
-
-DÓNDE LO VES
-  1. en el resumen de tus 135 — una línea "CÓMO ACABARON", de peor a mejor
-  2. al preguntar por UNA operación — "LO CERRÓ: su STOP / su OBJETIVO"
-  3. en la ficha que Apex crea sola cuando a tu Diario le falta una operación
-  Si el worker es anterior al 5.321 los tres CALLAN: no se inventa quién cerró.
-
-HACE FALTA
-  Subir también worker-elitepro-v5.321.js (está en esta misma carpeta con su LEEME).
-
-NO CAMBIA NINGUNA REGLA TUYA
-  Es una medición, no una norma nueva. Ni el riesgo, ni los parciales, ni las
-  ventanas: nada de lo que decides tú se ha tocado.
+· Tu «mejor ventana» ya no está escrita en ningún sitio: la decide el dinero por
+  operación y se mueve sola cuando cambia el mercado. El mínimo para que una ventana
+  pueda ser coronada sale de tu propio historial (hoy 7 operaciones, con 400 pedirá 20).
+  Si no hay datos, se queda la tuya y se dice por qué. Si lo medido la contradice, te
+  avisa — no te la corrige.
+· El cartel te dice lo que esa hora concreta te ha dado, dentro y fuera de ventana.
+  Medido: las 11:00 NY te han costado −383,11 USD con un 8% de aciertos; las 05:00 te
+  han dado +242,97 y ni siquiera son ventana tuya.
+· El «R que apuntaste» pasa a llamarse «el R anterior de la ficha»: de los guardados
+  antes del 11-12 no consta quién los puso. Los nuevos llevan firma. Los viejos no se
+  borran, se te dicen.
 
 NOVEDADES v7.18  (🕵️ COMPROBÉ LA AUDITORÍA DE ROBERTO)
 ========================================================
