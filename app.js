@@ -6015,11 +6015,15 @@ if(!Array.isArray(CAL_FILTRO) || !CAL_FILTRO.length) CAL_FILTRO = PARES.slice();
 const AVISOS_DEFAULT = [
   { id:"r1", hora:"08:55", nyMin:415, tit:"🧭 Reset de disciplina", dias:"LV", tipo:"normal", on:true, msg:"RESET DE DISCIPLINA antes de Pre-NY. El cupo de hoy es el de mi config del panel 🤖. Riesgo 0.5%. Solo setups A+ y B. Si 2 SL, cierro plataforma." },
   { id:"r2", hora:"09:00", nyMin:420, tit:"🧠 Correr prompt diario", dias:"LV", tipo:"fuerte", on:true, msg:"Correr prompt DIARIO en Claude. Pre-NY Kill Zone en 30 min. Revisar setup A+ o B en el indicador." },
-  { id:"r3", hora:"09:30", nyMin:450, tit:"⚡ Pre-NY Kill Zone abierta", dias:"LV", tipo:"fuerte", on:true, msg:"Pre-NY Kill Zone abierta (09:30–11:30 Brasil). MEJOR ventana del día. Espera señal de entrada del indicador en M5/M3." },
+  /* ⚠️ 14-12 — NINGUNO DE ESTOS TEXTOS PUEDE LLEVAR UNA HORA DE BRASIL ESCRITA A MANO.
+     El desfase con Nueva York cambia dos veces al año ([[apex-ny-no-esta-a-menos-cinco-todo-el-ano]]),
+     así que una hora escrita aquí es una hora que miente medio año. La de r6 y r7 la escribe
+     `robAvisosCorteAlDia()` midiendo el desfase y leyendo SU hora de corte del Ejecutor. */
+  { id:"r3", hora:"09:30", nyMin:450, tit:"⚡ Pre-NY Kill Zone abierta", dias:"LV", tipo:"fuerte", on:true, msg:"Pre-NY Kill Zone abierta. MEJOR ventana del día. Espera señal de entrada del indicador en M5/M3." },
   { id:"r4", hora:"11:15", nyMin:555, tit:"🔔 NY Open en 15 min", dias:"LV", tipo:"normal", on:true, msg:"NY Open en 15 min. Confirma zona de reacción." },
-  { id:"r5", hora:"11:30", nyMin:570, tit:"🇺🇸 NY Apertura activa", dias:"LV", tipo:"normal", on:true, msg:"NY Apertura activa. Ventana válida hasta las 13:30 Brasil." },
-  { id:"r6", hora:"13:15", nyMin:675, tit:"⚠️ NY almuerzo en 15 min", dias:"LV", tipo:"normal", on:true, msg:"NY almuerzo en 15 min. Cierra ventana de entradas." },
-  { id:"r7", hora:"13:30", nyMin:690, tit:"🚫 Sesión cerrada", dias:"LV", tipo:"normal", on:true, msg:"Sesión cerrada. No más entradas. Solo gestión de posiciones." },
+  { id:"r5", hora:"11:30", nyMin:570, tit:"🇺🇸 NY Apertura activa", dias:"LV", tipo:"normal", on:true, msg:"NY Apertura activa. Ventana válida hasta la hora de corte del Ejecutor." },
+  { id:"r6", hora:"13:15", nyMin:675, tit:"⚠️ Se acaban las entradas en 15 min", dias:"LV", tipo:"normal", on:true, msg:"Se cierra tu ventana de entradas: te quedan 15 minutos. Si vas a entrar hoy, es ahora." },
+  { id:"r7", hora:"13:30", nyMin:690, tit:"🚫 Se acabaron las entradas", dias:"LV", tipo:"normal", on:true, msg:"Se acabaron las entradas. A partir de aquí, solo gestión de lo que ya está abierto." },
   { id:"r8", hora:"14:00", nyMin:720, tit:"📅 Viernes — cerrar posiciones", dias:"V", tipo:"fuerte", on:true, msg:"Viernes — cierra posiciones antes del fin de semana. No abras nuevas. Revisa la bitácora de la semana." }
 ];
 let REMINDERS = load(K.reminders, null);
@@ -6087,7 +6091,16 @@ async function avisosAlRelojDelTelefono(){
   }catch(_){}
 }
 /* al arrancar y al volver a Apex: que la nube tenga SIEMPRE la lista de Rey */
-function syncRemindersDeGuardia(){ try{ robAvisosNYaSuHora(); }catch(_){} try{ kegelApartarDeLosChoques(); }catch(_){} try{ syncReminders(false); }catch(_){} try{ avisosAlRelojDelTelefono(); }catch(_){} }
+/* ⚠️ el ORDEN importa: primero los avisos del mercado se ponen en su hora de hoy, LUEGO los
+   del corte se atan a su Ejecutor (que también escribe la hora de Brasil), y solo después se
+   apartan los choques y se mandan al reloj del teléfono. Al revés, el corte escribiría una
+   hora que el paso siguiente volvería a pisar. */
+function syncRemindersDeGuardia(){ try{ robAvisosNYaSuHora(); }catch(_){} try{ robAvisosCorteAlDia(); }catch(_){} try{ kegelApartarDeLosChoques(); }catch(_){} try{ syncReminders(false); }catch(_){} try{ avisosAlRelojDelTelefono(); }catch(_){}
+  /* 🕰️ y, por detrás, se pide su hora de corte DE VERDAD a la nube y se vuelve a colocar.
+     Lo de aquí arriba corre con lo que haya guardado; esto lo corrige en cuanto llega. Sin
+     esta línea, el freno de la copia vieja dejaría sus avisos parados para siempre
+     ([[apex-un-mecanismo-que-nadie-llama-no-existe]]). */
+  try{ corteRefrescarYColocar(); }catch(_){} }
 /* Ajustes de notificaciones de Roberto */
 let NOTIF = load(K.notif, { on:false, killzone:true, cuentaDD:true, mayordomo:true });
 if(!NOTIF || typeof NOTIF!=="object") NOTIF = { on:false, killzone:true, cuentaDD:true, mayordomo:true };
@@ -6157,6 +6170,150 @@ function robAvisosNYaSuHora(){
   }
   return tocado;
 }
+/* 🚫 v7.352 (14-12) — SUS AVISOS CERRABAN LAS ENTRADAS 30 MIN DESPUÉS QUE SU EJECUTOR
+   ════════════════════════════════════════════════════════════════════════════════════
+   MEDIDO el 14-12 contra su Ejecutor vivo: `horaFin: 11:00` en Nueva York, y sus avisos
+   guardados decían «Cierra ventana de entradas» a las 11:15 NY y «Sesión cerrada. No más
+   entradas» a las 11:30 NY. Media hora de más — y justo esa es la franja que sus 135
+   operaciones señalan como la peor: las 11:00 NY le quitan −383,11 USD con un 8% de
+   aciertos. Dos relojes para la misma regla acaban siendo dos reglas distintas.
+   La hora de cortar NO se escribe aquí: se LEE de su configuración del Ejecutor, que es
+   donde él la pone. Si mañana la mueve a las 10:30, estos dos avisos se mueven solos. Y si
+   su configuración no se puede leer, NO se toca nada: no se inventa una hora de corte
+   ([[apex-mecanismos-no-leyes]], [[apex-roberto-no-inventa]]). */
+/* ═══════════════════════════════════════════════════════════════════════════════════════
+   🕰️ v7.353 (14-12) — EL CORTE SALÍA DE UNA COPIA DE 56 DÍAS
+   ───────────────────────────────────────────────────────────────────────────────────────
+   MEDIDO dentro de su moto g54, con la 7.352 recién instalada y funcionando:
+
+       la copia de aquí decía  horaFin 12:00   · guardada hacía 80.805 min = 56 DÍAS
+       su Ejecutor de verdad   horaFin 11:00
+
+   Su Ejecutor VIVE EN LA NUBE. Lo de `K.ejeccfg` es un caché que escribe
+   `ejecApuntarEstado()` cuando alguna pantalla pide /ejec/estado — y si no abre esa
+   pantalla, no se refresca nunca. El suyo era de mediados de octubre.
+
+   O sea que el mecanismo que acababa de escribir para atar sus avisos a SU hora funcionaba
+   perfectamente... colocándolos UNA HORA TARDE. Exactamente el fallo que me pidió arreglar,
+   movido de sitio. Un 12:00 leído de un caché viejo no es su hora: es la de octubre
+   ([[apex-un-worker-nuevo-no-recibe-lo-viejo]], [[apex-una-etiqueta-escrita-a-mano-no-la-compara-nadie]]).
+
+   DOS FRENOS, porque uno solo no basta:
+     1) si la copia está vieja, NO se le mueve ningún aviso. Dejarlos donde están es peor
+        que nada, pero moverlos a una hora inventada es MENTIRLE sobre cuándo cierra.
+     2) y se pide la de verdad a la nube, y al llegar se vuelve a colocar. Es el mismo molde
+        que el de las operaciones de MT5 de esta misma tarde: quien trae el dato avisa a
+        quien lo estaba esperando ([[apex-la-firma-se-ponia-antes-de-tener-con-que]]). */
+const CORTE_CADUCA_MIN = 24 * 60;   /* un día: su Ejecutor no cambia a cada rato */
+
+function corteCopiaVieja(){
+  try{
+    const g = load(K.ejeccfg, null);
+    if(!g || typeof g.ts !== "number") return true;   /* sin fecha no se puede fiar nadie */
+    return (Date.now() - g.ts) > CORTE_CADUCA_MIN * 60000;
+  }catch(_){ return true; }
+}
+
+async function corteRefrescarDeLaNube(){
+  try{
+    const base = (typeof nubeUrl === "function") ? nubeUrl() : "";
+    if(!base) return false;
+    const r = await fetch(base.replace(/\/+$/, "") + "/ejec/estado", { cache:"no-store" });
+    const d = await r.json();
+    if(d && d.cfg && typeof d.cfg === "object"){
+      try{ ejecApuntarEstado(d); }catch(_){ return false; }
+      return true;
+    }
+  }catch(_){}
+  return false;
+}
+
+/* se pide la hora buena y, SI llega, se vuelven a colocar los avisos y a reprogramar el
+   reloj del teléfono. Sin esto el freno de arriba dejaría los avisos parados para siempre. */
+async function corteRefrescarYColocar(){
+  const llego = await corteRefrescarDeLaNube();
+  if(!llego) return false;
+  try{
+    if(robAvisosCorteAlDia()){
+      try{ syncReminders(false); }catch(_){}
+      try{ avisosAlRelojDelTelefono(); }catch(_){}
+    }
+  }catch(_){}
+  return true;
+}
+
+function corteEntradasNY(){
+  try{
+    const g = load(K.ejeccfg, null) || {};
+    const c = g.cfg || {};
+    const hhmm = String(c.horaFin || "");
+    if(!/^\d{1,2}:\d{2}$/.test(hhmm)) return null;
+    const p = hhmm.split(":");
+    let m = (+p[0]) * 60 + (+p[1]);
+    if(!isFinite(m)) return null;
+    /* su propia configuración dice en qué reloj está esa hora. Si no es el de Nueva York,
+       se pasa a NY MIDIENDO el desfase, nunca escribiéndolo ([[apex-ny-no-esta-a-menos-cinco-todo-el-ano]]). */
+    if(!String(c.tz || "").includes("York")) m = m - desfaseNYaBR();
+    return (((m % 1440) + 1440) % 1440);
+  }catch(_){ return null; }
+}
+/* los dos avisos del corte, puestos donde su Ejecutor corta. Solo se mueve el que SIGUE
+   donde yo lo dejé: si él lo cambió de hora, su decisión manda y aquí no se toca. */
+const AVISOS_DEL_CORTE = { r7: 690, r6: 675 };   /* id → el nyMin que llevaban de fábrica */
+function robAvisosCorteAlDia(){
+  /* 🛑 el freno de la copia vieja: colocarle los avisos desde un caché de 56 días le MIENTE
+     sobre cuándo cierra su Ejecutor. Antes de que esto existiera salían a las 14:00 suyas
+     con su Ejecutor cortando a las 13:00. `corteRefrescarYColocar()` los pone en cuanto
+     llegue la hora de verdad. */
+  if(corteCopiaVieja()) return false;
+  const corte = corteEntradasNY();
+  if(corte == null) return false;
+  let d; try{ d = desfaseNYaBR(); }catch(_){ return false; }
+  let tocado = false; const lista = [];
+  (Array.isArray(REMINDERS) ? REMINDERS : []).forEach(r => {
+    if(!r || !(r.id in AVISOS_DEL_CORTE)) return;
+    const deFabrica = AVISOS_DEL_CORTE[r.id];
+    /* ¿lo movió él? entonces no es mío para moverlo */
+    if(typeof r.nyMin !== "number") return;
+    /* ⚠️ ESTO LO CAZÓ EL BANCO. La primera versión preguntaba «¿está donde lo dejé de fábrica
+       o donde lo pondría AHORA?». Y así, en cuanto se movía una vez al corte vigente, dejaba
+       de reconocerlo: si él cambiaba el corte de 11:00 a 10:30, el aviso se quedaba clavado
+       en el corte viejo para siempre. Lo que hay que recordar no es dónde DEBERÍA estar, sino
+       dónde lo puse YO la última vez (`corteNY`). Si sigue ahí, es mío y lo muevo; si no está
+       ni ahí ni en el de fábrica, lo movió él y no se toca
+       ([[apex-un-banco-verde-puede-no-vigilar-nada]]). */
+    const mio = (r.nyMin === deFabrica)
+      || (typeof r.corteNY === "number" && r.nyMin === r.corteNY);
+    if(!mio) return;
+    const quiero = (r.id === "r7") ? corte : (((corte - 15) % 1440) + 1440) % 1440;
+    const horaSuya = robHHMM(quiero + d);
+    const horaCorte = robHHMM(corte + d);
+    const msg = (r.id === "r7")
+      ? ("Se acabaron las entradas: tu Ejecutor corta a las " + robHHMM(corte)
+         + " de Nueva York, que ahora mismo son las " + horaCorte + " tuyas. A partir de aquí,"
+         + " solo gestión de lo que ya está abierto.")
+      : ("En 15 minutos se te acaban las entradas (" + horaCorte + " tuyas, " + robHHMM(corte)
+         + " NY). Si vas a entrar hoy, es ahora.");
+    const tit = (r.id === "r7") ? "🚫 Se acabaron las entradas" : "⚠️ Se acaban las entradas en 15 min";
+    if(r.nyMin !== quiero || r.hora !== horaSuya || r.msg !== msg || r.tit !== tit
+       || r.corteNY !== quiero){
+      lista.push((r.tit || r.id) + ": " + r.hora + " → " + horaSuya);
+      r.nyMin = quiero; r.hora = horaSuya; r.msg = msg; r.tit = tit;
+      /* la huella de que esto lo puse yo y dónde: es lo que permite moverlo otra vez
+         mañana sin pisarle un cambio suyo */
+      r.corteNY = quiero;
+      tocado = true;
+    }
+  });
+  if(tocado){
+    guardarReminders();
+    try{ robertoVigila("Sus avisos de cierre de entradas se pusieron donde su Ejecutor corta de"
+      + " verdad (" + robHHMM(corte) + " NY): " + lista.join(" · ") + ". Antes cerraban media hora"
+      + " más tarde que su propia regla."); }catch(_){}
+  }
+  return tocado;
+}
+
 /* ⚡ v7.310 — EL KEGEL SE APARTA SOLO DE LO QUE LE CAIGA ENCIMA
    ===========================================================================
    Rey (06-11): «mueve las alarmas las del Kegel para que no choque con nada».
@@ -16208,11 +16365,49 @@ function parteAvisarCierre(t){
     if(!r) return null;
     try{ localStorage.setItem("crtelite_parte_v1", JSON.stringify({ texto:r.texto, ts:Date.now(), id:t.id })); }catch(_){}
     try{ if(typeof toast === "function") toast(r.texto); }catch(_){}
-    try{ if(typeof notifLanzar === "function")
-      notifLanzar((r.movio >= 0 ? "📈 " : "📉 ") + "Parte de tu cuenta", r.texto, "parte"); }catch(_){}
+    const titulo = (r.movio >= 0 ? "📈 " : "📉 ") + "Parte de tu cuenta";
+    /* el camino del NAVEGADOR. Aquí sí existe la API Notification. */
+    try{ if(typeof notifLanzar === "function") notifLanzar(titulo, r.texto, "parte"); }catch(_){}
+    /* 🔔 7.352 (14-12) — Y EL CAMINO DEL TELÉFONO, QUE ES OTRO.
+       MEDIDO dentro de su moto g54: el WebView del APK NO tiene la API `Notification` ni
+       `pushManager`, así que `notifLanzar()` sale por la puerta en su primera línea y el
+       parte NO le llegaba como notificación — sólo dentro de Apex. Él lo pidió «como
+       notificación en el teléfono también». Llamar no es llegar.
+       El único camino que le alcanza es la cola de su worker y su vigía nativo, así que el
+       parte se manda ahí. El worker NO lo recalcula: lo reparte tal cual, porque la cuenta
+       en dos sitios acaba siendo dos cuentas distintas.
+       Va con `firma` para que un reintento no se lo cuente dos veces, y `strong` sólo cuando
+       de verdad está al borde de su tope del día
+       ([[apex-notiflanzar-no-hace-nada-en-el-apk]], [[apex-declarar-no-es-dar]]). */
+    try{ parteAvisarAlTelefono(titulo, r, t); }catch(_){}
     try{ if(typeof robertoVigila === "function") robertoVigila("Parte tras cerrar: " + r.texto); }catch(_){}
     return r.texto;
   }catch(_){ return null; }
+}
+/* 🔔 manda el parte a la cola de su worker, que es el ÚNICO camino que llega a su teléfono
+   cuando Apex corre dentro del APK. Si falla la red no pasa nada: el parte ya está guardado
+   en `crtelite_parte_v1` y se le pinta en Hoy igual. */
+async function parteAvisarAlTelefono(titulo, r, t){
+  try{
+    if(!r || !r.texto) return false;
+    const base = (typeof nubeUrl === "function") ? nubeUrl() : "";
+    if(!base) return false;
+    /* al borde del tope del día: eso sí se le grita. El margen lo sabe Apex, no el worker. */
+    const alBorde = !!(r.p && r.p.margenDia != null && r.p.margenDia <= (r.p.riesgoPct || 0));
+    const resp = await fetch(base.replace(/\/+$/, "") + "/rey/parte", {
+      method:"POST", headers:{ "content-type":"application/json" },
+      body: JSON.stringify({
+        title: titulo, body: r.texto,
+        /* la firma es la FICHA, no el texto: si corrige la operación y el parte cambia, es
+           otro parte y debe sonar; si es el mismo cierre reintentado, no */
+        firma: "parte-" + (t && t.id != null ? t.id : "") + "-" + (t && t.r != null ? t.r : ""),
+        sym: (t && t.par) ? String(t.par) : "",
+        strong: alBorde
+      })
+    });
+    const d = await resp.json().catch(() => ({}));
+    return !!(d && d.ok);
+  }catch(_){ return false; }
 }
 /* lo último que se le dijo, para pintarlo en Hoy aunque la notificación se la perdiera */
 function parteUltimo(){
