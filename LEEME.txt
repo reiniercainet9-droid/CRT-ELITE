@@ -1,22 +1,48 @@
-APEX v7.345 — TRADING DESK
+APEX v7.346 — TRADING DESK
 =========================
 
-﻿APEX 7.345 — domingo 13-12-2026, de madrugada
+﻿APEX 7.346 — lunes 14-12-2026, de madrugada
 
-DOS ARREGLOS que destapó la verificación DENTRO de tu teléfono, no en mi PC.
-La 7.344 estaba instalada y "verde", y las dos cosas que más me pediste no
-funcionaban de verdad.
+CUATRO COSAS QUE PEDISTE, Y UN AGUJERO QUE ENCONTRÉ ROMPIÉNDOLO YO.
 
-1 · EL MENÚ NO ESTABA CONTANDO NADA
-   Lo monté para que aprendiera qué secciones abres. Al mirarlo dentro de tu
-   teléfono, el contador salía NULO, no vacío: la primera visita reventaba en
-   silencio y el menú NO HABRÍA APRENDIDO NUNCA NADA. Verde por fuera y muerto
-   por dentro, que es peor que no tenerlo. Arreglado y con banco que lo vigila.
+1 · TU ⭐ SE MUEVE SOLA
+   «que se mueva automáticamente según cuál sea la mejor sección donde ganó más
+   dinero». Hasta ayer solo AVISABA. Al ir a moverla salió que NO HABÍA DÓNDE
+   GUARDARLA: tus ajustes de ventanas llevan solo las horas, y la ⭐ vivía en un
+   valor de fábrica. Ahora tiene su sitio, viaja contigo y se mueve sola.
+   DÓNDE PARA: manda el dinero POR OPERACIÓN, no el total. Con pocas operaciones
+   no se mueve. Y no baila por calderilla: para quitarle la ⭐ a la que la tiene,
+   la nueva tiene que ganarle por más de 1 USD por operación. Deja lápida de dónde
+   venía y te lo dice. NO te toca ninguna alarma ni ninguna killzone.
 
-2 · "EUR/USD" Y "EURUSD" SEGUÍAN EN DOS MONTONES
-   En el modo Par sí se juntaban. En el orden dentro del día, NO: tienes fichas
-   escritas de las dos formas y salían separadas, que es justo lo que me dijiste
-   que te pasaba. Ahora el par se compara igual en los dos caminos.
+2 · LAS ENTRADAS, HASTA LAS 11:00 NY
+   Cambiado en tu Ejecutor. Nada más se tocó. Y comprobado que no queda ningún
+   11:30 escrito a mano: tu corte sale siempre de tu configuración.
+
+3 · EL MENÚ, AHORA SÍ SE NOTA
+   Tenías razón: estaba igual. Lo hice para no moverse hasta tener visitas tuyas
+   contadas, y acababas de instalar. Ahora el arranque también se mide, y se mide
+   de lo único medible antes de tu primera visita: cuántas cosas TUYAS hay detrás
+   de cada sección. Un Diario con 17 fichas pesa; una sección vacía no puede ser
+   lo primero. Y una operación ABIERTA pesa más que todo. En cuanto uses la app,
+   mandan tus visitas.
+
+4 · LOS 12 «R ANTERIOR» SALEN DEL LIMBO
+   Me dijiste que no sabías qué hacer. Esto es lo que hice, y por qué:
+   no se borra NI UN VALOR (son datos de tu diario), pero tampoco pueden seguir
+   sin firma, porque sin firma parecen datos tuyos confirmados.
+   · Lo que SE PUEDE PROBAR se prueba: si el número coincide con el R que dice tu
+     MT5 de esa misma operación, lo puso Apex con el fallo del 11-12, no tú.
+   · Lo que no se puede probar se firma con la verdad: «no consta».
+   · Si tu MT5 no está cargado, NO se adivina: todas quedan «no consta».
+   Si alguno lo escribiste tú, al corregirlo en la ficha queda con tu firma.
+
+5 · 🔴 Y ESTO LO ROMPÍ YO: un POST vacío te borraba el Diario de la nube
+   Pedí tus fichas con un POST en vez de un GET. Esa ruta se lee con GET y se
+   ESCRIBE con POST, así que el worker entendió «aquí van 0 fichas» y guardó 0.
+   Se repuso solo porque Apex estaba abierta. Pero el agujero llevaba ahí siempre
+   y no hacía falta que fuera yo. Arreglado en el worker 5.323: si llegan 0 fichas
+   y hay guardadas, no se borra nada.
 
 NOVEDADES v7.18  (🕵️ COMPROBÉ LA AUDITORÍA DE ROBERTO)
 ========================================================

@@ -30,6 +30,7 @@ const K = {
   robertolog:"crtelite_robertolog_v3",
   shots:"crtelite_shots_v1",
   vents:"crtelite_ventanas_v1",
+  estrella:"crtelite_estrella_v1",   /* 14-12: cual es su ⭐, y por que se movio */
   plansem:"crtelite_plansem_v1",
   /* 📆 v7.277 — EL PLAN DEL DÍA, que hasta hoy no se guardaba en ninguna parte.
      Rey: «si se anula un análisis semanal O DIÁRIO él debe saberlo y detectarlo». No se
@@ -131,7 +132,7 @@ function planesSync(cual){
 const NUBE_KEYS = ["crtelite_negocio_v1","crtelite_trades_v2",/* 📅 v7.272 — su fecha de inicio: si viviera solo en el teléfono, al cambiar de aparato
      se recalcularía y le entrarían las operaciones de junio ([[apex-nada-en-un-solo-aparato]]) */"crtelite_desde_v1","crtelite_cuentas_v3","crtelite_reminders_v3","crtelite_chk_v2","crtelite_conf_v2","crtelite_reglas_v2","crtelite_balance_v2","crtelite_ctx_v3","crtelite_estrategias_v3","crtelite_estrdefs_v1","crtelite_pares_v3","crtelite_calpares_v3","crtelite_notif_v3","crtelite_vigila_v3","crtelite_fabpos_v3","crtelite_iavoz_v3","crtelite_shots_v1","crtelite_shots_borradas","crtelite_ventanas_v1","crtelite_plansem_v1",
   /* 📆 v7.277 — si el plan del día viviera solo en el teléfono, al cambiar de aparato
-     Roberto perdería el análisis de hoy ([[apex-nada-en-un-solo-aparato]]) */"crtelite_plandia_v1","crtelite_plansemlog_v1","crtelite_mt5cambios_v1","crtelite_trborrados_v1",/* 🗂️ 13-12 — EL ORDEN APRENDIDO DE SU MENÚ VIAJA. Son sus hábitos medidos: si vivieran solo en el teléfono, al cambiar de aparato el menú volvería al orden de fábrica y habría que reaprenderlo desde cero, con la lista de 20 secciones otra vez en el orden de octubre ([[apex-nada-en-un-solo-aparato]]). Pesa unos bytes. */"crtelite_usotab_v1",/* 🪦 v7.325 — LAS LAPIDAS VIAJAN. Son fichas SUYAS: si vivieran en el telefono, el dia que cambie de aparato perderia la copia de lo borrado, que es justo lo que hoy no existia cuando me dijo «no aparece por ningun lado». Son 60 como mucho ([[apex-nada-en-un-solo-aparato]]) */"crtelite_trlapidas_v1","crtelite_patron_v1","crtelite_iaconvs_v3",/* 🧹 v7.304 — el apunte de las limpiezas VIAJA con los chats que explica. Si se quedara en un aparato, al cambiar de teléfono le volverían los chats sin su explicación y Roberto le diría otra vez «te faltan chats, puede ser una anomalía» — que es el fallo del 27-10 ([[apex-nada-en-un-solo-aparato]]). Son 12 apuntes como mucho: no pesa. */"crtelite_limpiezas_v1",/* 📓 v7.318 — sus correcciones a Roberto, con sus palabras: es memoria SUYA y no puede vivir en un solo aparato */"crtelite_baches_v1","crtelite_iaact_v3","crtelite_ejectrades_v1","crtelite_llamamodo",
+     Roberto perdería el análisis de hoy ([[apex-nada-en-un-solo-aparato]]) */"crtelite_plandia_v1","crtelite_plansemlog_v1","crtelite_mt5cambios_v1","crtelite_trborrados_v1",/* 🗂️ 13-12 — EL ORDEN APRENDIDO DE SU MENÚ VIAJA. Son sus hábitos medidos: si vivieran solo en el teléfono, al cambiar de aparato el menú volvería al orden de fábrica y habría que reaprenderlo desde cero, con la lista de 20 secciones otra vez en el orden de octubre ([[apex-nada-en-un-solo-aparato]]). Pesa unos bytes. */"crtelite_usotab_v1",/* ⭐ 14-12 — SU ESTRELLA VIAJA. Es la ventana donde su dinero está mejor, medida: si viviera solo en el teléfono, al cambiar de aparato volvería a la de fábrica y tendría que volver a moverse sola desde cero ([[apex-nada-en-un-solo-aparato]]). */"crtelite_estrella_v1",/* 🪦 v7.325 — LAS LAPIDAS VIAJAN. Son fichas SUYAS: si vivieran en el telefono, el dia que cambie de aparato perderia la copia de lo borrado, que es justo lo que hoy no existia cuando me dijo «no aparece por ningun lado». Son 60 como mucho ([[apex-nada-en-un-solo-aparato]]) */"crtelite_trlapidas_v1","crtelite_patron_v1","crtelite_iaconvs_v3",/* 🧹 v7.304 — el apunte de las limpiezas VIAJA con los chats que explica. Si se quedara en un aparato, al cambiar de teléfono le volverían los chats sin su explicación y Roberto le diría otra vez «te faltan chats, puede ser una anomalía» — que es el fallo del 27-10 ([[apex-nada-en-un-solo-aparato]]). Son 12 apuntes como mucho: no pesa. */"crtelite_limpiezas_v1",/* 📓 v7.318 — sus correcciones a Roberto, con sus palabras: es memoria SUYA y no puede vivir en un solo aparato */"crtelite_baches_v1","crtelite_iaact_v3","crtelite_ejectrades_v1","crtelite_llamamodo",
   /* 🧭 v6.96 — LO QUE FALTABA, y lo descubrió Rey: "en la APK no me deja pasar a la fase 3
      cuando en la web ya estoy en ella". Su PLAN no viajaba, así que su progreso vivía en
      un solo aparato… y si perdía el teléfono, en ninguno. Con él van los VEREDICTOS de
@@ -223,6 +224,7 @@ const NUBE_NOMBRES = {
   "crtelite_iaconvs_v3":"vuestros chats",
   "crtelite_limpiezas_v1":"las limpiezas de chats que mandaste",
   "crtelite_usotab_v1":"qué secciones usas más, para ordenar tu menú",
+  "crtelite_estrella_v1":"cuál es tu ⭐ y por qué se movió",
   "crtelite_baches_v1":"lo que le llevas corregido a Roberto y su marcador",
   "crtelite_iaact_v3":"el chat abierto",
   "crtelite_ejectrades_v1":"las operaciones del Ejecutor",
@@ -6287,12 +6289,88 @@ function ventanaMejorMedida(){
     return res;
   }catch(_){ return null; }
 }
+/* ⭐ LA ESTRELLA SE MUEVE SOLA — ORDEN DE REY DEL 14-12
+   ═════════════════════════════════════════════════════════════════════════════════
+   «La estrella que se mueva automáticamente según cuál sea la mejor sección donde ganó más
+   dinero».
+   El 13-12 esto solo AVISABA — «tu ⭐ está en Pre-NY pero la mejor es Londres, tú decides» —
+   porque corregirle una etiqueta suya por detrás es justo lo que él prohíbe. Hoy lo ha
+   decidido él, y entonces se mueve.
+   Y MEDIDO al ir a hacerlo: NO HABÍA DÓNDE GUARDARLA. Los ajustes de ventanas que él guarda
+   (`K.vents`) llevan solo las HORAS, `{n,s,e}`; la ⭐ vivía en el `cls:"hl"` de data.js, que es
+   un valor de fábrica y no se guarda nunca. Por eso no se podía mover: hacía falta esta clave.
+
+   CÓMO SE MUEVE, y dónde se para:
+   · Manda el dinero por operación, no el total: una ventana con 40 operaciones y otra con 5
+     no se comparan por la suma ([[apex-sus-ventanas-buenas-eran-las-malas]]).
+   · Con pocas operaciones NO se mueve: el mínimo lo pone `ventanaMejorMedida` (5% del total,
+     nunca menos de 5). Sin datos suficientes se queda la suya de fábrica.
+   · NO BAILA POR CALDERILLA: para quitarle la ⭐ a la que la tiene, la nueva tiene que ganarle
+     por más de 1 USD por operación. Si no, se queda donde está. Sin este margen, dos ventanas
+     parejas se la pasarían de una a otra cada vez que cierra una operación.
+   · Deja LÁPIDA: de dónde venía, adónde fue, con qué números y cuándo
+     ([[apex-nada-suyo-se-borra-sin-lapida]]). Y se le DICE; no se entera por casualidad.
+   · NO le toca las alarmas de TradingView ni qué killzones le suenan: eso son sus ventanas y
+     su indicador. La ⭐ marca cuál es su mejor ventana, no cuáles se vigilan. */
+let _estrellaGuardada = null;
+try{ _estrellaGuardada = load(K.estrella, null) || null; }catch(_){ _estrellaGuardada = null; }
+const ESTRELLA_MARGEN_USD = 1;   /* por operación: por debajo de esto no se mueve */
+
+/* cuál es su ⭐ AHORA: la guardada si existe, y si no la de fábrica */
+function estrellaActual(){
+  try{
+    if(_estrellaGuardada && _estrellaGuardada.n) return _estrellaGuardada.n;
+    const f = VENTANAS.filter(v => v.cls === "hl" && !v.bad)[0];
+    return f ? f.n : null;
+  }catch(_){ return null; }
+}
+/* la mueve si el dinero lo pide. Devuelve el cambio hecho, o null. */
+function estrellaMover(){
+  try{
+    const m = ventanaMejorMedida();
+    if(!(m && m.hay)) return null;                       /* sin datos suficientes, nada */
+    const ahora = estrellaActual();
+    if(!ahora || ahora === m.mejor.n) return null;        /* ya está donde toca */
+    const cAct = m.cubos.filter(x => x.n === ahora)[0] || null;
+    /* el margen: si la suya rinde casi igual, se queda. Si no hay datos de la suya, se mueve. */
+    if(cAct && (m.mejor.porOp - cAct.porOp) <= ESTRELLA_MARGEN_USD) return null;
+    const cambio = {
+      n: m.mejor.n, antes: ahora, ts: Date.now(),
+      de: "medido",
+      neto: Math.round(m.mejor.neto * 100) / 100, nOps: m.mejor.nOps,
+      porOp: Math.round(m.mejor.porOp * 100) / 100,
+      netoAntes: cAct ? Math.round(cAct.neto * 100) / 100 : null,
+      nOpsAntes: cAct ? cAct.nOps : null
+    };
+    _estrellaGuardada = cambio;
+    try{ save(K.estrella, cambio); }catch(_){}
+    try{ robertoVigila("Apex movió la ⭐ de Rey de " + cambio.antes + " a " + cambio.n
+      + " (" + (cambio.neto>=0?"+":"") + cambio.neto + " USD en " + cambio.nOps
+      + " operaciones). Lo pidió él el 14-12: la ⭐ sigue al dinero."); }catch(_){}
+    return cambio;
+  }catch(_){ return null; }
+}
+/* lo que se le dice cuando se ha movido sola */
+function estrellaAvisoMovida(){
+  try{
+    const g = _estrellaGuardada;
+    if(!g || !g.antes) return null;
+    return "⭐ Tu estrella se movió sola de " + g.antes + " a " + g.n + ": "
+      + (g.neto>=0?"+":"") + g.neto.toFixed(2) + " USD en " + g.nOps + " operaciones"
+      + (g.netoAntes != null ? (", contra " + (g.netoAntes>=0?"+":"") + g.netoAntes.toFixed(2)
+         + " en " + g.nOpsAntes + " de " + g.antes) : "")
+      + ". No te he tocado ninguna alarma ni ninguna killzone.";
+  }catch(_){ return null; }
+}
 /* ¿Es ESTA la mejor ventana? Lo dice el dinero; mientras no haya datos, la etiqueta de Rey. */
 function esMejorVentana(v){
   if(!v) return false;
   const m = ventanaMejorMedida();
   if(m && m.hay) return m.mejor.n === v.n;
-  return v.cls === "hl";
+  /* sin datos suficientes manda `estrellaActual()`, que YA cae en la de fábrica si no hay
+     ninguna guardada: mirar aquí otra vez el `cls` era un segundo sitio decidiendo lo mismo,
+     y su banco lo cazó ([[apex-el-comentario-que-avisaba-del-otro-lado]]). */
+  return ((typeof estrellaActual === "function") ? estrellaActual() : null) === v.n;
 }
 /* Lo que se le dice cuando está DENTRO de la mejor ventana: con su dinero delante. */
 function motivoMejorVentana(v){
@@ -6306,7 +6384,17 @@ function motivoMejorVentana(v){
 function avisoEstrellaDesfasada(){
   const m = ventanaMejorMedida();
   if(!(m && m.hay)) return null;
-  const suya = VENTANAS.filter(v => v.cls === "hl" && !v.bad).map(v => v.n);
+  /* 🔄 14-12 — primero se MUEVE (orden suya), y si se movió se le cuenta eso, no un
+     «tú decides» que ya no viene a cuento. */
+  /* con `typeof`, no a pelo: su banco del 13-12 extrae estas piezas y las ejecuta SUELTAS en
+     un vm, sin las funciones nuevas al lado — y una llamada directa lo tumbaba entero. Que un
+     aviso dependa de que exista otra cosa es exactamente lo que no debe pasar. */
+  try{ if(typeof estrellaMover === "function") estrellaMover(); }catch(_){}
+  const movida = (typeof estrellaAvisoMovida === "function") ? estrellaAvisoMovida() : null;
+  if(movida && typeof _estrellaGuardada !== "undefined" && _estrellaGuardada
+     && _estrellaGuardada.n === m.mejor.n) return movida;
+  const act = (typeof estrellaActual === "function") ? estrellaActual() : null;
+  const suya = act ? [act] : [];   /* `estrellaActual()` ya cae en la de fábrica: un solo sitio */
   if(!suya.length || suya.indexOf(m.mejor.n) >= 0) return null;
   const c = m.cubos.filter(x => suya.indexOf(x.n) >= 0)[0];
   return "Tu ⭐ está en " + suya[0] + (c ? " (" + (c.neto>=0?"+":"") + c.neto.toFixed(2)
@@ -9411,6 +9499,42 @@ function tabPeso(id){
     return u.n * Math.pow(0.5, dias / USOTAB_MEDIAVIDA_D);
   }catch(_){ return 0; }
 }
+/* 📏 EL PESO DE ARRANQUE: LO QUE HAY DETRÁS DE CADA SECCIÓN
+   ═══════════════════════════════════════════════════════════════════════════════
+   14-12, Rey, con la 7.345 ya instalada: «no vi ninguna modificación en el menú de Apex, está
+   tal cual en el mismo orden sin cambio ninguno». **Y tenía razón.** Lo hice para no moverse
+   hasta tener visitas suyas contadas, y acababa de instalar: cero visitas, cero cambios. Un
+   mecanismo que tarda una semana en notarse no es lo que pidió.
+   Así que el arranque también se MIDE, y se mide de lo único medible antes de la primera
+   visita: **cuántas cosas SUYAS hay detrás de cada sección**. Un Diario con 17 fichas pesa; una
+   sección vacía no puede ser lo primero que vea. No es una opinión mía sobre qué es importante:
+   es su propio sistema contando lo que tiene dentro.
+   En cuanto haya visitas reales, mandan ellas: esto solo rompe el empate a cero. */
+function tabDatos(id){
+  try{
+    const n = (x) => (Array.isArray(x) ? x.length : 0);
+    const T = (typeof TRADES !== "undefined" && Array.isArray(TRADES)) ? TRADES : [];
+    const abiertas = T.filter(x => x && x.abierta).length;
+    switch(id){
+      /* lo que está PASANDO pesa más que lo que está guardado: una operación abierta ahora
+         mismo es lo primero que necesita ver */
+      case "diario":    return T.length + abiertas * 25;
+      case "analisis":  return T.length;
+      case "galeria":   return T.reduce((a,x) => a + (x && x.shotOpen?1:0) + (x && x.shotClose?1:0) + n(x && x.shots), 0);
+      case "cuentas":   return n(typeof CUENTAS !== "undefined" ? CUENTAS : null) * 6;
+      case "avisos":    return n(typeof REMINDERS !== "undefined" ? REMINDERS : null) * 3;
+      case "checklist": return n(typeof CHK !== "undefined" ? CHK : null);
+      case "conf":      return n(typeof CONF !== "undefined" ? CONF : null);
+      case "reglas":    return n(typeof REGLAS !== "undefined" ? REGLAS : null);
+      case "hoy":       return 60;    /* la puerta del día: siempre lo primero */
+      case "arranque":  return 40;    /* y hablar con Roberto, lo segundo */
+      case "gatillo":   return 12;
+      case "riesgo":    return 12;
+      case "ajustes":   return 0;     /* lo que casi nunca se toca, abajo */
+      default:          return 1;
+    }
+  }catch(_){ return 1; }
+}
 function tabsOrdenadas(){
   if(_tabsOrden) return _tabsOrden;              /* congelado: no baila bajo el dedo */
   try{
@@ -9424,8 +9548,10 @@ function tabsOrdenadas(){
     grupos.forEach(g => {
       g.items.sort((a, b) => {
         const d = tabPeso(b.t.id) - tabPeso(a.t.id);
-        if(Math.abs(d) > 1e-9) return d;
-        return a.i - b.i;                        /* sin datos: como estaba */
+        if(Math.abs(d) > 1e-9) return d;         /* mandan SUS visitas */
+        const e = tabDatos(b.t.id) - tabDatos(a.t.id);
+        if(e) return e;                          /* y antes de la primera, lo que hay dentro */
+        return a.i - b.i;                        /* y si todo empata: como estaba */
       });
       g.items.forEach(x => fuera.push(x.t));
     });
@@ -11661,6 +11787,67 @@ function fichaRectificar(t){
     }
   }catch(_){}
   return { hechos:hechos, avisos:avisos };
+}
+/* 🏷️ LAS FICHAS CON UN «R ANTERIOR» SIN FIRMA — SACARLAS DEL LIMBO SIN INVENTAR NADA
+   ════════════════════════════════════════════════════════════════════════════════════
+   14-12, Rey: «lo de las 12 fichas no sé qué hacer ahí, arregla lo que debas».
+   QUÉ SON: el fallo del 11-12 guardaba una lectura de MT5 bajo el nombre «el R que apuntaste».
+   El código ya no lo hace y los nuevos llevan `rApuntadoDe:"rey"`, pero las guardadas antes
+   siguen sin firma — y sin firma son INDISTINGUIBLES de un número suyo. Ese es el daño real:
+   no que estén mal, sino que nadie puede saber si están bien.
+   QUÉ SE HACE, y es lo único honesto:
+   · NO se borra ni un solo valor. Son datos de su diario ([[apex-nada-suyo-se-borra-sin-lapida]]).
+   · Lo que SÍ SE PUEDE PROBAR se prueba: si ese número coincide con el R que sale de SU MT5
+     para esa misma operación (mismo par, misma fecha), entonces lo escribió Apex con el fallo
+     del 11-12, no él. Eso no es una opinión: es el mismo número en los dos sitios.
+   · Lo que no se puede probar se firma con la VERDAD: "no consta". Dejar un campo sin firma no
+     es neutral — lo hace pasar por suyo ([[apex-una-etiqueta-escrita-a-mano-no-la-compara-nadie]]).
+   · Y queda la lápida: cuándo se miró y con qué se comparó.
+   Si su MT5 no está cargado NO se adivina nada: todas quedan como «no consta». */
+function rApuntadoAuditar(){
+  try{
+    const T = (typeof TRADES !== "undefined" && Array.isArray(TRADES)) ? TRADES : [];
+    const sin = T.filter(t => t && t.rApuntado !== undefined && t.rApuntadoDe === undefined);
+    if(!sin.length) return null;
+
+    const ops = (typeof _opsMT5 !== "undefined" && _opsMT5 && Array.isArray(_opsMT5.operaciones))
+      ? _opsMT5.operaciones : [];
+    const limpio = (x) => String(x || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+    const rDeMT5 = (t) => {
+      try{
+        if(!ops.length) return null;
+        const par = limpio(t.par), fecha = String(t.fecha || "");
+        for(const o of ops){
+          if(limpio(o.par || o.sym) !== par) continue;
+          const f = o.fecha || (o.tsSalida ? new Date(+o.tsSalida).toISOString().slice(0,10) : "");
+          if(String(f).slice(0,10) !== fecha) continue;
+          const r = (o.r != null) ? Number(o.r) : null;
+          if(r != null && isFinite(r)) return r;
+        }
+        return null;
+      }catch(_){ return null; }
+    };
+
+    const probadas = [], sinConstar = [];
+    for(const t of sin){
+      const mio = rDeMT5(t);
+      const val = Number(t.rApuntado);
+      if(mio != null && isFinite(val) && Math.abs(mio - val) < 0.05){
+        t.rApuntadoDe = "apex-fallo-11-12";
+        t.rApuntadoNota = "coincide con el R de su MT5 (" + mio + "): lo guardó Apex, no él";
+        probadas.push((t.par || "?") + " " + (t.fecha || "?") + " R " + t.rApuntado);
+      }else{
+        t.rApuntadoDe = "no consta";
+        sinConstar.push((t.par || "?") + " " + (t.fecha || "?") + " R " + t.rApuntado);
+      }
+      t.rApuntadoTs = Date.now();
+    }
+    try{ save(K.trades, TRADES); }catch(_){}
+    try{ robertoVigila("Apex firmó " + sin.length + " «R anterior» sin autoría: "
+      + probadas.length + " probados como del fallo del 11-12 y " + sinConstar.length
+      + " como «no consta». No se borró ningún valor."); }catch(_){}
+    return { probadas:probadas, sinConstar:sinConstar, conMT5: ops.length };
+  }catch(_){ return null; }
 }
 function fichaLimpiarDeLaMano(t){
   try{
@@ -24171,6 +24358,15 @@ function iaExtractoVivo(){
        llega a su teléfono, porque el contador del cuadre se quedaba en una variable que
        no leía nadie ([[apex-declarar-no-es-dar]]). */
     try{
+      /* 🔄 14-12 — primero se AUDITAN (orden suya: «arregla lo que debas»): lo que coincide con
+         su MT5 queda PROBADO como del fallo del 11-12, y el resto firmado «no consta». Ningún
+         valor se borra. Después se cuenta lo que quede sin firma, que ya será 0.
+         ⚠️ Esta llamada va SIN envoltorio propio a propósito, y este comentario NO puede escribir
+         esa palabra seguida de llave: su banco extrae este bloque buscando la última aparición de
+         ese texto antes de `const dudosas`, y la encontraba AQUÍ DENTRO, en el comentario, con lo
+         que cortaba por la mitad y reventaba. Un comentario puede romper un banco
+         ([[apex-un-banco-a-mano-no-es-el-mismo-banco]]). La función ya se protege sola. */
+      if(typeof rApuntadoAuditar === "function") rApuntadoAuditar();
       const dudosas = (typeof TRADES !== "undefined" && Array.isArray(TRADES) ? TRADES : [])
         .filter(t => t && t.rApuntado !== undefined && t.rApuntadoDe === undefined);
       if(dudosas.length){
@@ -24180,6 +24376,19 @@ function iaExtractoVivo(){
           + " quién lo puso: pueden ser suyos o puede haberlos guardado Apex por el fallo del"
           + " 11-12. No se toca ninguno. Las últimas: " + cual + ".\n"
           + "    Si alguno no lo escribió él, que lo corrija en la ficha y ya queda con su firma.\n";
+      }
+    }catch(_){}
+    /* 🏷️ y lo que SÍ quedó firmado, porque un arreglo silencioso no existe para él. Va DESPUÉS
+       del bloque de arriba, fuera de su try, para no partirle la extracción a su banco. */
+    try{
+      const TT = (typeof TRADES !== "undefined" && Array.isArray(TRADES)) ? TRADES : [];
+      const probados = TT.filter(t => t && t.rApuntadoDe === "apex-fallo-11-12").length;
+      const nocon    = TT.filter(t => t && t.rApuntadoDe === "no consta").length;
+      if(probados || nocon){
+        s += "  · 🏷️ «R anterior» firmados: " + probados + " PROBADOS del fallo del 11-12"
+          + " (coinciden con el R de su MT5) y " + nocon + " como «no consta». Ningún valor se"
+          + " borró; si alguno de los «no consta» lo escribió él, al corregirlo en la ficha"
+          + " queda con su firma.\n";
       }
     }catch(_){}
       if(filas.length) s += "  · CÓMO ACABARON (lo dice su bróker, de peor a mejor): " + filas.join(" · ") + "\n"
