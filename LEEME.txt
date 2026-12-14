@@ -1,48 +1,98 @@
-APEX v7.346 — TRADING DESK
+APEX v7.351 — TRADING DESK
 =========================
 
-﻿APEX 7.346 — lunes 14-12-2026, de madrugada
+APEX 7.351 — lunes 14-12-2026, tarde
 
-CUATRO COSAS QUE PEDISTE, Y UN AGUJERO QUE ENCONTRÉ ROMPIÉNDOLO YO.
+CUATRO COSAS QUE SALIERON AL PROBAR DENTRO DE TU TELÉFONO.
+Ninguna se vio en los bancos. Las cuatro salieron por cable.
 
-1 · TU ⭐ SE MUEVE SOLA
-   «que se mueva automáticamente según cuál sea la mejor sección donde ganó más
-   dinero». Hasta ayer solo AVISABA. Al ir a moverla salió que NO HABÍA DÓNDE
-   GUARDARLA: tus ajustes de ventanas llevan solo las horas, y la ⭐ vivía en un
-   valor de fábrica. Ahora tiene su sitio, viaja contigo y se mueve sola.
-   DÓNDE PARA: manda el dinero POR OPERACIÓN, no el total. Con pocas operaciones
-   no se mueve. Y no baila por calderilla: para quitarle la ⭐ a la que la tiene,
-   la nueva tiene que ganarle por más de 1 USD por operación. Deja lápida de dónde
-   venía y te lo dice. NO te toca ninguna alarma ni ninguna killzone.
 
-2 · LAS ENTRADAS, HASTA LAS 11:00 NY
-   Cambiado en tu Ejecutor. Nada más se tocó. Y comprobado que no queda ningún
-   11:30 escrito a mano: tu corte sale siempre de tu configuración.
+1 · LA ESTRELLA SE MUEVE SOLA. ESTA VEZ ESTÁ PROBADO DE VERDAD
+   Esta mañana te dije que se movía y te enseñé «de Pre-NY a Londres» como prueba.
+   Aquella prueba no valía: la había empujado yo a mano por cable.
+   Hoy lo hice al revés. Borré la estrella guardada dentro de tu teléfono, esperé
+   12 segundos SIN LLAMAR A NADA, y Apex la volvió a escribir sola:
+       Londres · 8,87 USD en 9 operaciones
+   Con marca de hora nueva. Eso sí es prueba.
 
-3 · EL MENÚ, AHORA SÍ SE NOTA
-   Tenías razón: estaba igual. Lo hice para no moverse hasta tener visitas tuyas
-   contadas, y acababas de instalar. Ahora el arranque también se mide, y se mide
-   de lo único medible antes de tu primera visita: cuántas cosas TUYAS hay detrás
-   de cada sección. Un Diario con 17 fichas pesa; una sección vacía no puede ser
-   lo primero. Y una operación ABIERTA pesa más que todo. En cuanto uses la app,
-   mandan tus visitas.
 
-4 · LOS 12 «R ANTERIOR» SALEN DEL LIMBO
-   Me dijiste que no sabías qué hacer. Esto es lo que hice, y por qué:
-   no se borra NI UN VALOR (son datos de tu diario), pero tampoco pueden seguir
-   sin firma, porque sin firma parecen datos tuyos confirmados.
-   · Lo que SE PUEDE PROBAR se prueba: si el número coincide con el R que dice tu
-     MT5 de esa misma operación, lo puso Apex con el fallo del 11-12, no tú.
-   · Lo que no se puede probar se firma con la verdad: «no consta».
-   · Si tu MT5 no está cargado, NO se adivina: todas quedan «no consta».
-   Si alguno lo escribiste tú, al corregirlo en la ficha queda con tu firma.
+2 · LA FIRMA DE LOS 12 «R ANTERIOR» SE PONÍA A CIEGAS
+   Las 12 fichas salían las 12 como «no consta» — con 136 operaciones de tu MT5
+   cargadas y el cruce funcionando. Repetí el cruce a mano allí mismo:
 
-5 · 🔴 Y ESTO LO ROMPÍ YO: un POST vacío te borraba el Diario de la nube
-   Pedí tus fichas con un POST en vez de un GET. Esa ruta se lee con GET y se
-   ESCRIBE con POST, así que el worker entendió «aquí van 0 fichas» y guardó 0.
-   Se repuso solo porque Apex estaba abierta. Pero el agujero llevaba ahí siempre
-   y no hacía falta que fuera yo. Arreglado en el worker 5.323: si llegan 0 fichas
-   y hay guardadas, no se borra nada.
+       GBPUSD   20-10   apuntado 0      MT5 −0,01   → PROBADO
+       USD/JPY  16-11   apuntado 0      MT5 −0,04   → PROBADO
+       EUR/USD  27-11   apuntado 1,9    MT5  1,92   → PROBADO
+       EUR/USD  30-11   apuntado −1     MT5 −1,03   → PROBADO
+       GBPUSD   05-10   apuntado 1,8    MT5  0,73   → no casa
+       GBPUSD   08-10   apuntado 2,01   MT5  1,43   → no casa
+       EUR/USD  08-10   apuntado 2,03   MT5  1,33   → no casa
+       GBPUSD   13-10   apuntado 2      MT5  1,2    → no casa
+       GBPUSD   09-10   apuntado 2,2    MT5  2,1    → no casa
+       EUR/USD  16-10   apuntado 1      MT5  1,1    → no casa
+       USD/JPY  11-12   apuntado 2,89   MT5  2,71   → no casa
+       EUR/USD  07-10   apuntado −1     MT5 −0,74   → no casa
+
+   Cuatro eran PROBADAS. El cruce estaba bien. Lo que estaba mal era CUÁNDO.
+   La auditoría corre al armar el extracto, que es inmediato; las operaciones de MT5
+   las trae una petición al Puente, que tarda. Cuando firmaba, la lista estaba vacía.
+   Y una vez firmada, no se volvía a mirar jamás.
+
+   Ahora: sin operaciones delante NO SE FIRMA NADA, se espera. Y quien trae las
+   operaciones avisa a la auditora en cuanto las tiene. Las cuatro que son PROBADAS
+   van a pasar solas a «lo guardó Apex, no él» en cuanto abras.
+   A las ocho que no casan NO SE LES BORRA EL NÚMERO: son tu diario, y quién lo
+   escribió lo dices tú, no yo.
+
+
+3 · EL PARTE ANTES DE ENTRAR TE SACABA CUATRO CUENTAS
+   Dos eran demos con CERO operaciones. Pediste el parte de la cuenta que estés
+   operando, y una cuenta sin una sola operación cerrada no es una que estés operando.
+   Ahora las que están sin estrenar van nombradas en una línea al final, para que sepas
+   que están ahí y no se han perdido. El corte NO es una lista de nombres ni la palabra
+   «demo»: es la medición. Una cuenta nueva empieza callada y entra sola en cuanto se
+   mueva.
+
+
+4 · 🔴 Y ESE ARREGLO MÍO TE ESCONDIÓ LA CUENTA FONDEADA. LO VI EN TU TELÉFONO
+   Puse el corte en «¿tiene fichas registradas?». Tu FundedNext fondeada está a −8,70% y
+   a 1,30% de romperse, pero esa pérdida está en el BALANCE: no tiene ni una ficha
+   registrada en Apex. Así que mi filtro se la tragó — justo la que está al borde.
+   Esconderte la cuenta que está a punto de romperse es infinitamente peor que el ruido
+   que yo quería quitar.
+   Arreglado: calla solo la que no tiene NI fichas NI un céntimo movido. La que de verdad
+   está sin estrenar. Y queda un caso de banco con tus números exactos para que esto no
+   pueda volver.
+
+
+LO QUE EL PARTE DICE AHORA, MEDIDO EN TU TELÉFONO CON TUS NÚMEROS:
+
+   FundedNext 6k exámen · Examen F1: +2,42%
+     te faltan 5,58% (+334,52 USD), unas 15 operaciones · 13 días a tu ritmo
+     hoy llevas −0,50% en 1 operación · hoy puedes perder 4,50% más
+     hasta romperla, 10,00%
+
+   FundedNext 6k · Fondeada: −8,70%
+     hasta romperla, 1,30%   ← ÉSTA es la que mi filtro te había escondido
+
+   Y si cerraras ahora mismo una de +2R:
+     📈 EUR/USD +2,00R · +1,00% (+60,00 USD)
+     🎯 faltan 5,58% (~15 operaciones, 13 días)
+     🧯 Hoy puedes perder 4,50% más
+
+
+UN BANCO NUEVO
+   «La firma no se pone a ciegas» — 10 casos. Exige que sin operaciones no se firme,
+   que alguien avise cuando lleguen, y que la llamada esté viva fuera de su propia
+   definición. Es la misma trampa de la estrella: un mecanismo que nadie llama NO
+   existe, y estar en verde no significa estar vivo.
+
+   Y el banco del parte pasó de 26 a 33 casos. Cuatro de los nuevos cazaron un fallo mío
+   en el acto: había comparado un emoji con charAt(0), y un emoji ocupa DOS caracteres en
+   JavaScript, así que el parte de antes de entrar habría desaparecido entero. Los otros
+   tres son los de la cuenta fondeada, escritos con tus cifras: −8,70% de balance, cero
+   fichas, 1,30% para romperla. Ese caso lo tuvo que encontrar tu teléfono, no el banco.
+   Ahora ya no.
 
 NOVEDADES v7.18  (🕵️ COMPROBÉ LA AUDITORÍA DE ROBERTO)
 ========================================================

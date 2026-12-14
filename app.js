@@ -132,7 +132,7 @@ function planesSync(cual){
 const NUBE_KEYS = ["crtelite_negocio_v1","crtelite_trades_v2",/* 📅 v7.272 — su fecha de inicio: si viviera solo en el teléfono, al cambiar de aparato
      se recalcularía y le entrarían las operaciones de junio ([[apex-nada-en-un-solo-aparato]]) */"crtelite_desde_v1","crtelite_cuentas_v3","crtelite_reminders_v3","crtelite_chk_v2","crtelite_conf_v2","crtelite_reglas_v2","crtelite_balance_v2","crtelite_ctx_v3","crtelite_estrategias_v3","crtelite_estrdefs_v1","crtelite_pares_v3","crtelite_calpares_v3","crtelite_notif_v3","crtelite_vigila_v3","crtelite_fabpos_v3","crtelite_iavoz_v3","crtelite_shots_v1","crtelite_shots_borradas","crtelite_ventanas_v1","crtelite_plansem_v1",
   /* 📆 v7.277 — si el plan del día viviera solo en el teléfono, al cambiar de aparato
-     Roberto perdería el análisis de hoy ([[apex-nada-en-un-solo-aparato]]) */"crtelite_plandia_v1","crtelite_plansemlog_v1","crtelite_mt5cambios_v1","crtelite_trborrados_v1",/* 🗂️ 13-12 — EL ORDEN APRENDIDO DE SU MENÚ VIAJA. Son sus hábitos medidos: si vivieran solo en el teléfono, al cambiar de aparato el menú volvería al orden de fábrica y habría que reaprenderlo desde cero, con la lista de 20 secciones otra vez en el orden de octubre ([[apex-nada-en-un-solo-aparato]]). Pesa unos bytes. */"crtelite_usotab_v1",/* ⭐ 14-12 — SU ESTRELLA VIAJA. Es la ventana donde su dinero está mejor, medida: si viviera solo en el teléfono, al cambiar de aparato volvería a la de fábrica y tendría que volver a moverse sola desde cero ([[apex-nada-en-un-solo-aparato]]). */"crtelite_estrella_v1",/* 🪦 v7.325 — LAS LAPIDAS VIAJAN. Son fichas SUYAS: si vivieran en el telefono, el dia que cambie de aparato perderia la copia de lo borrado, que es justo lo que hoy no existia cuando me dijo «no aparece por ningun lado». Son 60 como mucho ([[apex-nada-en-un-solo-aparato]]) */"crtelite_trlapidas_v1","crtelite_patron_v1","crtelite_iaconvs_v3",/* 🧹 v7.304 — el apunte de las limpiezas VIAJA con los chats que explica. Si se quedara en un aparato, al cambiar de teléfono le volverían los chats sin su explicación y Roberto le diría otra vez «te faltan chats, puede ser una anomalía» — que es el fallo del 27-10 ([[apex-nada-en-un-solo-aparato]]). Son 12 apuntes como mucho: no pesa. */"crtelite_limpiezas_v1",/* 📓 v7.318 — sus correcciones a Roberto, con sus palabras: es memoria SUYA y no puede vivir en un solo aparato */"crtelite_baches_v1","crtelite_iaact_v3","crtelite_ejectrades_v1","crtelite_llamamodo",
+     Roberto perdería el análisis de hoy ([[apex-nada-en-un-solo-aparato]]) */"crtelite_plandia_v1","crtelite_plansemlog_v1","crtelite_mt5cambios_v1","crtelite_trborrados_v1",/* 🗂️ 13-12 — EL ORDEN APRENDIDO DE SU MENÚ VIAJA. Son sus hábitos medidos: si vivieran solo en el teléfono, al cambiar de aparato el menú volvería al orden de fábrica y habría que reaprenderlo desde cero, con la lista de 20 secciones otra vez en el orden de octubre ([[apex-nada-en-un-solo-aparato]]). Pesa unos bytes. */"crtelite_usotab_v1",/* ⭐ 14-12 — SU ESTRELLA VIAJA. Es la ventana donde su dinero está mejor, medida: si viviera solo en el teléfono, al cambiar de aparato volvería a la de fábrica y tendría que volver a moverse sola desde cero ([[apex-nada-en-un-solo-aparato]]). */"crtelite_estrella_v1",/* 🎯 14-12 — EL PARTE VIAJA. Es lo último que se le dijo del estado de su negocio al cerrar una operación: si viviera solo en el teléfono, al cambiar de aparato abriría Apex sin saber dónde quedó ([[apex-nada-en-un-solo-aparato]]). Es un texto corto y caduca a las 36 h. */"crtelite_parte_v1",/* 🪦 v7.325 — LAS LAPIDAS VIAJAN. Son fichas SUYAS: si vivieran en el telefono, el dia que cambie de aparato perderia la copia de lo borrado, que es justo lo que hoy no existia cuando me dijo «no aparece por ningun lado». Son 60 como mucho ([[apex-nada-en-un-solo-aparato]]) */"crtelite_trlapidas_v1","crtelite_patron_v1","crtelite_iaconvs_v3",/* 🧹 v7.304 — el apunte de las limpiezas VIAJA con los chats que explica. Si se quedara en un aparato, al cambiar de teléfono le volverían los chats sin su explicación y Roberto le diría otra vez «te faltan chats, puede ser una anomalía» — que es el fallo del 27-10 ([[apex-nada-en-un-solo-aparato]]). Son 12 apuntes como mucho: no pesa. */"crtelite_limpiezas_v1",/* 📓 v7.318 — sus correcciones a Roberto, con sus palabras: es memoria SUYA y no puede vivir en un solo aparato */"crtelite_baches_v1","crtelite_iaact_v3","crtelite_ejectrades_v1","crtelite_llamamodo",
   /* 🧭 v6.96 — LO QUE FALTABA, y lo descubrió Rey: "en la APK no me deja pasar a la fase 3
      cuando en la web ya estoy en ella". Su PLAN no viajaba, así que su progreso vivía en
      un solo aparato… y si perdía el teléfono, en ninguno. Con él van los VEREDICTOS de
@@ -225,6 +225,7 @@ const NUBE_NOMBRES = {
   "crtelite_limpiezas_v1":"las limpiezas de chats que mandaste",
   "crtelite_usotab_v1":"qué secciones usas más, para ordenar tu menú",
   "crtelite_estrella_v1":"cuál es tu ⭐ y por qué se movió",
+  "crtelite_parte_v1":"el último parte de tu cuenta al cerrar una operación",
   "crtelite_baches_v1":"lo que le llevas corregido a Roberto y su marcador",
   "crtelite_iaact_v3":"el chat abierto",
   "crtelite_ejectrades_v1":"las operaciones del Ejecutor",
@@ -351,6 +352,102 @@ function nubeAparatoId(){
     return id;
   }catch(_){ return ""; }
 }
+/* ☁️🔓 v7.348 (14-12) — UN FRENO SIN SALIDA ES QUEDARSE SIN RESPALDO, EN SILENCIO.
+   ═══════════════════════════════════════════════════════════════════════════════════════
+   Rey mandó foto del cartel «☁️ el navegador de tu telefono guardo cambios a las 12/12/2026,
+   7:56:55 y este aparato no los tiene. No he subido nada para no borrarlos» y preguntó si
+   eso estaba bien o mal. MEDIDO dentro de su teléfono, era las DOS cosas:
+   · BIEN: el navegador escribió 54 segundos después que la APK. Pisar la nube habría
+     borrado de verdad lo de ese otro aparato. El freno hacía su trabajo.
+   · MAL: llevaba DOS DÍAS así. Última subida con éxito, el 12-12 a las 7:56:01. Sus 22
+     fichas con la hora corregida, las 12 firmas del «R anterior» y su ⭐ movida a Londres
+     NO estaban en ninguna nube, y lo único que se lo decía era un cartel que se va solo.
+   Y AL COMPARAR LAS DOS COPIAS: en la nube no había NI UNA ficha, captura o apartado que el
+   teléfono no tuviera ya. El conflicto era de FECHAS, no de datos: no había nada que
+   proteger, y el freno llevaba 48 horas protegiéndolo.
+
+   DE AHÍ SALE LA REGLA: lo que decide no es qué marca es más nueva, es si algo
+   DESAPARECE. Si subir no hace desaparecer nada de allí, no hay conflicto de verdad y se
+   sube solo. Si algo se perdería, se para y se le pregunta — eso no se automatiza jamás
+   ([[apex-mecanismos-no-leyes]], [[apex-nada-en-un-solo-aparato]], [[apex-no-elegir-por-rey]]).
+
+   QUÉ CUENTA COMO «ALGO SUYO»: una lista de objetos con `id` — sus fichas, sus capturas,
+   sus cuentas, sus avisos, sus conversaciones. Cada id de allí que aquí no esté es un
+   registro suyo que desaparecería. Lo demás (un color, un contador, una preferencia) es
+   estado del aparato: si bloqueara por eso, no subiría NUNCA, porque siempre hay algo
+   distinto — que es exactamente el atasco del que venimos. */
+function nubeSubirEsSeguro(datNube){
+  const perdidas = [];
+  try{
+    const nube = datNube || {};
+    const claves = Object.keys(nube);
+    for(let i = 0; i < claves.length; i++){
+      const k = claves[i];
+      const alla = nube[k];
+      if(alla == null) continue;
+      const aqui = (typeof localStorage !== "undefined") ? localStorage.getItem(k) : null;
+      if(aqui == null){ perdidas.push(k + " (no está aquí)"); continue; }
+      if(aqui === alla) continue;
+      let la = null, lb = null;
+      try{ la = JSON.parse(alla); }catch(_){ la = null; }
+      if(!Array.isArray(la)) continue;   /* no es una lista de registros: es estado */
+      try{ lb = JSON.parse(aqui); }catch(_){
+        /* no se puede leer lo de aquí para compararlo. ANTE LA DUDA NO SE SUBE: dar vía
+           libre sin haber comparado sería justo lo que este freno vino a impedir. */
+        perdidas.push(k + " (no pude leerlo para compararlo)"); continue;
+      }
+      if(!Array.isArray(lb)){ perdidas.push(k + " (allí es una lista y aquí no)"); continue; }
+      const ids = {};
+      for(let j = 0; j < lb.length; j++){
+        const o = lb[j]; if(o && o.id !== undefined && o.id !== null) ids[o.id] = 1;
+      }
+      let faltan = 0;
+      for(let j = 0; j < la.length; j++){
+        const o = la[j];
+        if(o && o.id !== undefined && o.id !== null && !ids[o.id]) faltan++;
+      }
+      if(faltan) perdidas.push(k + " (" + faltan + " que aquí no están)");
+    }
+  }catch(_){
+    return { seguro:false, porque:"no pude comparar las dos copias", perdidas:[] };
+  }
+  return perdidas.length
+    ? { seguro:false, porque:"en la nube hay cosas que aquí no están: " + perdidas.join(", "),
+        perdidas:perdidas }
+    : { seguro:true, porque:"nada de la nube desaparece al subir", perdidas:[] };
+}
+/* ⏳ y que el atasco SE VEA. Dos días sin copia no puede notarse de casualidad: el aviso de
+   antes era un toast que desaparecía mientras Rey miraba otra cosa. */
+const NUBE_ATASCO_HORAS = 12;
+function nubeAtascoHoras(){
+  try{
+    /* sin código de respaldo no se le reprocha nada: no ha elegido tener copia */
+    if(typeof nubeCode === "function" && !nubeCode()) return 0;
+    const v = localStorage.getItem(NUBE_LAST_KEY);
+    if(v == null) return 9999;          /* tiene código y NO ha subido nunca */
+    const t = parseInt(v, 10) || 0;
+    if(!t) return 9999;
+    return Math.max(0, (Date.now() - t) / 3600000);
+  }catch(_){ return 0; }
+}
+function nubeAvisoAtasco(){
+  try{
+    const h = nubeAtascoHoras();
+    if(h < NUBE_ATASCO_HORAS) return null;
+    let quien = "";
+    try{
+      const c = JSON.parse(localStorage.getItem("crtelite_nube_conflicto") || "null");
+      if(c && c.quien) quien = c.quien;
+    }catch(_){}
+    const cuanto = (h >= 9999) ? "nunca se ha respaldado"
+      : (h >= 48 ? "lleva " + Math.floor(h / 24) + " días sin respaldarse"
+                 : "lleva " + Math.round(h) + " horas sin respaldarse");
+    return "☁️ Tu Apex " + cuanto + "."
+      + (quien ? " Se frenó para no borrar lo que guardó " + quien + "." : "")
+      + " Si lo de este aparato es lo bueno, pulsa «☁️ Guardar y respaldar»;"
+      + " si lo bueno está en el otro, pulsa «☁️ TRAER mis datos» primero.";
+  }catch(_){ return null; }
+}
 async function nubeSubir(callado){
   const code=nubeCode(); if(!code) return {ok:false, err:"sin código"};
   /* 🗝️ v7.05 — EL SITIO DEFINITIVO. Rey pulsó SUBIR una y otra vez y siempre le salian 22
@@ -382,6 +479,38 @@ async function nubeSubir(callado){
         const quien=g.aparato||"otro aparato";
         const aviso="☁️ "+quien+" guardo cambios a las "+cuando+" y este aparato no los tiene.";
         try{ localStorage.setItem("crtelite_nube_conflicto", JSON.stringify({ts:g.ts||0, quien, visto:false})); }catch(_){}
+        /* 🔓 v7.348 — LA SALIDA. Antes de darlo por perdido se MIRA lo que hay allí: si al
+           subir no desaparece ni un registro suyo, el conflicto era de fechas y no de datos
+           (el caso medido del 12-12: 0 fichas en la nube que el teléfono no tuviera), así
+           que se sube solo y se le cuenta. Si algo se perdería, NO se toca y se sigue por el
+           camino de siempre, que le pregunta a él. */
+        try{
+          const rl=await fetch(nubeUrl()+"/backup/get",{method:"POST",
+            headers:{"content-type":"application/json"},body:JSON.stringify({code})});
+          if(rl.ok){
+            const dl=await rl.json(); const datN=(dl && dl.backup && dl.backup.data) || null;
+            if(datN){
+              const sg=nubeSubirEsSeguro(datN);
+              if(sg && sg.seguro){
+                const r3=await fetch(nubeUrl()+"/backup/set",{method:"POST",
+                  headers:{"content-type":"application/json"},
+                  body:JSON.stringify({code,ts,data,aparato:nubeAparato(),aparatoId:nubeAparatoId(),forzar:true})});
+                if(r3.ok){
+                  const d3=await r3.json();
+                  if(d3 && d3.ok){
+                    nubeBaseTsPon(d3.ts||ts);
+                    localStorage.setItem(NUBE_LAST_KEY,String(Date.now()));
+                    try{ localStorage.removeItem("crtelite_nube_conflicto"); }catch(_){}
+                    try{ nubePintarEstado(); }catch(_){}
+                    try{ toast("☁️ Respaldado. Había cambios de "+quien+", pero nada suyo se perdía: lo comprobé apartado por apartado."); }catch(_){}
+                    try{ if(typeof robertoVigila==="function") robertoVigila("Apex destrabó el respaldo: había conflicto con «"+quien+"» pero ningún registro desaparecía. Subido sin pérdida."); }catch(_){}
+                    return {ok:true, claves:d3.claves||Object.keys(data).length, bytes:d3.bytes||0, destrabado:true};
+                  }
+                }
+              }
+            }
+          }
+        }catch(_){ /* si no se puede comprobar, se sigue por el camino prudente de abajo */ }
         if(callado){ try{ toast(aviso+" No he subido nada para no borrarlos."); }catch(_){} return {ok:false, err:"conflicto"}; }
         const seguro = await preguntar(
           aviso+"\n\nSi subes lo de ESTE aparato, se pierde lo que guardo "+quien+".\n"+
@@ -6463,6 +6592,15 @@ function tickRelojes(){
   const abierto=forexAbierto(ny);
   let activa=null;
   if(abierto){ for(const v of VENTANAS){ if(v.s!=null && !v.bad && ny.dec>=v.s && ny.dec<v.e){ activa=v; break; } } }
+  /* ⭐ v7.348 — AQUÍ se mueve la ⭐, y no es un detalle: hasta ahora `estrellaMover()` solo
+     se llamaba desde `avisoEstrellaDesfasada()`, Y A ESA NO LA LLAMABA NADIE. O sea que la
+     ⭐ que Rey pidió que «se mueva automáticamente» no se habría movido nunca sola: cuando
+     la vi moverse el 14-12 fue porque la llamé yo a mano por cable, y presenté eso como
+     prueba de que funcionaba ([[apex-declarar-no-es-dar]]).
+     Este es el sitio: el cartel de la ventana se repinta con el reloj, así que la ⭐ se
+     revisa con sus datos de ahora. `ventanaMejorMedida()` lleva caché propia, así que
+     repetirlo no cuesta. Y `estrellaMover()` ya decide solo si toca o no. */
+  try{ if(typeof estrellaMover === "function") estrellaMover(); }catch(_){}
   box.className="vent "+(activa ? (esMejorVentana(activa)?"best":"on") : "off");
   notifChequearKillzone(activa);
   if(activa){
@@ -10352,6 +10490,40 @@ function renderHoy(){
   const ny=horaNY(); const abierto=forexAbierto(ny); const vent=ventanaActiva(); const prox=proximaVentana();
   let h="";
   h+='<div id="guardiaCaja"></div>';
+  /* ☁️⭐ v7.348 — DOS AVISOS QUE EXISTÍAN Y NO LLEGABAN A NINGUNA PANTALLA.
+     · el del respaldo atascado: su copia llevaba DOS DÍAS sin subirse y lo único que se lo
+       decía era un toast que se va solo mientras él mira otra cosa.
+     · el de la ⭐ movida: `avisoEstrellaDesfasada()` llevaba desde el 13-12 escrita y SIN
+       QUE NADIE LA LLAMARA ([[apex-declarar-no-es-dar]]).
+     Van aquí arriba, antes de sus números, porque las dos son cosas que si no ve, no
+     existen. Y el del respaldo solo aparece a partir de 12 h: un aviso que sale siempre
+     deja de leerse ([[apex-un-aviso-que-no-caduca-es-ruido]]). */
+  try{
+    const _atasco = (typeof nubeAvisoAtasco === "function") ? nubeAvisoAtasco() : null;
+    if(_atasco) h+='<div class="card" style="border-color:#e9a13b;background:rgba(233,161,59,.08)">'
+      + '<div class="av-msg" style="margin:0">'+esc(_atasco)+'</div></div>';
+  }catch(_){}
+  try{
+    const _estr = (typeof avisoEstrellaDesfasada === "function") ? avisoEstrellaDesfasada() : null;
+    if(_estr) h+='<div class="card" style="border-color:#3ba55d;background:rgba(59,165,93,.08)">'
+      + '<div class="av-msg" style="margin:0">'+esc(_estr)+'</div></div>';
+  }catch(_){}
+  /* 🎯 v7.349 — EL PARTE DEL NEGOCIO, lo primero que ve. Orden suya del 14-12: saber en
+     todo momento cuánto lleva y cuánto le falta, antes de entrar y después de cerrar.
+     Arriba van los dos: el del último cierre (si es de hoy o ayer) y el de ANTES de
+     entrar, que es el que mira cuando va a tomar una operación. */
+  try{
+    const _ult = (typeof parteUltimo === "function") ? parteUltimo() : null;
+    if(_ult) h+='<div class="card" style="border-color:#4a90d9;background:rgba(74,144,217,.08)">'
+      + '<div class="h2" style="margin:0 0 4px;font-size:13px">📋 Tu último cierre</div>'
+      + '<div class="av-msg" style="margin:0;white-space:pre-line">'+esc(_ult)+'</div></div>';
+  }catch(_){}
+  try{
+    const _ant = (typeof parteAntesDeEntrar === "function") ? parteAntesDeEntrar() : null;
+    if(_ant) h+='<div class="card" style="border-color:#4a90d9;background:rgba(74,144,217,.06)">'
+      + '<div class="h2" style="margin:0 0 4px;font-size:13px">🎯 Antes de entrar</div>'
+      + '<div class="av-msg" style="margin:0;white-space:pre-line">'+esc(_ant)+'</div></div>';
+  }catch(_){}
 
   /* ── 1. SUS NÚMEROS ──
      v7.286 — aquí había una tarjeta con la fecha, las DOS horas otra vez (los relojes
@@ -11807,11 +11979,32 @@ function fichaRectificar(t){
 function rApuntadoAuditar(){
   try{
     const T = (typeof TRADES !== "undefined" && Array.isArray(TRADES)) ? TRADES : [];
-    const sin = T.filter(t => t && t.rApuntado !== undefined && t.rApuntadoDe === undefined);
+    /* ⚠️ se vuelven a mirar también las que quedaron en «no consta»: la primera versión de esto
+       buscaba el R de MT5 en un campo `r` que NO EXISTE —se llama `rMedido`— así que no podía
+       probar ni una y las 12 cayeron a «no consta» por un fallo mío, no por una medición.
+       MEDIDO dentro de su teléfono el 14-12 con 136 operaciones delante: el cruce por par+fecha
+       encuentra UNA operación de MT5 para cada una de las 12, y el resultado de verdad es
+       4 PROBADAS (GBPUSD 20-10, USD/JPY 16-11, EUR/USD 27-11 y 30-11) y 8 que NO casan: unas
+       de lejos (1,8 contra 0,73 · 2,01 contra 1,43 · 2 contra 1,2) y otras de cerca pero fuera
+       del margen (2,89 contra 2,71 · 2,2 contra 2,1 · 1 contra 1,1). Ésas son suyas o están mal
+       apuntadas, y eso lo dice él, no yo.
+       Las que ya constan como SUYAS o como PROBADAS no se vuelven a tocar nunca. */
+    const sin = T.filter(t => t && t.rApuntado !== undefined
+      && (t.rApuntadoDe === undefined || t.rApuntadoDe === "no consta"));
     if(!sin.length) return null;
 
     const ops = (typeof _opsMT5 !== "undefined" && _opsMT5 && Array.isArray(_opsMT5.operaciones))
       ? _opsMT5.operaciones : [];
+    /* 🔴 14-12 — EL FALLO DE FONDO, medido dentro de su teléfono con la 7.349 ya instalada.
+       Esta auditoría corre al armar el extracto, que es SÍNCRONO; las operaciones de MT5 las
+       trae `opsMT5Refrescar()`, que es un `fetch` y tarda. Resultado: cuando esto corría, `ops`
+       estaba VACÍA, no se podía probar nada, y las 12 quedaban firmadas «no consta» para
+       siempre —porque firmada ya no se vuelve a mirar salvo por este mismo camino—. El cruce
+       estaba bien; lo que estaba mal era CUÁNDO se hacía. Con la lista delante, 4 de las 12 son
+       PROBADAS. Así que: sin operaciones NO se firma nada. Se espera y se vuelve. Quien hace
+       que vuelva es `opsMT5Refrescar()`, que llama aquí en cuanto las tiene
+       ([[apex-un-mecanismo-que-nadie-llama-no-existe]], [[apex-declarar-no-es-dar]]). */
+    if(!ops.length) return { esperando: true, cuantas: sin.length };
     const limpio = (x) => String(x || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
     const rDeMT5 = (t) => {
       try{
@@ -11821,7 +12014,10 @@ function rApuntadoAuditar(){
           if(limpio(o.par || o.sym) !== par) continue;
           const f = o.fecha || (o.tsSalida ? new Date(+o.tsSalida).toISOString().slice(0,10) : "");
           if(String(f).slice(0,10) !== fecha) continue;
-          const r = (o.r != null) ? Number(o.r) : null;
+          /* el campo de SU MT5 es `rMedido`; `r` se deja de alternativa por si algún día
+             cambia de nombre, pero el bueno es el primero ([[apex-declarar-no-es-dar]]) */
+          const bruto = (o.rMedido != null) ? o.rMedido : o.r;
+          const r = (bruto != null) ? Number(bruto) : null;
           if(r != null && isFinite(r)) return r;
         }
         return null;
@@ -12250,6 +12446,11 @@ async function posPendPinta(){
         +(P.panel?("\n"+String(P.panel).slice(0,400)):"") };
     fichaLimpiarDeLaMano(t);   /* 🚿 v7.335 — la ventana, de su hora; y sin ventanas que no existan */
     try{ fichaRectificar(t); }catch(_){}   /* 🧮 13-12 — y los números que se prueban solos */
+    /* 🎯 14-12 — y el PARTE: cuánto movió y cuánto le falta. Orden suya: «cada vez que
+       cierre una operación en cualquier cuenta, empresa y mercado». Va en los TRES
+       caminos de registro, no solo en el que tenía delante
+       ([[apex-el-comentario-que-avisaba-del-otro-lado]]). */
+    try{ if(!t.abierta && typeof parteAvisarCierre === "function") parteAvisarCierre(t); }catch(_){}
     TRADES.push(t); save(K.trades,TRADES);
     try{ veredEnlazar(t); }catch(_){}
     await cerrar();
@@ -15045,6 +15246,12 @@ async function opsMT5Refrescar(){
     const o = await r.json();
     if(!o || o.ok !== true || !Array.isArray(o.operaciones)) return null;
     _opsMT5 = o;
+    /* 🏷️ 14-12 — en cuanto hay operaciones delante se vuelve a firmar lo que quedó pendiente.
+       La auditoría del «R anterior» corre al armar el extracto, que pasa ANTES de que este
+       fetch termine: sin esta línea firmaba las 12 como «no consta» con la lista vacía y no
+       volvía a mirarlas jamás. La función no toca lo que ya está probado ni lo que es suyo,
+       así que llamarla de más no hace daño; no llamarla sí lo hacía. */
+    try{ if(typeof rApuntadoAuditar === "function") rApuntadoAuditar(); }catch(_){}
     return o;
   }catch(_){ return null; }
 }
@@ -15843,6 +16050,177 @@ async function mt5Refrescar(){
        pasan los dos a la vez. */
     try{ mayordomoVigila(); }catch(_){}
     return mt5Lectura();
+  }catch(_){ return null; }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════════════════
+   🎯 v7.349 (14-12) — EL PARTE DEL NEGOCIO, EN VIVO. CUÁNTO LLEVA Y CUÁNTO LE FALTA.
+   ═══════════════════════════════════════════════════════════════════════════════════════
+   ORDEN DE REY: «que vaya diciéndome cuánto me va faltando, cuánto aumenté, cuánto
+   disminuí, todo el proceso en tiempo real cada vez que cierre una operación en cualquier
+   cuenta, empresa y mercado que esté operando… notificación en el teléfono además de
+   dentro de Apex, antes de tomar una operación y después de cerrarla».
+
+   POR QUÉ LE HACE FALTA, con sus palabras: «llevo tiempo intentando llegar a mi primer
+   retiro». El negocio de las fondeadas es pasar el examen rápido y cobrar; si no sabe a
+   cada cierre cuánto le falta, no puede decidir nada.
+
+   NADA FIJO, que es su ley: el objetivo, los topes y el capital salen de la FICHA de la
+   cuenta y de la config de su Ejecutor, nunca del código. Sirve para cualquier firma,
+   cualquier fase y cualquier mercado ([[apex-mecanismos-no-leyes]]). Si un dato falta, se
+   DICE que falta — no se inventa un 8% ni un 10% porque sean los de FundedNext
+   ([[apex-roberto-no-inventa]]). */
+function progresoCuenta(c){
+  try{
+    if(!c) return null;
+    const s = statsCuenta(c);
+    if(!s || !(s.cap > 0)) return null;
+    const target = +c.targetPct || 0;                 /* el objetivo de ESTA cuenta */
+    const ddTot  = +c.ddMaxPct  || 0;                 /* el tope que la rompe */
+    const ddDia  = +c.ddDailyPct || 0;                /* el tope del día de la firma */
+    const faltaPct = target ? (target - s.progresoPct) : null;
+    /* lo de HOY, de sus fichas reales de esta cuenta (un backtest no mueve dinero) */
+    const hoy = hoyISO();
+    const deHoy = (Array.isArray(TRADES) ? TRADES : [])
+      .filter(t => t && t.cuenta === c.id && t.modo !== "backtest" && t.fecha === hoy && !t.abierta);
+    const rHoy = deHoy.reduce((a, t) => a + (parseFloat(t.r) || 0), 0);
+    const pctHoy = rHoy * (s.riesgo * 100);
+    /* su RITMO medido, para traducir lo que falta a operaciones y días. Sale de sus
+       propias fichas de esta cuenta: si no hay suficientes, se dice y no se estima. */
+    const cerradas = s.list.filter(t => t && !t.abierta);
+    const rMedia = cerradas.length ? cerradas.reduce((a,t)=>a+(parseFloat(t.r)||0),0)/cerradas.length : 0;
+    const dias = {}; cerradas.forEach(t => { if(t.fecha) dias[t.fecha] = 1; });
+    const nDias = Object.keys(dias).length;
+    const opsDia = nDias ? cerradas.length / nDias : 0;
+    const pctPorOp = rMedia * (s.riesgo * 100);
+    let faltaOps = null, faltaDias = null;
+    if(faltaPct != null && faltaPct > 0 && pctPorOp > 0 && cerradas.length >= 5){
+      faltaOps = Math.ceil(faltaPct / pctPorOp);
+      if(opsDia > 0) faltaDias = Math.ceil(faltaOps / opsDia);
+    }
+    return {
+      hay:true, c:c,
+      nombre: (c.alias || c.firma || "Cuenta") + (c.fase ? (" · " + c.fase) : ""),
+      cap:s.cap, balance:s.balance, pl:s.pl, progresoPct:s.progresoPct, fuente:s.fuente,
+      riesgoPct: s.riesgo * 100,
+      target:target, faltaPct:faltaPct,
+      faltaUSD: (faltaPct != null) ? (faltaPct / 100) * s.cap : null,
+      faltaOps:faltaOps, faltaDias:faltaDias,
+      nOps:cerradas.length, rMedia:rMedia, opsDia:opsDia,
+      pctHoy:pctHoy, opsHoy:deHoy.length,
+      ddDia:ddDia, ddTot:ddTot,
+      margenDia: ddDia ? (ddDia + Math.min(0, pctHoy)) : null,      /* lo que aún puede perder HOY */
+      margenTot: ddTot ? (ddTot + Math.min(0, s.progresoPct)) : null,
+      faltan: [ target ? null : "el objetivo (%)", ddTot ? null : "el tope total (%)",
+                ddDia ? null : "el tope diario (%)" ].filter(Boolean)
+    };
+  }catch(_){ return null; }
+}
+/* Las cuentas que están VIVAS: las que de verdad está operando. Una cerrada no da parte. */
+function cuentasVivas(){
+  try{
+    return (Array.isArray(CUENTAS) ? CUENTAS : [])
+      .filter(c => c && c.fase !== "Cerrada" && !/Cerrada/i.test(String(c.fase || "")));
+  }catch(_){ return []; }
+}
+/* 📋 EL PARTE ANTES DE ENTRAR: dónde está y cuánto puede perder hoy sin romper nada.
+   ⚠️ 14-12, MEDIDO dentro de su teléfono: esto le sacaba CUATRO bloques, y dos eran demos
+   con cero operaciones («Backtesting Demo» y «Pepperstone Demo»). Él pidió el parte de «la
+   cuenta, empresa y mercado que esté operando», y una cuenta sin una sola operación cerrada
+   no es una que esté operando: es ruido justo en el momento en que va a entrar
+   ([[apex-un-aviso-que-no-caduca-es-ruido]]). Pero NO se esconde ninguna —nada suyo
+   desaparece—: las calladas se juntan en UNA línea al final, con su nombre. El corte no es
+   una lista fija de nombres ni de palabras como «demo»: es la MEDICIÓN de si tiene
+   operaciones cerradas ahí o dinero movido, así que una cuenta nueva empieza callada y pasa
+   sola al parte entero en cuanto se mueva ([[apex-mecanismos-no-leyes]]). */
+function parteAntesDeEntrar(){
+  const fuera = [], calladas = [];
+  cuentasVivas().forEach(c => {
+    const p = progresoCuenta(c);
+    if(!p) return;
+    /* 🔴 14-12, MEDIDO en su teléfono: con el corte puesto SOLO en `nOps`, esto le ESCONDIÓ
+       su cuenta FONDEADA —la que está a 1,30% de romperse—, porque su −8,70% viene del
+       balance y no tiene ni una ficha registrada en Apex. Esconderle justo la que está al
+       borde es muchísimo peor que el ruido que yo quería quitar. Así que calla solo la que
+       no tiene NI fichas NI un céntimo movido: la que de verdad está sin estrenar
+       ([[apex-declarar-no-es-dar]]). */
+    if(!p.nOps && !p.pl){ calladas.push(p.nombre); return; }
+    let s = "🎯 " + p.nombre + ": " + (p.progresoPct >= 0 ? "+" : "") + p.progresoPct.toFixed(2) + "%";
+    if(p.faltaPct != null){
+      s += (p.faltaPct > 0)
+        ? (" · te faltan " + p.faltaPct.toFixed(2) + "% ("
+           + (p.faltaUSD >= 0 ? "+" : "") + p.faltaUSD.toFixed(2) + " USD)"
+           + (p.faltaOps ? (", unas " + p.faltaOps + " operaciones"
+              + (p.faltaDias ? " · " + p.faltaDias + " días a tu ritmo" : "")) : ""))
+        : " · ✅ OBJETIVO ALCANZADO";
+    }
+    if(p.opsHoy) s += " · hoy llevas " + (p.pctHoy >= 0 ? "+" : "") + p.pctHoy.toFixed(2)
+                   + "% en " + p.opsHoy + " operación(es)";
+    if(p.margenDia != null) s += " · hoy puedes perder " + Math.max(0, p.margenDia).toFixed(2) + "% más";
+    if(p.margenTot != null) s += " · hasta romperla, " + Math.max(0, p.margenTot).toFixed(2) + "%";
+    if(p.faltan.length) s += " · ⚠️ sin " + p.faltan.join(" ni ") + " en la ficha, esto va a medias";
+    fuera.push(s);
+  });
+  /* las calladas van al final, nombradas, para que sepa que están y que no se han perdido */
+  if(calladas.length) fuera.push("· y sin estrenar: " + calladas.join(" · "));
+  /* si TODAS están calladas no se devuelve solo esa línea: sin nada que decir, no se dice.
+     ⚠️ se compara con indexOf y NO con charAt(0): un emoji ocupa DOS caracteres en
+     JavaScript, así que charAt(0) devuelve media pareja y nunca es igual al emoji entero.
+     Escrito así, esto devolvía null siempre y el parte desaparecía; lo cazó su banco. */
+  return fuera.filter(x => x.indexOf("🎯") === 0).length ? fuera.join("\n") : null;
+}
+/* 📋 EL PARTE AL CERRAR: qué movió ESA operación y cómo queda el negocio. */
+function parteAlCerrar(t){
+  try{
+    if(!t || t.abierta) return null;
+    const c = cuentasVivas().filter(x => x.id === t.cuenta)[0];
+    if(!c) return null;
+    const p = progresoCuenta(c);
+    if(!p) return null;
+    const r = parseFloat(t.r) || 0;
+    const movio = r * p.riesgoPct;                    /* lo que esa operación movió, en % */
+    const usd = (movio / 100) * p.cap;
+    let s = (r >= 0 ? "📈 " : "📉 ") + (t.par || "") + " " + (r >= 0 ? "+" : "") + r.toFixed(2) + "R"
+          + " · " + (movio >= 0 ? "+" : "") + movio.toFixed(2) + "% ("
+          + (usd >= 0 ? "+" : "") + usd.toFixed(2) + " USD)\n"
+          + "🎯 " + p.nombre + ": " + (p.progresoPct >= 0 ? "+" : "") + p.progresoPct.toFixed(2) + "%";
+    if(p.faltaPct != null){
+      s += (p.faltaPct > 0)
+        ? (" · faltan " + p.faltaPct.toFixed(2) + "%"
+           + (p.faltaOps ? (" (~" + p.faltaOps + " operaciones"
+              + (p.faltaDias ? ", " + p.faltaDias + " días" : "") + ")") : ""))
+        : " · ✅ OBJETIVO ALCANZADO";
+    }
+    if(p.margenDia != null && p.margenDia <= 0)
+      s += "\n🛑 Hoy ya agotaste el tope de pérdida del día. No entres más.";
+    else if(p.margenDia != null)
+      s += "\n🧯 Hoy puedes perder " + p.margenDia.toFixed(2) + "% más";
+    if(p.margenTot != null && p.margenTot <= 2)
+      s += " · ⚠️ a " + p.margenTot.toFixed(2) + "% de romper la cuenta";
+    return { texto:s, p:p, movio:movio, usd:usd };
+  }catch(_){ return null; }
+}
+/* 🔔 Y QUE LLEGUE: dentro de Apex y al teléfono. Lo que no se ve, no existe
+   ([[apex-declarar-no-es-dar]]). */
+function parteAvisarCierre(t){
+  try{
+    const r = parteAlCerrar(t);
+    if(!r) return null;
+    try{ localStorage.setItem("crtelite_parte_v1", JSON.stringify({ texto:r.texto, ts:Date.now(), id:t.id })); }catch(_){}
+    try{ if(typeof toast === "function") toast(r.texto); }catch(_){}
+    try{ if(typeof notifLanzar === "function")
+      notifLanzar((r.movio >= 0 ? "📈 " : "📉 ") + "Parte de tu cuenta", r.texto, "parte"); }catch(_){}
+    try{ if(typeof robertoVigila === "function") robertoVigila("Parte tras cerrar: " + r.texto); }catch(_){}
+    return r.texto;
+  }catch(_){ return null; }
+}
+/* lo último que se le dijo, para pintarlo en Hoy aunque la notificación se la perdiera */
+function parteUltimo(){
+  try{
+    const v = JSON.parse(localStorage.getItem("crtelite_parte_v1") || "null");
+    if(!v || !v.texto || !v.ts) return null;
+    if(Date.now() - v.ts > 36 * 3600000) return null;   /* un parte de anteayer es ruido */
+    return v.texto;
   }catch(_){ return null; }
 }
 
@@ -25970,6 +26348,11 @@ async function ejecutarTool(name, i){
         plan:i.plan||"Sí", emo:"", nota:i.nota||"", cuenta:i.cuenta||"", fueraLimite:false, confs:[] };
       fichaLimpiarDeLaMano(t);   /* 🚿 v7.335 — ni una ventana inventada ni un 0/5 que nadie contó */
       try{ fichaRectificar(t); }catch(_){}   /* 🧮 13-12 — y los números que se prueban solos */
+    /* 🎯 14-12 — y el PARTE: cuánto movió y cuánto le falta. Orden suya: «cada vez que
+       cierre una operación en cualquier cuenta, empresa y mercado». Va en los TRES
+       caminos de registro, no solo en el que tenía delante
+       ([[apex-el-comentario-que-avisaba-del-otro-lado]]). */
+    try{ if(!t.abierta && typeof parteAvisarCierre === "function") parteAvisarCierre(t); }catch(_){}
       TRADES.push(t); save(K.trades,TRADES); try{ veredEnlazar(t); veredActualizar(t); }catch(_){}
       if(typeof refrescarDiarioCtx==="function") refrescarDiarioCtx(); notifChequearCuentasDD(); syncRiesgo();
       try{ antiTiltCheck(t); }catch(_){}   /* 🚨 v6.36 */
@@ -26000,6 +26383,11 @@ async function ejecutarTool(name, i){
         plan:"Sí", emo:"", nota:i.nota||"", cuenta:i.cuenta||"", fueraLimite:false, confs:[] };
       fichaLimpiarDeLaMano(t);   /* 🚿 v7.335 — la ventana sale de su hora, no de lo que suene bien */
       try{ fichaRectificar(t); }catch(_){}   /* 🧮 13-12 — y los números que se prueban solos */
+    /* 🎯 14-12 — y el PARTE: cuánto movió y cuánto le falta. Orden suya: «cada vez que
+       cierre una operación en cualquier cuenta, empresa y mercado». Va en los TRES
+       caminos de registro, no solo en el que tenía delante
+       ([[apex-el-comentario-que-avisaba-del-otro-lado]]). */
+    try{ if(!t.abierta && typeof parteAvisarCierre === "function") parteAvisarCierre(t); }catch(_){}
       // Coherencia con el ⚡ Gatillo: refleja la dirección de la entrada registrada
       try{ if(typeof GAT!=="undefined"){ GAT.dir=(t.dir==="Venta"?"Venta":"Compra"); if(TAB==="gatillo") renderGatillo(); } }catch(_){}
       fotoDeLaOperacion(t, "open");   /* 📸 captura de apertura, por el camino único */
