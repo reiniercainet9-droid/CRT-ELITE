@@ -6842,8 +6842,91 @@ function sonarAlerta(){
    fuera. LECCIÓN, otra vez la misma: cuando algo se muda de sitio hay que borrar lo que
    quedó atrás, no solo escribir lo nuevo. */
 function caraAviso(titulo, cuerpo, tipo){ return robCaraDe(titulo, cuerpo, tipo); }
+
+/* 📮 v7.354 — LA SALIDA DE VERDAD AL TELÉFONO, cuando el navegador no puede.
+   Va por `/rey/parte` del worker, que es la cola que lee el vigía nativo: el mismo camino
+   por el que sí le llegan las alarmas con Apex cerrada.
+
+   ⚠️ CON FRENO, a propósito. Su teléfono ya sonó una madrugada entera cada 25 segundos y
+   acabó DESHABILITANDO Apex ([[apex-la-cinta-de-correr-de-los-avisos]]). Así que:
+     · lo mismo no se manda dos veces en 6 horas (la firma lleva título + etiqueta);
+     · y el worker además deduplica por su cuenta.
+   Sin red no revienta ni reintenta: el aviso se pierde, que es mejor que una cinta. */
+const NOTIF_COLA_MIN = 6 * 60;
+function notifYaDicho(firma){
+  try{
+    const m = load("crtelite_notifcola_v1", {}) || {};
+    const ahora = Date.now();
+    /* de paso se barre lo viejo, para que esto no crezca sin fin */
+    Object.keys(m).forEach(k => { if(ahora - m[k] > NOTIF_COLA_MIN * 60000 * 2) delete m[k]; });
+    if(m[firma] && (ahora - m[firma]) < NOTIF_COLA_MIN * 60000){ save("crtelite_notifcola_v1", m); return true; }
+    m[firma] = ahora;
+    save("crtelite_notifcola_v1", m);
+    return false;
+  }catch(_){ return false; }
+}
+async function notifPorLaCola(titulo, cuerpo, tag, yaFrenado){
+  try{
+    if(!titulo && !cuerpo) return false;
+    if(!NOTIF || NOTIF.on !== true) return false;      /* si apagó los avisos, se respeta */
+    /* 🔁 el parte tiene su PROPIA salida (`parteAvisarAlTelefono`), que además sabe marcarlo
+       fuerte cuando ya no le cabe otro stop en el día. Si pasara también por aquí le sonaría
+       DOS VECES, con dos firmas distintas, así que el worker ni siquiera lo juntaría. */
+    if(String(tag || "") === "parte") return false;
+    const firma = String(tag || "apex") + "|" + String(titulo || "").slice(0, 60);
+    /* 🔁 el freno de 6 h es para los avisos que vienen SIN frenar. Lo de Roberto ya pasó por
+       `robYaDijoEsto()`, que es más fino y se ajusta solo; frenarlo otra vez aquí le callaría
+       media jornada justo lo que Rey pidió tener MÁS presente. */
+    if(!yaFrenado && notifYaDicho(firma)) return false;
+    const base = (typeof nubeUrl === "function") ? nubeUrl() : "";
+    if(!base) return false;
+    const r = await fetch(base.replace(/\/+$/, "") + "/rey/parte", {
+      method:"POST", headers:{ "content-type":"application/json" },
+      body: JSON.stringify({
+        title: String(titulo || "Apex"),
+        body: String(cuerpo || ""),
+        firma: "notif-" + firma + "-" + new Date().toISOString().slice(0, 13),
+        /* fuerte solo lo que de verdad le cuesta dinero: una cuenta al borde */
+        strong: /peligro|l[ií]mite|al borde|🔴/i.test(String(titulo || "")),
+      })
+    });
+    const d = await r.json().catch(() => ({}));
+    return !!(d && d.ok);
+  }catch(_){ return false; }
+}
+/* ═══════════════════════════════════════════════════════════════════════════════════════
+   🔔 v7.354 (14-12) — ESTA FUNCIÓN NO HACÍA NADA DENTRO DEL APK
+   ───────────────────────────────────────────────────────────────────────────────────────
+   Rey, 14-12, de noche: «Roberto me habla pero no llega una notificación en el teléfono
+   como tal».
+
+   MEDIDO dentro de su moto g54:
+       notifSoportado() -> false
+       permiso          -> no hay Notification
+       pushManager      -> undefined
+
+   El navegador que la APK lleva por dentro NO TIENE notificaciones. Así que esta función
+   salía por la primera línea y NO PASABA NADA. Los SEIS avisos que cuelgan de aquí —su
+   killzone abriéndose, una cuenta acercándose al límite, y TODO el mayordomo («🛡️ Lo que
+   te estoy exigiendo», «🟠 N operaciones sin cerrar»…)— se le quedaban dentro de Apex.
+
+   Esta tarde arreglé el parte... y SOLO el parte, metiéndole su propia salida. Era un
+   parche: los otros cinco seguían muertos. Un fallo de camino se arregla en TODOS los
+   caminos ([[apex-el-comentario-que-avisaba-del-otro-lado]]).
+
+   AHORA la salida está AQUÍ, en el tronco: si el navegador no puede, el aviso se va por la
+   cola del worker, que es la que lee el vigía nativo — el mismo camino por el que sí le
+   llegan las alarmas con Apex cerrada. Un solo arreglo para los seis
+   ([[apex-notiflanzar-no-hace-nada-en-el-apk]]). */
 function notifLanzar(titulo, cuerpo, tag){
-  if(!notifSoportado() || Notification.permission!=="granted") return;
+  if(!notifSoportado() || Notification.permission!=="granted"){
+    /* no se puede por el navegador: se manda por el único camino que sí le llega */
+    try{ notifPorLaCola(titulo, cuerpo, tag); }catch(_){}
+    /* y el cuerpo de Roberto se entera igual, que es lo de siempre */
+    try{ if(document.visibilityState==="visible") robEvento(titulo, cuerpo, {}); }catch(_){}
+    try{ if(document.visibilityState==="visible") sonarAlerta(); }catch(_){}
+    return;
+  }
   /* vibración distintiva (Android): patrón propio de Apex */
   const opts={ body:cuerpo, icon:caraAviso(titulo,cuerpo), badge:"icon-192.png", tag:tag||"apex", lang:"es",
     vibrate:[120,60,120,60,220], renotify:true };
@@ -12181,7 +12264,39 @@ function rApuntadoAuditar(){
       }catch(_){ return null; }
     };
 
-    const probadas = [], sinConstar = [];
+    /* ═══════════════════════════════════════════════════════════════════════════════════
+       📏 v7.354 (14-12) — MT5 MANDA, Y SE CORRIGE EN EL ACTO
+       ───────────────────────────────────────────────────────────────────────────────────
+       Rey, esa noche, después de que Roberto le repitiera lo de «esos 8» cada cinco minutos:
+
+         «hasta el más mínimo detalle debe venir del Mt5 que ese no miente ni se inventa nada
+          y si algo no cuadra con lo que apunté corregirlo al mismo instante porque me puede
+          fallar la memoria — por eso está hecho mi sistema para actuar en éstos momentos
+          donde no recuerdo o no puedo ya sea por emoción sentimientos ext»
+
+         «si empeoran mis datos ahora mismo me estaba mintiendo mi propio sistema»
+
+       Y contó POR QUÉ estaban mal: estaba **encima de la moto**, abriendo y cerrando él
+       mismo porque Roberto le pedía datos que ya tenía. Apuntó de memoria.
+
+       LO QUE HACÍA ESTO ANTES: si no casaba, escribía «no consta» y SE IBA. El número malo
+       se quedaba dentro para siempre, y Roberto se lo recordaba sin arreglarlo nunca. Lo
+       MEDIDO: de sus 12, ocho no casaban y SIETE estaban infladas A SU FAVOR (1,8 contra
+       0,73 · 2 contra 1,2 · 2,03 contra 1,33 · 2,01 contra 1,43…). O sea que su esperanza,
+       su riesgo de ruina y «cuántas operaciones te faltan» salían de números inflados: su
+       propio sistema mintiéndole.
+
+       AHORA: lo que MT5 mide MANDA. Se corrige solo, en el acto, sin preguntarle nada —
+       porque pedirle que confirme de memoria es pedirle justo lo único que ha dicho que no
+       puede dar ([[apex-mt5-manda-y-se-corrige-en-el-acto]]).
+
+       Y NADA SUYO SE BORRA SIN LÁPIDA ([[apex-nada-suyo-se-borra-sin-lapida]]): lo que él
+       había puesto queda guardado en `rDeLaMano`, con la fecha y el motivo, para que pueda
+       verlo y volver atrás si quiere.
+
+       Lo único que NO se toca: cuando MT5 no tiene esa operación. Sin medición no se
+       inventa nada ([[apex-roberto-no-inventa]]). */
+    const probadas = [], corregidas = [], sinConstar = [];
     for(const t of sin){
       const mio = rDeMT5(t);
       const val = Number(t.rApuntado);
@@ -12189,17 +12304,37 @@ function rApuntadoAuditar(){
         t.rApuntadoDe = "apex-fallo-11-12";
         t.rApuntadoNota = "coincide con el R de su MT5 (" + mio + "): lo guardó Apex, no él";
         probadas.push((t.par || "?") + " " + (t.fecha || "?") + " R " + t.rApuntado);
+      }else if(mio != null && isFinite(mio)){
+        /* NO CASA y MT5 SÍ lo mide: manda MT5 */
+        const antes = (t.r != null) ? t.r : t.rApuntado;
+        t.rDeLaMano = { r: antes, ts: Date.now(),
+          porque: "lo apuntaste tú y tu MT5 mide " + mio + "R. Corregido solo: MT5 no se inventa nada." };
+        t.r = mio;
+        t.rApuntado = mio;
+        t.rApuntadoDe = "mt5-medido";
+        t.rApuntadoNota = "corregido desde su MT5 (tenía " + antes + ", MT5 mide " + mio + ")";
+        corregidas.push((t.par || "?") + " " + (t.fecha || "?") + ": " + antes + " → " + mio);
       }else{
+        /* MT5 no tiene esa operación: no hay con qué corregir, y no se inventa */
         t.rApuntadoDe = "no consta";
+        t.rApuntadoNota = "tu MT5 no tiene esta operación, así que no hay con qué comprobarla";
         sinConstar.push((t.par || "?") + " " + (t.fecha || "?") + " R " + t.rApuntado);
       }
       t.rApuntadoTs = Date.now();
     }
     try{ save(K.trades, TRADES); }catch(_){}
-    try{ robertoVigila("Apex firmó " + sin.length + " «R anterior» sin autoría: "
-      + probadas.length + " probados como del fallo del 11-12 y " + sinConstar.length
-      + " como «no consta». No se borró ningún valor."); }catch(_){}
-    return { probadas:probadas, sinConstar:sinConstar, conMT5: ops.length };
+    if(corregidas.length){
+      /* se le dice UNA vez, con los números, y no se vuelve a sacar: ya está arreglado */
+      try{ robertoVigila("📏 Corregí " + corregidas.length + " R tuyos con lo que mide tu MT5"
+        + " (lo que tenías queda guardado por si quieres verlo): " + corregidas.join(" · ")); }catch(_){}
+    }
+    if(probadas.length || sinConstar.length){
+      try{ robertoVigila("Apex firmó " + sin.length + " «R anterior» sin autoría: "
+        + probadas.length + " probados como del fallo del 11-12, " + corregidas.length
+        + " corregidos desde MT5 y " + sinConstar.length
+        + " sin poder comprobar (MT5 no los tiene). No se borró ningún valor."); }catch(_){}
+    }
+    return { probadas:probadas, corregidas:corregidas, sinConstar:sinConstar, conMT5: ops.length };
   }catch(_){ return null; }
 }
 function fichaLimpiarDeLaMano(t){
@@ -24955,13 +25090,30 @@ function iaExtractoVivo(){
        del bloque de arriba, fuera de su try, para no partirle la extracción a su banco. */
     try{
       const TT = (typeof TRADES !== "undefined" && Array.isArray(TRADES)) ? TRADES : [];
-      const probados = TT.filter(t => t && t.rApuntadoDe === "apex-fallo-11-12").length;
-      const nocon    = TT.filter(t => t && t.rApuntadoDe === "no consta").length;
-      if(probados || nocon){
-        s += "  · 🏷️ «R anterior» firmados: " + probados + " PROBADOS del fallo del 11-12"
-          + " (coinciden con el R de su MT5) y " + nocon + " como «no consta». Ningún valor se"
-          + " borró; si alguno de los «no consta» lo escribió él, al corregirlo en la ficha"
-          + " queda con su firma.\n";
+      /* 🔁 v7.354 (14-12) — ESTO ERA LO QUE LE REPETÍA LO DE «LAS 8» CADA CINCO MINUTOS.
+         ═══════════════════════════════════════════════════════════════════════════════════
+         Este bloque viaja en CADA mensaje a Roberto, y decía «N como no consta… si alguno lo
+         escribió él, al corregirlo queda con su firma». O sea: una TAREA PENDIENTE DE REY,
+         metida en el contexto una y otra vez, que nunca se cerraba. Roberto hacía lo que se
+         le pedía: recordársela. Cada vez que Rey tocaba la pantalla.
+
+         Rey, 14-12: «cada 5 minutos me habla de esas 8 operaciones, dale solución a eso».
+
+         Ya no hay nada que pedirle: lo que MT5 mide se corrige SOLO
+         ([[apex-mt5-manda-y-se-corrige-en-el-acto]]). Así que aquí se cuenta lo CORREGIDO —
+         que es información, no una tarea— y «no consta» solo queda para lo que MT5 ni
+         siquiera tiene, donde no hay nada que hacer y por tanto nada que recordarle. */
+      const probados   = TT.filter(t => t && t.rApuntadoDe === "apex-fallo-11-12").length;
+      const corregidos = TT.filter(t => t && t.rApuntadoDe === "mt5-medido").length;
+      const nocon      = TT.filter(t => t && t.rApuntadoDe === "no consta").length;
+      if(probados || corregidos){
+        s += "  · 🏷️ «R anterior»: " + probados + " PROBADOS del fallo del 11-12 y "
+          + corregidos + " CORREGIDOS desde su MT5 (lo que él tenía puesto quedó guardado en"
+          + " la ficha). Está hecho y cerrado: NO se lo recuerdes ni le pidas que lo revise.\n";
+      }
+      if(nocon){
+        s += "  · 🏷️ y " + nocon + " R suyos que su MT5 ni siquiera tiene, así que no hay con"
+          + " qué comprobarlos. NO es una tarea suya: no se lo saques salvo que él pregunte.\n";
       }
     }catch(_){}
       if(filas.length) s += "  · CÓMO ACABARON (lo dice su bróker, de peor a mejor): " + filas.join(" · ") + "\n"
@@ -27851,10 +28003,130 @@ async function robertoVigila(evento){
     if(d && d.flag && d.text) robertoAlerta(d.text);
   }catch(_){}
 }
+/* ═══════════════════════════════════════════════════════════════════════════════════════
+   🔁 v7.354 (14-12) — EL FRENO COMPARABA LETRA POR LETRA, Y ROBERTO NUNCA REPITE LA FRASE
+   ───────────────────────────────────────────────────────────────────────────────────────
+   Rey, esa noche: «cada 5 minutos me habla de esas 8 operaciones, dale solución a eso».
+   Y antes: «no quisiera que continuara hablando continuamente de esas 8 aunque esté bien
+   recordarme los detalles con insistencia».
+
+   El vigilante mira CADA acción suya en la app, así que cada vez que toca algo puede saltar.
+   Había un freno —`_yaEstaEsteAviso`— pero compara el TEXTO LITERAL, y esto lo escribe un
+   cerebro: nunca sale igual dos veces. MEDIDO en su propia conversación del 14-12, tres
+   seguidos que son el MISMO aviso:
+
+       «⏳ Fuera de ventana operativa, NY Lunch es tramposa. Espera a Asiática en 6h.»
+       «🕒 Fuera de ventana operativa, Rey. Espera a la próxima (Asiática en 6h).»
+       «⚠️ Fuera de ventana operativa, revisa la próxima en 6h 22min.»
+
+   Tres frases distintas, un solo tema. El freno no paró ni uno.
+
+   AHORA se compara por TEMA, no por letras: se quitan emojis, números y palabras cortas, y
+   si lo que va a decir se parece a algo que ya dijo hace poco, se calla. Su insistencia
+   sigue viva —a las dos horas vuelve a poder decirlo— pero no cada cinco minutos
+   ([[apex-un-aviso-que-no-caduca-es-ruido]], [[apex-la-cinta-de-correr-de-los-avisos]]). */
+/* ⚙️ NADA FIJO: la espera se ajusta SOLA (Rey: «realiza un mecanismo, nada escrito suelto,
+   mecanismos automáticos» · «en mi sistema nada puede ser definitivo ni fijo»).
+     · la primera vez que un tema se repite demasiado pronto, se calla un rato CORTO;
+     · si ese mismo tema insiste una y otra vez, el rato se DOBLA solo — se apaga él mismo;
+     · y si deja de insistir, la espera se encoge sola y vuelve a poder hablar enseguida.
+   Así un aviso que él QUIERE («faltan 6h para tu ventana», una vez por sesión) no se apaga
+   nunca, y uno que machaca se apaga sin que nadie escriba una regla
+   ([[apex-mecanismos-no-leyes]]). */
+const ROB_REPE_BASE = 12;          /* minutos de la primera espera */
+const ROB_REPE_TOPE = 180;         /* y no se calla más de tres horas por un tema */
+const ROB_REPE_PARECIDO = 0.5;     /* la mitad de las palabras en común ya es el mismo tema */
+function robEsperaDe(veces){
+  const v = Math.max(1, Math.min(8, veces || 1));
+  return Math.min(ROB_REPE_TOPE, ROB_REPE_BASE * Math.pow(2, v - 1));
+}
+
+function robTemaDe(text){
+  try{
+    return String(text || "")
+      .toLowerCase()
+      .normalize("NFD").replace(/[̀-ͯ]/g, "")   /* fuera acentos */
+      .replace(/[^a-z\s]/g, " ")                           /* fuera emojis, números y signos */
+      .split(/\s+/)
+      .filter(w => w.length >= 4)                          /* fuera «de», «la», «esa»… */
+      .filter((w, i, a) => a.indexOf(w) === i);
+  }catch(_){ return []; }
+}
+
+function robYaDijoEsto(text){
+  try{
+    const tema = robTemaDe(text);
+    if(tema.length < 2) return false;            /* muy corto para juzgarlo: pasa */
+    const ahora = Date.now();
+    let dichos = load("crtelite_robdichos_v1", []) || [];
+    if(!Array.isArray(dichos)) dichos = [];
+    /* se olvida lo que ya no puede frenar nada, para que esto no crezca sin fin */
+    dichos = dichos.filter(d => d && d.ts && (ahora - d.ts) < ROB_REPE_TOPE * 2 * 60000);
+
+    for(const d of dichos){
+      const otros = Array.isArray(d.w) ? d.w : [];
+      if(!otros.length) continue;
+      const comunes = tema.filter(w => otros.indexOf(w) >= 0).length;
+      /* se mide contra el MÁS CORTO: si el nuevo es un resumen del viejo, sigue siendo el
+         mismo tema y tiene que callarse igual */
+      if(comunes / Math.min(tema.length, otros.length) < ROB_REPE_PARECIDO) continue;
+
+      const espera = robEsperaDe(d.veces) * 60000;
+      const pasado = ahora - d.ts;
+      if(pasado < espera){
+        /* vuelve DEMASIADO pronto: se calla, y la próxima espera será el doble.
+           Un tema machacón se apaga solo, sin que nadie escriba una regla. */
+        d.veces = Math.min(8, (d.veces || 1) + 1);
+        save("crtelite_robdichos_v1", dichos);
+        return true;
+      }
+      /* esperó lo suyo: habla. Y si esperó MUCHO más de lo que se le pedía, es que dejó de
+         machacar, así que la espera se encoge sola y vuelve a poder hablar enseguida. */
+      if(pasado > espera * 2) d.veces = Math.max(1, (d.veces || 1) - 1);
+      d.ts = ahora;
+      d.w = tema.slice(0, 24);
+      save("crtelite_robdichos_v1", dichos);
+      return false;
+    }
+
+    dichos.push({ ts: ahora, w: tema.slice(0, 24), veces: 1 });
+    if(dichos.length > 60) dichos = dichos.slice(-60);
+    save("crtelite_robdichos_v1", dichos);
+    return false;
+  }catch(_){ return false; }
+}
+
 function robertoAlerta(text){
+  /* 🔇 si es lo mismo que ya dijo hace poco, no se dice: ni en el chat, ni en el banner,
+     ni en voz alta. Antes esto solo frenaba el chat y el banner saltaba igual. */
+  if(robYaDijoEsto(text)) return;
   try{ const c=iaConvAct(); if(c && !_yaEstaEsteAviso(c, "🛡️ "+text)){ c.msgs.push({role:"assistant",content:"🛡️ "+text}); iaGuardarConvs(); const ov=$("#iaOv"); if(ov && ov.classList.contains("show")) pintarIAChat(); } }catch(_){}
   mostrarBannerRoberto(text);
   try{ if(IA.voz && IA.voz.on) iaHablar(text,-1); }catch(_){}
+  /* ═══════════════════════════════════════════════════════════════════════════════════
+     📮 v7.354 (14-12) — Y AL TELÉFONO. ESTO ES LO QUE FALTABA DE VERDAD.
+     ───────────────────────────────────────────────────────────────────────────────────
+     Rey, esa noche: «sentí que Roberto ahora sí estaba presente en cada acción que hacía
+     en Apex y vigilando todo el sistema hasta el más mínimo detalle y me gustaría que
+     continuara así y mejor… solo que él solo habla, no llegan notificaciones al teléfono».
+
+     Y tenía razón, medido: por aquí sale TODA la vigilancia de Roberto —cada acción suya
+     en Apex— y esta función solo hacía tres cosas: escribirlo en el chat, enseñar el
+     banner y leerlo en voz alta. LAS TRES SOLO EXISTEN CON APEX ABIERTA Y DELANTE. Él
+     está en la moto de 5 a 17: no ve ninguna de las tres.
+
+     Ahora sale también por la cola del worker, que es el camino que sí le alcanza con la
+     app cerrada. Va por el MISMO tronco que el resto de avisos, no por un parche propio
+     ([[apex-notiflanzar-no-hace-nada-en-el-apk]], [[apex-el-comentario-que-avisaba-del-otro-lado]]).
+
+     El freno de repetición ya corrió más arriba, así que lo que llega aquí es algo que
+     merece sonar. La firma lleva el tema, para que el worker tampoco lo repita. */
+  try{
+    if(typeof notifPorLaCola === "function"){
+      const tema = (typeof robTemaDe === "function" ? robTemaDe(text) : []).slice(0, 4).join("-");
+      notifPorLaCola("🛡️ Roberto", text, "vigila-" + (tema || "x"), true);
+    }
+  }catch(_){}
 }
 function mostrarBannerRoberto(text){
   let b=$("#robBanner");
