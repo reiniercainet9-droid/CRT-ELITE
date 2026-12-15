@@ -12216,9 +12216,74 @@ function fichaRectificar(t){
      es neutral — lo hace pasar por suyo ([[apex-una-etiqueta-escrita-a-mano-no-la-compara-nadie]]).
    · Y queda la lápida: cuándo se miró y con qué se comparó.
    Si su MT5 no está cargado NO se adivina nada: todas quedan como «no consta». */
+/* ═══════════════════════════════════════════════════════════════════════════════════════
+   🪦 v7.355 (14-12 noche) — REPONER LAS 8 LÁPIDAS QUE LA v7.354 ESCRIBIÓ MAL
+   ───────────────────────────────────────────────────────────────────────────────────────
+   La v7.354 corrigió sus 8 R desde MT5 —su orden— pero guardó en la lápida el valor de MT5
+   en vez del SUYO, porque yo leía `t.r` (el R que Apex ya calculaba desde MT5) en lugar de
+   `t.rApuntado`. Resultado: su 1,8 se escribía encima y la lápida decía «tenías 0,73».
+   Una lápida con el número equivocado es peor que ninguna.
+
+   La causa está arreglada arriba. Esto repone lo que se perdió EN SU APARATO, y es lo único
+   que no podía arreglarse solo: esos números ya no están en ninguna parte de la app.
+   SIETE salen de su respaldo del 30-11-2026 (fichero `todo-el-telefono.json`, sacado a las
+   19:34Z) y la octava —USD/JPY del 11-12, posterior al respaldo— de la medición hecha dentro
+   de su teléfono el 14-12 con 136 operaciones de MT5 delante. Cada una lleva escrito de
+   dónde viene, para que no haya que fiarse de mi palabra ([[apex-roberto-no-inventa]]).
+
+   Se ejecuta UNA vez y solo donde la lápida está PROBADAMENTE rota: cuando lo guardado como
+   «suyo» es el mismo número que midió MT5, que es la huella exacta del fallo. Si él ya la
+   corrigió a mano, o si esto ya corrió, no se toca nada. Después queda inerte para siempre.
+   ═══════════════════════════════════════════════════════════════════════════════════════ */
+const LAPIDAS_ROTAS_14_12 = [
+  { par:"GBPUSD", fecha:"2026-10-05", suyo:1.8,  mt5:0.73, de:"respaldo-30-11" },
+  { par:"EURUSD", fecha:"2026-10-07", suyo:-1,   mt5:-0.74, de:"respaldo-30-11" },
+  { par:"GBPUSD", fecha:"2026-10-08", suyo:2.01, mt5:1.43, de:"respaldo-30-11" },
+  { par:"EURUSD", fecha:"2026-10-08", suyo:2.03, mt5:1.33, de:"respaldo-30-11" },
+  { par:"GBPUSD", fecha:"2026-10-09", suyo:2.2,  mt5:2.1,  de:"respaldo-30-11" },
+  { par:"GBPUSD", fecha:"2026-10-13", suyo:2,    mt5:1.2,  de:"respaldo-30-11" },
+  { par:"EURUSD", fecha:"2026-10-16", suyo:1,    mt5:1.1,  de:"respaldo-30-11" },
+  { par:"USDJPY", fecha:"2026-12-11", suyo:2.89, mt5:2.71, de:"medido-14-12" },
+];
+
+function reponerLapidasRotas(){
+  try{
+    if(load("crtelite_lapidas_repuestas_v1", false) === true) return 0;
+    const T = (typeof TRADES !== "undefined" && Array.isArray(TRADES)) ? TRADES : [];
+    if(!T.length) return 0;                     /* sin fichas cargadas, se espera */
+    const norm = (p) => String(p || "").replace(/[^A-Za-z]/g, "").toUpperCase();
+    let puestas = 0;
+    LAPIDAS_ROTAS_14_12.forEach(o => {
+      const t = T.find(x => x && x.fecha === o.fecha && norm(x.par) === norm(o.par));
+      if(!t || !t.rDeLaMano) return;
+      /* solo si está PROBADAMENTE rota: lo guardado como suyo es el número de MT5 */
+      if(Math.abs(Number(t.rDeLaMano.r) - o.mt5) > 0.001) return;
+      t.rDeLaMano = {
+        r: o.suyo, rCalc: o.mt5,
+        ts: t.rDeLaMano.ts || Date.now(), repuesto: Date.now(), de: o.de,
+        porque: "tú apuntaste " + o.suyo + "R y tu MT5 mide " + o.mt5 + "R."
+              + " Corregido solo: MT5 no se inventa nada. Tu número queda aquí."
+              + (o.de === "respaldo-30-11"
+                 ? " (repuesto desde tu respaldo del 30-11: la v7.354 lo guardó mal)"
+                 : " (repuesto de la medición del 14-12: esta operación es posterior al respaldo)")
+      };
+      puestas++;
+    });
+    save("crtelite_lapidas_repuestas_v1", true);
+    if(puestas){
+      try{ save(K.trades, T); }catch(_){}
+      try{ robertoVigila("🪦 Repuse " + puestas + " lápidas que la versión anterior guardó mal:"
+        + " decían el R de tu MT5 donde tenía que ir el TUYO. Tus números están otra vez en"
+        + " tu diario, y cada uno dice de dónde se sacó."); }catch(_){}
+    }
+    return puestas;
+  }catch(_){ return 0; }
+}
+
 function rApuntadoAuditar(){
   try{
     const T = (typeof TRADES !== "undefined" && Array.isArray(TRADES)) ? TRADES : [];
+    try{ reponerLapidasRotas(); }catch(_){}
     /* ⚠️ se vuelven a mirar también las que quedaron en «no consta»: la primera versión de esto
        buscaba el R de MT5 en un campo `r` que NO EXISTE —se llama `rMedido`— así que no podía
        probar ni una y las 12 cayeron a «no consta» por un fallo mío, no por una medición.
@@ -12306,9 +12371,21 @@ function rApuntadoAuditar(){
         probadas.push((t.par || "?") + " " + (t.fecha || "?") + " R " + t.rApuntado);
       }else if(mio != null && isFinite(mio)){
         /* NO CASA y MT5 SÍ lo mide: manda MT5 */
-        const antes = (t.r != null) ? t.r : t.rApuntado;
-        t.rDeLaMano = { r: antes, ts: Date.now(),
-          porque: "lo apuntaste tú y tu MT5 mide " + mio + "R. Corregido solo: MT5 no se inventa nada." };
+        /* 🔴 14-12 CAZADO DENTRO DE SU TELÉFONO: AQUÍ PONÍA `(t.r != null) ? t.r : t.rApuntado`.
+           ════════════════════════════════════════════════════════════════════════════════
+           Y `t.r` NO es su número: es el R que Apex ya había calculado desde MT5. Comprobado
+           en su respaldo del 30-11, cuando esto todavía no existía: la ficha de GBP/USD del
+           05-10 ya tenía `rApuntado: 1.8` (suyo) y `r: 0.73` (de MT5).
+
+           Así que la lápida guardaba el valor de MT5 como «lo que él tenía», y su 1,8 se
+           perdía al escribir encima. UNA LÁPIDA CON EL NÚMERO EQUIVOCADO ES PEOR QUE NINGUNA:
+           parece que se guardó algo y no se guardó nada ([[apex-nada-suyo-se-borra-sin-lapida]]).
+
+           Su número a mano vive en `rApuntado` y SOLO ahí. */
+        const antes = t.rApuntado;
+        t.rDeLaMano = { r: antes, rCalc: (t.r != null ? t.r : null), ts: Date.now(),
+          porque: "tú apuntaste " + antes + "R y tu MT5 mide " + mio + "R."
+                + " Corregido solo: MT5 no se inventa nada. Tu número queda aquí." };
         t.r = mio;
         t.rApuntado = mio;
         t.rApuntadoDe = "mt5-medido";

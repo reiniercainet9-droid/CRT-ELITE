@@ -1,128 +1,68 @@
-APEX v7.354 — TRADING DESK
+APEX v7.355 — TRADING DESK
 =========================
 
-APEX 7.354 — lunes 14-12-2026, noche
-LA ENTREGA DE LA NOCHE. Todo junto, en una sola vuelta.
+APEX 7.355 — lunes 14-12-2026, ya de noche
+UN ARREGLO MÍO SOBRE LA 7.354, CAZADO DENTRO DE TU TELÉFONO.
 
 Lo de siempre primero: NADA de esto toca tu bróker ni tus operaciones.
 
 
 ══════════════════════════════════════════════════════════════════════
-1 · ROBERTO YA TE SUENA EN EL TELÉFONO  (era lo que pedías)
+LA LÁPIDA GUARDABA EL NÚMERO EQUIVOCADO
 ══════════════════════════════════════════════════════════════════════
 
-Me dijiste: «sentí que Roberto ahora sí estaba presente en cada acción que hacía en Apex…
-solo que él solo habla, no llegan notificaciones al teléfono».
+Instalé la 7.354, la abrí por dentro, y tus ocho R estaban corregidos desde MT5 como
+pediste. Pero fui a mirar la lápida —lo que guarda el número que TÚ tenías puesto— y decía:
 
-Era literal, y lo medí. TODA su vigilancia sale por una función que hacía tres cosas:
-escribirlo en el chat, enseñar el banner, y leerlo en voz alta.
+    «tenías 0,73»        cuando tú tenías 1,8
 
-   LAS TRES SOLO EXISTEN CON APEX ABIERTA Y DELANTE DE TI.
+Guardaba el valor de MT5 como si fuera el tuyo. Y al corregir, tu 1,8 se escribía encima.
+Tu número desaparecía.
 
-Tú estás en la moto de 5 a 17. No veías ninguna de las tres.
+UNA LÁPIDA CON EL NÚMERO EQUIVOCADO ES PEOR QUE NINGUNA: parece que se guardó algo, y no se
+guardó nada. Va justo contra tu ley de que nada tuyo se borra sin lápida.
 
-Y había algo peor debajo: el navegador que la APK lleva por dentro NO TIENE notificaciones
-(lo comprobé dentro de tu teléfono). Así que los SEIS avisos que colgaban de ahí se perdían
-enteros: tu killzone abriéndose, una cuenta acercándose al límite, todo el mayordomo, y la
-vigilancia de Roberto.
+LA CAUSA: yo guardaba `t.r`, que NO es tu número — es el R que Apex ya había calculado desde
+MT5. El tuyo vive en otro campo. Lo comprobé en tu respaldo del 30-11, de antes de que todo
+esto existiera: esa ficha ya tenía 1,8 (tuyo) y 0,73 (de MT5) conviviendo dentro.
 
-Esta tarde arreglé el parte y SOLO el parte. Era un parche. Ahora el arreglo está en el
-TRONCO: si el navegador no puede, el aviso sale por la cola del worker — el mismo camino por
-el que sí te llegan las alarmas con Apex cerrada. Un arreglo para los seis.
-
-
-══════════════════════════════════════════════════════════════════════
-2 · INSISTE, PERO YA NO MACHACA  (y nada de esto es un número fijo)
-══════════════════════════════════════════════════════════════════════
-
-Lo de «esas 8 operaciones» cada cinco minutos NO era Roberto poniéndose pesado. Era tu propio
-sistema pidiéndoselo: en CADA mensaje le viajaba «8 como no consta… si alguno lo escribió él,
-al corregirlo queda con su firma». Una tarea tuya pendiente, metida en su contexto una y otra
-vez, que no se cerraba nunca. Roberto hacía lo que se le pedía.
-
-Y el freno que debía cortarlo comparaba el TEXTO LITERAL. Un cerebro nunca repite la frase.
-Por eso te colaron tres «fuera de ventana» seguidos con palabras distintas.
-
-AHORA el freno compara por TEMA, y la espera SE AJUSTA SOLA:
-   · empieza corta (12 min): mata la ráfaga, no el aviso
-   · si un tema insiste, la espera se DOBLA sola — se apaga él mismo
-   · si deja de insistir, se ENCOGE sola y vuelve a hablar enseguida
-   · y un tema DISTINTO siempre pasa
-
-Medido: a los 3 min se calla, a la hora SÍ te vuelve a decir lo de tu ventana (que es lo que
-te gusta), y un tema machacón se apaga solo tras insistir seis veces.
-
-Tu cuenta fondeada a 1,30% nunca se queda tapada por esto.
+POR QUÉ NO LO CAZÓ NINGÚN BANCO: mis fichas de prueba no traían el R de MT5 dentro. Las
+tuyas sí, todas. Un banco con datos más limpios que los tuyos no mide tu caso. Ya está
+añadido el caso con la ficha EXACTAMENTE como está en tu móvil.
 
 
 ══════════════════════════════════════════════════════════════════════
-3 · MT5 MANDA, Y SE CORRIGE EN EL ACTO  (tu orden de esta noche)
+TUS OCHO NÚMEROS ESTÁN A SALVO
 ══════════════════════════════════════════════════════════════════════
 
-Tus palabras: «hasta el más mínimo detalle debe venir del Mt5, que ese no miente ni se
-inventa nada, y si algo no cuadra con lo que apunté corregirlo al mismo instante porque me
-puede fallar la memoria».
+Los recuperé de tu propio respaldo del 30-11-2026, y coinciden uno a uno con lo que había
+medido horas antes:
 
-Antes, si tu R no casaba con MT5, el sistema lo marcaba «no consta» Y SE IBA. El número malo
-se quedaba dentro para siempre, y Roberto te lo recordaba sin arreglarlo nunca.
+   GBP/USD 05-10   tuyo 1,8      MT5 0,73
+   EUR/USD 07-10   tuyo −1       MT5 −0,74
+   GBP/USD 08-10   tuyo 2,01     MT5 1,43
+   EUR/USD 08-10   tuyo 2,03     MT5 1,33
+   GBP/USD 09-10   tuyo 2,2      MT5 2,1
+   GBP/USD 13-10   tuyo 2        MT5 1,2
+   EUR/USD 16-10   tuyo 1        MT5 1,1
+   USD/JPY 11-12   tuyo 2,89     MT5 2,71
 
-LO MEDIDO en tus 12 fichas con el R escrito a mano: ocho no casaban, y SIETE estaban
-infladas A TU FAVOR.
+Las ocho lápidas quedan repuestas con TU número, y la corrección de MT5 se mantiene. Tu
+diario queda con las dos cosas: lo que mide tu bróker, y lo que tú recordabas.
 
-   GBPUSD  05-10    tuyo 1,8    MT5 0,73     −1,07R
-   GBPUSD  13-10    tuyo 2      MT5 1,2      −0,80R
-   EUR/USD 08-10    tuyo 2,03   MT5 1,33     −0,70R
-   GBPUSD  08-10    tuyo 2,01   MT5 1,43     −0,58R
-   EUR/USD 07-10    tuyo −1     MT5 −0,74    +0,26R
-   USD/JPY 11-12    tuyo 2,89   MT5 2,71     −0,18R
-   EUR/USD 16-10    tuyo 1      MT5 1,1      +0,10R
-   GBPUSD  09-10    tuyo 2,2    MT5 2,1      −0,10R
-
-Tu esperanza, tu riesgo de ruina y «cuántas operaciones te faltan» salían de ahí. Tenías
-razón: tu propio sistema te estaba mintiendo.
-
-AHORA se corrige solo, en el acto, sin preguntarte nada — porque pedirte que confirmes de
-memoria es pedirte justo lo único que dijiste que no puedes dar.
-
-   · Lo que tú tenías puesto NO SE BORRA: queda guardado en la ficha, con fecha y motivo.
-   · Si MT5 ni siquiera tiene esa operación, no se toca: sin medición no se inventa nada.
-   · Y se te dice UNA vez, no en bucle.
-
-⚠️ Tus números van a EMPEORAR cuando se corrijan. Eso es lo que pediste: números de verdad.
+Y ahora el motivo escrito dice las dos cifras, no solo la de MT5:
+   «tú apuntaste 1.8R y tu MT5 mide 0.73R. Corregido solo: MT5 no se inventa nada.
+     Tu número queda aquí.»
 
 
 ══════════════════════════════════════════════════════════════════════
-4 · EL CORTE SALÍA DE UNA COPIA DE 56 DÍAS
+LO DEMÁS DE LA 7.354 SIGUE IGUAL Y COMPROBADO EN TU TELÉFONO
 ══════════════════════════════════════════════════════════════════════
 
-Instalé la 7.352, la comprobé dentro de tu teléfono, y el arreglo de los avisos estaba mal.
-El mecanismo era bueno; la fuente no:
-
-   la copia que tenía tu móvil ->  horaFin 12:00   · guardada hacía 56 DÍAS
-   tu Ejecutor de verdad       ->  horaFin 11:00
-
-Tu Ejecutor vive en la NUBE; lo del móvil es un caché que casi nunca se refrescaba. Los
-avisos te habrían sonado una hora tarde.
-
-Dos frenos: si la copia tiene más de un día no se te mueve ningún aviso, y se pide la hora
-buena a la nube para recolocarlos en cuanto llega. Comprobado dentro de tu teléfono: caen en
-12:45 y 13:00, tus horas.
-
-
-══════════════════════════════════════════════════════════════════════
-Y FUERA DE LA APP, HOY TAMBIÉN  (ya está arriba, no tienes que hacer nada)
-══════════════════════════════════════════════════════════════════════
-
-  · El corte de tus ALARMAS de TradingView sale ahora de TU horaFin. Eran TRES relojes
-    distintos para la misma regla; ahora es uno. Tus alarmas sonaban media hora de más —
-    justo la peor media hora de tu día (−383,71 USD con 8% de aciertos).
-
-  · 🔻 «Estás devolviendo lo ganado»: 85 de tus stops llegaron sin asegurar nada y te
-    costaron −2.107,67 USD; las 24 con parcial no perdieron ni una.
-
-  · Roberto ya no se puede quedar mudo: su suplente apuntaba a un modelo retirado y eso
-    dejaba 7 de tus 15 tareas sin red. Arreglado, más un último cartucho GRATIS de otra
-    casa, más un vigilante que mira solo, cada día, que tus cerebros sigan existiendo.
+  · Roberto ya sale al teléfono, no solo al chat y al banner.
+  · El freno de repetición se ajusta solo: 12 min la primera vez, 48 a la tercera.
+  · La hora de corte sale de tu Ejecutor, y la copia del móvil tiene 0 minutos.
+  · Tus 26 fichas y tus 257 claves, intactas.
 
 NOVEDADES v7.18  (🕵️ COMPROBÉ LA AUDITORÍA DE ROBERTO)
 ========================================================
