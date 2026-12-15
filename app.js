@@ -6795,6 +6795,20 @@ async function notifPermiso(){
   if(Notification.permission==="denied") return false;
   try{ return (await Notification.requestPermission())==="granted"; }catch(_){ return false; }
 }
+/* 📮 v7.356 (15-12) — ¿QUÉ CAMINOS AL TELÉFONO EXISTEN AHORA MISMO?
+   ---------------------------------------------------------------------------------------
+   Mecanismo, no regla: no decide por «dónde estoy» ni por una lista escrita, sino por qué
+   caminos EXISTEN cada vez que se pregunta. Hay dos, y ninguno es fijo:
+     · "cola"      — el 🔔 vigía nativo de la APK leyendo la cola del worker. NO necesita
+                     `Notification` ni `pushManager`, y por eso la APK SÍ puede avisar.
+     · "navegador" — la web, con el permiso ya dado.
+   Devuelve "" solo cuando no hay NINGUNO, que es la única situación en la que tiene sentido
+   apagarle el interruptor de los avisos. */
+function notifCaminoAlTelefono(){
+  try{ if(vigiaPuente() && typeof nubeUrl === "function" && nubeUrl()) return "cola"; }catch(_){}
+  try{ if(notifSoportado() && Notification.permission === "granted") return "navegador"; }catch(_){}
+  return "";
+}
 /* Evita repetir el mismo aviso el mismo día */
 function notifYaHoy(clave){
   let log={}; try{ log=JSON.parse(localStorage.getItem(K.notiflog)||"{}"); }catch(_){}
@@ -6886,8 +6900,18 @@ async function notifPorLaCola(titulo, cuerpo, tag, yaFrenado){
         title: String(titulo || "Apex"),
         body: String(cuerpo || ""),
         firma: "notif-" + firma + "-" + new Date().toISOString().slice(0, 13),
-        /* fuerte solo lo que de verdad le cuesta dinero: una cuenta al borde */
-        strong: /peligro|l[ií]mite|al borde|🔴/i.test(String(titulo || "")),
+        /* 📳 v7.356 (15-12) — LA URGENCIA NO VIVE EN EL TÍTULO.
+           Rey, hoy: «tengo el teléfono en vibración y bajo el volumen». Entonces lo ÚNICO que
+           le avisa conduciendo es cómo vibra, y eso lo decide `strong`:
+               normal -> [0, 250, 120, 250]              (dos zumbidos cortos)
+               fuerte -> [0, 500, 150, 500, 150, 500]    (tres largos, prioridad máxima)
+           Esta línea miraba SOLO el título. Toda la vigilancia de Roberto entra por aquí con
+           el título literal «🛡️ Roberto», así que `strong` salía false SIEMPRE: un
+           «🔴 tu cuenta FONDEADA está a 0,2% de romperse» le habría vibrado igual que un
+           comentario de paso, con el teléfono en el bolsillo y él al volante.
+           Se mira el aviso ENTERO, que es donde Roberto escribe lo que de verdad urge. */
+        strong: /peligro|l[ií]mite|al borde|romperse|🔴|⛔|🚨/i
+          .test(String(titulo || "") + " " + String(cuerpo || "")),
       })
     });
     const d = await r.json().catch(() => ({}));
@@ -7236,6 +7260,17 @@ async function pushProbar(){
 /* Enciende/apaga las notificaciones */
 async function notifActivar(on){
   if(on){
+    /* 📮 v7.356 — si el camino es la cola, pedirle permiso al navegador no tiene sentido:
+       ese permiso no existe dentro del WebView de la APK y la respuesta siempre sería «no»,
+       con lo que el interruptor se apagaba solo en el acto. */
+    if(notifCaminoAlTelefono() === "cola"){
+      NOTIF.on = true; guardarNotif();
+      try{ notifPorLaCola("🔔 Roberto activado",
+        "Te avisaré de tus ventanas, de lo que vea en Apex y si una cuenta se acerca al límite.",
+        "notif-encendida", true); }catch(_){}
+      try{ notifChequearCuentasDD(); }catch(_){}
+      return true;
+    }
     const ok=await notifPermiso();
     if(!ok){ toast("Activa los permisos de notificación del teléfono"); NOTIF.on=false; guardarNotif(); return false; }
     NOTIF.on=true; guardarNotif();
@@ -7250,7 +7285,9 @@ async function notifActivar(on){
 /* Refresca el panel de notificaciones en los ajustes de Roberto */
 function notifRefrescarUI(){
   const nt=$("#iaNotifToggle");
-  if(nt && notifSoportado()){ nt.innerHTML = NOTIF.on ? "🔔 Notificaciones: ACTIVADAS" : "🔕 Notificaciones: apagadas"; nt.classList.toggle("gold", !!NOTIF.on); }
+  /* 📮 v7.356 — en la APK `notifSoportado()` es false y este cartel no se refrescaba
+     NUNCA: el botón se quedaba con el texto de fuera y Rey no podía ver si estaba puesto. */
+  if(nt && (notifSoportado() || notifCaminoAlTelefono() === "cola")){ nt.innerHTML = NOTIF.on ? "🔔 Avisos al teléfono: ACTIVADOS" : "🔕 Avisos al teléfono: apagados"; nt.classList.toggle("gold", !!NOTIF.on); }
   const nkz=$("#iaNotifKz"); if(nkz) nkz.checked=!!NOTIF.killzone;
   const ndd=$("#iaNotifDD"); if(ndd) ndd.checked=!!NOTIF.cuentaDD;
   /* 🤵 v7.320 — por defecto ENCENDIDO: es protección, no adorno. Si no está puesto en sus
@@ -19775,12 +19812,21 @@ function iaInit(){
   const nt=$("#iaNotifToggle");
   /* 📱 en la APK los avisos NO los lleva el navegador: los lleva el 🔔 vigía de arriba.
      El cartel de "tu teléfono no permite" era falso y asustaba (Rey, 31-08). */
-  if(vigiaPuente()){ if(nt){ nt.disabled=true; nt.innerHTML="🔔 Aquí los avisos los lleva la app (arriba)"; } }
+  /* 📮 v7.356 (15-12) — ESTE BOTÓN SALÍA DESHABILITADO DENTRO DE LA APK.
+     Medido por cable: así Rey NO tenía forma de encender `NOTIF.on`… y `notifPorLaCola()`
+     exige justo eso para salir. El cartel era verdad a medias: los avisos los lleva la app,
+     sí, pero el interruptor que decide si la app los MANDA vive aquí. Mientras haya camino
+     a la cola, se toca. El cartel viejo se queda para cuando el vigía está pero no hay nube:
+     ahí el de «tu teléfono no permite» sería mentira y asusta (Rey, 31-08). */
+  const _ntPulsar = async()=>{
+    if(NOTIF.on){ await notifActivar(false); toast("Avisos al teléfono apagados"); }
+    else { const ok=await notifActivar(true); if(ok) toast("Avisos al teléfono activados 🔔"); }
+    notifRefrescarUI();
+  };
+  if(nt && notifCaminoAlTelefono()==="cola"){ nt.disabled=false; nt.onclick=_ntPulsar; }
+  else if(vigiaPuente()){ if(nt){ nt.disabled=true; nt.innerHTML="🔔 Aquí los avisos los lleva la app (arriba)"; } }
   else if(!notifSoportado()){ if(nt){ nt.disabled=true; nt.innerHTML="🔕 Tu teléfono no permite notificaciones"; } }
-  else if(nt){
-    nt.onclick=async()=>{ if(NOTIF.on){ await notifActivar(false); toast("Notificaciones apagadas"); }
-      else { const ok=await notifActivar(true); if(ok) toast("Notificaciones activadas 🔔"); } notifRefrescarUI(); };
-  }
+  else if(nt){ nt.onclick=_ntPulsar; }
   const nkz=$("#iaNotifKz"); if(nkz) nkz.onchange=()=>{ NOTIF.killzone=nkz.checked; guardarNotif(); if(NOTIF.on) notifProgramarKillzones(); };
   /* 🤵 v7.320 — y al encenderlo MIRA YA, que un interruptor que tarda es un interruptor roto */
   const nmy2=$("#iaNotifMayordomo"); if(nmy2) nmy2.onchange=()=>{ NOTIF.mayordomo=nmy2.checked; guardarNotif(); if(NOTIF.on && NOTIF.mayordomo) { try{ mayordomoVigila(); }catch(_){} } };
@@ -30252,7 +30298,19 @@ setTimeout(()=>{ if(!oyeEscuchar()) setTimeout(()=>{ if(!oyeEscuchar()) setTimeo
       /* 🤵 v7.320 — al abrir Apex, el mayordomo mira antes de que Rey toque nada */
       try{ mayordomoVigila(); }catch(_){}
     }, 1500);
-  } else if(NOTIF.on){ NOTIF.on=false; guardarNotif(); }
+  } else if(NOTIF.on && notifCaminoAlTelefono() === "cola"){
+    /* 📮 v7.356 (15-12) — AQUÍ SE LE APAGABA EL INTERRUPTOR EN CADA ARRANQUE.
+       MEDIDO por cable: se lo encendí, llegó el aviso a la pantalla del teléfono… y a los
+       doce segundos, al reabrir Apex, estaba otra vez en `false`. La culpa era de esta misma
+       línea: pedía `notifSoportado()`, que dentro del WebView de la APK es false SIEMPRE.
+       Con el interruptor apagado `notifPorLaCola()` sale en su primera línea y no le llega
+       NADA al teléfono: ni Roberto vigilando, ni su killzone, ni una cuenta al borde.
+       Lo que no existe en la APK es el aviso del NAVEGADOR. El camino al teléfono sí existe,
+       y es el vigía nativo con la cola del worker. */
+    setTimeout(()=>{ try{ notifChequearCuentasDD(); }catch(_){}
+      try{ mayordomoVigila(); }catch(_){}
+    }, 1500);
+  } else if(NOTIF.on && !notifCaminoAlTelefono()){ NOTIF.on=false; guardarNotif(); }
 }
 /* 🗓️ v7.277 — SU PLAN DE SIEMPRE SUBE AL ARRANCAR, UNA VEZ.
    Sin esto, el arreglo de hoy solo serviría a partir del PRÓXIMO plan que escribiera: el

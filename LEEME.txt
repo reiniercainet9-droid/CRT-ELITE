@@ -1,68 +1,109 @@
-APEX v7.355 — TRADING DESK
+APEX v7.356 — TRADING DESK
 =========================
 
-APEX 7.355 — lunes 14-12-2026, ya de noche
-UN ARREGLO MÍO SOBRE LA 7.354, CAZADO DENTRO DE TU TELÉFONO.
+APEX 7.356 — martes 15-12-2026, de madrugada, con el cable puesto
+LOS AVISOS DE APEX NO TE LLEGABAN PORQUE EL INTERRUPTOR SE APAGABA SOLO.
 
 Lo de siempre primero: NADA de esto toca tu bróker ni tus operaciones.
 
 
 ══════════════════════════════════════════════════════════════════════
-LA LÁPIDA GUARDABA EL NÚMERO EQUIVOCADO
+LO QUE MEDÍ ESTA MADRUGADA, PASO A PASO
 ══════════════════════════════════════════════════════════════════════
 
-Instalé la 7.354, la abrí por dentro, y tus ocho R estaban corregidos desde MT5 como
-pediste. Pero fui a mirar la lápida —lo que guarda el número que TÚ tenías puesto— y decía:
+Instalé la 7.355, te encendí los avisos a mano y te mandé uno de prueba. LLEGÓ a la pantalla
+de tu teléfono. Luego cerré Apex, la volví a abrir, y miré otra vez:
 
-    «tenías 0,73»        cuando tú tenías 1,8
+    03:16  NOTIF.on = true     (encendido por mí, guardado)
+    03:16  aviso de prueba     LLEGA a tu pantalla   ✅
+    03:17  reinicio Apex
+    03:17  NOTIF.on = false    🔴
 
-Guardaba el valor de MT5 como si fuera el tuyo. Y al corregir, tu 1,8 se escribía encima.
-Tu número desaparecía.
-
-UNA LÁPIDA CON EL NÚMERO EQUIVOCADO ES PEOR QUE NINGUNA: parece que se guardó algo, y no se
-guardó nada. Va justo contra tu ley de que nada tuyo se borra sin lápida.
-
-LA CAUSA: yo guardaba `t.r`, que NO es tu número — es el R que Apex ya había calculado desde
-MT5. El tuyo vive en otro campo. Lo comprobé en tu respaldo del 30-11, de antes de que todo
-esto existiera: esa ficha ya tenía 1,8 (tuyo) y 0,73 (de MT5) conviviendo dentro.
-
-POR QUÉ NO LO CAZÓ NINGÚN BANCO: mis fichas de prueba no traían el R de MT5 dentro. Las
-tuyas sí, todas. Un banco con datos más limpios que los tuyos no mide tu caso. Ya está
-añadido el caso con la ficha EXACTAMENTE como está en tu móvil.
+Doce segundos. Y no fue cosa de una vez: pasaba en CADA arranque.
 
 
 ══════════════════════════════════════════════════════════════════════
-TUS OCHO NÚMEROS ESTÁN A SALVO
+POR QUÉ, Y POR QUÉ TÚ TAMPOCO PODÍAS ARREGLARLO
 ══════════════════════════════════════════════════════════════════════
 
-Los recuperé de tu propio respaldo del 30-11-2026, y coinciden uno a uno con lo que había
-medido horas antes:
+Dos líneas, las dos dando por hecho que el único camino al teléfono es el del navegador:
 
-   GBP/USD 05-10   tuyo 1,8      MT5 0,73
-   EUR/USD 07-10   tuyo −1       MT5 −0,74
-   GBP/USD 08-10   tuyo 2,01     MT5 1,43
-   EUR/USD 08-10   tuyo 2,03     MT5 1,33
-   GBP/USD 09-10   tuyo 2,2      MT5 2,1
-   GBP/USD 13-10   tuyo 2        MT5 1,2
-   EUR/USD 16-10   tuyo 1        MT5 1,1
-   USD/JPY 11-12   tuyo 2,89     MT5 2,71
+1. AL ARRANCAR. Apex miraba «¿este aparato sabe hacer notificaciones de navegador?». Dentro
+   de la APK la respuesta es NO siempre —ese navegador no las tiene—, y entonces te apagaba
+   el interruptor «porque no sirve de nada tenerlo puesto».
 
-Las ocho lápidas quedan repuestas con TU número, y la corrección de MT5 se mantiene. Tu
-diario queda con las dos cosas: lo que mide tu bróker, y lo que tú recordabas.
+2. EN AJUSTES → AVISOS. El botón salía GRIS, deshabilitado, con el cartel «aquí los avisos
+   los lleva la app». O sea que no había forma humana de dejarlo encendido: ni tú a mano, ni
+   yo por cable.
 
-Y ahora el motivo escrito dice las dos cifras, no solo la de MT5:
-   «tú apuntaste 1.8R y tu MT5 mide 0.73R. Corregido solo: MT5 no se inventa nada.
-     Tu número queda aquí.»
+Y con ese interruptor apagado, TODO lo que Apex decide dentro del teléfono se quedaba dentro.
 
 
 ══════════════════════════════════════════════════════════════════════
-LO DEMÁS DE LA 7.354 SIGUE IGUAL Y COMPROBADO EN TU TELÉFONO
+QUÉ NO TE ESTABA LLEGANDO (Y QUÉ SÍ)
 ══════════════════════════════════════════════════════════════════════
 
-  · Roberto ya sale al teléfono, no solo al chat y al banner.
-  · El freno de repetición se ajusta solo: 12 min la primera vez, 48 a la tercera.
-  · La hora de corte sale de tu Ejecutor, y la copia del móvil tiene 0 minutos.
-  · Tus 26 fichas y tus 257 claves, intactas.
+NO te llegaba nada de lo que nace DENTRO de Apex:
+   · Roberto vigilando cada acción tuya — justo lo que pediste anoche
+   · El mayordomo («Lo que te estoy exigiendo», «N operaciones sin cerrar»)
+   · Una cuenta acercándose al límite (la fondeada al 1,30%)
+   · Los recordatorios de killzone que manda el propio teléfono
+
+SÍ te llegaba lo que decide el worker en el servidor, que no pasa por ese interruptor:
+   · «Análisis del día (Londres)», las killzones del guardián, las alarmas del gráfico y
+     el parte, que tiene su propia salida.
+
+Por eso el agujero no se veía: llegaban cosas, pero no las tuyas.
+
+
+══════════════════════════════════════════════════════════════════════
+EL ARREGLO: UN MECANISMO, NO UNA EXCEPCIÓN
+══════════════════════════════════════════════════════════════════════
+
+No he puesto «si es la APK, haz otra cosa». Eso sería una regla fija y mañana se rompe en
+otro aparato. He puesto un mecanismo que, cada vez que se le pregunta, mira QUÉ CAMINOS AL
+TELÉFONO EXISTEN AHORA MISMO:
+
+    "cola"      — el vigía de la app leyendo la cola del worker (tu teléfono)
+    "navegador" — la web, con el permiso dado (tu PC)
+    ""          — ninguno
+
+Y solo con "" —cuando de verdad no hay por dónde avisarte— se apaga el interruptor. En los
+otros dos casos se respeta lo que tú tengas puesto. El botón de Ajustes vuelve a tocarse,
+y encenderlo desde el teléfono ya no pide un permiso que ahí dentro no existe.
+
+
+══════════════════════════════════════════════════════════════════════
+Y ALGO QUE SALIÓ DE LO QUE ME DIJISTE: CÓMO VIBRA
+══════════════════════════════════════════════════════════════════════
+
+Me dijiste «tengo el teléfono en vibración y bajo el volumen». Fui a mirar y encontré otro
+fallo: la app vibra distinto según si el aviso es grave o no —
+
+    normal  →  dos zumbidos cortos   (250 ms + 250 ms)
+    fuerte  →  tres zumbidos largos  (500 ms × 3) y prioridad máxima
+
+…pero eso se decidía mirando SOLO EL TÍTULO del aviso. Y toda la vigilancia de Roberto entra
+con el título «🛡️ Roberto». Resultado: un «tu cuenta está a 0,2% de romperse» te habría
+vibrado exactamente igual que un comentario de paso, contigo al volante y el teléfono en el
+bolsillo. Ahora se mira el aviso ENTERO, que es donde Roberto escribe lo que de verdad urge.
+
+Tu canal ya estaba bien configurado, eso lo comprobé: salta el No molestar y vibra fuerte.
+
+
+══════════════════════════════════════════════════════════════════════
+LO QUE SE MIDIÓ
+══════════════════════════════════════════════════════════════════════
+
+Banco nuevo: test-el-interruptor-de-los-avisos-no-se-apaga-solo.cjs — 31 de 31.
+No lee el código: lo SACA de app.js y lo EJECUTA con tu teléfono simulado tal cual es (sin
+notificaciones de navegador, con vigía y con nube). Comprueba que abrir Apex ya no te apaga
+los avisos, que el botón se puede tocar, que sin ningún camino sí se apaga (un interruptor
+que no lleva a nada miente), que la web sigue igual que siempre, y que lo grave vibra fuerte
+y lo rutinario no.
+
+Y además: las 8 lápidas de la 7.355 quedaron comprobadas DENTRO de tu teléfono, 8 de 8, con
+tus números (1,8 · -1 · 2,01 · 2,03 · 2,2 · 2 · 1 · 2,89) y el de MT5 al lado.
 
 NOVEDADES v7.18  (🕵️ COMPROBÉ LA AUDITORÍA DE ROBERTO)
 ========================================================
