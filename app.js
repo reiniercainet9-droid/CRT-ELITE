@@ -2978,8 +2978,9 @@ async function verGasto(){
       const media14=dias.length?(d.total||0)/dias.length:0;
       saldoTxt="### 💳 Tu crédito\n**Te quedan ~$"+rec.resta.toFixed(2)+"** de los $"+Number(rec.monto).toFixed(0)+" que anotaste el "+rec.fecha+" (gastado desde entonces: $"+rec.gastado.toFixed(2)+")."+
         (media14>0.05 && rec.resta>0 ? " A tu ritmo de estos días te alcanza para **~"+Math.floor(rec.resta/media14)+" días más**." : "")+
-        (rec.resta<=0 ? " ⚠️ **Se te acabó lo anotado** — recarga en console.anthropic.com y anota el nuevo total abajo." : "")+
-        "\n_Es mi cuenta interna (estimada): el número exacto está en console.anthropic.com._\n\n";
+        /* 💳 v7.357 — mandaba a Anthropic, y sus centavos se gastan en OpenRouter */
+        (rec.resta<=0 ? (" ⚠️ **Se te acabó lo anotado** — recarga en "+IA_RECARGA_URL.replace(/^https?:\/\//,"")+" y anota el nuevo total abajo.") : "")+
+        "\n_Es mi cuenta interna (estimada): el número exacto está en "+IA_RECARGA_URL.replace(/^https?:\/\//,"")+"._\n\n";
     }
     if(!dias.length){
       txt="## 💰 Mi gasto\n\n"+saldoTxt+"Todavía no hay datos. El contador empieza a apuntar desde la próxima vez que hablemos.";
@@ -3011,7 +3012,7 @@ async function verGasto(){
                     : "⚠️ Solo el **"+pctC+"%** viene del caché. Si este número no sube por encima del 50%, algo lo está invalidando y estás pagando de más.")+"\n\n";
       }
       txt+="### Los últimos días\n"+dias.slice(0,7).map(x=>"- "+x.fecha+": $"+(x.total||0).toFixed(2)).join("\n");
-      txt+="\n\n_Puedes ver el saldo y recargar en console.anthropic.com/settings/billing_";
+      txt+="\n\n_Puedes ver el saldo y recargar en "+IA_RECARGA_URL.replace(/^https?:\/\//,"")+"_";
     }
   }catch(_){ txt="⚠️ No pude leer el gasto ahora mismo. Revisa tu internet."; }
   c.msgs.push({role:"assistant",content:txt});
@@ -5207,7 +5208,14 @@ async function resJuicioRoberto(id, ops, dinero, per){
        adivinar: ¿se quedó sin créditos? ¿no hay internet? ¿está mal el puente? Cada una se
        arregla de una forma distinta ([[apex-la-caja-negra-tiraba-la-causa]]). */
     const causa = String((e && e.message) || "").slice(0, 120);
-    const pista = /credit|saldo|402|429/i.test(causa) ? "Parece que te quedaste sin créditos: recarga y vuelve a darle."
+    /* 💳 v7.357 (17-12) — EL 429 ESTABA EN EL MISMO SACO QUE EL 402, Y NO SON LO MISMO.
+       Un 429 es «vas demasiado rápido» y se arregla SOLO; un 402 es «no hay dinero». Esta
+       línea le decía «recarga» para los dos. El 03-11 recargó por un 429 y no sirvió de
+       nada; el worker aprendió a separarlos ese día y este camino se quedó sin arreglar
+       — un fallo de camino se arregla en TODOS los caminos
+       ([[apex-el-comentario-que-avisaba-del-otro-lado]], [[apex-el-aviso-dice-quien-fallo]]). */
+    const pista = /429|rate.?limit|too many/i.test(causa) ? "Es tope de ritmo, NO es el saldo: se arregla solo en un momento. Vuelve a darle."
+                : /credit|saldo|402|billing|insufficient/i.test(causa) ? ("Te quedaste sin créditos: recarga en " + iaDondeRecargar(causa).replace(/^https?:\/\//, "") + " y vuelve a darle.")
                 : /Failed to fetch|NetworkError|network/i.test(causa) ? "No hay conexión ahora mismo. Inténtalo cuando vuelva."
                 : /respondió 4\d\d|respondió 5\d\d/i.test(causa) ? "El puente contestó con un error. Si sigue, míralo en ⚙️."
                 : "Vuelve a intentarlo, o pregúntamelo directamente en el chat.";
@@ -19766,9 +19774,15 @@ function iaInit(){
         <div class="fl">Dirección de tu puente (Worker)</div>
         <input class="inp" id="iaUrl" placeholder="https://...workers.dev">
         <button class="btn gold" id="iaSaveUrl" style="margin-top:8px">Guardar dirección</button>
-        <a class="btn" href="https://console.anthropic.com/settings/billing" target="_blank" rel="noopener" style="margin-top:8px;display:block;text-align:center;text-decoration:none">💳 Saldo / recargar créditos</a>
+        <!-- 💳 v7.357 (17-12) — ESTE BOTÓN Y ESTA NOTA LE MENTÍAN SOBRE SU PROPIO DINERO.
+             Decían que sus centavos se cargan a Anthropic y el botón abría Anthropic. Desde
+             octubre Roberto piensa en OpenRouter: ahí van sus quince tareas y ahí se le
+             vació el saldo el 17-12 en plena sesión de Londres. Claude solo entra como red
+             de seguridad. Se nombran los DOS, porque son dos bolsillos
+             ([[apex-roberto-vive-en-openrouter]], [[apex-el-aviso-dice-quien-fallo]]). -->
+        <a class="btn gold" href="https://openrouter.ai/settings/credits" target="_blank" rel="noopener" style="margin-top:8px;display:block;text-align:center;text-decoration:none">💳 Saldo / recargar créditos</a>
         <button class="btn" id="iaClear" style="margin-top:8px">🗑️ Borrar esta conversación</button>
-        <div class="note" style="text-align:left">Tu clave de Claude vive segura en el puente, nunca aquí. Los centavos por pregunta se cargan a tu cuenta de Anthropic. La IA no ve tu saldo; míralo en "Saldo / recargar".</div>
+        <div class="note" style="text-align:left">Tus claves viven seguras en el puente, nunca aquí. <b>Pienso en OpenRouter</b>: ahí van tus centavos y ahí se recarga, con el botón de arriba. Claude es solo mi red de seguridad, para cuando OpenRouter falla (<a href="https://console.anthropic.com/settings/billing" target="_blank" rel="noopener">su saldo está aquí</a>). No veo tu saldo: míralo tú ahí.</div>
         <div style="margin-top:12px;border-top:1px solid rgba(255,255,255,.12);padding-top:10px">
           <div class="note" style="text-align:left"><b>☁️ Respaldo en la nube</b> — para no perder NADA y recuperar Apex en otro teléfono. Elige un código secreto y recuérdalo (con él restauras todo).</div>
           <input class="inp" id="nubeCodeInp" placeholder="Tu código de respaldo (mín. 4 letras/números)" style="margin-top:6px">
@@ -20370,8 +20384,15 @@ function fmtIA(s){
   }
   return '<div class="ia-md">'+html+'</div>';
 }
-/* Enlace directo para recargar créditos de Anthropic (el mentor no ve tu saldo) */
-const IA_RECARGA_URL = "https://console.anthropic.com/settings/billing";
+/* 💳 v7.357 (17-12) — ERAN CUATRO CAMINOS Y LOS CUATRO LLEVABAN A LA CASA EQUIVOCADA.
+   Esta dirección se escribió cuando Roberto vivía en Claude. Desde octubre sus QUINCE
+   tareas piensan en OpenRouter y Claude es solo la red de seguridad — la que él dejó de
+   recargar a propósito (26-10). Medido el 17-12: se vació OpenRouter y los cuatro sitios
+   de la app que hablan de recargar le mandaban a pagar en Anthropic.
+   Ya no es una dirección escrita: es el defecto de `iaDondeRecargar()`, que primero lee la
+   que venga dentro del propio fallo. Un solo sitio donde se decide, y los demás tiran de
+   aquí ([[apex-el-comentario-que-avisaba-del-otro-lado]], [[apex-roberto-vive-en-openrouter]]). */
+const IA_RECARGA_URL = iaDondeRecargar("");
 
 /* ============================================================
    VOZ DE ROBERTO — texto a voz (Web Speech API del teléfono)
@@ -24139,7 +24160,10 @@ function pintarIAChat(){
   { const bc=$("#iaCancel"); if(bc) bc.onclick=iaCancelarEspera; }
   try{ iaPintarTools(); }catch(_){}   /* 🤖 las tarjetas sobreviven a cualquier repintado */
   m.querySelectorAll("[data-acc]").forEach(b=>{
-    b.onclick=(e)=>{ e.stopPropagation(); const a=IA_ACCIONES[b.dataset.acc]; if(a && a.fn) a.fn(); };
+    /* 💳 v7.357 — el botón YA sabía de qué mensaje salía (`data-i`) y aquí se tiraba.
+       «Recargar» necesita ese dato para abrir la casa donde falta el dinero, que es la que
+       guardó su propia tarjeta. Las demás acciones ignoran el argumento. */
+    b.onclick=(e)=>{ e.stopPropagation(); const a=IA_ACCIONES[b.dataset.acc]; if(a && a.fn) a.fn(b.dataset.i); };
   });
   m.querySelectorAll("[data-borrar]").forEach(b=>{
     b.onclick=(e)=>{ e.stopPropagation(); iaBorrarMsg(+b.dataset.borrar); };
@@ -28048,8 +28072,9 @@ async function iaLoop(msgs, c){
       IA.busy=false;
       const em=((data&&data.error)||("Error "+ (r?r.status:"?"))).toString();
       const sinCredito = /credit|balance|billing|quota|insufficient|saldo|402/i.test(em) || (r&&r.status===402);
+      /* 💳 v7.357 — con el fallo delante, la dirección sale de él y no de una constante */
       c.msgs.push({role:"assistant",content: sinCredito
-        ? ("💳 **Se agotaron tus créditos de la IA.**\n\nRecarga aquí y en 1 minuto vuelvo:\n"+IA_RECARGA_URL)
+        ? ("💳 **Se agotaron tus créditos" + (iaQuienSinSaldo(em) ? " de " + iaQuienSinSaldo(em) : " de la IA") + ".**\n\nRecarga aquí y en 1 minuto vuelvo:\n"+iaDondeRecargar(em))
         : ("⚠️ "+em+"\n\nRevisa tu puente en ajustes (⚙️) o tu conexión.")});
       iaGuardarConvs(); pintarIAChat(); return;
     }
@@ -28734,7 +28759,7 @@ const IA_ACCIONES = {
   oidono: { t:"🗑️ No era yo", fn:()=>{ _oidoPendiente=""; quitarLoOido(); try{ toast("Borrado — no gastó nada"); }catch(_){} } },
   reenviar:  { t:"🔄 Reenviar mi mensaje",     fn:()=>iaReintentar() },
   continuar: { t:"▶️ Continuar desde ahí",      fn:()=>iaContinuar() },
-  recargar:  { t:"💳 Recargar créditos",        fn:()=>iaRecargar() },
+  recargar:  { t:"💳 Recargar créditos",        fn:(i)=>iaRecargar(i) },
   reintentar:{ t:"↻ Probar otra vez",          fn:()=>iaReintentarEnvio() },
   /* 🎟️ v7.99 — lo que antes se mandaba solo ahora espera en una tarjeta. Estas son las
      acciones que esas tarjetas pueden disparar, y solo las dispara el dedo de Rey. */
@@ -28803,11 +28828,62 @@ function iaContinuar(){
   if(IA.busy){ toast("Espera a que termine lo de ahora"); return; }
   iaEnviar("Sigue exactamente desde donde te quedaste. No saludes ni repitas lo que ya escribiste.");
 }
-/* 💳 Abrir la página de recarga de créditos. */
-function iaRecargar(){
-  const url="https://console.anthropic.com/settings/billing";
+/* ═══════════════════════════════════════════════════════════════════════════════════════
+   💳 v7.357 (17-12) — ESTE BOTÓN LE MANDABA A PAGAR A LA CASA EQUIVOCADA
+   ---------------------------------------------------------------------------------------
+   MEDIDO esta madrugada, con Rey dentro de la sesión de Londres: a las 03:23 pidió su
+   análisis del día y le salió «Te quedaste sin créditos». Quien se había quedado sin saldo
+   era OPENROUTER —donde viven sus quince tareas desde octubre—, y este botón llevaba FIJO
+   a `console.anthropic.com/settings/billing`. Pulsarlo era pagar en Claude, que es solo la
+   red de seguridad, y seguir sin Roberto igual.
+   Ya le pasó en pequeño el 03-11 («ya recargué en OpenRouter… para nada»): el worker
+   aprendió a decirle DÓNDE mirar y la app seguía abriendo un sitio escrito a mano.
+
+   Y la dirección buena venía DENTRO del propio fallo, que la app recibía entera y tiraba:
+     «…but can only afford 564. To increase, visit https://openrouter.ai/settings/credits…»
+
+   Así que aquí no se escribe ninguna dirección: se LEE la que venga en el fallo. Solo si no
+   viene se deduce por quién habló, y el defecto es OpenRouter porque ahí vive su cerebro
+   ([[apex-roberto-vive-en-openrouter]], [[apex-el-aviso-dice-quien-fallo]]).
+   ═══════════════════════════════════════════════════════════════════════════════════════ */
+function iaDondeRecargar(txt){
+  const t = String(txt || "");
+  const u = t.match(/https?:\/\/[^\s"'<>)\]]+/);
+  if(u && /credit|billing/i.test(u[0])) return u[0].replace(/[.,;:]+$/, "");
+  if(/anthropic|claude/i.test(t) && !/openrouter/i.test(t)) return "https://console.anthropic.com/settings/billing";
+  return "https://openrouter.ai/settings/credits";
+}
+/* ¿Quién se quedó sin saldo? El nombre importa: son dos bolsillos distintos. */
+function iaQuienSinSaldo(txt){
+  const t = String(txt || "");
+  if(/openrouter/i.test(t)) return "OpenRouter";
+  if(/anthropic|claude/i.test(t)) return "Claude";
+  return "";
+}
+/* 📏 v7.357 — «sin créditos» NO es lo mismo que «con poco», y la diferencia se le notaba.
+   OpenRouter rechaza la petición ENTERA cuando lo que reserva por adelantado (max_tokens)
+   no cabe en lo que queda. Por eso esa madrugada le llegaban unas cosas y otras no: nueve
+   segundos antes del fallo una tarea corta había pasado bien. No era intermitente ni raro,
+   era el TAMAÑO. Ese número viene en el fallo y decirlo es la diferencia entre «algo falla»
+   y «me quedaba para 564 y pedí 8000» ([[apex-roberto-no-inventa]]). */
+function iaCuantoQuedaba(txt){
+  /* ⚠️ el número tiene que TERMINAR en dígito: con `[\d.,]+` se tragaba el punto de la
+     frase («afford 564. To increase…») y en su pantalla salía «me quedaba para 564.» */
+  const m = String(txt || "").match(/up to\s+([\d.,]*\d)\s+tokens?.{0,40}?afford\s+([\d.,]*\d)/i);
+  return m ? { pedido: m[1], quedaba: m[2] } : null;
+}
+/* 💳 Abrir la página de recarga — la que toca, no la de siempre. */
+function iaRecargar(i){
+  let txt = "";
+  try{
+    const c = iaConvAct();
+    const x = (c && c.msgs && i != null) ? c.msgs[+i] : null;
+    if(x) txt = String(x.donde || "") || String(x.content || "");
+  }catch(_){}
+  const url = iaDondeRecargar(txt);
+  const corta = url.replace(/^https?:\/\//, "");
   try{ window.open(url,"_blank","noopener"); toast("Recarga y vuelve: Roberto arranca solo 💳"); }
-  catch(_){ try{ navigator.clipboard.writeText(url); toast("Enlace copiado: console.anthropic.com/settings/billing"); }catch(e){} }
+  catch(_){ try{ navigator.clipboard.writeText(url); toast("Enlace copiado: " + corta); }catch(e){} }
 }
 /* ↻ Reintentar el envío tal cual, sin tocar nada. */
 function iaReintentarEnvio(){
@@ -28833,8 +28909,25 @@ function iaEsCreditoMsg(m){ return /credit balance|credit|billing|saldo|insuffic
    las que Rey re-tocaba horas después y provocaban la tormenta de duplicados. */
 function iaMsgFallo(motivo, textoParcial){
   if(iaEsCreditoMsg(motivo)){
-    return { role:"assistant", fallo:true,
-      content:"💳 **Te quedaste sin créditos.**\n\nNo es un fallo del sistema: mi clave de IA se quedó sin saldo y no puedo pensar hasta que recargues.\n\nRecarga abajo y vuelve — arranco solo, no hay que reiniciar nada. Tu mensaje sigue guardado.",
+    /* 💳 v7.357 (17-12) — ESTA TARJETA NO DECÍA NI QUIÉN, NI CUÁNTO, NI DÓNDE.
+       Decía «mi clave de IA se quedó sin saldo» y debajo un botón que abría Claude. Rey
+       tiene DOS bolsillos (OpenRouter, donde piensa; Claude, la red de seguridad) y esta
+       madrugada se vació el primero. Con el texto viejo no había forma de saberlo, y el
+       botón le habría hecho pagar en el otro ([[apex-el-aviso-dice-quien-fallo]]).
+       El fallo trae el nombre, la cifra y la dirección. No se tira ninguno de los tres. */
+    const quien = iaQuienSinSaldo(motivo);
+    const cifra = iaCuantoQuedaba(motivo);
+    let t = "💳 **Me quedé sin créditos" + (quien ? " en " + quien : "") + ".**\n\n"
+          + "No es un fallo del sistema: " + (quien === "Claude"
+              ? "mi red de seguridad se quedó sin saldo"
+              : "ahí es donde pienso, y se acabó el saldo") + ".";
+    /* el número que explica por qué unas cosas sí y otras no */
+    if(cifra) t += "\n\nMe quedaba para " + cifra.quedaba + " y esto pedía " + cifra.pedido
+                 + " — por eso lo corto todavía me sale y lo largo no.";
+    t += "\n\nRecarga abajo y vuelve — arranco solo, no hay que reiniciar nada. Tu mensaje sigue guardado.";
+    return { role:"assistant", fallo:true, content:t,
+      /* 📍 la dirección se decide AQUÍ, con el fallo delante, no al pulsar el botón */
+      donde: iaDondeRecargar(motivo),
       acc:["recargar","reintentar"] };
   }
   if(textoParcial){
@@ -28970,7 +29063,15 @@ function iaGuardarUltimo(c){
 /* Procesa la respuesta ya lista (texto, error, o manos que pedir confirmación) */
 /* Detecta si el error del chat es por CRÉDITOS de Anthropic y añade el aviso de recarga */
 function iaEsCredito(m){ return /credit|balance|billing|saldo|insufficient|quota|payment|402/i.test(String(m||"")); }
-function iaErrMsg(m){ const s=String(m||"Error"); if(iaEsCredito(s)) return "💳 **Se agotaron los créditos de Roberto** (tu cuenta de Anthropic). Recárgalos y en 1 minuto vuelvo:\n"+IA_RECARGA_URL+"\n(También en ⚙️ → «💳 Saldo / recargar créditos».)"; return "⚠️ "+s; }
+/* 💳 v7.357 — decía SIEMPRE «tu cuenta de Anthropic». Desde octubre casi nunca lo es, y
+   mandarle a la cuenta que no toca le cuesta dinero y lo deja igual de mudo. */
+function iaErrMsg(m){ const s=String(m||"Error");
+  if(iaEsCredito(s)){
+    const q = iaQuienSinSaldo(s);
+    return "💳 **Me quedé sin créditos" + (q ? " en " + q : "") + "**. Recárgalos y en 1 minuto vuelvo:\n"
+      + iaDondeRecargar(s) + "\n(También en ⚙️ → «💳 Saldo / recargar créditos».)";
+  }
+  return "⚠️ "+s; }
 /* 🔒 v6.28 — CANDADO ANTI-DOBLE: un trabajo pintado queda MARCADO (últimos 30 jobIds en
    el teléfono). El 28-08 la respuesta llegaba DOS VECES: la pintaba la llamada sostenida y
    luego el aviso de respaldo la hacía consultar y pintar OTRA VEZ. Con el candado, el mismo
