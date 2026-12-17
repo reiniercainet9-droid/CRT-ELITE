@@ -1,135 +1,76 @@
-APEX v7.357 — TRADING DESK
+APEX v7.358 — TRADING DESK
 =========================
 
-💳 APEX v7.357 — EL AVISO DE CRÉDITOS TE MANDABA A PAGAR A LA CASA EQUIVOCADA
-   (17 de diciembre de 2026, madrugada — medido dentro de tu sesión de Londres)
+📏 EL TOTAL DE TUS R NO ERA TUYO — LO ARREGLADO EN LA 7.358
 
-════════════════════════════════════════════════════════════════════════════════
-QUÉ TE PASÓ ESA MADRUGADA
-════════════════════════════════════════════════════════════════════════════════
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+1. EL ACUMULADO SUMABA DÓLARES DENTRO DE UN TOTAL QUE DECÍA «R»
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-03:23. Pides tu análisis del día con el gráfico en vivo. Sale una tarjeta:
-«Te quedaste sin créditos», con un botón 💳 Recargar créditos.
+Tú lo viste: tu Apex decía «acumulado — hoy: +18,57R» y tu MT5 decía otra cosa.
+Tenías razón.
 
-Era verdad que te habías quedado sin créditos. Lo demás, no.
+LO MEDIDO, con tus 141 operaciones de MT5 delante:
 
-  · Quien se había quedado sin saldo era OPENROUTER, que es donde piensan tus
-    QUINCE tareas desde octubre.
-  · El botón abría console.anthropic.com — la cuenta de Claude, que solo es la
-    red de seguridad. Pulsarlo era pagar en la casa equivocada y seguir sin
-    Roberto igual.
-  · Y había CUATRO caminos distintos en la app que hablaban de recargar. Los
-    cuatro llevaban al mismo sitio equivocado.
+   los 11 días de tu pantalla  →  CUADRAN CON MT5 AL CÉNTIMO  (11 de 11)
+   el acumulado                →  MT5 suma  +11,26 R
+                                  Apex decía  +18,57 R
+                                  ─────────────────────
+                                  sobraban     7,31 R
 
-Mientras tanto te llegaron DOS avisos al teléfono que se contradecían entre sí:
+Y no es que faltaran operaciones: tu acumulado real NUNCA pasó de +14,72R en todo
+el histórico (el máximo fue el 11-12). Los 18,57 no eran ningún momento de tu cuenta.
 
-  «🔇 Me quedé sin cerebro: OpenRouter no responde»
-       → OpenRouter respondía perfectamente. Respondía que no había saldo.
-         Nueve segundos antes de ese fallo había contestado bien una tarea corta.
+LA CAUSA, en una línea de código:
 
-  «⚠️ Mi red de seguridad no tiene saldo… NO te has quedado sin Roberto: tu
-    saldo de OpenRouter sigue ahí y todo lo demás funciona»
-       → Falso en los tres pedazos. Ese era justo el saldo que se había acabado.
+   valor: conPL ? pl : (conR ? r : 0)     ← «dinero si lo hay, si no R»
+   acum += f.valor
 
-Y cuando fuiste a mirar, la pantalla de OpenRouter te enseñó «Quedan 4,32 $».
-Eso no era tu saldo: era el TOPE de gasto del mes que tú mismo te pusiste.
-Tener permiso para gastar no es tener dinero. Por eso no cuadraba nada.
+El total sumaba DÓLARES en los días que tenían dinero apuntado y R en los que no,
+y luego lo rotulaba todo con UNA sola unidad. Por eso los días sueltos salían bien
+(esos usan el R directo) y solo el total estaba podrido: la tabla cuadraba línea a
+línea con MT5, así que no cantaba.
 
-════════════════════════════════════════════════════════════════════════════════
-LO QUE QUEDA ARREGLADO
-════════════════════════════════════════════════════════════════════════════════
+AHORA: dos acumulados separados, uno de dinero y uno de R. Se suma lo que se rotula.
+Un día sin ese dato aporta 0 en vez de colarse con la unidad de al lado. Y las barras,
+la línea amarilla y el «mejor/peor período» van todos por la misma unidad.
 
-1 · EL BOTÓN YA NO LLEVA A UNA DIRECCIÓN ESCRITA A MANO
-    La dirección venía DENTRO del propio rechazo y la app la tiraba:
-        «…but can only afford 564. To increase, visit
-          https://openrouter.ai/settings/credits…»
-    Ahora se lee la que venga. Si no viene, se mira quién habló. Y si tampoco,
-    el defecto es OpenRouter, porque ahí es donde piensas.
-    Los cuatro caminos tiran de un único sitio: si mañana cambias de casa, se
-    cambia una vez y se enteran todos.
+⚠️ DE PASO, TRES OPERACIONES TUYAS NO TIENEN R porque les falta el stop en MT5:
+   11-03 (+20,10 $) · 17-03 (+124,78 $) · 11-12 (−0,28 $)
+   Esas no suman en R. La del 17-03 son 124 $, no es cosa menor.
 
-2 · LA TARJETA TE DICE QUIÉN, CUÁNTO Y DÓNDE
-    Antes: «mi clave de IA se quedó sin saldo».
-    Ahora: «Me quedé sin créditos en OpenRouter… Me quedaba para 564 y esto
-    pedía 8000 — por eso lo corto todavía me sale y lo largo no».
-    Ese número es el que explica lo que estabas viendo: no era intermitente ni
-    raro, era el TAMAÑO de lo que pedías.
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+2. LA ETIQUETA DECÍA «HOY» Y ERA EL ACUMULADO DE SIEMPRE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-3 · EL BOTÓN DE ⚙️ AJUSTES ABRE OPENROUTER
-    Y la nota de debajo ya no te dice que tus centavos se cargan a Anthropic.
-    Dice la verdad: pienso en OpenRouter, ahí va tu dinero, ahí se recarga, y
-    Claude es solo mi red de seguridad (con su enlace, por si es esa la que
-    algún día se vacía).
+Decía «acumulado — hoy: +18,57R». Se lee como «hoy ganaste 18R» y significaba
+«acumulado HASTA hoy». Ahora pone «acumulado hasta hoy» y no hay forma de confundirlo.
 
-4 · UN 429 YA NO TE MANDA A RECARGAR
-    El 03-11 recargaste por un 429 y no sirvió de nada, porque un 429 es «vas
-    demasiado rápido» y se arregla solo. El worker aprendió a separarlos ese
-    día; el juicio de resultados de la app se había quedado sin arreglar.
-    Un fallo de camino se arregla en TODOS los caminos.
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+3. EL GLOSARIO, RECOGIDO (LO QUE PEDISTE)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-5 · LOS AVISOS DEL TELÉFONO DEJAN DE CONTRADECIRSE  (worker 5.325)
-    · Con un 402 el título ya no dice «no responde», dice «no hay saldo en
-      OpenRouter». Con un 429 dice «me está frenando».
-    · El aviso ya no afirma «tu saldo sigue ahí» sin haberlo mirado: esa frase
-      solo sale cuando es verdad, o sea con un tope de ritmo.
-    · Cuando es de saldo, te da la dirección, te da el número que cabía, e
-      INSISTE — porque es dinero, no un aviso de paso.
-    · Y te avisa de la trampa: el «quedan X $» de la pantalla de Keys es tu tope
-      del mes, no tu saldo.
+«📖 Qué significa cada número (léelo una vez)» venía abierto de fábrica y te tapaba
+media pantalla. Ahora viene recogido, a un toque.
 
-6 · «O MENOS TOKENS»: LO PEDÍA EL PROPIO RECHAZO Y NADIE LO LEÍA
-    OpenRouter no rechaza por lo que la respuesta VA a costar, sino por lo que
-    se reserva de antemano. Y te lo dice con todas las letras: «requires more
-    credits, OR FEWER max_tokens».
-    O sea: esa madrugada SÍ había respuesta, solo que más corta. Y se tiraba
-    entera.
-    Ahora, cuando quedan al menos 200 tokens, se vuelve a pedir con lo que cabe.
-    Una respuesta recortada no es lo ideal; quedarse mudo a las tres de la
-    mañana en plena sesión de Londres es peor.
+Había un banco del 11-10 que EXIGÍA que viniera abierto — lo puse yo porque aquel día
+me dijiste que sin explicaciones tu sistema no te servía. Ese banco no se ha borrado:
+se ha cambiado lo que vigila. Ahora exige que la explicación siga ahí y a un toque
+(un <details> con su título a la vista), y salta en rojo si alguien vuelve a abrirla
+sin que tú lo pidas.
 
-7 · EL SUPLENTE QUE FALLA YA DEJA RASTRO
-    Tu cuaderno decía «fallos hoy: 2 · suplentes hoy: 0». Con eso no hay forma
-    de saber si el último cartucho gratis se intentó y no pudo, o si ni se
-    intentó — y son dos averías distintas con dos arreglos distintos. Tuve que
-    decirte «no lo sé» en vez de darte un dato.
-    Ahora queda apuntado el suplente que NO pudo, con su estado, y si el que
-    falló era el cartucho gratis.
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+LO QUE VIGILA ESTO A PARTIR DE AHORA
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-8 · TU CONTADOR LLEVABA DOS MESES SIN CONTAR NADA
-    `elegir-cerebro.cjs` tiene desde el 26-10 un bloque «📓 CUÁNTAS VECES le ha
-    pasado». No ha impreso una sola línea en dos meses: pedía las marcas a
-    /cfg/cerebros y el worker las sirve en /cerebro. Dos puertas distintas.
-    Por eso el 17-12 tuve que contar tus fallos a mano.
-    Ya cuenta. Y ahora cuenta también los suplentes que no pudieron y las
-    respuestas que salieron recortadas por saldo.
+Banco nuevo: test-el-acumulado-no-mezcla-unidades.cjs (24 de 24).
+No lee el código: lo EJECUTA con tres días de mentira — uno con R y dinero, otro
+igual, y un tercero con dinero pero SIN stop — y comprueba que el total en R sale
+1,0 y el total en dinero 1.050. Con el código viejo, ese mismo caso daba 1.050 en
+un número rotulado «R».
 
-════════════════════════════════════════════════════════════════════════════════
-LO QUE NO TOQUÉ, Y POR QUÉ
-════════════════════════════════════════════════════════════════════════════════
-
-· No te cambié ningún cerebro. Los modelos son un dato tuyo y se eligen con
-  `elegir-cerebro.cjs poner`, con tu palabra.
-· No te propuse pasarte al modelo gratis como apaño: esa madrugada el gratis
-  TAMPOCO contestó, y venderte una salida que no he visto funcionar sería
-  inventármela. Ahora, si vuelve a pasar, quedará apuntado por qué.
-
-════════════════════════════════════════════════════════════════════════════════
-MEDIDO, NO SUPUESTO
-════════════════════════════════════════════════════════════════════════════════
-
-  03:23:05  rapido · gemini-2.5-flash-lite · OK      · $0,0000439
-  03:23:14  analisis · gemini-3.1-flash-lite · 402   · «can only afford 564»
-  03:41:01  pensadero · deepseek-v4-pro · 402        · «can only afford 214»
-  03:56:06  analisis · gemini-3.1-flash-lite · OK    · 97.156 → 977 tokens · $0,0258
-            (ya con el saldo recargado: Roberto vuelve a pensar)
-
-  Cuaderno de ese día: 2 fallos, 0 reintentos, 0 suplentes.
-  Gasto real: 8,14 $ en 30 días · día de pico 0,27 $.
-
-Banco nuevo que lo vigila:
-  bancos/test-el-credito-manda-al-sitio-correcto.cjs — 59/59
-  (ejecuta las funciones de app.js con el rechazo REAL de esa madrugada;
-   cazó en caliente que el número se tragaba el punto de la frase: «564.»)
+También mete tu 17-12 de verdad: ganaste 21,55 $ y perdiste 0,25 R el mismo día.
+Las dos cosas son ciertas a la vez, y ahora cada una sale en su casilla.
 
 NOVEDADES v7.18  (🕵️ COMPROBÉ LA AUDITORÍA DE ROBERTO)
 ========================================================

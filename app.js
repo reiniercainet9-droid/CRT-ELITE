@@ -4365,8 +4365,17 @@ function apexResumen(ops, periodo){
   const filas = Object.keys(grupos).map(k=>resFila(grupos[k].ops, grupos[k].ini, periodo))
     .sort((a,b)=>b.ini-a.ini);
   /* el acumulado se calcula del más VIEJO al más nuevo, que es como se vive */
-  let acum = 0;
-  filas.slice().reverse().forEach(f=>{ acum += f.valor; f.acum = acum; });
+  let acum = 0, acumPL = 0, acumR = 0;
+  filas.slice().reverse().forEach(f=>{
+    acum += f.valor; f.acum = acum;
+    /* 📏 v7.358 — Y CADA UNIDAD POR SU LADO. `valor` es dinero en unas filas y R en
+       otras (resFila: conPL ? pl : r), así que sumarlo arrastraba dólares dentro de un total
+       rotulado «R». MEDIDO el 17-12: la gráfica decía +18,57R con sus 138 operaciones de MT5
+       sumando +11,26R — y su acumulado real NUNCA pasó de +14,72R. Se suma lo que se rotula,
+       y una fila sin ese dato aporta 0 en vez de colarse con la unidad de al lado. */
+    acumPL += (f.pl != null ? f.pl : 0); f.acumPL = acumPL;
+    acumR  += (f.r  != null ? f.r  : 0); f.acumR  = acumR;
+  });
   return filas;
 }
 
@@ -4747,7 +4756,7 @@ function espPanelHTML(e, titulo, subtitulo){
        invita a nada. Escrita e invisible es lo mismo que no escrita
        ([[apex-declarar-no-es-dar]]). Se abre sola; si le estorba, la cierra él y Apex lo
        recuerda. */
-    '<details style="margin-top:10px" open><summary style="cursor:pointer;font-size:12.5px;opacity:.95;font-weight:700">📖 Qué significa cada número (léelo una vez)</summary>'+
+    '<details style="margin-top:10px"><summary style="cursor:pointer;font-size:12.5px;opacity:.95;font-weight:700">📖 Qué significa cada número (léelo una vez)</summary>'+
     '<div style="font-size:11.8px;line-height:1.55;margin-top:6px;opacity:.92">'+
       /* 📖 v7.252 (11-10) — EXPLICADOS TODOS, NO CUATRO.
          Rey: «no le explicaste para qué sirve cada número y dato dentro de él, su
@@ -4859,7 +4868,11 @@ function resTablaHTML(filas, dinero, paraTotal){
   /* el mejor y el peor PERÍODO (no la mejor operación: eso ya está en el detalle de abajo) */
   const conValor = filas.filter(f=>f.n>0);
   let mejorP=null, peorP=null;
-  conValor.forEach(f=>{ if(mejorP==null||f.valor>mejorP.valor) mejorP=f; if(peorP==null||f.valor<peorP.valor) peorP=f; });
+  /* 📏 v7.358 — se elige por la MISMA unidad que se enseña dos líneas más abajo.
+     Antes se compraba por `valor` (dinero en unas filas, R en otras) y se mostraba `pl` o `r`:
+     podía coronar «mejor» a un período que no lo era en la unidad que él estaba mirando. */
+  const uOf = f => dinero ? (f.pl != null ? f.pl : 0) : (f.r != null ? f.r : 0);
+  conValor.forEach(f=>{ if(mejorP==null||uOf(f)>uOf(mejorP)) mejorP=f; if(peorP==null||uOf(f)<uOf(peorP)) peorP=f; });
   const pie = (conValor.length>1 && mejorP && peorP && mejorP!==peorP)
     ? '<div style="display:flex;gap:14px;flex-wrap:wrap;font-size:11.5px;opacity:.85;margin-top:8px">'+
         '<span>🏆 mejor: <b>'+esc(mejorP.etiqueta)+'</b> '+resNum(dinero?mejorP.pl:mejorP.r,dinero)+'</span>'+
@@ -4931,8 +4944,11 @@ function resGraficaSVG(filas, dinero, id){
   const W = 340, H = 168;
   const PT = 8, PB = 26, PR = 40, PL = 2;                  /* PR = sitio para la escala */
   const alto = H - PT - PB;
-  const maxAbs = Math.max(0.0001, ...d.map(f=>Math.abs(f.valor)));
-  const acums = d.map(f=>f.acum);
+  /* 📏 v7.358 — se pinta y se suma EN LA MISMA UNIDAD QUE SE ROTULA (ver apexResumen) */
+  const vOf = f => dinero ? (f.pl != null ? f.pl : 0) : (f.r != null ? f.r : 0);
+  const aOf = f => dinero ? (f.acumPL || 0) : (f.acumR || 0);
+  const maxAbs = Math.max(0.0001, ...d.map(f=>Math.abs(vOf(f))));
+  const acums = d.map(f=>aOf(f));
   const aMin = Math.min(0, ...acums), aMax = Math.max(0, ...acums);
   const aRango = Math.max(0.0001, aMax - aMin);
   const col = (W - PL - PR) / n;
@@ -4944,14 +4960,14 @@ function resGraficaSVG(filas, dinero, id){
   /* ── barras ── */
   const barras = d.map((f,i)=>{
     const x = cx(i) - ancho/2;
-    const h = Math.abs(f.valor)/maxAbs * semi * 0.9;
-    const pos = f.valor > 0.005, neg = f.valor < -0.005;
+    const h = Math.abs(vOf(f))/maxAbs * semi * 0.9;
+    const pos = vOf(f) > 0.005, neg = vOf(f) < -0.005;
     if(!pos && !neg) return '<rect class="rg-b" style="--i:'+i+'" x="'+x.toFixed(1)+'" y="'+(y0-1).toFixed(1)+'" width="'+ancho.toFixed(1)+'" height="2" rx="1" fill="rgba(150,160,180,.55)"></rect>';
     return '<rect class="rg-b '+(pos?"rg-up":"rg-dn")+'" style="--i:'+i+'" x="'+x.toFixed(1)+'" y="'+((pos? y0-h : y0)).toFixed(1)+'" width="'+ancho.toFixed(1)+'" height="'+Math.max(1.5,h).toFixed(1)+'" rx="1.5" fill="'+(pos?"#26a269":"#e0483d")+'"></rect>';
   }).join("");
 
   /* ── línea del acumulado, con su longitud real para que se dibuje sola ── */
-  const pts = d.map((f,i)=>[cx(i), PT + alto * (1 - (f.acum - aMin)/aRango)]);
+  const pts = d.map((f,i)=>[cx(i), PT + alto * (1 - (aOf(f) - aMin)/aRango)]);
   let largo = 0;
   for(let i=1;i<pts.length;i++) largo += Math.hypot(pts[i][0]-pts[i-1][0], pts[i][1]-pts[i-1][1]);
   const linea = '<polyline class="rg-l" style="--largo:'+Math.ceil(largo)+'" points="'+pts.map(p=>p[0].toFixed(1)+","+p[1].toFixed(1)).join(" ")+'" fill="none" stroke="#e2b341" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"></polyline>'+
@@ -5006,7 +5022,7 @@ function resGraficaSVG(filas, dinero, id){
   '<div style="display:flex;gap:14px;flex-wrap:wrap;font-size:11.5px;opacity:.8;margin-bottom:4px">'+
     '<span><span style="display:inline-block;width:9px;height:9px;border-radius:2px;background:#26a269"></span> cerró en verde</span>'+
     '<span><span style="display:inline-block;width:9px;height:9px;border-radius:2px;background:#e0483d"></span> cerró en rojo</span>'+
-    '<span><span style="display:inline-block;width:14px;height:2px;background:#e2b341;vertical-align:3px"></span> acumulado — hoy: <b>'+esc((dinero?"$":"")+(d[n-1].acum>=0?"+":"−")+Math.abs(d[n-1].acum).toFixed(2)+(dinero?"":"R"))+'</b></span>'+
+    '<span><span style="display:inline-block;width:14px;height:2px;background:#e2b341;vertical-align:3px"></span> acumulado hasta hoy: <b>'+esc((dinero?"$":"")+(aOf(d[n-1])>=0?"+":"−")+Math.abs(aOf(d[n-1])).toFixed(2)+(dinero?"":"R"))+'</b></span>'+
   '</div>';
 }
 
@@ -5022,13 +5038,13 @@ function resGraficaTacto(caja, filas, dinero){
     const hi = c.querySelector(".rg-hi"), zona = c.querySelector('.rg-t[data-i="'+i+'"]');
     if(hi && zona){ hi.setAttribute("x", zona.getAttribute("x")); hi.setAttribute("opacity", ".07"); }
     det.innerHTML = '<b>'+esc(f.etiqueta)+'</b> · '+
-      (f.valor>0.005?'<span style="color:#26a269">▲</span> ':f.valor<-0.005?'<span style="color:#e0483d">▼</span> ':'<span style="opacity:.5">=</span> ')+
+      (vOf(f)>0.005?'<span style="color:#26a269">▲</span> ':vOf(f)<-0.005?'<span style="color:#e0483d">▼</span> ':'<span style="opacity:.5">=</span> ')+
       resNum(dinero?f.pl:f.r, dinero)+
       (dinero && f.r!=null ? ' <span style="opacity:.75">('+((f.r>=0?"+":"−")+Math.abs(f.r).toFixed(2))+'R)</span>' : "")+
       ' · '+f.n+' op · <span style="color:#26a269">'+f.ganadas+'✓</span> <span style="color:#e0483d">'+f.perdidas+'✗</span>'+
       (f.empates?'<span style="opacity:.55"> '+f.empates+'=</span>':"")+
       (f.pct!=null?' · '+f.pct+'%':"")+
-      ' · <span style="opacity:.75">acumulado '+esc((dinero?"$":"")+(f.acum>=0?"+":"−")+Math.abs(f.acum).toFixed(2)+(dinero?"":"R"))+'</span>';
+      ' · <span style="opacity:.75">acumulado '+esc((dinero?"$":"")+(aOf(f)>=0?"+":"−")+Math.abs(aOf(f)).toFixed(2)+(dinero?"":"R"))+'</span>';
   };
   c.querySelectorAll(".rg-t").forEach(t=>{
     const i = +t.getAttribute("data-i");
