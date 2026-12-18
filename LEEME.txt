@@ -1,76 +1,164 @@
-APEX v7.358 — TRADING DESK
+APEX v7.359 — TRADING DESK
 =========================
 
-📏 EL TOTAL DE TUS R NO ERA TUYO — LO ARREGLADO EN LA 7.358
+🔥 LO DE HOY — 7.359 (18-12)
+
+Cuatro cosas, y tres te pasaron hoy mismo.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+1. YA PUEDES REGISTRAR CON LA OPERACIÓN CORRIENDO
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Hoy pusiste los datos, diste guardar y no apareció nada. No fue cosa tuya.
+Era UNA línea:
+
+   if (R vacío) { "Falta el R obtenido"; no guardo }
+
+Con la operación viva ese dato NO EXISTE todavía. El formulario te pedía cómo
+había acabado algo que no había acabado.
+
+AHORA: si dejas el R vacío Y tu MT5 dice que ese par está abierto en ese momento,
+se guarda igual y te sale:
+
+   🔥 Registrada EN CALIENTE — sigue corriendo. El R lo pone MT5 al cerrar.
+
+Si el R está vacío y NO hay nada abierto en ese par, te sigue avisando: eso sí
+sería un descuido.
+
+Una ficha viva NO cuenta como ganada ni como perdida en ninguna métrica hasta que
+cierre. No te mueve el acierto, ni la esperanza, ni las rachas.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+2. EL TICKET DE MT5, COMO PEDISTE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Cuando registras en caliente, la ficha se queda con el NÚMERO DE POSICIÓN de MT5.
+Cuando esa posición cierra, Apex le pone SU R medido, su precio de salida y su neto,
+y la marca como cerrada — casando por TICKET, no por par y fecha.
+
+Eso importa: el 15-12 tuviste DOS EUR/USD el mismo día. Por par+fecha son
+indistinguibles. Por ticket no hay duda posible.
+
+Y queda escrito de dónde salió el número (rDe: "mt5") y cuándo, así que ninguna
+corrección es anónima.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+3. LA PC YA NO SE DUERME CON UNA ORDEN PROGRAMADA
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Lo de hoy: se suspendió a las 14:05 y no despertó hasta las 17:32. Tres horas y
+media sin Puente, sin gráfico en vivo y con Roberto mudo — y tu venta entró en medio.
+
+EL SEGURO PREGUNTABA SOLO POR LAS POSICIONES ABIERTAS. Nunca por las órdenes
+pendientes. Para él no había nada que proteger.
+
+AHORA pregunta por las dos, en la misma consulta, y si hay algo puesto NO se duerme:
+
+   "hay 1 orden(es) PENDIENTE(S) en MT5: si entra mientras duermo,
+    se queda sin seguimiento"
+
+Y si MT5 no contesta, tampoco se duerme: no saber nunca vale como permiso.
+(Esto es en la PC, no en el teléfono: ya está puesto, no tienes que hacer nada.)
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+4. «1 DE 2» Y «2 DE 7» NO SIGNIFICABAN LO MISMO
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Dijiste que empiezas a dudar de tus métricas. Tenías motivo, y no era lo que parecía.
+
+   HOY     "1 de 2"       ← 1 ENTRADA de las 2 que te caben
+   SEMANA  "2 de 7 · 29%" ← 2 GANADAS de 7
+
+Misma forma, dos sentidos, pegados el uno al otro. Ahora pone "1 de 2 entradas".
+
+⚠️ TUS NÚMEROS ESTABAN BIEN. Lo medí hoy contra tu MT5, uno por uno:
+
+   HOY     +1,8R   → MT5: +1,80R (1 operación)        ✅
+   SEMANA  −1,7R   → MT5: −1,66R                      ✅
+           2 de 7 · 29%  → MT5: 2 ganadas de 7 = 28,6% ✅
+
+Sí: la semana cerró en negativo de verdad. Los tres stops del lunes y el martes pesan
+más que el +1,8R de hoy.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+LOS BANCOS NUEVOS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+test-se-registra-en-caliente-y-lo-cierra-mt5.cjs  (27/27)
+   ejecuta el cierre con un MT5 de mentira: dos del mismo par el mismo día, una
+   cerrada sin stop, una ya cerrada que no se debe pisar, un ticket con adornos.
+
+test-una-orden-pendiente-no-deja-dormir.cjs  (14/14)
+   ejecuta el seguro de suspensión con MT5 respondiendo nueve cosas distintas,
+   incluida la de hoy: cero posiciones y una pendiente.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-1. EL ACUMULADO SUMABA DÓLARES DENTRO DE UN TOTAL QUE DECÍA «R»
+5. LAS DEMO, COMPLETAMENTE APARTE
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Tú lo viste: tu Apex decía «acumulado — hoy: +18,57R» y tu MT5 decía otra cosa.
-Tenías razón.
+Me dijiste que el Ejecutor nunca operó una cuenta de fondeo, solo demo. Y tenías una
+demo suya METIDA en tus números reales.
 
-LO MEDIDO, con tus 141 operaciones de MT5 delante:
+La −1,00R del 29-09 la hizo el Ejecutor en tu Pepperstone Demo. Estaba restando dentro
+de tu acumulado real porque nada distinguía una cosa de la otra: la función que alimenta
+tus métricas tiraba el campo `cuenta` antes de que llegara a ninguna parte.
 
-   los 11 días de tu pantalla  →  CUADRAN CON MT5 AL CÉNTIMO  (11 de 11)
-   el acumulado                →  MT5 suma  +11,26 R
-                                  Apex decía  +18,57 R
-                                  ─────────────────────
-                                  sobraban     7,31 R
+AHORA las cuentas con fase "Demo" no entran en tus métricas, tu acumulado ni tus gráficas.
+NO se borran: siguen enteras en tu Diario. Solo dejan de contar donde se mide tu dinero.
 
-Y no es que faltaran operaciones: tu acumulado real NUNCA pasó de +14,72R en todo
-el histórico (el máximo fue el 11-12). Los 18,57 no eran ningún momento de tu cuenta.
+Tu acumulado real sube 1R al quitarla, porque ese −1R nunca fue tuyo.
 
-LA CAUSA, en una línea de código:
+⚠️ UNA COSA QUE DEBES MIRAR TÚ:
+   tu cuenta "Backtesting Demo" tiene la FASE puesta como "Examen F1", no como "Demo".
+   Hoy no te afecta porque no tiene ni una ficha, pero el día que registres algo ahí
+   contaría como real.
+   El criterio es la FASE, nunca el nombre: un nombre escrito a mano no lo compara nadie.
+   Ese campo lo elegiste tú, así que te aviso y no lo toco.
 
-   valor: conPL ? pl : (conR ? r : 0)     ← «dinero si lo hay, si no R»
-   acum += f.valor
-
-El total sumaba DÓLARES en los días que tenían dinero apuntado y R en los que no,
-y luego lo rotulaba todo con UNA sola unidad. Por eso los días sueltos salían bien
-(esos usan el R directo) y solo el total estaba podrido: la tabla cuadraba línea a
-línea con MT5, así que no cantaba.
-
-AHORA: dos acumulados separados, uno de dinero y uno de R. Se suma lo que se rotula.
-Un día sin ese dato aporta 0 en vez de colarse con la unidad de al lado. Y las barras,
-la línea amarilla y el «mejor/peor período» van todos por la misma unidad.
-
-⚠️ DE PASO, TRES OPERACIONES TUYAS NO TIENEN R porque les falta el stop en MT5:
-   11-03 (+20,10 $) · 17-03 (+124,78 $) · 11-12 (−0,28 $)
-   Esas no suman en R. La del 17-03 son 124 $, no es cosa menor.
+Una ficha SIN cuenta cuenta como REAL, y no es una suposición: tus 11 sin asignar van del
+20-10 al 18-12 y se cruzaron una a una contra el historial de tu 13679261. Darlas por demo
+te habría borrado operaciones tuyas de verdad, como el +1,17R del 09-12.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-2. LA ETIQUETA DECÍA «HOY» Y ERA EL ACUMULADO DE SIEMPRE
+6. EL TECLADO Y LOS USB QUE SE DESCONECTAN
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Decía «acumulado — hoy: +18,57R». Se lee como «hoy ganaste 18R» y significaba
-«acumulado HASTA hoy». Ahora pone «acumulado hasta hoy» y no hay forma de confundirlo.
+Lo medido en tu PC:
+   · la suspensión selectiva de USB del plan de energía YA estaba desactivada → no era eso
+   · los controladores USB son de abril 2026, de Windows → Driver Booster no los tocó
+   · NUEVE dispositivos "USB Input Device" tenían activado el permiso de
+     "dejar que el equipo apague este dispositivo para ahorrar energía"
+
+Eso último es la causa típica de un teclado que se cae con el cable quieto.
+
+Intenté quitarlo y Windows me dijo ACCESO DENEGADO: esa parte del registro pide permisos
+de administrador y yo no los tengo. Así que te lo dejé listo en tu carpeta de subir:
+
+   📁 ARREGLAR el teclado y los USB que se desconectan.ps1
+
+   CLIC DERECHO sobre el archivo → "Ejecutar con PowerShell como administrador".
+   Te dice uno por uno cuáles cambió. Luego REINICIA la PC.
+   Se puede deshacer: viene explicado dentro del mismo archivo.
+
+Y el cartel de "¿Permitir depuración por USB?" que te sale cada vez: es porque la casilla
+"Permitir siempre desde esta computadora" no está marcada. Márcala y deja de salir.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-3. EL GLOSARIO, RECOGIDO (LO QUE PEDISTE)
+7. TODAS LAS VENTANAS ENCOGIDAS
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-«📖 Qué significa cada número (léelo una vez)» venía abierto de fábrica y te tapaba
-media pantalla. Ahora viene recogido, a un toque.
+Como pediste: en cada sección se encogen TODAS, las despliegas tú.
 
-Había un banco del 11-10 que EXIGÍA que viniera abierto — lo puse yo porque aquel día
-me dijiste que sin explicaciones tu sistema no te servía. Ese banco no se ha borrado:
-se ha cambiado lo que vigila. Ahora exige que la explicación siga ahí y a un toque
-(un <details> con su título a la vista), y salta en rojo si alguien vuelve a abrirla
-sin que tú lo pidas.
+Había un listón de altura puesto por mí: lo que no llegaba a cierto tamaño se quedaba
+abierto, con mi idea de que "esconder dos líneas es esconder por esconder". Esa idea era
+mía; la navegación es tuya. Lo quité.
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-LO QUE VIGILA ESTO A PARTIR DE AHORA
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Lo que NO cambia: una tarjeta sin nada debajo no recibe flecha (no hay nada que esconder),
+y lo que tú abres o cierras se sigue recordando.
 
-Banco nuevo: test-el-acumulado-no-mezcla-unidades.cjs (24 de 24).
-No lee el código: lo EJECUTA con tres días de mentira — uno con R y dinero, otro
-igual, y un tercero con dinero pero SIN stop — y comprueba que el total en R sale
-1,0 y el total en dinero 1.050. Con el código viejo, ese mismo caso daba 1.050 en
-un número rotulado «R».
-
-También mete tu 17-12 de verdad: ganaste 21,55 $ y perdiste 0,25 R el mismo día.
-Las dos cosas son ciertas a la vez, y ahora cada una sale en su casilla.
+Había un banco del 02-10 que defendía lo contrario — lo escribí yo entonces. No lo borré:
+le cambié lo que vigila, con las dos fechas escritas dentro para que nadie lo revierta sin
+saber por qué.
 
 NOVEDADES v7.18  (🕵️ COMPROBÉ LA AUDITORÍA DE ROBERTO)
 ========================================================

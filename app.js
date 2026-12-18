@@ -5357,9 +5357,45 @@ function opsDelEjecutor(){
        cerrado en −0,01R llegaba al panel como una perdedora más ([[apex-un-be-no-es-un-stop]]). */
     .map(t=>({ ts:t.tsOut, pl:(t.pl!=null?+t.pl:null), r:(t.r!=null?+t.r:null), motivo:t.motivo||"", res:t.res||"" }));
 }
+/* ═══════════════════════════════════════════════════════════════════
+   🏦 v7.359 (18-12) — UNA DEMO NO ENTRA EN SUS NÚMEROS REALES
+   ═══════════════════════════════════════════════════════════════════
+   ORDEN DE REY, 18-12: «viables pero completamente aparte, que no ensucie las operaciones
+   reales ni las métricas» — después de confirmar que «el Ejecutor nunca operó ninguna
+   cuenta de fondeo, solo demo».
+
+   MEDIDO ese día dentro de su teléfono: la −1,00R del 29-09 la hizo el Ejecutor en su
+   Pepperstone Demo y estaba restando dentro de su acumulado REAL, porque hasta hoy nada
+   distinguía una cosa de la otra.
+
+   El criterio es `fase`, que es un campo de la ficha de cuenta y lo elige él — no el alias.
+   Un alias es texto escrito a mano y no lo compara nadie
+   ([[apex-una-etiqueta-escrita-a-mano-no-la-compara-nadie]]): su «Backtesting Demo» tiene
+   hoy la fase puesta como «Examen F1», y eso se le AVISA, no se le corrige por detrás.
+
+   Una ficha SIN cuenta cuenta como real, y no es una suposición: sus 11 sin asignar van del
+   20-10 al 18-12 y se cruzaron una a una contra el historial de su cuenta real 13679261
+   ([[apex-su-diario-cuadra-con-mt5-menos-dos-fichas]]). Darlas por demo le borraría de las
+   métricas operaciones suyas de verdad, como el +1,17R del 09-12.
+
+   Las demo NO se borran ni se esconden: siguen enteras en su Diario. Lo único que cambia es
+   que no entran donde se miden sus resultados. */
+function cuentaEsDemo(idCuenta){
+  try{
+    if(!idCuenta) return false;          /* sin cuenta = suya: medido contra su MT5 real */
+    const c = (Array.isArray(CUENTAS)?CUENTAS:[]).find(x => x && x.id === idCuenta);
+    if(!c) return false;                 /* cuenta borrada: no se da por demo a ciegas */
+    return String(c.fase || "").trim().toLowerCase() === "demo";
+  }catch(_){ return false; }
+}
+
 function opsDelDiario(){
   return (Array.isArray(TRADES)?TRADES:[])
-    .filter(t=>t && !t.abierta && t.modo!=="backtest")
+    /* el `typeof` no es adorno: tres bancos suyos ejecutan ESTA función sola, sacada del
+       fichero, y sin él revientan con «cuentaEsDemo is not defined». Que la función siga
+       existiendo lo vigila test-una-demo-no-ensucia-sus-numeros, así que esto no tapa nada. */
+    .filter(t=>t && !t.abierta && t.modo!=="backtest"
+             && !(typeof cuentaEsDemo === "function" && cuentaEsDemo(t.cuenta)))
     .map(t=>{
       /* el Diario mide en R y guarda la fecha como texto; el cierre cuenta el día que
          cerró, así que si hay tsOut manda él y si no, la fecha del registro */
@@ -5384,7 +5420,21 @@ function opsDelDiario(){
          escrito) llegaba aquí sin nada que lo distinguiera de una pérdida, y la tarjeta lo
          archivaba en «sin dato» mientras el dato estaba en el Diario
          ([[apex-un-be-no-es-un-stop]], [[apex-declarar-no-es-dar]]). */
+      /* 🏦 18-12 — EL MISMO AGUJERO, Y VAN TRES. Esta vez: `cuenta` y `ticket`.
+         ═══════════════════════════════════════════════════
+         MEDIDO dentro de su teléfono el 18-12: `opsDelDiario()` devolvía 31 fichas y las
+         31 salían SIN cuenta — aunque en su Diario 20 son de FundedNext (real), 1 de
+         Pepperstone Demo y 11 sin asignar. El campo existía; lo tiraba este traductor.
+         Consecuencia: ninguna métrica podía separar su cuenta REAL de una demo, y la
+         −1R que el Ejecutor hizo en la demo de Pepperstone el 29-09 estaba restando
+         dentro de su acumulado real. Él lo dijo ese día: «el Ejecutor nunca operó ninguna
+         cuenta de fondeo, solo demo» — así que para él son dos cosas distintas, y hasta
+         hoy aquí eran la misma.
+         Va también `ticket`, que es lo que pidió el 18-12 para cruzar con MT5 sin ambigüedad.
+         Un traductor que se deja un campo no da un dato peor: da un dato falso con cara de
+         medido ([[apex-declarar-no-es-dar]], [[apex-el-comentario-que-avisaba-del-otro-lado]]). */
       return { ts, pl:null, r, motivo:t.motivo||"", res:t.res||"",
+               cuenta:t.cuenta||"", ticket:(t.ticket!=null?t.ticket:null),
                parcialHecho:t.parcialHecho===true, parcialPct:t.parcialPct, parcialR:t.parcialR };
     })
     .filter(o=>o.ts && o.r!=null);
@@ -5504,10 +5554,20 @@ function plegarTarjetas(sec, caja, opciones){
          descarta a la primera: se aparta, y al final se mira cómo quedó la sección. Si la
          mayoría se plegó, estas se pliegan también — la consistencia vale más que ahorrar
          dos renglones ([[apex-las-secciones-se-pliegan]], [[apex-mostrar-no-puede-apagar-un-filtro]]). */
-      if(hay < alto * o.desde && !localStorage.getItem(plegKey(sec,texto))) {
-        rezagadas.push({ card, cabecera, resto, texto, hay });
-        return;
-      }
+      /* ✋ 18-12 — ORDEN DE REY: TODAS ENCOGIDAS, LAS ABRE ÉL.
+         ──────────────────────────────────────────────────
+         «Revisa que en Apex en cada sección las ventanas se encojan todas, yo soy el que las
+         despliega para facilitar la navegación por Apex, secciones y ventanas más rápido.»
+
+         Aquí había un listón de altura: lo que no llegaba a `alto * o.desde` se quedaba
+         ABIERTO, con mi idea de que «esconder dos líneas es esconder por esconder». Esa idea
+         era mía; la navegación es suya. Con el listón, una sección se le abría con media
+         docena de tarjetas desplegadas y tenía que bajar por todas para llegar a la de abajo.
+
+         Ahora se pliega TODO lo que tenga algo que plegar. Lo que NO cambia: una tarjeta sin
+         contenido aparte de su cabecera no se toca (no hay nada que esconder, y fingir un
+         pliegue vacío es una flecha que no hace nada), y lo que él decida sigue mandando por
+         encima — su elección vive en `plegKey` y se respeta ([[apex-las-secciones-se-pliegan]]). */
 
       plegarUna(card, cabecera, resto, texto, hay);
     });
@@ -10852,13 +10912,21 @@ function renderHoy(){
   const _pct = _dec ? Math.round(_gan/_dec*100) : null;
   /* el riesgo del día: lo que ya se ha gastado de su tope de 2 operaciones */
   const _sl = _opsHoy.filter(t=>esPerdida(t)).length;   /* 🛡️ 20-10: un BE no es un stop */
+  /* 🔍 v7.359 (18-12) — «1 DE 2» Y «2 DE 7» ESTABAN PEGADOS Y NO SIGNIFICAN LO MISMO.
+     Rey, con la pantalla delante: «ya estoy comenzando a dudar de mis métricas y datos en
+     Apex». Y tenía motivo: bajo HOY, «1 de 2» son ENTRADAS (1 de las 2 que le caben con su
+     riesgo), y justo al lado, bajo SEMANA, «2 de 7» son GANADAS. Misma forma, dos sentidos,
+     uno junto al otro. Sus números estaban bien — lo medí contra MT5 ese día: hoy +1,80R y
+     la semana −1,66R, clavados — pero la etiqueta le hacía leer «1 ganada de 2».
+     Ahora dice «1 de 2 entradas». Un dato correcto mal rotulado hace el mismo daño que uno
+     falso: le quita la confianza en TODO lo demás ([[apex-una-etiqueta-escrita-a-mano-no-la-compara-nadie]]). */
   const _signo=(x)=>(x>0?"+":"")+r1(x);
   const _clase=(x)=>x>0?" up":(x<0?" dn":"");
   h+=`<div class="hoy-fecha">${esc(fBR.charAt(0).toUpperCase()+fBR.slice(1))}</div>
   <div class="datos">
     <div class="dato"><span class="dato-k">Hoy</span>
       <span class="dato-v${_opsHoy.length?_clase(_rHoy):""}">${_opsHoy.length?_signo(_rHoy)+"R":"—"}</span>
-      <span class="dato-s">${_opsHoy.length?(_opsHoy.length+" de 2"):"sin operar"}</span></div>
+      <span class="dato-s">${_opsHoy.length?(_opsHoy.length+" de 2 entradas"):"sin operar"}</span></div>
     <div class="dato"><span class="dato-k">Semana</span>
       <span class="dato-v${_opsSem.length?_clase(_rSem):""}">${_opsSem.length?_signo(_rSem)+"R":"—"}</span>
       <span class="dato-s">${_pct!=null?(_gan+" de "+_dec+" · "+_pct+"%"):(_opsSem.length?"sin ganar ni perder":"sin operar")}</span></div>
@@ -13182,9 +13250,12 @@ function pintarSelCuentaTrade(){
 
 async function guardarTrade(){
   const rTxt=$("#fR").value.trim();
-  if(rTxt===""){ toast("Falta el R obtenido"); $("#fR").focus(); return; }
-  const R=parseFloat(rTxt);
-  if(isNaN(R)){ toast("El R debe ser un número"); return; }
+  const _parForm = FORM.par==="Otro" ? ($("#fParOtro").value.trim()||"Otro") : FORM.par;
+  /* 🔥 v7.359 — ¿está corriendo AHORA MISMO en su MT5? Entonces no hay R que pedirle. */
+  const _viva = (rTxt==="" && CTX.modo!=="backtest") ? tradeVivoEnMt5(_parForm) : null;
+  if(rTxt==="" && !_viva){ toast("Falta el R obtenido"); $("#fR").focus(); return; }
+  const R = _viva ? null : parseFloat(rTxt);
+  if(!_viva && isNaN(R)){ toast("El R debe ser un número"); return; }
 
   const bt = CTX.modo==="backtest";
   let fecha;
@@ -13224,7 +13295,11 @@ async function guardarTrade(){
     par, dir:FORM.dir, setup:FORM.setup, ventana:$("#fVentana").value,
     zona:$("#fZona").value, poi:$("#fPoi").value,
     entrada:$("#fEnt").value.trim(), sl:$("#fSl").value.trim(), tp:$("#fTp").value.trim(),
-    res:FORM.res, r:R,
+    res: _viva ? "" : FORM.res, r:R,
+    /* 🔥 v7.359 — viva: todavía corriendo; MT5 pondrá el R al cerrarla.
+       ticket: el número de posición de MT5, para que el cruce sea EXACTO y no por fecha. */
+    viva: _viva ? true : undefined,
+    ticket: _viva ? (_viva.ticket || undefined) : undefined,
     nconf: confIds.length || (parseInt($("#fNconf").value)||0),
     confs: confIds,
     mae: $("#fMae").value.trim()===""?null:parseFloat($("#fMae").value),
@@ -13269,7 +13344,9 @@ async function guardarTrade(){
     try{ veredEnlazar(t); veredActualizar(t); }catch(_){}   /* 🎯 enlaza con la lectura de Roberto */
     nuevoTrade=t;
     limpiarForm();
-    if(bt) toast("Trade de backtest guardado ✓"); else toast("Trade guardado ✓");
+    if(bt) toast("Trade de backtest guardado ✓");
+    else if(_viva) toast("🔥 Registrada EN CALIENTE — sigue corriendo. El R lo pone MT5 al cerrar.");
+    else toast("Trade guardado ✓");
   }
   refrescarDiarioCtx();
   if(nuevoTrade) mostrarCriterio(nuevoTrade);
@@ -15551,6 +15628,38 @@ function faseBadge(f){ const col=faseColor(f); return `<span class="cta-badge" s
 const MT5_EDAD_MAX_MIN = 180;
 let _mt5Vivo = null;        /* {cuenta, balance, moneda, demo, haceMin, leidoTs} */
 
+/* ═══════════════════════════════════════════════════════════════════
+   🔥 v7.359 (18-12) — LA OPERACIÓN QUE AÚN NO HA TERMINADO TAMBIÉN SE REGISTRA
+   ═══════════════════════════════════════════════════════════════════
+   18-12, con la PC suspendida y una venta corriendo: «la operación corriendo pero yo no
+   pude ni registrarla en Apex, puse los datos, le di guardar y nada, no apareció».
+   La causa era una línea: `if(rTxt===""){ toast("Falta el R obtenido"); return; }`.
+   Con la posición VIVA ese dato no existe todavía — no es que se le olvidara.
+   Y eso choca con su propia ley del 30-11: se registra en el acto, lo que falte queda
+   VACÍO y él corrige después ([[apex-registrar-es-registrar]]).
+
+   Así que: si el R está vacío PERO MT5 dice que ese par está abierto ahora mismo, se
+   guarda igual, con `r: null` (que no cuenta como ganada ni perdida en ninguna métrica)
+   y con el TICKET de esa posición. El ticket es lo que pidió el 18-12 para que el cruce
+   Apex↔MT5 sea exacto y no por par+fecha ([[apex-mt5-manda-y-se-corrige-en-el-acto]]).
+   Sin posición viva, el aviso de siempre: un R vacío a secas sigue siendo un descuido. */
+function tradeVivoEnMt5(par){
+  try{
+    const lim = (s)=>String(s||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
+    const p = lim(par); if(!p) return null;
+    try{ hoyCargarMT5(); }catch(_){}
+    const d = HOY_MT5;
+    if(!d || !d.ok) return null;
+    /* solo lo SUYO: lo que abre el Ejecutor no es una ficha de su diario */
+    const suyas = (d.posiciones||[]).filter(x=>x && x.deRey!==false && lim(x.sym||x.par)===p);
+    if(!suyas.length) return null;
+    /* si tuviera dos del mismo par, la más reciente: es la que acaba de poner */
+    const v = suyas.slice().sort((a,b)=>(+a.abiertaHaceMin||0)-(+b.abiertaHaceMin||0))[0];
+    return { ticket: v.ticket || v.posicion || null, sym: v.sym || v.par,
+             dir: v.dir, lote: v.lote, entrada: v.entrada, sl: v.sl, tp: v.tp,
+             haceMin: +v.abiertaHaceMin || 0 };
+  }catch(_){ return null; }
+}
 function mt5Lectura(){
   if(!_mt5Vivo || !(Number(_mt5Vivo.balance) > 0)) return null;
   const edad = (+_mt5Vivo.haceMin || 0) + Math.round((Date.now() - _mt5Vivo.leidoTs) / 60000);
@@ -15669,6 +15778,59 @@ function mt5DesdeCuando(){
   }catch(_){ return null; }
 }
 
+/* ═══════════════════════════════════════════════════════════════════
+   🎯 v7.359 (18-12) — LA QUE SE REGISTRÓ EN CALIENTE LA CIERRA MT5, POR TICKET
+   ═══════════════════════════════════════════════════════════════════
+   La otra mitad de `tradeVivoEnMt5`. Una ficha guardada en caliente lleva `viva:true` y el
+   `ticket` de la posición. Cuando esa posición aparece en el historial de MT5 — o sea,
+   cuando se cerró — se le pone su R MEDIDO y deja de estar viva.
+
+   Se casa por TICKET, que es lo que Rey pidió el 18-12: «pon el ticket para que el cruce sea
+   automático MT5 y Apex y Roberto pueda dar informes y valoraciones reales con datos reales
+   viniendo de MT5». Por par+fecha dos operaciones del mismo día en el mismo par son
+   indistinguibles — y el 15-12 tuvo dos EUR/USD seguidas. Por ticket no hay duda posible.
+
+   Esto NO pisa nada escrito a mano: solo toca fichas con `viva:true`, que por definición
+   nacieron sin R. Y queda la huella de dónde salió (`rDe:"mt5"`) y cuándo, que es la ley
+   de las lápidas ([[apex-nada-suyo-se-borra-sin-lapida]], [[apex-mt5-manda-y-se-corrige-en-el-acto]]). */
+function cerrarVivasConMt5(){
+  try{
+    const T = (typeof TRADES !== "undefined" && Array.isArray(TRADES)) ? TRADES : [];
+    const vivas = T.filter(t => t && t.viva === true && t.ticket != null);
+    if(!vivas.length) return 0;
+    const ops = (typeof _opsMT5 !== "undefined" && _opsMT5 && Array.isArray(_opsMT5.operaciones))
+      ? _opsMT5.operaciones : [];
+    /* sin lista no se decide nada: no tenerla NO es «no se cerró»
+       ([[apex-la-firma-se-ponia-antes-de-tener-con-que]]) */
+    if(!ops.length) return 0;
+    const num = (x)=>{ const v = String(x==null?"":x).replace(/\D/g,""); return v || null; };
+    let cerradas = 0;
+    vivas.forEach(t => {
+      const tk = num(t.ticket); if(!tk) return;
+      const o = ops.find(x => x && num(x.posicion != null ? x.posicion : x.ticket) === tk);
+      if(!o) return;                                    /* sigue abierta: se la deja en paz */
+      const bruto = (o.rMedido != null) ? o.rMedido : o.r;
+      const r = (bruto != null) ? Number(bruto) : null;
+      if(r == null || !isFinite(r)) return;             /* cerró pero sin stop: no se inventa */
+      t.r = r;
+      t.res = r > 0.02 ? "Win" : (r < -0.02 ? "Loss" : "BE");
+      t.viva = false;
+      t.rDe = "mt5";                                    /* de dónde salió, nunca de la memoria */
+      t.rDeTs = Date.now();
+      if(o.precioSalida != null) t.salida = o.precioSalida;
+      if(o.neto != null) t.neto = o.neto;
+      cerradas++;
+    });
+    if(cerradas){
+      try{ save(K.trades, TRADES); }catch(_){}
+      try{ refrescarDiarioCtx(); }catch(_){}
+      /* se le DICE; no se entera por casualidad */
+      try{ toast("🎯 MT5 cerró " + cerradas + " operación(es) que registraste en caliente"); }catch(_){}
+    }
+    return cerradas;
+  }catch(_){ return 0; }
+}
+
 async function opsMT5Refrescar(){
   try{
     const r = await fetch(nubeUrl() + "/pc/operaciones");
@@ -15682,6 +15844,10 @@ async function opsMT5Refrescar(){
        volvía a mirarlas jamás. La función no toca lo que ya está probado ni lo que es suyo,
        así que llamarla de más no hace daño; no llamarla sí lo hacía. */
     try{ if(typeof rApuntadoAuditar === "function") rApuntadoAuditar(); }catch(_){}
+    /* 🎯 v7.359 — y aquí mismo se cierran las que registró en caliente: es el Único
+       momento en que la lista de MT5 está recién traída. Declararla sin llamarla sería
+       dejarla muerta ([[apex-un-mecanismo-que-nadie-llama-no-existe]]). */
+    try{ if(typeof cerrarVivasConMt5 === "function") cerrarVivasConMt5(); }catch(_){}
     return o;
   }catch(_){ return null; }
 }
