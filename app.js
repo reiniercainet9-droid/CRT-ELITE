@@ -15845,7 +15845,16 @@ function rectificarConMt5(t, o){
   try{
     if(!t || !o) return [];
     /* parés campo-de-Apex → valor-medido-por-MT5. Solo lo que MT5 MIDE; nada interpretado. */
-    const txt = (x)=> x == null ? null : String(x);
+    /* 🧮 19-12 — SIN RUIDO DE COMA FLOTANTE. Medido en su teléfono nada más instalar:
+       la ficha del 29-10 quedó con `entrada: 1.1139000000000001`, porque así sale el número
+       de MT5 y `String()` lo copia tal cual. Un precio que él ve con 16 decimales parece un
+       dato roto — y el dato era bueno. Se recorta a 8 decimales, que es más de lo que usa
+       ningún instrumento, y se quitan los ceros de relleno. */
+    const txt = (x)=>{
+      if(x == null) return null;
+      const num = parseFloat(x);
+      return isFinite(num) ? String(parseFloat(num.toFixed(8))) : String(x);
+    };
     const pares = [
       ["entrada",      txt(o.precioEntrada)],
       ["sl",           txt(o.sl)],
@@ -15859,14 +15868,23 @@ function rectificarConMt5(t, o){
     const igual = (a, b)=>{
       if(a == null || String(a).trim() === "") return false;      /* vacío no es «distinto»: es que no lo puso */
       const na = parseFloat(String(a).replace(",", ".")), nb = parseFloat(String(b).replace(",", "."));
-      if(isFinite(na) && isFinite(nb)) return Math.abs(na - nb) < 1e-9;
+      /* ⚖️ mismo número pero escrito distinto (1.1139000000000001 vs 1.1139): NO es un cambio
+         de valor, así que se reescribe limpio y NO se le pone lápida — enterrar un valor que
+         nadie cambió sería ensuciarle el historial con un cambio que no existió. */
+      if(isFinite(na) && isFinite(nb) && Math.abs(na - nb) < 1e-9) return String(a).trim() === String(b).trim();
+      if(isFinite(na) && isFinite(nb)) return false;
       return String(a).trim() === String(b).trim();
     };
     pares.forEach(([campo, medido])=>{
       if(medido == null) return;                                  /* MT5 no lo trae: no se toca */
       const tenia = t[campo];
       if(igual(tenia, medido)) return;                            /* ya cuadra */
-      if(tenia != null && String(tenia).trim() !== "") { suyo[campo] = tenia; cambiados.push(campo); }
+      /* si solo cambia la ESCRITURA del mismo número, se limpia en silencio: ni lápida ni aviso */
+      const soloFormato = (()=>{
+        const na = parseFloat(String(tenia).replace(",", ".")), nb = parseFloat(String(medido).replace(",", "."));
+        return isFinite(na) && isFinite(nb) && Math.abs(na - nb) < 1e-9;
+      })();
+      if(!soloFormato && tenia != null && String(tenia).trim() !== "") { suyo[campo] = tenia; cambiados.push(campo); }
       t[campo] = medido;
     });
     /* el parcial es SÍ o NO, y MT5 lo sabe de verdad: lo vio en los trozos del cierre */
@@ -15949,7 +15967,24 @@ function crearFichasQueFaltanDeMt5(){
     ops.slice().sort((a, b) => (+a.tsEntrada || 0) - (+b.tsEntrada || 0)).forEach(o => {
       if(!o || !o.fecha || String(o.fecha) < desde) return;                 /* antes de su sistema: fuera */
       const tk = String(o.posicion == null ? "" : o.posicion).replace(/\D/g, "");
-      if(!tk || yaTengo.has(tk)) return;                                    /* ya tiene ficha */
+      if(!tk) return;
+      if(yaTengo.has(tk)){
+        /* 📏 19-12 — YA TIENE FICHA, PERO MT5 SIGUE MANDANDO SOBRE LOS NÚMEROS. Orden suya:
+           «al final al cerrar los datos vienen de MT5 y Apex los rectifica». Antes aquí se
+           hacía `return` y ninguna pasada volvía a mirar una ficha ya casada: por eso el
+           precio sucio de su 29-10 (1.1139000000000001) seguía ahí después de «arreglarlo»
+           — le dije que se limpiaría solo y no había quien lo hiciera
+           ([[apex-declarar-no-es-dar]]).
+           rectificarConMt5 es idempotente: si ya cuadra no toca nada ni pone lápida, y si
+           solo cambia la escritura del mismo número lo limpia en silencio. */
+        const ficha = T.find(x => x && ticketDeFicha(x) === tk);
+        if(ficha && typeof rectificarConMt5 === "function"){
+          const camb = rectificarConMt5(ficha, o);
+          if(camb && camb.length) res.rectificadas = (res.rectificadas || 0) + 1;
+          else if(ficha.__tocada !== true) res.limpiadas = (res.limpiadas || 0) + 1;
+        }
+        return;
+      }
 
       const clave = o.fecha + "|" + lim(o.par) + "|" + sen(o.dir);
       const hueco = (huecos[clave] && huecos[clave].length) ? huecos[clave].shift() : null;
@@ -15984,13 +16019,14 @@ function crearFichasQueFaltanDeMt5(){
       yaTengo.add(tk); res.creadas++;
     });
 
-    if(res.casadas || res.creadas){
+    if(res.casadas || res.creadas || res.rectificadas || res.limpiadas){
       try{ save(K.trades, TRADES); }catch(_){}
       try{ refrescarDiarioCtx(); }catch(_){}
       try{
         const partes = [];
         if(res.creadas) partes.push("🧲 " + res.creadas + " ficha(s) creada(s) desde MT5 — te falta el setup");
         if(res.casadas) partes.push("🎫 " + res.casadas + " ficha(s) tuya(s) casada(s) con su ticket de MT5");
+        if(res.rectificadas) partes.push("📏 MT5 rectificó números en " + res.rectificadas + " ficha(s) — lo tuyo queda en la lápida");
         toast(partes.join(" · "));
       }catch(_){}
     }

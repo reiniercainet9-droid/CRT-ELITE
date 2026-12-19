@@ -142,6 +142,21 @@ var FC_CRECIMIENTO = [
   "Rey, Warren Buffett: no hace falta hacer cosas extraordinarias para tener resultados extraordinarios. Haz bien las de siempre.",
   "Rey, Warren Buffett: lo que el sabio hace al principio, el necio lo hace al final. La diferencia es el precio que paga.",
   "Rey, Warren Buffett: cuanto más aprendes, más ganas. Es la única inversión que nadie te puede quitar.",
+  "Rey, Brian Tracy: haz hoy lo que otros no hacen y mañana tendrás lo que otros no tienen.",
+  "Rey, Brian Tracy: tu vida mejora cuando mejoras tú. Ni un día antes, ni de otra manera.",
+  "Rey, Brian Tracy: asume el cien por cien de la responsabilidad. Nadie viene a salvarte, y esa es la buena noticia.",
+  "Rey, Brian Tracy: la persona media trabaja a la mitad de lo que puede. La otra mitad es tuya cuando quieras.",
+  "Rey, Brian Tracy: el que deja de aprender ya empezó a perder, aunque todavía no se note.",
+  "Rey, Brian Tracy: la calidad de tu vida sube exactamente lo que suba la calidad de tus hábitos.",
+  "Rey, Brian Tracy: no tengas miedo de empezar pequeño. Ten miedo de no empezar.",
+  "Rey, Warren Buffett: hace falta carácter para sentarse encima del dinero sin hacer nada. Esperar también se entrena.",
+  "Rey, Warren Buffett: no preguntes al barbero si necesitas un corte de pelo. Busca a quien no gane con tu decisión.",
+  "Rey, Warren Buffett: el éxito no va de ser el más listo. Va de no hacer tonterías durante mucho tiempo.",
+  "Rey, Warren Buffett: lo que aprendes te lo llevas puesto. Es lo único que nadie te puede embargar.",
+  "Rey, Warren Buffett: prefiero resultados buenos y aburridos a emocionantes y malos. El aburrimiento paga.",
+  "Rey, Warren Buffett: el error más caro de todos es no empezar nunca.",
+  "Rey, Warren Buffett: importa la dirección, no la velocidad. Lento y hacia tu sitio gana a rápido y en círculos.",
+  "Rey, Brian Tracy: ponle plazo a lo importante. Sin fecha, lo urgente se come siempre a lo que de verdad cuenta.",
 ];
 
 /* ── 2 · ABUNDANCIA Y PROSPERIDAD ──────────────────────────────────────────── */
@@ -243,6 +258,20 @@ var FC_ABUNDANCIA = [
   "Rey, Brian Tracy: el 20% de lo que haces trae el 80% de lo que ganas. Encuéntralo y protege ese rato.",
   "Rey, Brian Tracy: lo de fuera refleja lo de dentro. Ordena la cabeza y mira cómo se ordena la cuenta.",
   "Rey, Brian Tracy: decide qué quieres, escríbelo, ponle plazo y haz algo HOY. Esos cuatro pasos son todo el secreto.",
+  "Rey, Warren Buffett: no ahorres lo que te sobre al final del mes; gasta lo que te sobre después de ahorrar.",
+  "Rey, Warren Buffett: si no puedes gobernar tus emociones, no vas a gobernar tu dinero.",
+  "Rey, Warren Buffett: hay que hacer POCAS cosas bien, no muchas cosas a medias.",
+  "Rey, Warren Buffett: la paciencia no es esperar sin más. Es saber exactamente qué estás esperando.",
+  "Rey, Warren Buffett: diversificar protege de la ignorancia; si sabes lo que haces, concentra y vigila.",
+  "Rey, Warren Buffett: más vale algo excelente a precio justo que algo corriente a precio de ganga.",
+  "Rey, Warren Buffett: la honestidad es un regalo carísimo. No la esperes de gente barata.",
+  "Rey, Brian Tracy: visualiza el resultado antes de mover un dedo. La cabeza va delante de las manos.",
+  "Rey, Brian Tracy: la gente que llega lejos piensa casi todo el tiempo en el futuro, no en el agravio de ayer.",
+  "Rey, Brian Tracy: el trabajo duro es la semilla de lo que los demás llamarán suerte.",
+  "Rey, Brian Tracy: haz la lista antes de empezar y trábajala por orden. Improvisar cuesta el doble.",
+  "Rey, Brian Tracy: decide qué quieres de verdad. El punto de partida de todo logro es esa decisión.",
+  "Rey, Brian Tracy: leer y escuchar a quien ya llegó es la inversión con menos riesgo que existe.",
+  "Rey, Brian Tracy: lo que entra en tu cabeza cada mañana decide lo que sale de tus manos cada tarde.",
 ];
 
 /* ── 4 · EMPUJE — el grupo que rompe el molde (v7.184, 18-09-2026) ─────────────
@@ -347,6 +376,13 @@ var FC_EMPUJE = [
   "«No trabajes más duro, trabaja en lo que importa.» Brian Tracy. Tu 20% hoy: una entrada buena, no cinco regulares.",
   "Un mal día no es un mal sistema. Buffett perdió dinero muchos años y siguió siendo Buffett.",
   "«Si quieres resultados distintos, haz algo distinto hoy.» Brian Tracy. Hoy, no el lunes.",
+  "«No hace falta ser un genio.» Buffett lo decía en serio: hace falta temperamento, no coeficiente.",
+  "«El éxito es hacer lo que debes, cuando debes, te apetezca o no.» Brian Tracy. Hoy toca.",
+  "¿Cuántas horas de hoy irían en tu currículum? Brian Tracy medía los días así.",
+  "Buffett tardó sesenta años en construir lo suyo. Tú llevas uno. Calma y sigue.",
+  "«Ponte metas por escrito o serás empleado de quien sí las puso.» Brian Tracy, sin anestesia.",
+  "«Lo que el sabio hace al principio, el necio lo hace al final.» Buffett. La diferencia es el precio.",
+  "«No cuentes el dinero mientras estás en la mesa.» Eso es de Kenny Rogers, y Buffett lo aplicaba.",
 ];
 
 /* ── 3 · AFIRMACIONES ("Rey, repite conmigo…") ─────────────────────────────── */
@@ -425,6 +461,10 @@ var FC_AFIRMACION = [
   "Rey, repite conmigo, con Brian Tracy: cada día aprendo algo que me hace mejor que ayer.",
   "Rey, repite conmigo: opero dentro de lo que entiendo, y fuera de ahí no tengo nada que buscar.",
   "Rey, repite conmigo: mis hábitos construyen mi cuenta, no mis días buenos.",
+  "Rey, repite conmigo, con Buffett: hago pocas cosas y las hago bien.",
+  "Rey, repite conmigo: asumo el cien por cien de la responsabilidad de mi día.",
+  "Rey, repite conmigo, con Brian Tracy: lo que repito cada día es lo que acabo siendo.",
+  "Rey, repite conmigo: gobierno mis emociones, y por eso gobierno mi dinero.",
 ];
 
 /* ── EL RELOJ ──────────────────────────────────────────────────────────────────
@@ -444,6 +484,17 @@ var FC = {
      forma y otra energía. Rey (18-09): «quiero cambiar la forma y las frases, más dinámicas,
      motivadoras» — y la forma era justo lo que cansaba. */
   clases: ["crecimiento", "empuje", "abundancia", "afirmacion"],
+
+  /* 🎯 19-12-2026 — CUOTA DE SUS DOS. Rey, después de que le midiera el reparto:
+     «38 frases y solo 6 de los dos juntos, o sea 3 de cada uno en todo el día, no… quiero
+     más frases de ellos durante el día».
+     Antes su presencia la decidía el AZAR (53 de 344 → unas 5,8 al día). Dejarlo al azar y
+     subirlo «sumando más frases» no sirve: habría que llenar el catálogo de ellos dos y
+     echar a Marco Aurelio, Frankl y los demás, que él también pidió. Así que es una CUOTA:
+     una de cada `unaDeEllosCada` es suya, GARANTIZADA, y las otras siguen rotando normal.
+     Si quiere más, se baja este número y ya está: a 3 son ~13 al día, a 2 serían ~19. */
+  unaDeEllosCada: 3,
+  losDosDeRey: /Tracy|Buffett/,
 };
 
 function fcCatalogo(clase) {
@@ -456,7 +507,7 @@ function fcCatalogo(clase) {
 function fcTotal() { return FC_CRECIMIENTO.length + FC_ABUNDANCIA.length + FC_AFIRMACION.length + FC_EMPUJE.length; }
 
 /* estado limpio de un día nuevo */
-function fcEstadoDelDia(hoy) { return { dia: hoy, ts: 0, rueda: 0, usadas: {} }; }
+function fcEstadoDelDia(hoy) { return { dia: hoy, ts: 0, rueda: 0, usadas: {}, dichas: 0 }; }
 
 function fcLeer(marca) {
   var hoy = new Date().toDateString();
@@ -464,6 +515,7 @@ function fcLeer(marca) {
   var e = m.fc;
   if (!e || e.dia !== hoy) e = fcEstadoDelDia(hoy);
   if (!e.usadas) e.usadas = {};
+  if (typeof e.dichas !== "number") e.dichas = 0;   /* estados guardados antes de la cuota */
   return e;
 }
 
@@ -489,6 +541,35 @@ function fcToca(marca, ultimoAvisoTs) {
 function fcSiguiente(marca) {
   var e = fcLeer(marca);
   var salida = null, clase = null;
+
+  /* 🎯 LA CUOTA DE SUS DOS, lo primero. Se busca entre TODOS los grupos, no solo en el
+     que toca por rueda: si hoy tocaba «afirmación» y la de ellos libre está en «empuje»,
+     sale igual. Lo que NO se afloja: una frase ya dicha hoy no vuelve a salir, ni aquí.
+     Si se acabaran las suyas libres (haría falta decir las 93 en un día), no pasa nada:
+     cae al reparto de siempre y nadie se queda sin frase. */
+  if (FC.unaDeEllosCada > 0 && (e.dichas % FC.unaDeEllosCada) === 0) {
+    /* ⚠️ SE RESPETA LA RUEDA. La primera versión buscaba la frase de ellos en cualquier
+       grupo y un banco de Rey del 08-09 la paró: «la nº 1 debía ser de crecimiento y fue de
+       empuje». Tenía razón — ese día pidió «rotando… EN ESE ORDEN», y la petición nueva
+       (más frases de ellos) no anula la vieja. Así que la cuota mira PRIMERO el grupo que
+       toca por rueda; solo si ahí no queda ninguna suya libre, busca en los otros. Con sus
+       frases repartidas en los cuatro grupos, casi siempre sale del grupo que tocaba. */
+    var orden = [FC.clases[e.rueda % FC.clases.length]];
+    for (var ci = 0; ci < FC.clases.length; ci++) {
+      if (orden.indexOf(FC.clases[ci]) < 0) orden.push(FC.clases[ci]);
+    }
+    for (var oi = 0; oi < orden.length && !salida; oi++) {
+      var cc = orden[oi], ll = fcCatalogo(cc), suyas = [];
+      for (var k = 0; k < ll.length; k++) {
+        if (!e.usadas[cc + ":" + k] && FC.losDosDeRey.test(ll[k])) suyas.push(k);
+      }
+      if (!suyas.length) continue;
+      var pick = suyas[Math.floor(Math.random() * suyas.length)];
+      e.usadas[cc + ":" + pick] = 1;
+      clase = cc; salida = ll[pick];
+    }
+  }
+
   for (var v = 0; v < FC.clases.length && !salida; v++) {
     var c = FC.clases[(e.rueda + v) % FC.clases.length];
     var lista = fcCatalogo(c);
@@ -512,6 +593,7 @@ function fcSiguiente(marca) {
     e.usadas[clase + ":" + j] = 1;
     salida = l2[j];
   }
+  e.dichas = (e.dichas || 0) + 1;
   e.rueda = (e.rueda + 1) % FC.clases.length;
   e.ts = Date.now();
   var m = marca || {};

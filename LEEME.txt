@@ -1,69 +1,31 @@
-APEX v7.361 — TRADING DESK
+APEX v7.363 — TRADING DESK
 =========================
 
-APEX 7.361 — LAS FICHAS SE CREAN SOLAS, Y EL TICKET YA CRUZA DE VERDAD
+APEX 7.363 — MT5 ALCANZA TAMBIÉN A LAS FICHAS YA CASADAS
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-1. ⚠️ PRIMERO: UN FALLO MÍO DE AYER
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+OTRO FALLO MÍO, visto dentro de tu teléfono nada más instalarte la 7.362.
 
-Ayer te dije que el cruce MT5↔Apex quedaba automático con el ticket. NO ERA CIERTO.
+Te dije que el precio sucio de tu ficha del 29-10 «1.1139000000000001 se limpiaría solo la
+próxima vez». NO ERA CIERTO. En cuanto una operación ya tenía ficha, el mecanismo hacía
+`return` y NINGUNA pasada volvía a mirarla nunca más. El arreglo del formato existía y no
+alcanzaba a una sola de tus fichas.
 
-Tus fichas guardan el ticket en un campo llamado `posicionMT5`, desde mucho antes que yo
-llegara. Yo escribí y leí otro campo, `ticket`. Resultado medido en tu teléfono hoy:
+Es la segunda vez en dos días que te anuncio algo que el código no llegaba a hacer. Queda
+apuntado como lo que es.
 
-   29 de tus 32 fichas SÍ tenían ticket  →  mis tres mecanismos veían null en las 32
-   y lo que sube al worker llevaba ticket: null en las 30
+ARREGLADO, y de paso cumple tu orden al pie de la letra — «al final al cerrar los datos
+vienen de MT5 y Apex los rectifica»:
 
-O sea: Roberto seguía sin poder cruzar nada, aunque yo te dije que sí. Dos nombres para el
-mismo dato es como no tener ninguno.
+   Ahora MT5 revisa TAMBIÉN las fichas que ya tienen ticket. Si un número tuyo no cuadra
+   con el cierre real, lo corrige y te lo dice, con tu valor guardado en la lápida. Si solo
+   estaba mal escrito, lo limpia en silencio. Y si ya estaba bien, no toca nada.
 
-ARREGLADO: ahora el ticket se pregunta en UN solo sitio y se escribe donde tu sistema lo
-busca. Y si algún día esa función desapareciera, el respaldo hace la misma lectura en vez
-de devolver vacío — porque devolver vacío en silencio es justo lo que pasó ayer.
+Eso significa que al abrir esta versión se te limpiarán los precios con decimales de más
+que arrastrabas, y si alguna entrada o stop tuyo no cuadraba con MT5, te saldrá un aviso
+diciendo en cuántas fichas pasó.
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-2. 🧲 LAS FICHAS SE CREAN SOLAS
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-Lo medí antes de escribir una línea, y el resultado te honra:
-
-   31 operaciones tuyas en MT5 desde que empezó tu sistema  →  LAS 31 TENÍAN FICHA
-
-Las apuntas todas. Así que esto no viene a taparte un agujero: viene a cubrirte el día que
-NO PUEDAS apuntar — como el 18-12, cuando la PC durmió con tu orden puesta y estuviste
-horas sin poder registrar nada.
-
-Lo que sí encontró: DOS fichas tuyas del 29-10 que se habían quedado sin ticket. Esas se
-casan solas con su operación de MT5.
-
-CÓMO FUNCIONA:
-   · si la operación ya tiene ficha → no hace nada
-   · si tienes ficha pero sin ticket → la CASA y MT5 le rectifica los números
-   · si MT5 la tiene y tú no → crea la ficha con los números reales del cierre
-
-La ficha nueva nace marcada y con una nota que te dice qué falta: el setup, la zona y por
-qué entraste. Eso no lo inventa nadie por ti.
-
-LO QUE NO HACE, Y ES A PROPÓSITO:
-   ✗ NO te mete las 111 operaciones de antes de tu sistema. Dijiste «va a ensuciar los
-     datos porque mi sistema no existía», y así queda. El corte es la fecha de tu ficha
-     más antigua, CALCULADA cada vez — no una fecha escrita a mano, porque en tu sistema
-     nada puede ser fijo.
-   ✗ NO duplica nunca. Correrlo dos veces deja una sola ficha.
-   ✗ NO deja que una demo del Ejecutor absorba una operación real tuya.
-   ✗ Con el Diario vacío NO te siembra el historial entero de golpe.
-   ✗ Si el MT5 conectado no es ninguna de tus cuentas, no escribe NADA.
-
-29 comprobaciones, y nueve de ellas son de las cosas que NO debe hacer.
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-LO QUE TE TOCA A TI
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-El teclado, que sigue pendiente y necesita administrador:
-📁 PARA SUBIR HOY → ARREGLAR el teclado y los USB que se desconectan.ps1
+34 comprobaciones en el banco de las fichas automáticas.
 
 NOVEDADES v7.18  (🕵️ COMPROBÉ LA AUDITORÍA DE ROBERTO)
 ========================================================
