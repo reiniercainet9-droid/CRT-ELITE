@@ -120,6 +120,28 @@ var FC_CRECIMIENTO = [
   "Rey, Brené Brown: la vulnerabilidad no es debilidad, es de donde nacen el coraje y el cambio.",
   "Rey, Oscar Wilde definió al cínico: el que sabe el precio de todo y el valor de nada. No seas ese.",
   "Rey, Philip Fisher: el mayor error no es pagar de más, es no haber estudiado lo suficiente antes de decidir.",
+
+  /* 🕊️ 18-12-2026 — BRIAN TRACY Y WARREN BUFFETT, A PETICIÓN DE REY.
+     Los dos murieron este año: Brian Tracy el 12-11-2026 (82 años) y Warren Buffett el
+     01-12-2026 (96). Rey: «quiero frases célebres de los dos diciéndome qué hacer en mi
+     día a día en el mercado y en mi vida, recordandome cómo superarme y crecer y cómo
+     hacer bien las cosas». Por eso ninguna habla solo de dinero: cada una sirve igual
+     delante del gráfico que fuera de él. De Tracy no había NI UNA en el catálogo. */
+  "Rey, Brian Tracy: la disciplina es hacer lo que hay que hacer cuando no te apetece. Ahí se decide tu día entero.",
+  "Rey, Brian Tracy lo llamaba cómete esa rana: empieza por lo más difícil del día. Lo demás va cuesta abajo.",
+  "Rey, Brian Tracy: la autodisciplina es la llave maestra. Sin ella ninguna otra llave abre nada.",
+  "Rey, Brian Tracy: todo lo que repites se vuelve hábito, y tus hábitos acaban siendo tu vida. Elige cuál repites hoy.",
+  "Rey, Brian Tracy: piensa en papel. Lo que no está escrito no se mide, y lo que no se mide no mejora.",
+  "Rey, Brian Tracy: el éxito no es suerte, es predecible. Haz lo que hacen los que llegan y llegarás.",
+  "Rey, Brian Tracy decía que el mayor freno no es el fracaso: es el MIEDO al fracaso. Uno enseña, el otro paraliza.",
+  "Rey, Brian Tracy: dedica media hora al día a aprender lo tuyo. En un año sabrás más que el 95% de los demás.",
+  "Rey, Brian Tracy: la claridad lo es todo. Si no sabes decir tu plan en una frase, todavía no tienes plan.",
+  "Rey, Brian Tracy: las excusas y los resultados no caben en la misma frase. Elige cuál quieres contar esta noche.",
+  "Rey, Warren Buffett: la cadena del hábito pesa tan poco que no la notas, hasta que pesa tanto que no la rompes.",
+  "Rey, Warren Buffett: es mejor estar aproximadamente en lo cierto que exactamente equivocado. No esperes a tenerlo perfecto.",
+  "Rey, Warren Buffett: no hace falta hacer cosas extraordinarias para tener resultados extraordinarios. Haz bien las de siempre.",
+  "Rey, Warren Buffett: lo que el sabio hace al principio, el necio lo hace al final. La diferencia es el precio que paga.",
+  "Rey, Warren Buffett: cuanto más aprendes, más ganas. Es la única inversión que nadie te puede quitar.",
 ];
 
 /* ── 2 · ABUNDANCIA Y PROSPERIDAD ──────────────────────────────────────────── */
@@ -207,6 +229,20 @@ var FC_ABUNDANCIA = [
   "Rey, Thomas Stanley, que estudió a los millonarios de verdad: la riqueza casi nunca es lo que se ve.",
   "Rey, Jesse Livermore: el dinero no se hace moviéndose todo el rato, se hace sabiendo esperar sentado.",
   "Rey, Howard Marks: para tener un resultado distinto al de todos hay que hacer algo distinto a todos.",
+  "Rey, Warren Buffett: nunca inviertas en algo que no entiendes. Tus dos pares los entiendes; lo de fuera, no.",
+  "Rey, Warren Buffett: no importa el tamaño de tu círculo de competencia, importa saber dónde está el borde.",
+  "Rey, Warren Buffett: cuando llueve oro, saca el cubo y no el dedal. Pero solo cuando llueve de verdad.",
+  "Rey, Warren Buffett: las oportunidades llegan pocas veces en la vida. Por eso se espera sentado y no corriendo.",
+  "Rey, Warren Buffett: el tiempo es amigo del buen negocio y enemigo del mediocre. También de los buenos hábitos.",
+  "Rey, Warren Buffett: nunca mides la profundidad del río con los dos pies. Prueba primero, comprométete después.",
+  "Rey, Warren Buffett: basta con acertar unas pocas veces en la vida, mientras no hagas demasiadas cosas mal.",
+  "Rey, Warren Buffett: si no la querrías tener diez años, no la tengas diez minutos. Vale para operaciones y para gente.",
+  "Rey, Warren Buffett: en un barco que hace agua, cambiar de barco rinde más que taponar agujeros toda la vida.",
+  "Rey, Warren Buffett: predecir la lluvia no cuenta; construir el arca sí. Tu sistema es tu arca.",
+  "Rey, Brian Tracy: una meta sin fecha no es una meta, es un deseo. Pónle día y se vuelve un plan.",
+  "Rey, Brian Tracy: el 20% de lo que haces trae el 80% de lo que ganas. Encuéntralo y protege ese rato.",
+  "Rey, Brian Tracy: lo de fuera refleja lo de dentro. Ordena la cabeza y mira cómo se ordena la cuenta.",
+  "Rey, Brian Tracy: decide qué quieres, escríbelo, ponle plazo y haz algo HOY. Esos cuatro pasos son todo el secreto.",
 ];
 
 /* ── 4 · EMPUJE — el grupo que rompe el molde (v7.184, 18-09-2026) ─────────────
@@ -301,6 +337,16 @@ var FC_EMPUJE = [
   "«Primero te ignoran, luego se ríen, luego te atacan, después ganas.» Atribuido a los sindicalistas del XIX.",
   "Hoy no compitas con nadie. Compite con el Rey de hace tres meses.",
   "«El secreto para salir adelante es empezar.» Mark Twain.",
+  "«La disciplina es el puente entre tus metas y tus resultados.» Brian Tracy. Hoy toca cruzar.",
+  "«El éxito es un juego de números, y cada no te acerca al sí.» Brian Tracy. Un stop no te aleja: te cobra la entrada.",
+  "«Nunca pierdas dinero.» Regla uno de Buffett. La dos: no olvidar la uno. Tu 0,5% es esa regla hecha número.",
+  "«El riesgo viene de no saber lo que haces.» Buffett. Tú lo sabes: el riesgo está en el lote, no en el mercado.",
+  "¿Lo más difícil de tu día ya está hecho? Brian Tracy diría que empieces por ahí, antes de mirar un gráfico.",
+  "«Comprometerse con la excelencia.» Brian Tracy lo ponía primero. No ser el mejor: hacerlo bien cada vez.",
+  "Buffett lo resumía así: la paciencia no es esperar, es saber qué esperas. Tú lo tienes escrito.",
+  "«No trabajes más duro, trabaja en lo que importa.» Brian Tracy. Tu 20% hoy: una entrada buena, no cinco regulares.",
+  "Un mal día no es un mal sistema. Buffett perdió dinero muchos años y siguió siendo Buffett.",
+  "«Si quieres resultados distintos, haz algo distinto hoy.» Brian Tracy. Hoy, no el lunes.",
 ];
 
 /* ── 3 · AFIRMACIONES ("Rey, repite conmigo…") ─────────────────────────────── */
@@ -372,6 +418,13 @@ var FC_AFIRMACION = [
   "Rey, repite conmigo, con Daniel Goleman: reconozco lo que siento, y por eso decido mejor.",
   "Rey, repite conmigo, con Morgan Housel: mi mayor riqueza es ser dueño de mi tiempo.",
   "Rey, repite conmigo, con Peter Lynch: sé más de lo que creo, y hoy lo pongo a trabajar.",
+  "Rey, repite conmigo, con Brian Tracy: soy disciplinado incluso cuando no me apetece, y por eso avanzo.",
+  "Rey, repite conmigo: hago primero lo difícil, y el resto del día es mio.",
+  "Rey, repite conmigo, al modo de Buffett: protejo mi capital antes que buscar ganarlo.",
+  "Rey, repite conmigo: espero mi oportunidad con calma, porque sé exactamente cómo es.",
+  "Rey, repite conmigo, con Brian Tracy: cada día aprendo algo que me hace mejor que ayer.",
+  "Rey, repite conmigo: opero dentro de lo que entiendo, y fuera de ahí no tengo nada que buscar.",
+  "Rey, repite conmigo: mis hábitos construyen mi cuenta, no mis días buenos.",
 ];
 
 /* ── EL RELOJ ──────────────────────────────────────────────────────────────────

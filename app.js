@@ -15793,6 +15793,68 @@ function mt5DesdeCuando(){
    Esto NO pisa nada escrito a mano: solo toca fichas con `viva:true`, que por definición
    nacieron sin R. Y queda la huella de dónde salió (`rDe:"mt5"`) y cuándo, que es la ley
    de las lápidas ([[apex-nada-suyo-se-borra-sin-lapida]], [[apex-mt5-manda-y-se-corrige-en-el-acto]]). */
+/* 📏 18-12-2026 — MT5 MANDA Y APEX RECTIFICA. Orden de Rey, con sus palabras:
+   «lo del diario que apunto yo y lo de MT5, manda MT5 para rectificar los datos al final;
+   de ahí se abren y se cierran las operaciones y los parciales en tiempo real, o sea yo
+   puedo apuntar pero al final al cerrar los datos vienen de MT5 y Apex los rectifica».
+
+   Eso desatascó lo que había dejado fuera: ya no hay que decidir qué pasa cuando su ficha
+   y MT5 no coinciden. Él apunta el relato (setup, zona, por qué entró) y MT5 pone los
+   NÚMEROS, que es lo único que puede medir sin equivocarse
+   ([[apex-mt5-manda-y-se-corrige-en-el-acto]]).
+
+   ⚠️ LA LÁPIDA GUARDA LO SUYO, NO LO DE MT5. El 14-12 la 7.354 corrigió sus 8 R y
+   guardó como «lo que él tenía» el valor recién traído de MT5: su 1,8 se perdió para
+   siempre ([[apex-la-lapida-guardaba-el-numero-de-mt5]]). Aquí el valor suyo se LEE ANTES
+   de tocar nada, y solo se apunta lo que de verdad cambia — nada suyo se borra sin lápida
+   ([[apex-nada-suyo-se-borra-sin-lapida]]).
+
+   Por qué los precios van como TEXTO: su formulario los guarda con .value.trim(), o sea
+   cadenas. Meter números aquí haría que la misma ficha tuviera unos campos de un tipo y
+   otros de otro, y eso rompe comparaciones más abajo sin avisar. */
+function rectificarConMt5(t, o){
+  try{
+    if(!t || !o) return [];
+    /* parés campo-de-Apex → valor-medido-por-MT5. Solo lo que MT5 MIDE; nada interpretado. */
+    const txt = (x)=> x == null ? null : String(x);
+    const pares = [
+      ["entrada",      txt(o.precioEntrada)],
+      ["sl",           txt(o.sl)],
+      ["tp",           txt(o.tp)],
+      ["lote",         txt(o.volumen)],
+      ["comision",     o.comision != null ? txt(o.comision) : null],
+      ["parcialPct",   o.pctPrimerTrozo != null ? txt(o.pctPrimerTrozo) : null],
+      ["nParciales",   o.nParciales != null ? o.nParciales : null],
+    ];
+    const suyo = {}, cambiados = [];
+    const igual = (a, b)=>{
+      if(a == null || String(a).trim() === "") return false;      /* vacío no es «distinto»: es que no lo puso */
+      const na = parseFloat(String(a).replace(",", ".")), nb = parseFloat(String(b).replace(",", "."));
+      if(isFinite(na) && isFinite(nb)) return Math.abs(na - nb) < 1e-9;
+      return String(a).trim() === String(b).trim();
+    };
+    pares.forEach(([campo, medido])=>{
+      if(medido == null) return;                                  /* MT5 no lo trae: no se toca */
+      const tenia = t[campo];
+      if(igual(tenia, medido)) return;                            /* ya cuadra */
+      if(tenia != null && String(tenia).trim() !== "") { suyo[campo] = tenia; cambiados.push(campo); }
+      t[campo] = medido;
+    });
+    /* el parcial es SÍ o NO, y MT5 lo sabe de verdad: lo vio en los trozos del cierre */
+    if(o.huboParcial != null){
+      const antes = t.parcialHecho === true, ahora = o.huboParcial === true;
+      if(antes !== ahora){
+        if(t.parcialHecho !== undefined) { suyo.parcialHecho = t.parcialHecho; cambiados.push("parcialHecho"); }
+        t.parcialHecho = ahora;
+      }
+    }
+    if(cambiados.length){
+      t.rectificadoMt5 = { ts: Date.now(), campos: cambiados, suyo };   /* ← LO SUYO, leído antes de tocar */
+    }
+    return cambiados;
+  }catch(_){ return []; }
+}
+
 function cerrarVivasConMt5(){
   try{
     const T = (typeof TRADES !== "undefined" && Array.isArray(TRADES)) ? TRADES : [];
@@ -15819,6 +15881,7 @@ function cerrarVivasConMt5(){
       t.rDeTs = Date.now();
       if(o.precioSalida != null) t.salida = o.precioSalida;
       if(o.neto != null) t.neto = o.neto;
+      rectificarConMt5(t, o);
       cerradas++;
     });
     if(cerradas){
