@@ -1,31 +1,42 @@
-APEX v7.363 — TRADING DESK
+APEX v7.366 — TRADING DESK
 =========================
 
-APEX 7.363 — MT5 ALCANZA TAMBIÉN A LAS FICHAS YA CASADAS
+APEX 7.366 — EL TERCER ESCRITOR, CAZADO EN VIVO
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-OTRO FALLO MÍO, visto dentro de tu teléfono nada más instalarte la 7.362.
+Dejé de leer código y lo medí DENTRO de tu teléfono, paso a paso. Esto salió:
 
-Te dije que el precio sucio de tu ficha del 29-10 «1.1139000000000001 se limpiaría solo la
-próxima vez». NO ERA CIERTO. En cuanto una operación ya tenía ficha, el mecanismo hacía
-`return` y NINGUNA pasada volvía a mirarla nunca más. El arreglo del formato existía y no
-alcanzaba a una sola de tus fichas.
+   al abrir                159.46800000000002   sucio
+   tras limpiar            159.468              limpio
+   tras refrescar MT5      159.468              sigue limpio
+   tras cuadrar el Diario   159.46800000000002   SUCIO OTRA VEZ
 
-Es la segunda vez en dos días que te anuncio algo que el código no llegaba a hacer. Queda
-apuntado como lo que es.
+Ahí estaba. `mt5CuadrarDiario` tiene TRES sitios donde escribe, no uno:
 
-ARREGLADO, y de paso cumple tu orden al pie de la letra — «al final al cerrar los datos
-vienen de MT5 y Apex los rectifica»:
+   1. crea fichas nuevas          ← lo limpié ayer
+   2. escribe la salida           ← lo limpié ayer
+   3. `pon()`, que rellena los huecos de las fichas que YA EXISTEN   ← ESTE no
 
-   Ahora MT5 revisa TAMBIÉN las fichas que ya tienen ticket. Si un número tuyo no cuadra
-   con el cierre real, lo corrige y te lo dice, con tu valor guardado en la lápida. Si solo
-   estaba mal escrito, lo limpia en silencio. Y si ya estaba bien, no toca nada.
+El tercero corre en CADA ARRANQUE y deshacía la limpieza cada vez. Por eso te dije cuatro
+veces que estaba arreglado: las cuatro arreglé algo de verdad, y las cuatro quedó esta puerta.
 
-Eso significa que al abrir esta versión se te limpiarán los precios con decimales de más
-que arrastrabas, y si alguna entrada o stop tuyo no cuadraba con MT5, te saldrá un aviso
-diciendo en cuántas fichas pasó.
+Ahora la limpieza va DENTRO de `pon`, no en cada llamada: así cubre también los campos que
+se añadan mañana.
 
-34 comprobaciones en el banco de las fichas automáticas.
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+⚠️ Y UN DAÑO QUE ESTUVE A PUNTO DE HACERTE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Buscando al tercer escritor me topé con un comentario que escribió tu propia v7.280:
+
+   «entrada, sl y tp se guardan como TEXTO a propósito, porque un precio como 1.16000
+    pierde los ceros si se vuelve número — y eso ya fue un fallo de dinero el 10-10»
+
+Mi limpieza habría convertido tu "1.16000" en "1.16". Tu propio sistema me paró los pies.
+
+Arreglado: ahora solo se toca lo que tiene MÁS DE 10 DECIMALES, que es ruido que solo produce
+la máquina. Nadie escribe un precio a mano con 16 decimales. Tus ceros se quedan como tú los
+pones, y hay una comprobación nueva que se pone roja si alguien vuelve a tocarlos.
 
 NOVEDADES v7.18  (🕵️ COMPROBÉ LA AUDITORÍA DE ROBERTO)
 ========================================================

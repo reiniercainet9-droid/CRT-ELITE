@@ -886,6 +886,9 @@ function borrarCaptura(id){
 }
 
 let TRADES = load(K.trades, []);
+/* 🧼 v7.365 — y se limpian los precios de lo YA guardado, antes de que vea nada.
+   `function` se iza, así que sanearPreciosDelDiario ya existe aunque se defina más abajo. */
+try{ sanearPreciosDelDiario(); }catch(_){}
 let SHOTS  = load(K.shots, []);   // capturas sueltas (sin trade) para la Galería
 /* 🏷️ v7.217 — Y LAS QUE YA ESTABAN GUARDADAS TAMBIÉN DICEN LO QUE SON.
    La v7.214 puso nombre a cada clase de foto, pero solo a las que llegaran DESPUÉS: en el
@@ -15830,6 +15833,79 @@ function mt5DesdeCuando(){
    por esta función y se ESCRIBE en `posicionMT5`, que es el que ya usaba su sistema.
    `ticket` se sigue LEYENDO por si quedó alguna ficha mía de ayer con ese campo; nada
    suyo se pierde por un cambio de nombre mío. */
+/* 🧮 19-12-2026 — UN PRECIO DE MT5 SE ESCRIBE LIMPIO, VENGA POR DONDE VENGA.
+   MT5 manda los precios con ruido de coma flotante: `1.5270000000000001`, `1.1139000000000001`,
+   `1.3191899999999999`. MEDIDO dentro de su teléfono: así llegan de verdad, no es cosa mía.
+
+   Lo arreglé en `rectificarConMt5` y le dije que ya estaba. **Y seguía saliéndole sucio**,
+   porque hay MÁS DE UN CAMINO que escribe esos campos — `mt5CuadrarDiario` (v7.280) los
+   metía crudos, y como corre DESPUÉS, volvía a ensuciar lo que yo acababa de limpiar. Se
+   notó en el tipo: su `tp` era `number` y su `entrada` `string`, dos escritores distintos.
+   Un fallo de camino se arregla en TODOS los caminos
+   ([[apex-el-comentario-que-avisaba-del-otro-lado]]).
+
+   8 decimales es más de lo que usa ningún instrumento suyo, así que no se pierde precisión:
+   solo se tira el ruido que el binario añade al final. */
+function precioLimpio(x){
+  if(x == null || x === "") return x;
+  const num = parseFloat(x);
+  return isFinite(num) ? parseFloat(num.toFixed(8)) : x;
+}
+
+/* 🧼 19-12-2026 — LIMPIAR AL ARRANCAR, SIN ESPERAR A MT5. CUARTO INTENTO, y aquí está
+   lo que fallaba las tres veces anteriores:
+
+     1º limpié solo la función que rectifica  → otro camino los volvía a ensuciar
+     2º limpié todos los caminos de escritura → pero eso solo arregla lo que se escriba DESDE HOY
+     3º y la lista de campos no llevaba `precioEntrada` ni `precioSalida`, que son los que MÁS
+        se le ensucian: 10 de sus 16 fichas sucias tenían el ruido ahí, no en `entrada`
+
+   Lo que ninguno de los tres hacía: TOCAR LO QUE YA ESTÁ GUARDADO en su teléfono. Rectificar
+   depende de que MT5 refresque, y hasta que refresque él sigue viendo `1.3215599999999998`.
+
+   Esto corre al cargar el Diario, siempre, sin red y sin MT5. NO cambia ningún valor: escribe
+   EL MISMO número sin el ruido que el binario le pega al final, y respeta si era texto o número.
+   Por eso no lleva lápida — no hay nada que enterrar, es el mismo precio. */
+/* 📏 los campos de una ficha que son un precio de MT5 y por tanto se escriben limpios.
+   Fuera de la función porque los usan DOS: el saneamiento y el `pon` de mt5CuadrarDiario. */
+const PRECIOS_DE_MT5 = ["entrada", "sl", "tp", "salida", "precioEntrada", "precioSalida"];
+function sanearPreciosDelDiario(){
+  try{
+    /* 📌 la lista va DENTRO a propósito: una función que depende de una constante de
+       fuera se rompe en cuanto alguien la mueve, y el banco que la aisló lo vio enseguida
+       — daba 0 limpiezas en silencio, porque el `catch` se tragaba el fallo. Autocontenida. */
+    const PRECIOS_DE_FICHA = ["entrada", "sl", "tp", "salida", "precioEntrada", "precioSalida"];
+    if(typeof TRADES === "undefined" || !Array.isArray(TRADES)) return 0;
+    let tocadas = 0;
+    TRADES.forEach((t)=>{
+      if(!t) return;
+      let cambio = false;
+      PRECIOS_DE_FICHA.forEach((c)=>{
+        const v = t[c];
+        if(v == null || v === "") return;
+        /* ⚠️ v7.366 — SUS CEROS NO SE TOCAN. Me lo avisó su propio comentario de la v7.280:
+           «`entrada`, `sl` y `tp` se guardan como TEXTO a propósito, porque un precio como
+           1.16000 pierde los ceros si se vuelve número — y eso ya fue un fallo de dinero el
+           10-10». Mi limpieza habría convertido su "1.16000" en "1.16".
+
+           Así que solo se toca lo que es RUIDO BINARIO de verdad: más de 10 decimales. Nadie
+           escribe un precio a mano con 16 decimales; eso solo lo produce la coma flotante.
+           Un "1.16000" suyo tiene 5 y se queda exactamente como él lo escribió. */
+        const dec = String(v).indexOf(".") < 0 ? 0 : String(v).length - String(v).indexOf(".") - 1;
+        if(dec <= 10) return;
+        const limpio = precioLimpio(v);
+        if(limpio == null || String(limpio) === String(v)) return;
+        /* ✏️ se conserva el TIPO: si lo tenía escrito como texto, sigue siendo texto */
+        t[c] = (typeof v === "string") ? String(limpio) : limpio;
+        cambio = true;
+      });
+      if(cambio) tocadas++;
+    });
+    if(tocadas) { try{ save(K.trades, TRADES); }catch(_){} }
+    return tocadas;
+  }catch(_){ return 0; }
+}
+
 function ticketDeFicha(t){
   try{
     if(!t) return null;
@@ -15850,11 +15926,7 @@ function rectificarConMt5(t, o){
        de MT5 y `String()` lo copia tal cual. Un precio que él ve con 16 decimales parece un
        dato roto — y el dato era bueno. Se recorta a 8 decimales, que es más de lo que usa
        ningún instrumento, y se quitan los ceros de relleno. */
-    const txt = (x)=>{
-      if(x == null) return null;
-      const num = parseFloat(x);
-      return isFinite(num) ? String(parseFloat(num.toFixed(8))) : String(x);
-    };
+    const txt = (x)=> x == null ? null : String(precioLimpio(x));   /* ← la MISMA de todos los caminos */
     const pares = [
       ["entrada",      txt(o.precioEntrada)],
       ["sl",           txt(o.sl)],
@@ -15863,6 +15935,11 @@ function rectificarConMt5(t, o){
       ["comision",     o.comision != null ? txt(o.comision) : null],
       ["parcialPct",   o.pctPrimerTrozo != null ? txt(o.pctPrimerTrozo) : null],
       ["nParciales",   o.nParciales != null ? o.nParciales : null],
+      /* ➕ v7.365 — FALTABAN, y son los que más se le ensucian: 10 de sus 16 fichas sucias
+         tenían el ruido aquí, no en `entrada`. Los escribe mt5CuadrarDiario y nadie los revisaba. */
+      ["precioEntrada", txt(o.precioEntrada)],
+      ["precioSalida",  txt(o.precioSalida)],
+      ["salida",        txt(o.precioSalida)],
     ];
     const suyo = {}, cambiados = [];
     const igual = (a, b)=>{
@@ -16003,9 +16080,11 @@ function crearFichasQueFaltanDeMt5(){
         par: suForma[lim(o.par)] || o.par, dir: o.dir,
         r: (r != null && isFinite(r)) ? r : null,
         res: (r == null || !isFinite(r)) ? "" : (r > 0.02 ? "Win" : (r < -0.02 ? "Loss" : "BE")),
-        entrada: o.precioEntrada != null ? String(o.precioEntrada) : "",
-        sl: o.sl != null ? String(o.sl) : "", tp: o.tp != null ? String(o.tp) : "",
-        precioEntrada: o.precioEntrada, precioSalida: o.precioSalida, salida: o.precioSalida,
+        entrada: o.precioEntrada != null ? String(precioLimpio(o.precioEntrada)) : "",
+        sl: o.sl != null ? String(precioLimpio(o.sl)) : "",
+        tp: o.tp != null ? String(precioLimpio(o.tp)) : "",
+        precioEntrada: precioLimpio(o.precioEntrada), precioSalida: precioLimpio(o.precioSalida),
+        salida: precioLimpio(o.precioSalida),
         volumen: o.volumen, lote: o.volumen != null ? String(o.volumen) : "",
         comision: o.comision, netoMT5: o.neto,
         parcialHecho: o.huboParcial === true, parcialPct: o.pctPrimerTrozo, nParciales: o.nParciales,
@@ -16555,13 +16634,17 @@ function mt5CuadrarDiario(){
           r: (op.rMedido != null && isFinite(Number(op.rMedido))) ? Math.round(Number(op.rMedido)*100)/100 : null,
           rMt5: (op.rMedido != null && isFinite(Number(op.rMedido))) ? Math.round(Number(op.rMedido)*100)/100 : undefined,
           res: (op.rMedido == null) ? null : fichaResDeR(op.rMedido),   /* 🏁 v7.336: el vocabulario de Apex, no otro */
-          sl: op.sl != null ? op.sl : undefined, tp: op.tp != null ? op.tp : undefined,
-          entrada: op.precioEntrada, salida: op.precioSalida,
+          /* 🧮 v7.364 — limpios. Antes iban crudos y re-ensuciaban lo que rectificarConMt5
+             acababa de dejar bien: su tp del 29-10 era `1.5270000000000001` (number) con la
+             entrada ya en `"1.1139"` (string) — dos escritores, uno limpio y otro no. */
+          sl: op.sl != null ? precioLimpio(op.sl) : undefined,
+          tp: op.tp != null ? precioLimpio(op.tp) : undefined,
+          entrada: precioLimpio(op.precioEntrada), salida: precioLimpio(op.precioSalida),
           parcialHecho: op.huboParcial === true,
           parcialPct: op.huboParcial ? op.pctPrimerTrozo : null,
           nParciales: op.nParciales || 0,
           comision: op.comision, netoMT5: op.neto,
-          precioEntrada: op.precioEntrada, precioSalida: op.precioSalida,
+          precioEntrada: precioLimpio(op.precioEntrada), precioSalida: precioLimpio(op.precioSalida),
           volumen: op.volumen, posicionMT5: op.posicion,
           datosDe: "mt5", datosTs: o.ts || Date.now(),
           /* 🏷️ v7.342 (13-12) — y QUIÉN la cerró, si su MT5 lo dice. La ficha la rellena él
@@ -16591,6 +16674,28 @@ function mt5CuadrarDiario(){
          pantalla sigue enseñando un 50% que no ocurrió. */
       const pon = (campo, valor) => {
         if(valor === undefined) return;
+        /* 🧼 v7.366 — EL TERCER ESCRITOR, y el que de verdad le reponía el ruido.
+           ═══════════════════════════════════════════════════════════════════════════════
+           CAZADO EN VIVO dentro de su moto g54, no leyendo código. Esta es la medición:
+
+             al abrir                159.46800000000002   sucio
+             tras sanear             159.468              limpio
+             tras opsMT5Refrescar    159.468              sigue limpio
+             tras mt5CuadrarDiario   159.46800000000002   SUCIO OTRA VEZ
+
+           Yo había limpiado el `TRADES.push` de esta misma función — el que crea fichas
+           NUEVAS — y daba por hecho que era el único. Pero `pon()` rellena los huecos de
+           las fichas que YA EXISTEN, y por aquí pasaban `precioEntrada` y `precioSalida`
+           en crudo. Como corre en cada arranque, deshacía la limpieza cada vez.
+
+           Va aquí dentro y no en cada llamada a propósito: así cubre también los campos
+           que alguien añada mañana ([[apex-el-comentario-que-avisaba-del-otro-lado]]).
+
+           ⚠️ Y SOLO los campos que son precios. `entrada`, `sl` y `tp` del formulario se
+           guardan como TEXTO a propósito, porque `1.16000` pierde los ceros si se vuelve
+           número — y eso ya le costó dinero el 10-10. Por eso precioLimpio respeta lo que
+           ya esté escrito a mano: aquí solo entra lo que viene de MT5. */
+        if(typeof valor === "number" && PRECIOS_DE_MT5.indexOf(campo) >= 0) valor = precioLimpio(valor);
         if(t[campo] === valor) return;
         /* 🧾 v7.280 — se apunta el ANTES antes de pisarlo. Un informe que dice «cambié el
            parcialR» sin decir de 1,5 a 0,83 no le sirve para nada: lo que él necesita saber
