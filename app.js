@@ -5434,7 +5434,14 @@ function opsDelDiario(){
          Un traductor que se deja un campo no da un dato peor: da un dato falso con cara de
          medido ([[apex-declarar-no-es-dar]], [[apex-el-comentario-que-avisaba-del-otro-lado]]). */
       return { ts, pl:null, r, motivo:t.motivo||"", res:t.res||"",
-               cuenta:t.cuenta||"", ticket:(t.ticket!=null?t.ticket:null),
+               cuenta:t.cuenta||"",
+               /* el respaldo NO es `null`: repite la misma lectura. Varios bancos ejecutan
+                  esta función sola, sacada del fichero, y con un `typeof ... : null` el
+                  ticket volvería a viajar vacío en silencio — que es EXACTAMENTE el fallo
+                  del 18-12 que esto arregla. Si falta la función, el dato sigue saliendo. */
+               ticket: (typeof ticketDeFicha === "function") ? ticketDeFicha(t)
+                     : (t.posicionMT5 != null && String(t.posicionMT5).trim() !== "") ? String(t.posicionMT5).replace(/\D/g,"")
+                     : (t.ticket != null && String(t.ticket).trim() !== "") ? String(t.ticket).replace(/\D/g,"") : null,
                parcialHecho:t.parcialHecho===true, parcialPct:t.parcialPct, parcialR:t.parcialR };
     })
     .filter(o=>o.ts && o.r!=null);
@@ -13299,7 +13306,7 @@ async function guardarTrade(){
     /* 🔥 v7.359 — viva: todavía corriendo; MT5 pondrá el R al cerrarla.
        ticket: el número de posición de MT5, para que el cruce sea EXACTO y no por fecha. */
     viva: _viva ? true : undefined,
-    ticket: _viva ? (_viva.ticket || undefined) : undefined,
+    posicionMT5: _viva ? (_viva.ticket || undefined) : undefined,   /* ← el campo que ya usaba su sistema */
     nconf: confIds.length || (parseInt($("#fNconf").value)||0),
     confs: confIds,
     mae: $("#fMae").value.trim()===""?null:parseFloat($("#fMae").value),
@@ -15812,6 +15819,28 @@ function mt5DesdeCuando(){
    Por qué los precios van como TEXTO: su formulario los guarda con .value.trim(), o sea
    cadenas. Meter números aquí haría que la misma ficha tuviera unos campos de un tipo y
    otros de otro, y eso rompe comparaciones más abajo sin avisar. */
+/* 🎫 19-12-2026 — EL TICKET DE UNA FICHA SE PREGUNTA AQUÍ, Y EN NINGÚN OTRO SITIO.
+   Fallo mío del 18-12, medido en su teléfono al día siguiente: montaje el registro en
+   caliente y el cierre por ticket leyendo `t.ticket`… y sus fichas guardan el ticket en
+   **`posicionMT5`** desde mucho antes. Resultado: 29 de 32 fichas SÍ tenían ticket y mis
+   tres mecanismos veían `null` en todas. Le dije que el cruce MT5↔Apex quedaba automático
+   y no lo estaba — [[apex-declarar-no-es-dar]].
+
+   Dos nombres para el mismo dato es como no tener ninguno. Desde aquí hay UNO: se pregunta
+   por esta función y se ESCRIBE en `posicionMT5`, que es el que ya usaba su sistema.
+   `ticket` se sigue LEYENDO por si quedó alguna ficha mía de ayer con ese campo; nada
+   suyo se pierde por un cambio de nombre mío. */
+function ticketDeFicha(t){
+  try{
+    if(!t) return null;
+    const v = (t.posicionMT5 != null && String(t.posicionMT5).trim() !== "") ? t.posicionMT5
+            : (t.ticket != null && String(t.ticket).trim() !== "") ? t.ticket : null;
+    if(v == null) return null;
+    const s = String(v).replace(/\D/g, "");
+    return s || null;
+  }catch(_){ return null; }
+}
+
 function rectificarConMt5(t, o){
   try{
     if(!t || !o) return [];
@@ -15855,10 +15884,124 @@ function rectificarConMt5(t, o){
   }catch(_){ return []; }
 }
 
+/* 🧲 19-12-2026 — LAS FICHAS SE CREAN SOLAS DESDE MT5. Orden de Rey: «hagamos lo de
+   que las fichas se creen solas», cerrando lo que pidió el 18-12 — «pon el ticket para que
+   el cruce sea automático MT5 y Apex y Roberto pueda dar informes y valoraciones reales
+   con datos reales viniendo de MT5».
+
+   LO QUE SE MIDIÓ ANTES DE ESCRIBIR UNA LÍNEA (en su teléfono, no leyendo código):
+     · 31 operaciones suyas en MT5 desde que empezó su sistema → **las 31 tenían ficha**.
+       Él las apunta TODAS. Así que esto no viene a rellenar un hueco de hoy: viene a
+       cubrirle el día que no pueda apuntar, como el 18-12, cuando la PC durmió con una
+       orden puesta ([[apex-la-pc-se-durmio-con-una-orden-puesta]]).
+     · y 2 fichas suyas del 29-10 se habían quedado SIN ticket: esas sí se casan aquí.
+
+   TRES COSAS QUE ESTE MECANISMO NO HACE, Y SON DELIBERADAS:
+     1. NO toca las 111 operaciones anteriores a su sistema. Él fue claro: «va a ensuciar
+        los datos porque mi sistema no existía». El corte es **la fecha de su ficha más
+        antigua**, CALCULADA cada vez — no una fecha escrita a mano, porque en su sistema
+        «nada puede ser definitivo ni fijo».
+     2. NO duplica: si la operación ya tiene ficha por ticket, o casa por fecha+par+sentido
+        con una ficha suya sin ticket, se CASA — no se crea otra.
+     3. NO inventa el relato. Setup, zona, por qué entró: eso lo pone él. La ficha nace con
+        los números de MT5 y marcada `deMt5: true` para que sepa cuál le falta completar.
+
+   El par se escribe **como él lo escribe** (unas veces «EUR/USD», otras «GBPUSD»): se busca
+   su propia forma en el Diario antes que imponerle un formato mío. */
+function crearFichasQueFaltanDeMt5(){
+  const res = { casadas: 0, creadas: 0 };
+  try{
+    const T = (typeof TRADES !== "undefined" && Array.isArray(TRADES)) ? TRADES : [];
+    const d = (typeof _opsMT5 !== "undefined" && _opsMT5) ? _opsMT5 : null;
+    const ops = (d && Array.isArray(d.operaciones)) ? d.operaciones : [];
+    if(!ops.length) return res;                       /* sin lista no se decide nada */
+
+    /* ⏳ el corte: su ficha más antigua. Antes de eso su sistema no existía. */
+    const suyas = T.filter(x => x && x.modo !== "backtest" && x.fecha);
+    if(!suyas.length) return res;                     /* Diario vacío: no se siembra nada */
+    let desde = String(suyas[0].fecha);
+    suyas.forEach(x => { if(String(x.fecha) < desde) desde = String(x.fecha); });
+
+    /* 🏦 la cuenta: el fichero de MT5 es de UNA cuenta y lo dice en su raíz */
+    const numMt5 = String(d.cuenta == null ? "" : d.cuenta).replace(/\D/g, "");
+    const cta = (Array.isArray(CUENTAS) ? CUENTAS : [])
+      .find(c => c && String(c.mt5 == null ? "" : c.mt5).replace(/\D/g, "") === numMt5);
+    if(!numMt5 || !cta) return res;                   /* sin saber de quién es, NO se escribe nada */
+
+    const lim = (s) => String(s == null ? "" : s).toUpperCase().replace(/[^A-Z0-9]/g, "");
+    const sen = (s) => lim(s).slice(0, 4);            /* COMP / VENT */
+    const yaTengo = new Set();
+    T.forEach(x => { const k = ticketDeFicha(x); if(k) yaTengo.add(k); });
+
+    /* sus fichas sin ticket, agrupadas por día+par+sentido, para casarlas */
+    const huecos = {};
+    T.forEach(x => {
+      if(!x || x.modo === "backtest" || ticketDeFicha(x)) return;
+      if(typeof cuentaEsDemo === "function" && cuentaEsDemo(x.cuenta)) return;   /* la demo no se casa con su real */
+      const k = x.fecha + "|" + lim(x.par) + "|" + sen(x.dir);
+      (huecos[k] = huecos[k] || []).push(x);
+    });
+
+    /* su propia forma de escribir cada par */
+    const suForma = {};
+    T.forEach(x => { const k = lim(x && x.par); if(k && !suForma[k] && x.par) suForma[k] = x.par; });
+
+    ops.slice().sort((a, b) => (+a.tsEntrada || 0) - (+b.tsEntrada || 0)).forEach(o => {
+      if(!o || !o.fecha || String(o.fecha) < desde) return;                 /* antes de su sistema: fuera */
+      const tk = String(o.posicion == null ? "" : o.posicion).replace(/\D/g, "");
+      if(!tk || yaTengo.has(tk)) return;                                    /* ya tiene ficha */
+
+      const clave = o.fecha + "|" + lim(o.par) + "|" + sen(o.dir);
+      const hueco = (huecos[clave] && huecos[clave].length) ? huecos[clave].shift() : null;
+      if(hueco){                                       /* era suya: se CASA, no se duplica */
+        hueco.posicionMT5 = o.posicion;
+        if(typeof rectificarConMt5 === "function") rectificarConMt5(hueco, o);
+        yaTengo.add(tk); res.casadas++;
+        return;
+      }
+
+      const r = (o.rMedido != null) ? Number(o.rMedido) : null;
+      TRADES.push({
+        id: "mt5-" + tk,                               /* estable: si esto corre dos veces no nace otra */
+        modo: "real", fecha: o.fecha, dia: (typeof diaSemana === "function" ? diaSemana(o.fecha) : ""),
+        hora: String(o.hora || "").slice(0, 5),
+        par: suForma[lim(o.par)] || o.par, dir: o.dir,
+        r: (r != null && isFinite(r)) ? r : null,
+        res: (r == null || !isFinite(r)) ? "" : (r > 0.02 ? "Win" : (r < -0.02 ? "Loss" : "BE")),
+        entrada: o.precioEntrada != null ? String(o.precioEntrada) : "",
+        sl: o.sl != null ? String(o.sl) : "", tp: o.tp != null ? String(o.tp) : "",
+        precioEntrada: o.precioEntrada, precioSalida: o.precioSalida, salida: o.precioSalida,
+        volumen: o.volumen, lote: o.volumen != null ? String(o.volumen) : "",
+        comision: o.comision, netoMT5: o.neto,
+        parcialHecho: o.huboParcial === true, parcialPct: o.pctPrimerTrozo, nParciales: o.nParciales,
+        posicionMT5: o.posicion, cuenta: cta.id,
+        datosDe: "mt5", datosTs: Date.now(), tsOut: o.tsSalida,
+        /* 🧲 la marca: él tiene que saber cuáles no escribió él y les falta el relato */
+        deMt5: true,
+        nota: "🧲 Ficha creada sola desde MT5 el " + new Date().toISOString().slice(0, 10)
+            + ". Los números son los reales del cierre; falta tu parte: setup, zona y por qué entraste.",
+      });
+      yaTengo.add(tk); res.creadas++;
+    });
+
+    if(res.casadas || res.creadas){
+      try{ save(K.trades, TRADES); }catch(_){}
+      try{ refrescarDiarioCtx(); }catch(_){}
+      try{
+        const partes = [];
+        if(res.creadas) partes.push("🧲 " + res.creadas + " ficha(s) creada(s) desde MT5 — te falta el setup");
+        if(res.casadas) partes.push("🎫 " + res.casadas + " ficha(s) tuya(s) casada(s) con su ticket de MT5");
+        toast(partes.join(" · "));
+      }catch(_){}
+    }
+    return res;
+  }catch(_){ return res; }
+}
+
 function cerrarVivasConMt5(){
   try{
     const T = (typeof TRADES !== "undefined" && Array.isArray(TRADES)) ? TRADES : [];
-    const vivas = T.filter(t => t && t.viva === true && t.ticket != null);
+    const vivas = T.filter(t => t && t.viva === true && ticketDeFicha(t) != null);
     if(!vivas.length) return 0;
     const ops = (typeof _opsMT5 !== "undefined" && _opsMT5 && Array.isArray(_opsMT5.operaciones))
       ? _opsMT5.operaciones : [];
@@ -15868,7 +16011,7 @@ function cerrarVivasConMt5(){
     const num = (x)=>{ const v = String(x==null?"":x).replace(/\D/g,""); return v || null; };
     let cerradas = 0;
     vivas.forEach(t => {
-      const tk = num(t.ticket); if(!tk) return;
+      const tk = ticketDeFicha(t); if(!tk) return;
       const o = ops.find(x => x && num(x.posicion != null ? x.posicion : x.ticket) === tk);
       if(!o) return;                                    /* sigue abierta: se la deja en paz */
       const bruto = (o.rMedido != null) ? o.rMedido : o.r;
@@ -15911,6 +16054,10 @@ async function opsMT5Refrescar(){
        momento en que la lista de MT5 está recién traída. Declararla sin llamarla sería
        dejarla muerta ([[apex-un-mecanismo-que-nadie-llama-no-existe]]). */
     try{ if(typeof cerrarVivasConMt5 === "function") cerrarVivasConMt5(); }catch(_){}
+    /* 🧲 19-12 — y las que MT5 tiene y su Diario no, más las suyas sin ticket.
+       Va DESPUÉS de cerrar las vivas a propósito: así una que acaba de cerrarse ya lleva
+       su ticket puesto y no se le crea una ficha gemela al lado. */
+    try{ if(typeof crearFichasQueFaltanDeMt5 === "function") crearFichasQueFaltanDeMt5(); }catch(_){}
     return o;
   }catch(_){ return null; }
 }

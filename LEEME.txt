@@ -1,97 +1,69 @@
-APEX v7.360 — TRADING DESK
+APEX v7.361 — TRADING DESK
 =========================
 
-APEX 7.360 — TRACY, BUFFETT, Y EL PARCIAL QUE TE COME LA CUENTA
+APEX 7.361 — LAS FICHAS SE CREAN SOLAS, Y EL TICKET YA CRUZA DE VERDAD
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-1. BRIAN TRACY Y WARREN BUFFETT, EN TU DÍA A DÍA
+1. ⚠️ PRIMERO: UN FALLO MÍO DE AYER
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Me los pediste a los dos. Comprobé lo que me dijiste y era cierto: Brian Tracy murió el
-12 de noviembre de 2026 (82 años) y Warren Buffett el 1 de diciembre (96). Mi información
-llegaba hasta mayo, así que no me constaba.
+Ayer te dije que el cruce MT5↔Apex quedaba automático con el ticket. NO ERA CIERTO.
 
-De Buffett ya tenías 11 frases. De BRIAN TRACY no había NI UNA.
+Tus fichas guardan el ticket en un campo llamado `posicionMT5`, desde mucho antes que yo
+llegara. Yo escribí y leí otro campo, `ticket`. Resultado medido en tu teléfono hoy:
 
-Ahora hay 46 frases nuevas suyas y de Buffett: 344 en total, ninguna repetida, y te siguen
-llegando cada 30 minutos sin pisar una sola alarma del mercado.
+   29 de tus 32 fichas SÍ tenían ticket  →  mis tres mecanismos veían null en las 32
+   y lo que sube al worker llevaba ticket: null en las 30
 
-Pediste que te dijeran qué hacer en el mercado Y en la vida, y eso tiene truco: el 08-09
-habías pedido lo contrario, frases «de todos los ámbitos de la vida, no específicas del
-trading». Tu propio banco me paró cuando metí dos que hablaban de gráficos y lotes.
-Resuelto sin romper ninguna de las dos órdenes:
-   · crecimiento, abundancia y afirmaciones → valen igual delante del gráfico que fuera
-   · el grupo de EMPUJE → ahí sí te hablan del mercado, de tu lote y de tu stop
+O sea: Roberto seguía sin poder cruzar nada, aunque yo te dije que sí. Dos nombres para el
+mismo dato es como no tener ninguno.
 
-Y Brian Tracy no estaba en la lista de «personalidades reconocidas» del banco, así que sus
-frases salían en rojo como «sin autor reconocible». Añadido.
+ARREGLADO: ahora el ticket se pregunta en UN solo sitio y se escribe donde tu sistema lo
+busca. Y si algún día esa función desapareciera, el respaldo hace la misma lectura en vez
+de devolver vacío — porque devolver vacío en silencio es justo lo que pasó ayer.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-2. ✂️ EL PARCIAL QUE NO TOMAS — TU MAYOR SANGRÍA
+2. 🧲 LAS FICHAS SE CREAN SOLAS
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Esto no es una idea: está MEDIDO en tus 135 operaciones reales.
+Lo medí antes de escribir una línea, y el resultado te honra:
 
-   85 acabaron en el STOP sin haber asegurado nada  →  −2.107,67 USD
+   31 operaciones tuyas en MT5 desde que empezó tu sistema  →  LAS 31 TENÍAN FICHA
 
-No es un problema de estrategia. Es que cuando el precio va a tu favor nadie te dice que
-ya puedes asegurar, y cuando te acuerdas ya volvió al stop.
+Las apuntas todas. Así que esto no viene a taparte un agujero: viene a cubrirte el día que
+NO PUEDAS apuntar — como el 18-12, cuando la PC durmió con tu orden puesta y estuviste
+horas sin poder registrar nada.
 
-AHORA: en cuanto llevas 1R a favor con el stop todavía del lado malo de la entrada, te
-llega un aviso FUERTE con el R exacto que llevas y lo que te ha costado históricamente no
-hacerlo. Otro a 2R si sigues igual. Y nada más: no te persigue.
+Lo que sí encontró: DOS fichas tuyas del 29-10 que se habían quedado sin ticket. Esas se
+casan solas con su operación de MT5.
 
-SE CALLA cuando debe callarse, que importa igual:
-   · si ya moviste el stop a la entrada o mejor → SILENCIO, ya aseguraste
-   · una sola vez por escalón → un aviso que se repite acaba contigo deshabilitando Apex
-   · si falta la entrada, el stop o el precio → silencio, no se inventa un número
-   · lo del Ejecutor no te genera avisos tuyos
+CÓMO FUNCIONA:
+   · si la operación ya tiene ficha → no hace nada
+   · si tienes ficha pero sin ticket → la CASA y MT5 le rectifica los números
+   · si MT5 la tiene y tú no → crea la ficha con los números reales del cierre
 
-Funciona en CUALQUIER par y mercado porque mide con PRECIOS, no con dinero: un cociente de
-precios no tiene unidades ni necesita saber el pip de nada. Eso fue lo que rompió el lote
-del oro el 15-11 y aquí no puede volver a pasar.
+La ficha nueva nace marcada y con una nota que te dice qué falta: el setup, la zona y por
+qué entraste. Eso no lo inventa nadie por ti.
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-3. 📳 EL AVISO DEL LOTE AHORA TE VIBRA FUERTE
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+LO QUE NO HACE, Y ES A PROPÓSITO:
+   ✗ NO te mete las 111 operaciones de antes de tu sistema. Dijiste «va a ensuciar los
+     datos porque mi sistema no existía», y así queda. El corte es la fecha de tu ficha
+     más antigua, CALCULADA cada vez — no una fecha escrita a mano, porque en tu sistema
+     nada puede ser fijo.
+   ✗ NO duplica nunca. Correrlo dos veces deja una sola ficha.
+   ✗ NO deja que una demo del Ejecutor absorba una operación real tuya.
+   ✗ Con el Diario vacío NO te siembra el historial entero de golpe.
+   ✗ Si el MT5 conectado no es ninguna de tus cuentas, no escribe NADA.
 
-Buscando lo anterior salió esto, y es gordo.
-
-Tu teléfono vibra triple solo si el aviso viene marcado como fuerte. Y NINGUNO de los
-avisos del Puente lo venía: el más caro que te mando — «arriesgas más de tu 0,5%», el que
-salió el día que entraste con 2,4 veces tu riesgo — te llegaba con la misma fuerza que una
-frase célebre.
-
-Arreglado. Si vas a entrar con el lote mal, ahora te interrumpe. Después de entrar ese
-aviso ya no sirve para nada.
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-4. 📏 MT5 MANDA Y APEX RECTIFICA
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-Tus palabras: «yo puedo apuntar pero al final al cerrar los datos vienen de MT5 y Apex los
-rectifica». Eso desatascó justo lo que había dejado para otro día.
-
-Al cerrarse una operación que registraste, MT5 pone los números: entrada, stop, objetivo,
-lote, comisión real, si hubo PARCIAL, cuántos fueron y en qué porcentaje saliste del
-primero. Tú pones el relato — setup, zona, por qué entraste — que es lo que MT5 no sabe.
-
-⚠️ Y LA LÁPIDA GUARDA LO TUYO. El 14-12 pasó justo lo contrario: te corrigí 8 R y guardé
-como «lo que tú tenías» el valor recién traído de MT5. Tu 1,8 se perdió para siempre y
-ningún banco lo cazó, porque mis fichas de prueba eran más limpias que las tuyas.
-El banco nuevo ensucia las fichas A PROPÓSITO y comprueba que lo que queda enterrado es
-tu número, no el de MT5.
-
-Un campo que dejaste VACÍO se rellena sin lápida: un hueco no es un dato tuyo.
-Y si ya lo tenías bien, no pasa nada: ni lápida, ni aviso, ni ruido.
+29 comprobaciones, y nueve de ellas son de las cosas que NO debe hacer.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 LO QUE TE TOCA A TI
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-El teclado: 📁 PARA SUBIR HOY → ARREGLAR el teclado y los USB que se desconectan.ps1
-Clic derecho → Ejecutar con PowerShell como administrador → reiniciar.
+El teclado, que sigue pendiente y necesita administrador:
+📁 PARA SUBIR HOY → ARREGLAR el teclado y los USB que se desconectan.ps1
 
 NOVEDADES v7.18  (🕵️ COMPROBÉ LA AUDITORÍA DE ROBERTO)
 ========================================================
