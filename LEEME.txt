@@ -1,42 +1,62 @@
-APEX v7.366 — TRADING DESK
+APEX v7.367 — TRADING DESK
 =========================
 
-APEX 7.366 — EL TERCER ESCRITOR, CAZADO EN VIVO
+APEX 7.367 — SOLO TUS PARES, Y LA FICHA SE COMPLETA EL MISMO DÍA
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Dejé de leer código y lo medí DENTRO de tu teléfono, paso a paso. Esto salió:
+🎯 1. ROBERTO TE HABLABA DE PARES QUE NO OPERAS
 
-   al abrir                159.46800000000002   sucio
-   tras limpiar            159.468              limpio
-   tras refrescar MT5      159.468              sigue limpio
-   tras cuadrar el Diario   159.46800000000002   SUCIO OTRA VEZ
+Te propuso un plan para GBP/USD, EUR/USD, AUD/USD y USD/JPY.
 
-Ahí estaba. `mt5CuadrarDiario` tiene TRES sitios donde escribe, no uno:
+Lo primero, un dato tuyo que quizá no tengas presente: de tus 142 operaciones reales de MT5,
+   128 son EUR/USD
+    11 son GBP/USD (la última el 20-10)
+     3 son USD/JPY
+     0 son AUD/USD
 
-   1. crea fichas nuevas          ← lo limpié ayer
-   2. escribe la salida           ← lo limpié ayer
-   3. `pon()`, que rellena los huecos de las fichas que YA EXISTEN   ← ESTE no
+Así que de los cuatro, tres los has operado de verdad. El inventado es AUD/USD.
 
-El tercero corre en CADA ARRANQUE y deshacía la limpieza cada vez. Por eso te dije cuatro
-veces que estaba arreglado: las cuatro arreglé algo de verdad, y las cuatro quedó esta puerta.
+⚠️ PERO LO IMPORTANTE ES OTRO: YA TE QUEJASTE DE ESTO EL 01-12.
+Aquel día dijiste «me realizó el análisis de 4 pares en vez de solo los dos que estoy
+operando». Se arregló con la v7.327… a medias.
 
-Ahora la limpieza va DENTRO de `pon`, no en cada llamada: así cubre también los campos que
-se añadan mañana.
+LA CAUSA, MEDIDA: la lista de tus pares viajaba a Roberto por UN SOLO sitio — dentro del
+bloque «GRÁFICOS EN VIVO» del Puente. Con tu PC apagada o suspendida ese bloque no existe,
+y Roberto NO SABE qué pares operas. Y tú conduces de 5 a 17: la mayor parte del tiempo que
+hablas con él, tu PC no está.
+
+ARREGLADO: ahora tu lista viaja en CADA mensaje, por los DOS caminos que arman su contexto,
+con PC o sin ella. Y con el número al lado: «EUR/USD (128 operaciones suyas)». Una lista sola
+se puede ignorar; una lista con el número al lado, no.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-⚠️ Y UN DAÑO QUE ESTUVE A PUNTO DE HACERTE
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Buscando al tercer escritor me topé con un comentario que escribió tu propia v7.280:
+📝 2. LAS 7 FICHAS INCOMPLETAS — AHORA SE TE EXIGE, NO SE TE OFRECE
 
-   «entrada, sl y tp se guardan como TEXTO a propósito, porque un precio como 1.16000
-    pierde los ceros si se vuelve número — y eso ya fue un fallo de dinero el 10-10»
+Pediste que el sistema te exija rellenar lo tuyo en cada operación que se cierre en el día,
+«hasta que los llene inmediatamente, para que no pase lo que pasó».
 
-Mi limpieza habría convertido tu "1.16000" en "1.16". Tu propio sistema me paró los pies.
+El vigilante ya existía desde la v6.33… y por eso no funcionó: le decía a Roberto que te lo
+OFRECIERA «en el momento natural de la charla». Ofrecer algo que se puede dejar para luego
+es exactamente cómo se juntan 7.
 
-Arreglado: ahora solo se toca lo que tiene MÁS DE 10 DECIMALES, que es ruido que solo produce
-la máquina. Nadie escribe un precio a mano con 16 decimales. Tus ceros se quedan como tú los
-pones, y hay una comprobación nueva que se pone roja si alguien vuelve a tocarlos.
+LO QUE CAMBIA:
+
+  · Las fichas de HOY van APARTE y lo primero de todo, antes que cualquier análisis.
+  · Se RECLAMAN, no se ofrecen. Campo por campo, uno cada vez, y se guarda en el acto sin
+    pedirte confirmación ni tarjeta.
+  · Se añaden los tres que peor envejecen y que faltaban en la lista: cómo te sentiste,
+    si seguiste el plan y cuántas confluencias había.
+  · Si cambias de tema, insiste UNA vez, con cariño y sin sermón.
+  · Las de días anteriores quedan para después, sin mezclarlas ni echártelas en cara.
+
+🔔 Y LO QUE DE VERDAD LO CONVIERTE EN MECANISMO (Puente v4.93):
+
+Roberto solo existe con Apex abierta, y tú conduces de 5 a 17. Así que el aviso ahora sale
+DEL PUENTE: en cuanto MT5 cierra una posición tuya, tu teléfono vibra fuerte con
+«📝 EUR/USD cerrada · complétala AHORA, no esta noche». Con Apex cerrada también.
+
+Uno por cierre, nunca repetido. Y al arrancar el Puente no se inventa cierres viejos.
 
 NOVEDADES v7.18  (🕵️ COMPROBÉ LA AUDITORÍA DE ROBERTO)
 ========================================================

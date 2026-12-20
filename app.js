@@ -1922,16 +1922,92 @@ async function guardiaAlReloj(){
    registrado claramente para todos los análisis del futuro". Este bloque le enseña a
    Roberto qué trades del Diario tienen HUECOS (campos vacíos que degradan los análisis)
    para que ofrezca completarlos con editar_trade en el momento natural de la charla. */
+/* 🎯 20-12-2026 — SUS PARES VIAJAN SIEMPRE, CON PC O SIN ELLA.
+   ═══════════════════════════════════════════════════════════════════════════════════
+   Rey, hoy: «Roberto me habla de pares que no tengo registrado ni operando». Le propuso
+   un plan para GBP/USD, EUR/USD, AUD/USD y USD/JPY.
+
+   Y YA SE HABÍA QUEJADO DE LO MISMO EL 01-12: «me realizó el análisis de 4 pares en vez
+   de solo los dos que estoy operando». Aquello se arregló con la v7.327… a medias.
+
+   LA CAUSA, MEDIDA: `paresOperaTxt()` se usaba en UN SOLO sitio de todo lo que le llega a
+   Roberto — dentro del bloque «GRÁFICOS EN VIVO» del Puente. Si su PC está apagada o
+   suspendida, ese bloque no existe y Roberto NUNCA SABE qué pares opera. Y Rey conduce
+   de 5 a 17: la mayor parte del tiempo que habla con Roberto, su PC no está.
+
+   Un fallo de camino se arregla en TODOS los caminos
+   ([[apex-el-comentario-que-avisaba-del-otro-lado]]): va en LOS DOS sitios que arman el
+   contexto, no en uno — buscándolo salió que eran dos, no el que yo había visto.
+
+   ⚠️ Y lleva el número al lado, de su propio Diario: una lista sola se puede ignorar,
+   una lista con «128 operaciones suyas» al lado, no. */
+function iaSusPares(){
+  try{
+    const l = (typeof paresSeguidos === "function") ? paresSeguidos() : [];
+    if(!l.length) return "[🎯 SUS PARES: Rey todavía no tiene nada en su lista «Mis pares» (⚙️ Ajustes). "
+      + "NO te inventes pares: pregúntale cuáles opera antes de analizar ninguno.]";
+    const n = {};
+    (Array.isArray(TRADES) ? TRADES : []).forEach((x)=>{
+      if(!x || x.abierta || x.modo === "backtest") return;
+      const k = String(x.par || "").trim();
+      if(k) n[k] = (n[k] || 0) + 1;
+    });
+    const conN = l.map((par)=> par + (n[par] ? " (" + n[par] + " operaciones suyas)" : " (aún ninguna)"));
+    return "[🎯 LOS PARES DE REY — LOS ÚNICOS. Opera: " + conN.join(" · ") + ".\n"
+      + "REGLA DURA: si ÉL no te nombra otro par expresamente, NO ANALICES, NO MENCIONES y NO PROPONGAS ningún par "
+      + "fuera de esa lista, ni en planes, ni en rankings, ni en «también podrías mirar». Un par de más le reparte "
+      + "la atención y le ensucia el análisis: ya te lo dijo el 01-12 y te lo ha repetido el 20-12.\n"
+      + "Si quieres proponerle uno nuevo, se pide así: «¿quieres que añadamos X a Mis pares?» — y hasta que él diga "
+      + "que sí, ese par NO EXISTE para ti.]";
+  }catch(_){ return ""; }
+}
+
 function iaDatosSueltos(){
   try{
-    const CAMPOS=[["setup","setup"],["ventana","ventana"],["momento","momento"],["zona","zona"],["bias","bias"],["cuenta","cuenta"]];
+    /* ⚠️ v7.367 (20-12) — LO DE HOY SE EXIGE, NO SE OFRECE.
+       ═══════════════════════════════════════════════════════════════════════════════
+       Rey, hoy, viendo que Roberto le pedía completar 7 fichas viejas: «debe exigirme que
+       todos los datos que debo poner estén ahí en CADA operación que se cierre EN EL DÍA
+       … hasta que los llene inmediatamente, para que no pase lo que pasó, que después no
+       me acuerdo qué poner en los campos que faltan».
+
+       Y tiene toda la razón, porque este vigilante existe desde la v6.33 y NO SIRVIÓ: le
+       decía a Roberto que los OFRECIERA «en el momento natural de la charla». Ofrecer algo
+       que se puede dejar para luego es exactamente cómo se juntan 7. Un dato que él no
+       recuerda ya no es un dato: es un hueco permanente en sus métricas, y las de
+       psicología (momento, emoción, bias) son las que PEOR envejecen.
+
+       Lo que cambia: las fichas de HOY van aparte y con otro tono. Las viejas se ofrecen;
+       las de hoy se RECLAMAN, antes que cualquier otra cosa de la charla. */
+    const CAMPOS=[["setup","setup"],["ventana","ventana"],["momento","momento"],["zona","zona"],["bias","bias"],["cuenta","cuenta"],
+                  /* 🧠 v7.367 — la psicología cuenta: son las que no se pueden reconstruir después */
+                  ["emo","cómo te sentiste (emo)"],["plan","si seguíste el plan"],["nconf","número de confluencias"]];
+    const hoyTxt=(()=>{ try{ const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }catch(_){ return ""; } })();
     const lista=(Array.isArray(TRADES)?TRADES:[]).filter(t=>!t.abierta).slice(-40);
-    const huecos=[];
+    const huecos=[], deHoy=[];
     lista.forEach(t=>{
       const f=CAMPOS.filter(([k])=>t[k]==null||t[k]==="").map(([,n])=>n);
       if(t.r==null||t.r==="") f.unshift("resultado R");
-      if(f.length) huecos.push("• "+(t.fecha||"?")+" "+(t.par||"?")+" ("+(t.modo==="backtest"?"backtest":"real")+"): falta "+f.join(", "));
+      if(!f.length) return;
+      const linea="• "+(t.fecha||"?")+" "+(t.par||"?")+" ("+(t.modo==="backtest"?"backtest":"real")+"): falta "+f.join(", ");
+      if(hoyTxt && t.fecha===hoyTxt && t.modo!=="backtest") deHoy.push(linea);
+      else huecos.push(linea);
     });
+    if(deHoy.length){
+      return "[🚨 LO PRIMERO DE TODO — REY TIENE "+deHoy.length+" OPERACIÓN(ES) CERRADA(S) HOY SIN COMPLETAR:\n"
+        + deHoy.join("\n") + "\n"
+        + "ESTO NO SE OFRECE, SE EXIGE, Y VA ANTES QUE CUALQUIER OTRA COSA que te pregunte, incluso antes de un análisis.\n"
+        + "CÓMO: pídeselo campo por campo, UNO cada vez (no una lista que abruma), y en cuanto te conteste lo guardas "
+        + "con `editar_trade` en el acto, sin pedirle confirmación ni tarjeta. Luego le pides el siguiente.\n"
+        + "POR QUÉ HOY Y NO MAÑANA, díselo con sus palabras: lo que no apunte hoy no lo va a recordar — ya le pasó, "
+        + "y se le juntaron 7 fichas que ya no puede rellenar de memoria. La emoción y el momento de entrada NO se "
+        + "reconstruyen dos días después: o salen ahora, o esas métricas quedan cojas para siempre.\n"
+        + "INSISTE si cambia de tema: una vez, con cariño y sin sermones, y vuelve a lo suyo. No lo sueltes hasta que "
+        + "no quede ningún hueco de hoy."
+        + (huecos.length ? ("\n(Y hay "+huecos.length+" ficha(s) de días anteriores con huecos: esas SÍ son para más tarde, "
+           + "cuando las de hoy estén cerradas. No las mezcles ni se las eches en cara ahora.)") : "")
+        + "]";
+    }
     if(!huecos.length) return "[📋 CALIDAD DEL DIARIO: los últimos trades están COMPLETOS — cada dato registrado. Así se construye el futuro.]";
     return "[📋 DATOS SUELTOS EN EL DIARIO ("+huecos.length+" trade(s) con huecos — la regla de Rey es CERO datos sueltos):\n"+huecos.slice(0,6).join("\n")+(huecos.length>6?("\n…y "+(huecos.length-6)+" más"):"")+"\nCuando encaje en la charla (sobre todo en el cierre del día), ofrécele completarlos tú con editar_trade preguntándole solo lo que falte. Datos completos = análisis del futuro confiables.]";
   }catch(_){ return ""; }
@@ -2910,7 +2986,7 @@ async function iaEnviarBloques(bloques, resumenChat){
     + (function(){var a=_inv2.filter(x=>!_ll2(x[1])&&x[2]==="tuyo").map(x=>x[0]);
         return a.length? ("💭 TODAVÍA NO HAY (sale de lo que Rey registre): "+a.join(" · ")+"." + _NL2):"";})()
     + "⛔ Lo de la primera lista LO TIENES: úsalo. ❌ NUNCA digas que NO PUEDES consultarlo." + _NL2;
-  const inj=_cab2+iaDondeEstoy()+"\n"+iaReloj()+"\n"+calTxt+iaContexto()+"\n"+iaEstrategiaDef()+"\n"+iaPlan()+"\n"+iaAciertos()+"\n"+iaFugas()+"\n"+iaRacha()+iaTemplo()+iaLeyes(resumenChat||"")+iaEjecutorCfgTxt()+pcTxtVivo()+iaNovedadesTxt()+"\n=== FIN DEL CONTEXTO ===";
+  const inj=_cab2+iaDondeEstoy()+"\n"+iaReloj()+"\n"+calTxt+iaSusPares()+iaContexto()+"\n"+iaEstrategiaDef()+"\n"+iaPlan()+"\n"+iaAciertos()+"\n"+iaFugas()+"\n"+iaRacha()+iaTemplo()+iaLeyes(resumenChat||"")+iaEjecutorCfgTxt()+pcTxtVivo()+iaNovedadesTxt()+"\n=== FIN DEL CONTEXTO ===";
   const last=msgs[msgs.length-1];
   last.content=[{type:"text",text:c.msgs[c.msgs.length-1].content, cache_control:{type:"ephemeral",ttl:"1h"}}].concat(bloques).concat([{type:"text",text:inj}]);
   /* estudiar capturas / material adjunto = trabajo profundo: pregunta qué motor usar */
@@ -30444,7 +30520,7 @@ async function iaEnviar(textoForzado, promptExtra){
     + "Decir «no puedo» sobre algo que sí tienes le hace dudar de ti, y con razón." + NL;
   /* 🤵 v7.319 — el índice del mayordomo va DELANTE de todo lo demás, que para eso es el
      índice: si Roberto lo leyera al final, ya habría decidido con qué abrir. */
-  const inj=_cabecera+iaMayordomo()+entTxt+dondeTxt+"\n"+climaTxt+iaReloj()+iaTramo()+"\n"+grafTxt+calTxt+iaContexto()+"\n"+iaEstrategiaDef()+"\n"+guardianRiesgo()+iaRuina()+iaBaches()+iaLapidas()+iaMedido()+iaExtractoVivo()+"\n"+iaPlan()+"\n"+iaAciertos()+"\n"+(estadoRecuperacionFreno().block||"")+iaFugas()+"\n"+iaRacha()+"\n"+iaPatrones()+"\n"+iaDatosSueltos()+"\n"+iaHitos()+"\n"+iaChats()+"\n"+iaPendientes()+"\n"+iaPlanSemanal()+"\n"+iaPlanDia()+"\n"+iaPlanFijado()+"\n"+iaMT5Cambios()+"\n"+iaPatron()+"\n"+iaAvisos()+"\n"+iaPosicionesVivas()+iaMT5Vivo()+iaCierresRecientes()+iaEntradasAbiertas()+iaEjecutorArchivo()+iaEjecutorHoy()+iaTemplo()+iaLeyes(texto)+marco+iaEjecutorCfgTxt()+pcTxtVivo()+iaNovedadesTxt()+"\n=== FIN DEL CONTEXTO — responde al mensaje de Rey del bloque anterior ===";
+  const inj=_cabecera+iaMayordomo()+entTxt+dondeTxt+"\n"+climaTxt+iaReloj()+iaTramo()+"\n"+grafTxt+calTxt+iaSusPares()+iaContexto()+"\n"+iaEstrategiaDef()+"\n"+guardianRiesgo()+iaRuina()+iaBaches()+iaLapidas()+iaMedido()+iaExtractoVivo()+"\n"+iaPlan()+"\n"+iaAciertos()+"\n"+(estadoRecuperacionFreno().block||"")+iaFugas()+"\n"+iaRacha()+"\n"+iaPatrones()+"\n"+iaDatosSueltos()+"\n"+iaHitos()+"\n"+iaChats()+"\n"+iaPendientes()+"\n"+iaPlanSemanal()+"\n"+iaPlanDia()+"\n"+iaPlanFijado()+"\n"+iaMT5Cambios()+"\n"+iaPatron()+"\n"+iaAvisos()+"\n"+iaPosicionesVivas()+iaMT5Vivo()+iaCierresRecientes()+iaEntradasAbiertas()+iaEjecutorArchivo()+iaEjecutorHoy()+iaTemplo()+iaLeyes(texto)+marco+iaEjecutorCfgTxt()+pcTxtVivo()+iaNovedadesTxt()+"\n=== FIN DEL CONTEXTO — responde al mensaje de Rey del bloque anterior ===";
   const last=msgs[msgs.length-1];
   const textoMsg=c.msgs[c.msgs.length-1].content;   /* EXACTAMENTE lo guardado (texto + nota del doc) */
   let bloquesMsg = Array.isArray(last.content) ? last.content.filter(b=>b.type==="image") : [];   /* la foto va delante */
