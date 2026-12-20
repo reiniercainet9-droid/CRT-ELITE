@@ -1,62 +1,40 @@
-APEX v7.367 — TRADING DESK
+APEX v7.368 — TRADING DESK
 =========================
 
-APEX 7.367 — SOLO TUS PARES, Y LA FICHA SE COMPLETA EL MISMO DÍA
+APEX 7.368 — ROBERTO YA NO TE REPITE EL COMIENZO
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-🎯 1. ROBERTO TE HABLABA DE PARES QUE NO OPERAS
+Tenías razón en las dos cosas: pasa, y SÍ estaba corregido.
 
-Te propuso un plan para GBP/USD, EUR/USD, AUD/USD y USD/JPY.
+MEDIDO en tus 114 chats: 8 casos de dos mensajes seguidos de Roberto que empiezan
+exactamente igual. El tuyo de ejemplo:
 
-Lo primero, un dato tuyo que quizá no tengas presente: de tus 142 operaciones reales de MT5,
-   128 son EUR/USD
-    11 son GBP/USD (la última el 20-10)
-     3 son USD/JPY
-     0 son AUD/USD
+   «Voy a registrar la operación en EUR/USD que está en el gráfico. Según lo que veo:»
 
-Así que de los cuatro, tres los has operado de verdad. El inventado es AUD/USD.
+…dicho dos veces seguidas.
 
-⚠️ PERO LO IMPORTANTE ES OTRO: YA TE QUEJASTE DE ESTO EL 01-12.
-Aquel día dijiste «me realizó el análisis de 4 pares en vez de solo los dos que estoy
-operando». Se arregló con la v7.327… a medias.
+POR QUÉ PASA: cuando Roberto usa una mano, te manda a la vez su preámbulo («voy a hacer
+esto») y la llamada. Apex lo pinta, ejecuta la mano, y vuelve a preguntarle. El modelo
+entonces REESCRIBE ese mismo comienzo antes de seguir — y Apex lo pintaba otra vez.
 
-LA CAUSA, MEDIDA: la lista de tus pares viajaba a Roberto por UN SOLO sitio — dentro del
-bloque «GRÁFICOS EN VIVO» del Puente. Con tu PC apagada o suspendida ese bloque no existe,
-y Roberto NO SABE qué pares operas. Y tú conduces de 5 a 17: la mayor parte del tiempo que
-hablas con él, tu PC no está.
+POR QUÉ VOLVIÓ: el cinturón que lo impedía existe desde la v6.28, pero:
+   · estaba en UNO de los dos caminos que pintan la respuesta
+   · y solo cazaba el texto IDÉNTICO — si repetía el comienzo y luego añadía algo nuevo,
+     pasaba limpio
 
-ARREGLADO: ahora tu lista viaja en CADA mensaje, por los DOS caminos que arman su contexto,
-con PC o sin ella. Y con el número al lado: «EUR/USD (128 operaciones suyas)». Una lista sola
-se puede ignorar; una lista con el número al lado, no.
+ARREGLADO EN LOS DOS CAMINOS, y ahora mira el COMIENZO, no solo el texto entero. No se
+borra nada tuyo: solo se quita el trozo del principio que ya está pintado justo encima, y
+solo si son 40 caracteres o más. Lo que viene detrás se queda entero.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+⚠️ Y UN FALLO QUE ESTUVE A PUNTO DE METERTE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-📝 2. LAS 7 FICHAS INCOMPLETAS — AHORA SE TE EXIGE, NO SE TE OFRECE
+La primera versión de este arreglo reasignaba `txt`, que en los DOS caminos está declarado
+como `const`. Eso lanza un TypeError y te habría TUMBADO EL CHAT ENTERO al primer mensaje.
 
-Pediste que el sistema te exija rellenar lo tuyo en cada operación que se cierre en el día,
-«hasta que los llene inmediatamente, para que no pase lo que pasó».
-
-El vigilante ya existía desde la v6.33… y por eso no funcionó: le decía a Roberto que te lo
-OFRECIERA «en el momento natural de la charla». Ofrecer algo que se puede dejar para luego
-es exactamente cómo se juntan 7.
-
-LO QUE CAMBIA:
-
-  · Las fichas de HOY van APARTE y lo primero de todo, antes que cualquier análisis.
-  · Se RECLAMAN, no se ofrecen. Campo por campo, uno cada vez, y se guarda en el acto sin
-    pedirte confirmación ni tarjeta.
-  · Se añaden los tres que peor envejecen y que faltaban en la lista: cómo te sentiste,
-    si seguiste el plan y cuántas confluencias había.
-  · Si cambias de tema, insiste UNA vez, con cariño y sin sermón.
-  · Las de días anteriores quedan para después, sin mezclarlas ni echártelas en cara.
-
-🔔 Y LO QUE DE VERDAD LO CONVIERTE EN MECANISMO (Puente v4.93):
-
-Roberto solo existe con Apex abierta, y tú conduces de 5 a 17. Así que el aviso ahora sale
-DEL PUENTE: en cuanto MT5 cierra una posición tuya, tu teléfono vibra fuerte con
-«📝 EUR/USD cerrada · complétala AHORA, no esta noche». Con Apex cerrada también.
-
-Uno por cierre, nunca repetido. Y al arrancar el Puente no se inventa cierres viejos.
+La revisión de sintaxis no lo ve — pasa en verde. Lo cacé mirándolo a mano antes de
+construir nada, y ahora hay una comprobación que se pone roja si alguien vuelve a hacerlo.
 
 NOVEDADES v7.18  (🕵️ COMPROBÉ LA AUDITORÍA DE ROBERTO)
 ========================================================

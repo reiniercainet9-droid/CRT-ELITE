@@ -1941,6 +1941,48 @@ async function guardiaAlReloj(){
 
    ⚠️ Y lleva el número al lado, de su propio Diario: una lista sola se puede ignorar,
    una lista con «128 operaciones suyas» al lado, no. */
+/* 🔄 20-12-2026 — EL COMIENZO REPETIDO DE CADA RESPUESTA.
+   ═══════════════════════════════════════════════════════════════════════════════════
+   Rey, hoy: «¿por qué volvió a repetir los primeros comienzos en el chat si ya eso se
+   había corregido? Está repitiendo dos veces los comienzos de cada respuesta».
+
+   MEDIDO en sus 114 chats: 8 casos de dos mensajes seguidos de Roberto que empiezan
+   EXACTAMENTE igual. Ejemplo suyo: «Voy a registrar la operación en EUR/USD que está en
+   el gráfico. Según lo que veo:» — dicho dos veces seguidas.
+
+   POR QUÉ PASA: cuando Roberto usa una mano, manda a la vez su preámbulo («voy a hacer X»)
+   y la llamada. Apex pinta ese preámbulo, ejecuta la mano, y vuelve a preguntar. El modelo
+   entonces REESCRIBE ese mismo comienzo antes de seguir — y Apex lo pinta otra vez.
+
+   Y SÍ, ESTABA CORREGIDO. El cinturón de la v6.28 existe… en UNO de los dos caminos que
+   pintan la respuesta, y solo caza el texto IDÉNTICO: si repite el comienzo y luego añade
+   algo nuevo, pasaba limpio. Un fallo de camino se arregla en TODOS los caminos
+   ([[apex-el-comentario-que-avisaba-del-otro-lado]]).
+
+   ⚠️ NO BORRA CONTENIDO SUYO: solo quita el trozo del principio que YA está pintado
+   justo encima, y solo si son 40 caracteres o más. Lo que viene después se queda entero.
+   Si no queda nada nuevo, no se pinta un mensaje vacío. */
+function iaSinRepetirElComienzo(txt, c){
+  try{
+    if(!txt || !c || !Array.isArray(c.msgs)) return txt;
+    let ult = null;
+    for(let i = c.msgs.length - 1; i >= 0; i--){
+      const m = c.msgs[i];
+      if(m && m.role === "assistant" && typeof m.content === "string" && m.content.trim()){ ult = m.content; break; }
+      if(m && m.role === "user") break;   /* si habló ÉL en medio, empezar de nuevo es normal */
+    }
+    if(!ult) return txt;
+    const a = String(ult).trim(), b = String(txt).trim();
+    if(!a || !b) return txt;
+    let n = 0;
+    const tope = Math.min(a.length, b.length);
+    while(n < tope && a[n] === b[n]) n++;
+    if(n < 40) return txt;                  /* coincidencia corta: puede ser casualidad */
+    const resto = b.slice(n).replace(/^[\s\n*:.,;—-]+/, "");
+    return resto.length ? resto : "";       /* "" = no hay nada nuevo, no se pinta */
+  }catch(_){ return txt; }
+}
+
 function iaSusPares(){
   try{
     const l = (typeof paresSeguidos === "function") ? paresSeguidos() : [];
@@ -28732,7 +28774,13 @@ async function iaLoop(msgs, c){
       }
     }
     IA.busy=false;
-    c.msgs.push({role:"assistant",content: txt || "⚠️ No me llegó respuesta. Dame un momento y vuelve a intentar — si sigue, abre un chat nuevo con ✚."});
+    /* 🔄 v7.368 — ESTE CAMINO NO TENÍA EL CINTURÓN DE LA v6.28, y es por donde sale la
+       respuesta después de una mano: justo cuando el modelo reescribe su propio preámbulo. */
+    /* ⚠️ `txt` es const aquí arriba: NO se reasigna, se usa una propia. Reasignarlo
+       reventaba el chat entero al primer mensaje — y `node --check` no lo ve. */
+    const _lim = iaSinRepetirElComienzo(txt, c);
+    if(txt && !_lim){ iaGuardarConvs(); pintarIAChat(); return; }   /* no había nada nuevo */
+    c.msgs.push({role:"assistant",content: _lim || "⚠️ No me llegó respuesta. Dame un momento y vuelve a intentar — si sigue, abre un chat nuevo con ✚."});
     iaGuardarConvs(); pintarIAChat();
     if(IA.voz.on) iaLeerUnaVez(c, c.msgs.length-1);   /* 🔂 v7.288: una vez y no más */
     return;
@@ -29751,7 +29799,12 @@ async function iaBgResuelto(jobId, d){
   /* 🔒 v6.28 cinturón extra: si ESTE texto ya está pintado en la conversación (trabajos de
      antes de estrenar el candado), no se repite. */
   if(txt && c.msgs.some(m=>m.role==="assistant" && m.content===txt)){ iaGuardarConvs(); pintarIAChat(); return; }
-  c.msgs.push({role:"assistant",content: txt || "⚠️ No me llegó respuesta, reintenta."});
+  /* 🔄 v7.368 — y el cinturón de arriba solo cazaba el texto IDÉNTICO: si repetía el
+     COMIENZO y luego añadía algo nuevo, pasaba limpio y Rey lo veía dos veces. */
+  /* ⚠️ `txt` es const: se trabaja con una copia, no se reasigna */
+  const _txtLimpio = iaSinRepetirElComienzo(txt, c);
+  if(txt && !_txtLimpio){ iaGuardarConvs(); pintarIAChat(); return; }
+  c.msgs.push({role:"assistant",content: _txtLimpio || "⚠️ No me llegó respuesta, reintenta."});
   /* 🕵️ v7.136 — ¿DIJO QUE GUARDÓ EL PLAN Y NO LO GUARDÓ? */
   try{ avisarSiPrometioGuardar(txt, c); }catch(_){}
   /* 🕵️ v7.200 — ¿DIJO QUE HIZO CUALQUIER OTRA COSA Y NO LA HIZO?
