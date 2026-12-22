@@ -5303,10 +5303,38 @@ async function resJuicioRoberto(id, ops, dinero, per){
     "✅ LO QUE ESTÁ BIEN — solo si de verdad lo está, y di POR QUÉ. Si no hay nada, escribe «nada destacable todavía» y sigue.\n"+
     "⚠️ LO QUE ESTÁ MAL — sé concreto y sin rodeos. Si no hay nada mal, dilo claro.\n"+
     "🛠️ QUÉ HARÍA — una o dos propuestas CONCRETAS y accionables (una regla, un número, una comprobación). Nada de «sigue así».\n\n"+
-    "REGLAS QUE NO SE SALTAN: (1) si hay MENOS DE 30 operaciones cerradas, dilo tú mismo en la primera línea y trata todo lo demás "+
-    "como indicio, no como conclusión — es la Ley 37 de Rey y él la hizo cumplir el 09-09 rechazando seis hipótesis suyas. "+
+    "REGLAS QUE NO SE SALTAN: (1) el número de operaciones te lo doy YO contado más abajo y la Ley 37 ya está resuelta ahí: "+
+    "obedécela tal como te la doy y NO vuelvas a contar operaciones por tu cuenta. "+
     "(2) No inventes causas: si no sabes POR QUÉ pasó algo, di que hay que mirarlo y cómo. (3) Nada de frases de aliento.";
-  const msg = quien+"\n\nEstá mirando la pestaña «"+RES_ETIQ[per]+"».\n\n"+tabla;
+  /* 🧮 v7.369 (22-12) — EL JUICIO SE CONTRADECÍA EN SU PRIMERA LÍNEA.
+     ═══════════════════════════════════════════════════════════════════════════════════
+     Rey, hoy, con la foto delante: «arriba dice que tengo menos de 30 operaciones y
+     después debajo dice 34 operaciones; después de esa contradicción no creo mucho en esa
+     valoración».
+     Tenía razón y la causa era mía: la regla le pedía a Roberto que CONTARA las operaciones
+     él mismo a partir de la tabla, y luego decidiera si aplicaba la Ley 37. Un modelo que
+     cuenta es un modelo que adivina — y adivinó mal justo en la frase que decide si lo que
+     dice a continuación vale o no vale.
+     MEDIDO ese día en su teléfono: 36 operaciones reales cerradas (34 cuando él sacó la
+     foto). Todo lo DEMÁS que dijo Roberto era exacto —diciembre 47% y +14,59R, octubre 64%,
+     racha perdedora de 4, 8 pérdidas— así que una sola línea falsa le tiró abajo un juicio
+     entero que era bueno.
+     Ahora el número se cuenta AQUÍ, en código, y se le entrega resuelto junto con el
+     veredicto de la Ley 37. No tiene nada que contar ([[apex-roberto-no-inventa]]). */
+  const nCerradas = (ops||[]).filter(o=>o && o.ts).length;
+  const ley37 = nCerradas < 30;
+  const conteo = "\n\n=== DATO YA CONTADO — NO LO RECUENTES ===\n"
+    + "Operaciones CERRADAS en este registro: **"+nCerradas+"**.\n"
+    + (ley37
+      ? ("Son MENOS de 30, así que la LEY 37 SÍ APLICA: dilo tú mismo en la primera línea "
+        +"y trata todo lo demás como indicio, no como conclusión. Es la ley de Rey y él la "
+        +"hizo cumplir el 09-09 rechazando seis hipótesis tuyas.")
+      : ("Son 30 o MÁS, así que la LEY 37 NO APLICA. Te queda PROHIBIDO escribir «menos de "
+        +"30», «muestra pequeña», «pocos datos», «todavía es un indicio» o cualquier reserva "
+        +"basada en el NÚMERO de operaciones: con "+nCerradas+" cerradas, ese número ya da. "
+        +"Si quieres matizar algo, que sea por otra razón y la dices."))
+    + "\nY si nombras ese número, escribe "+nCerradas+" exacto: no lo redondees ni lo estimes.";
+  const msg = quien+"\n\nEstá mirando la pestaña «"+RES_ETIQ[per]+"».\n\n"+tabla+conteo;
   try{
     const r = await fetch(IA.url,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({system:sys,messages:[{role:"user",content:msg}]})});
     const d = await r.json();
@@ -5338,7 +5366,7 @@ async function resJuicioRoberto(id, ops, dinero, per){
     /* v7.96 — se GUARDA, para que un repintado no se lo lleve. Un juicio que costó una
        llamada a Roberto no puede desaparecer porque la sección se refresque sola. */
     try{ localStorage.setItem("apex.juicio."+id, JSON.stringify({per, txt, ts:Date.now()})); }catch(_){}
-    salida.innerHTML = resJuicioHTML(txt, per, Date.now());
+    resJuicioPinta(id, txt, per, Date.now(), true);   /* 🔊 v7.369 — y se lo LEE */
     try{ robertoVigila("Rey pidió a Roberto que juzgara sus resultados por "+RES_ETIQ[per]+" ("+(id==="ejec"?"Ejecutor":"su Diario")+")."); }catch(_){}
   }catch(e){
     /* 🗃️ v7.255 — Y SE DICE QUÉ FALLÓ, no solo que falló. «No pude» sin causa obliga a
@@ -5445,7 +5473,41 @@ function resJuicioHTML(txt, per, ts){
   const cuando = ts ? new Date(ts).toLocaleString("es",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}) : "";
   return '<div style="border-left:3px solid #e2b341;padding:8px 10px;background:rgba(226,179,65,.07);border-radius:0 8px 8px 0;line-height:1.5;font-size:.95em">'+
     '<div style="font-size:11px;opacity:.7;margin-bottom:6px">🎓 Roberto · por '+esc(RES_ETIQ[per]||per||"")+(cuando?(" · "+esc(cuando)):"")+'</div>'+
-    '<div style="white-space:pre-wrap">'+esc(txt)+'</div></div>';
+    '<div style="white-space:pre-wrap">'+esc(txt)+'</div>'+
+    /* 🔊 v7.369 — Rey (22-12): «esa valoración no habla nada, solo pone eso, pero no me
+       las dice en voz alta». Roberto habla en el chat desde siempre; este camino se quedó
+       mudo — un fallo de camino se arregla en TODOS los caminos
+       ([[apex-el-comentario-que-avisaba-del-otro-lado]], [[apex-tres-voces-de-roberto]]). */
+    '<div style="margin-top:8px"><button class="btn res-juicio-voz" style="width:100%;font-size:12px">🔊 Que me lo lea</button></div>'+
+    '</div>';
+}
+
+/* 🔊 v7.369 — UNA SOLA PUERTA PARA PINTAR EL JUICIO: la pintaban DOS sitios (el juicio
+   recién traído y el recuperado de disco) y el botón de voz tenía que quedar enganchado en
+   los dos. Dos sitios que hacen lo mismo es como tener medio arreglo. */
+function resJuicioPinta(id, txt, per, ts, hablar){
+  const caja = document.getElementById("res-"+id); if(!caja) return;
+  const sal = caja.querySelector(".res-juicio"); if(!sal) return;
+  sal.innerHTML = resJuicioHTML(txt, per, ts);
+  const b = sal.querySelector(".res-juicio-voz");
+  if(b) b.onclick = ()=>resJuicioLeer(txt);
+  if(hablar) resJuicioLeer(txt);
+}
+
+/* y leerlo en voz: por la MISMA puerta que el chat (iaHablar), para que salga con su tono,
+   su ritmo y su voz elegida — no con una voz distinta solo porque viene de otro botón. */
+function resJuicioLeer(txt){
+  try{
+    const t = String(txt||"").trim(); if(!t) return;
+    /* ⚠️ si su interruptor de voz está apagado se le DICE, no se calla sin más: un botón
+       que no hace nada y no explica por qué es justo lo que ya le pasó con los avisos
+       ([[apex-el-interruptor-de-avisos-se-apagaba-solo]]). */
+    if(!(typeof IA!=="undefined" && IA.voz && IA.voz.on)){
+      toast("Tu voz está apagada — enciéndela en ✨ Roberto → ⚙️ para que te lo lea");
+      return;
+    }
+    iaHablar(t, -1);
+  }catch(_){}
 }
 /* al pintar el bloque se recupera el último juicio: si ya opinó, que siga ahí */
 function resJuicioRecupera(id){
@@ -5462,7 +5524,10 @@ function resJuicioRecupera(id){
     }
     const caja=document.getElementById("res-"+id); if(!caja) return;
     const sal=caja.querySelector(".res-juicio");
-    if(sal && !sal.innerHTML.trim()) sal.innerHTML=resJuicioHTML(g.txt,g.per,g.ts);
+    /* 🔊 v7.369 — por la misma puerta, para que el botón de voz quede enganchado también
+       en el juicio recuperado. Pero SIN hablar: él no lo acaba de pedir, solo entró a la
+       sección — leerle solo un juicio de ayer cada vez que abre esto sería ruido. */
+    if(sal && !sal.innerHTML.trim()) resJuicioPinta(id, g.txt, g.per, g.ts, false);
   }catch(_){}
 }
 

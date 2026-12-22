@@ -1,40 +1,57 @@
-APEX v7.368 — TRADING DESK
+APEX v7.369 — TRADING DESK
 =========================
 
-APEX 7.368 — ROBERTO YA NO TE REPITE EL COMIENZO
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+APEX 7.369 — 22 de diciembre de 2026
 
-Tenías razón en las dos cosas: pasa, y SÍ estaba corregido.
+LO QUE PEDISTE HOY, Y LO QUE ENCONTRE POR EL CAMINO
 
-MEDIDO en tus 114 chats: 8 casos de dos mensajes seguidos de Roberto que empiezan
-exactamente igual. El tuyo de ejemplo:
+1) EL AVISO DE LA FICHA NO TE LLEGO NUNCA — Y ERA UN FALLO MIO
+   Dijiste "no llego ninguna notificacion" y tenias razon.
+   El aviso que te monte el domingo usaba un nombre de token que en el
+   Puente NO EXISTE (PUSH_TOKEN es como se llama DENTRO del worker, aqui
+   se llama TOKEN). Eso reventaba la funcion en silencio, porque el error
+   caia en un catch mudo y no dejaba ni una linea en el registro.
+   MEDIDO: tu posicion 305757620 cerro hoy a las 06:01 y no salio ni un aviso.
+   Arreglado, probado de punta a punta (te llego la notificacion de prueba),
+   y ahora cada envio deja rastro en el registro. Ademas, si el envio falla
+   lo REINTENTA: antes el ticket se daba por avisado antes de enviarlo, asi
+   que un corte de red te costaba el aviso para siempre.
 
-   «Voy a registrar la operación en EUR/USD que está en el gráfico. Según lo que veo:»
+2) LA MITAD, YA CALCULADA, AL 50% Y AL 75%
+   Lo que pediste: que no tengas que salir de MT5 a dividir.
+   Cuando el precio llega a la mitad del camino entre tu entrada y tu TP,
+   el Puente te canta cuantos lotes cerrar y cuantos te quedan — y te
+   recuerda el precio exacto del break even. Al 75% te canta la mitad de
+   LO QUE TE QUEDE en ese momento, leido de MT5, no de un numero guardado.
+   El redondeo lo manda TU BROKER: el paso del lote, el minimo y el maximo
+   salen del simbolo que tengas delante, asi vale en cualquier par y mercado.
+   Si el minimo no deja partir, te lo dice en vez de inventarte un numero.
 
-…dicho dos veces seguidas.
+   OJO CON ESTO, QUE LO MEDI EN TU OPERACION DE HOY:
+   tu primer parcial a mano cayo en el 43,9% del camino y el segundo en el
+   92,9%. O sea que el aviso del 50% te llegara un pelo DESPUES de donde
+   sueles actuar, y el del 75% bastante ANTES. Lo dejo como lo pediste;
+   si quieres los disparadores en otro sitio, dimelo y los muevo.
 
-POR QUÉ PASA: cuando Roberto usa una mano, te manda a la vez su preámbulo («voy a hacer
-esto») y la llamada. Apex lo pinta, ejecuta la mano, y vuelve a preguntarle. El modelo
-entonces REESCRIBE ese mismo comienzo antes de seguir — y Apex lo pintaba otra vez.
+3) LA VALORACION DE ROBERTO YA NO SE CONTRADICE
+   Decia "menos de 30 operaciones" y justo debajo "34 totales". Tenias razon
+   en no creertela. La causa: la regla le pedia a Roberto que contara el las
+   operaciones y decidiera si aplicaba tu Ley 37. Un modelo que cuenta adivina.
+   Ahora el numero se cuenta en codigo y se le entrega resuelto. Con 30 o mas
+   tiene PROHIBIDO decir "menos de 30", "muestra pequena" o "todavia es un indicio".
 
-POR QUÉ VOLVIÓ: el cinturón que lo impedía existe desde la v6.28, pero:
-   · estaba en UNO de los dos caminos que pintan la respuesta
-   · y solo cazaba el texto IDÉNTICO — si repetía el comienzo y luego añadía algo nuevo,
-     pasaba limpio
+   LO REVISE ENTERO, Y EL RESTO ERA EXACTO:
+     diciembre  18 ops  +14,59R  47% de acierto   (dijo 47%)
+     octubre    14 ops   +7,57R  64% de acierto   (dijo 64%)
+     racha perdedora mas larga de diciembre: 4    (dijo 4)
+     perdidas de diciembre: 8                     (dijo 8)
+   Una sola linea falsa te tiro abajo un juicio entero que era bueno.
 
-ARREGLADO EN LOS DOS CAMINOS, y ahora mira el COMIENZO, no solo el texto entero. No se
-borra nada tuyo: solo se quita el trozo del principio que ya está pintado justo encima, y
-solo si son 40 caracteres o más. Lo que viene detrás se queda entero.
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-⚠️ Y UN FALLO QUE ESTUVE A PUNTO DE METERTE
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-La primera versión de este arreglo reasignaba `txt`, que en los DOS caminos está declarado
-como `const`. Eso lanza un TypeError y te habría TUMBADO EL CHAT ENTERO al primer mensaje.
-
-La revisión de sintaxis no lo ve — pasa en verde. Lo cacé mirándolo a mano antes de
-construir nada, y ahora hay una comprobación que se pone roja si alguien vuelve a hacerlo.
+4) Y TE LA LEE EN VOZ ALTA
+   La valoracion se lee sola en cuanto Roberto la trae, con tu voz, tu tono
+   y tu ritmo — la misma puerta del chat, no una voz distinta. Y tienes un
+   boton para que te la repita. Si tu voz esta apagada te lo dice en vez de
+   quedarse mudo.
 
 NOVEDADES v7.18  (🕵️ COMPROBÉ LA AUDITORÍA DE ROBERTO)
 ========================================================
