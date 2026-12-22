@@ -1,57 +1,64 @@
-APEX v7.369 — TRADING DESK
+APEX v7.370 — TRADING DESK
 =========================
 
-APEX 7.369 — 22 de diciembre de 2026
+🗣️ ROBERTO YA NO SUELTA FRASES AL AIRE — ahora encajan con tu momento
 
-LO QUE PEDISTE HOY, Y LO QUE ENCONTRE POR EL CAMINO
+Me dijiste: «las frases y citas deben ser auténticas, naturales, expresivas, no como un robot
+de frases sueltas al aire… lo quiero sentir como si estuviera a mi lado hablándome».
 
-1) EL AVISO DE LA FICHA NO TE LLEGO NUNCA — Y ERA UN FALLO MIO
-   Dijiste "no llego ninguna notificacion" y tenias razon.
-   El aviso que te monte el domingo usaba un nombre de token que en el
-   Puente NO EXISTE (PUSH_TOKEN es como se llama DENTRO del worker, aqui
-   se llama TOKEN). Eso reventaba la funcion en silencio, porque el error
-   caia en un catch mudo y no dejaba ni una linea en el registro.
-   MEDIDO: tu posicion 305757620 cerro hoy a las 06:01 y no salio ni un aviso.
-   Arreglado, probado de punta a punta (te llego la notificacion de prueba),
-   y ahora cada envio deja rastro en el registro. Ademas, si el envio falla
-   lo REINTENTA: antes el ticket se daba por avisado antes de enviarlo, asi
-   que un corte de red te costaba el aviso para siempre.
+Era literal, y lo medí en el código antes de tocar nada: la frase de cada 30 minutos salía de
+un azar puro. No miraba la hora, ni cómo te iba el día, ni si acababas de perder, ni si tenías
+una operación abierta, ni si el mercado estaba cerrado. No era Roberto hablando: era un
+repartidor de frases.
 
-2) LA MITAD, YA CALCULADA, AL 50% Y AL 75%
-   Lo que pediste: que no tengas que salir de MT5 a dividir.
-   Cuando el precio llega a la mitad del camino entre tu entrada y tu TP,
-   el Puente te canta cuantos lotes cerrar y cuantos te quedan — y te
-   recuerda el precio exacto del break even. Al 75% te canta la mitad de
-   LO QUE TE QUEDE en ese momento, leido de MT5, no de un numero guardado.
-   El redondeo lo manda TU BROKER: el paso del lote, el minimo y el maximo
-   salen del simbolo que tengas delante, asi vale en cualquier par y mercado.
-   Si el minimo no deja partir, te lo dice en vez de inventarte un numero.
+QUÉ CAMBIA
 
-   OJO CON ESTO, QUE LO MEDI EN TU OPERACION DE HOY:
-   tu primer parcial a mano cayo en el 43,9% del camino y el segundo en el
-   92,9%. O sea que el aviso del 50% te llegara un pelo DESPUES de donde
-   sueles actuar, y el del 75% bastante ANTES. Lo dejo como lo pediste;
-   si quieres los disparadores en otro sitio, dimelo y los muevo.
+  · La frase que te toca ahora se elige por lo que ESTÁ PASANDO. Medido ejecutándolo, 120
+    tiradas por caso:
 
-3) LA VALORACION DE ROBERTO YA NO SE CONTRADICE
-   Decia "menos de 30 operaciones" y justo debajo "34 totales". Tenias razon
-   en no creertela. La causa: la regla le pedia a Roberto que contara el las
-   operaciones y decidiera si aplicaba tu Ley 37. Un modelo que cuenta adivina.
-   Ahora el numero se cuenta en codigo y se le entrega resuelto. Con 30 o mas
-   tiene PROHIBIDO decir "menos de 30", "muestra pequena" o "todavia es un indicio".
+        vienes de 2 pérdidas       te habla de levantarse   100%  (antes 20% por azar)
+        en tu ventana, con operación   paciencia y foco     100%  (antes 13%)
+            y «empieza ahora»                                 0%  (antes 23%)
+        fin de semana, sin mercado     mirar lejos          100%  (antes  5%)
+        buen día cerrado (+3R)         humildad             100%  (antes 12%)
+        recién levantado (5:00)        arrancar             100%  (antes 40%)
 
-   LO REVISE ENTERO, Y EL RESTO ERA EXACTO:
-     diciembre  18 ops  +14,59R  47% de acierto   (dijo 47%)
-     octubre    14 ops   +7,57R  64% de acierto   (dijo 64%)
-     racha perdedora mas larga de diciembre: 4    (dijo 4)
-     perdidas de diciembre: 8                     (dijo 8)
-   Una sola linea falsa te tiro abajo un juicio entero que era bueno.
+  · Y Roberto ABRE LA BOCA antes de la cita, con tus números de verdad:
+        «Van 3 seguidas, Rey. Esto es parte del juego, no una señal de que no sirves.
+         Warren Buffett: …»
+        «Rey, llevas +3.4R. Lo difícil ahora es parar. Brian Tracy: …»
+    No comenta siempre (una de cada dos): un acompañante que comenta todo cansa igual que uno
+    que no comenta nunca.
 
-4) Y TE LA LEE EN VOZ ALTA
-   La valoracion se lee sola en cuanto Roberto la trae, con tu voz, tu tono
-   y tu ritmo — la misma puerta del chat, no una voz distinta. Y tienes un
-   boton para que te la repita. Si tu voz esta apagada te lo dice en vez de
-   quedarse mudo.
+  · También en el cuerpo flotante, que es el que más habla (con Apex delante Android lo
+    esconde). Esa pantalla no tiene tu Diario a mano, así que calcula la hora y el finde ella
+    sola y aprovecha lo del día SI es de hoy: contarte pérdidas de anteayer sería mentirte.
+
+LO QUE NO SE HA TOCADO, porque cada cosa es algo que pediste tú
+
+  · cada 30 minutos, de 4:00 a 23:00 (tu día empieza a las 4);
+  · la rueda crecimiento → empuje → abundancia → afirmación, en ese orden;
+  · una de cada 3 es de Brian Tracy o Warren Buffett;
+  · ninguna repetida en el mismo día;
+  · y JAMÁS pisando una alarma ni un aviso importante.
+
+POR QUÉ NO LO DICE EL MODELO
+
+Lo medí: la app no tiene ningún camino corto para pedirle una línea al modelo — todos arrastran
+su cerebro entero (~26.000 fichas). Cada 30 minutos eso es dinero de verdad. Y sobre todo: las
+frases tienen que salir TAMBIÉN con Apex cerrada, donde no hay a quién preguntarle. Así que la
+voz se construye en el propio teléfono: gratis, instantánea y sin depender de internet.
+
+⚠️ UN FALLO MÍO QUE CASI SE COLA, y te lo cuento porque es el mismo de esta mañana
+
+Mi primer etiquetador contaba «ap-REND-er» como resiliencia (por «rendirse»), y «ca-PAZ» como
+descanso. Resultado real: viniendo de dos pérdidas te salía una cita sobre estudiar media hora
+al día. Y el banco daba 100% igualmente, porque medía con el mismo error con el que elegía.
+Lo cacé MIRANDO LAS FRASES QUE SALÍAN, no leyendo el código. Quedan 7 pruebas en el banco para
+que no vuelva.
+
+El banco nuevo son 52 comprobaciones y EJECUTA las tres piezas: las frases, lo que arma Apex
+y el cuerpo flotante.
 
 NOVEDADES v7.18  (🕵️ COMPROBÉ LA AUDITORÍA DE ROBERTO)
 ========================================================

@@ -538,7 +538,177 @@ function fcToca(marca, ultimoAvisoTs) {
 
 /* saca la siguiente frase: la clase que toque por la rueda y una que NO se haya dicho hoy.
    Si esa clase se agotó (día larguísimo), pasa a la siguiente clase antes que repetir. */
-function fcSiguiente(marca) {
+/* ═══════════════════════════════════════════════════════════════════════════
+   🎯 QUE LA FRASE ENCAJE CON EL MOMENTO — 22-12-2026
+   ───────────────────────────────────────────────────────────────────────────
+   Rey: «no como un robot de frases sueltas al aire… lo quiero sentir como si estuviera a
+   mi lado hablándome». Y tenía razón: hasta hoy la frase salía de `Math.random()`.
+   Una frase de «aguanta, esto pasa» justo cuando acaba de perder dos seguidas vale mil
+   veces más que la misma frase a las 11 de la mañana de un día tranquilo. No hay que
+   escribir frases nuevas: hay que decir LA QUE TOCA.
+   Esto NO llama a ningún modelo y por tanto NO cuesta nada: es sólo elegir mejor.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* los temas que puede tener una frase; se detectan por lo que DICE, no por una etiqueta a
+   mano que habría que mantener para las 183 (y que se quedaría vieja a la primera que se
+   añada) */
+var FC_TEMAS = {
+  /* ⚠️ 22-12: LOS \b NO SON ADORNO. La primera versión usaba `rend` a secas y «ap-rend-er»
+     contaba como resiliencia: a Rey, viniendo de dos pérdidas, le salía una cita sobre
+     estudiar media hora al día. Igual `paz` cazaba «ca-paz». Se midieron uno a uno. */
+  resiliencia: /caer|caída|levant|fracas|derrot|perder|pérdida|error|\bfall|golpe|resist|soport|\brendir|\brendic|\brind|persever|adversidad|difícil|\bduro|\bintent|\bsigue/i,
+  paciencia:   /paciencia|esperar|\bespera\b|tiempo|despacio|calma|\bprisa|\blento|\bmadura|oportunidad/i,
+  disciplina:  /disciplin|hábito|rutina|constan|repetid|cada día|\bdiario|\bregla|\borden\b|compromiso|excelencia/i,
+  foco:        /\bfoco|atenci|concentr|distra|prioridad|importante|esencial|simplic|\bclar/i,
+  humildad:    /humild|soberbi|\bego\b|orgull|modest|aprend|escuch|\bsabe|ignor/i,
+  abundancia:  /dinero|riqueza|abundan|prósper|invert|capital|libertad financiera|ahorr|\brico|fortuna|\bvalor/i,
+  vision:      /futuro|largo plazo|sueño|\bmeta|objetivo|visión|camino|destino|años|décad/i,
+  accion:      /empieza|empezar|\bactúa|acción|\bhacer|\bmover|\bpaso\b|\bahora\b|\bhoy\b|decide|atrev/i,
+  descanso:    /descans|dormir|\bpausa|respir|silencio|quiet|serenidad|\bpaz\b|cuerpo|salud/i
+};
+
+var _fcTemasCache = {};
+function fcTemasDe(frase) {
+  if (_fcTemasCache[frase]) return _fcTemasCache[frase];
+  var out = {};
+  for (var k in FC_TEMAS) { if (FC_TEMAS[k].test(frase)) out[k] = 1; }
+  _fcTemasCache[frase] = out;
+  return out;
+}
+
+/* QUÉ PIDE EL MOMENTO. `ctx` lo arma la app con lo que ya tiene a mano; si no llega, esto
+   devuelve null y todo sigue funcionando como siempre (azar entre las libres).
+   ctx = { hora, finde, rHoy, perdidasSeguidas, ultimaFueMala, operacionViva, enKillzone } */
+function fcQuePide(ctx) {
+  if (!ctx || typeof ctx !== "object") return null;
+  var p = {};
+  function sube(t, n) { p[t] = (p[t] || 0) + n; }
+
+  /* 🩹 LO QUE MÁS PESA: cómo le está yendo HOY. Un mal día manda sobre la hora y sobre todo
+     lo demás — es cuando una frase puede servir de algo o sonar a burla. */
+  if (ctx.perdidasSeguidas >= 2) { sube("resiliencia", 6); sube("paciencia", 3); sube("descanso", 2); }
+  else if (ctx.ultimaFueMala)    { sube("resiliencia", 4); sube("disciplina", 2); }
+  if (typeof ctx.rHoy === "number") {
+    if (ctx.rHoy <= -1) { sube("resiliencia", 4); sube("paciencia", 2); }
+    else if (ctx.rHoy >= 2) { sube("humildad", 4); sube("disciplina", 3); }  /* buen día: no confiarse */
+  }
+
+  /* ⏳ CON UNA OPERACIÓN ABIERTA no se le mete prisa ni se le habla de empezar nada */
+  if (ctx.operacionViva) { sube("paciencia", 5); sube("disciplina", 3); sube("foco", 2); p.accion = -5; }
+
+  /* 🕐 LA HORA DE SU DÍA (su reloj, Brasil) */
+  var h = +ctx.hora;
+  if (h >= 4 && h < 7)        { sube("accion", 3); sube("foco", 3); sube("disciplina", 2); }   /* se acaba de levantar */
+  else if (ctx.enKillzone)    { sube("foco", 5); sube("paciencia", 3); sube("disciplina", 3); p.abundancia = -2; }
+  else if (h >= 12 && h < 18) { sube("vision", 2); sube("abundancia", 2); }
+  else if (h >= 18)           { sube("descanso", 3); sube("vision", 3); sube("humildad", 2); } /* cerrando el día */
+
+  /* 🏖️ FIN DE SEMANA: no hay mercado, así que no toca hablar de operar */
+  if (ctx.finde) { sube("vision", 4); sube("descanso", 3); sube("abundancia", 2); p.foco = (p.foco || 0) - 3; }
+
+  var algo = false;
+  for (var k in p) { if (p[k] > 0) { algo = true; break; } }
+  return algo ? p : null;
+}
+
+/* elige entre las libres la que MEJOR encaja; entre las que empatan, al azar, para que no
+   sea predecible ni diga siempre la misma en el mismo momento del día */
+function fcMejorEncaje(lista, libres, pide) {
+  if (!pide || !libres || !libres.length) return null;
+  var mejor = -1e9, cands = [];
+  for (var i = 0; i < libres.length; i++) {
+    var temas = fcTemasDe(lista[libres[i]]), pts = 0;
+    for (var t in temas) { if (pide[t]) pts += pide[t]; }
+    if (pts > mejor) { mejor = pts; cands = [libres[i]]; }
+    else if (pts === mejor) cands.push(libres[i]);
+  }
+  /* si la mejor no suma nada, es que ninguna encaja: se deja el azar de siempre */
+  if (mejor <= 0) return null;
+  return cands[Math.floor(Math.random() * cands.length)];
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   🗣️ LA VOZ DE ROBERTO ANTES DE LA CITA — 22-12-2026
+   ───────────────────────────────────────────────────────────────────────────
+   Rey: «lo quiero sentir como si estuviera a mi lado hablándome».
+
+   Una cita a pelo, por buena que sea, suena a altavoz. Lo que hace que suene a persona es
+   que ANTES diga algo que sólo puede decir quien está mirando lo mismo que tú: «dos
+   seguidas, Rey», «+3R y aún queda día», «estás dentro de Nueva York».
+
+   POR QUÉ ESTO ES CÓDIGO Y NO EL MODELO (decidido el 22-12, midiendo):
+     · la app no tiene ningún camino ligero para pedirle una línea al modelo: todos arrastran
+       el system completo (~26.000 fichas). Cada 30 min eso es dinero de verdad, y a Rey ya
+       le costó 5,44 $ en un solo día romper esa caché;
+     · y sobre todo: las frases tienen que salir TAMBIÉN con Apex cerrada (ahí manda el
+       cuerpo flotante de Android), donde no hay a quién preguntarle.
+   Así que la voz se construye aquí, gratis, instantánea y sin depender de la red.
+
+   LO QUE EVITA QUE SUENE A PLANTILLA, que es el riesgo real:
+     · varias formas por situación, elegidas al azar;
+     · usa sus NÚMEROS de verdad (cuántas seguidas, cuánto R, qué ventana), no palabras
+       huecas;
+     · y NO habla siempre: sólo cuando el momento es fuerte, y aun así una de cada dos.
+       Un acompañante que comenta TODAS las veces cansa igual que uno que no comenta nunca.
+   ═══════════════════════════════════════════════════════════════════════════ */
+/* 🧵 22-12 — CÓMO SE JUNTAN LA VOZ Y LA CITA.
+   Medido en la primera versión: «Van 2 seguidas, Rey. **Rey,** Warren Buffett: …». Las 183
+   citas empiezan por «Rey,» porque hasta hoy iban solas; con la voz delante, ese segundo
+   «Rey» sonaba a dos personas hablando a la vez. Se quita sólo cuando hay voz. */
+function fcJuntar(r) {
+  if (!r || !r.frase) return "";
+  if (!r.voz) return r.frase;
+  var cita = String(r.frase).replace(/^\s*Rey,\s*/, "");
+  cita = cita.charAt(0).toUpperCase() + cita.slice(1);
+  return r.voz + " " + cita;
+}
+
+function fcVoz(ctx) {
+  if (!ctx || typeof ctx !== "object") return "";
+  var op = [];
+
+  if (ctx.perdidasSeguidas >= 2) {
+    op = ["Rey, " + ctx.perdidasSeguidas + " seguidas. Para un momento y respira.",
+          "Van " + ctx.perdidasSeguidas + " seguidas, Rey. Hoy el mercado no es tu amigo, y no pasa nada.",
+          "Rey, " + ctx.perdidasSeguidas + " seguidas. Esto es parte del juego, no una señal de que no sirves.",
+          "Oye, " + ctx.perdidasSeguidas + " seguidas ya. Cuidado con querer recuperarlas de golpe."];
+  } else if (typeof ctx.rHoy === "number" && ctx.rHoy <= -1) {
+    op = ["Rey, el día va en " + ctx.rHoy.toFixed(1) + "R. Cabeza fría.",
+          "Vas " + ctx.rHoy.toFixed(1) + "R hoy. Un día malo no es un mal trader.",
+          "Rey, " + ctx.rHoy.toFixed(1) + "R en el día. Lo que no se puede es forzarlo."];
+  } else if (typeof ctx.rHoy === "number" && ctx.rHoy >= 2) {
+    op = ["Rey, +" + ctx.rHoy.toFixed(1) + "R hoy. Bien. Y ojo justo ahora.",
+          "+" + ctx.rHoy.toFixed(1) + "R en el día, Rey. Los días buenos son los que más tientan.",
+          "Rey, llevas +" + ctx.rHoy.toFixed(1) + "R. Lo difícil ahora es parar."];
+  } else if (ctx.operacionViva) {
+    op = ["Rey, con la operación abierta no hay nada que hacer salvo dejarla trabajar.",
+          "Estás dentro, Rey. Ahora toca la parte aburrida: esperar.",
+          "Rey, operación viva. No la toques por aburrimiento."];
+  } else if (ctx.enKillzone) {
+    op = ["Rey, estás dentro de tu ventana. Ojo abierto.",
+          "Ventana abierta, Rey. Aquí es donde se decide el día.",
+          "Rey, es tu hora. Que no te la gane la prisa."];
+  } else if (ctx.finde) {
+    op = ["Rey, hoy no hay mercado. Toca mirar un poco más lejos.",
+          "Mercado cerrado, Rey. Este rato también construye.",
+          "Rey, fin de semana. Descansar también es parte del plan."];
+  } else if (+ctx.hora >= 4 && +ctx.hora < 7) {
+    op = ["Rey, arrancando el día.",
+          "Buenas, Rey. El día está por escribirse.",
+          "Rey, de los primeros en pie otra vez."];
+  } else if (+ctx.hora >= 20) {
+    op = ["Rey, cerrando el día.",
+          "Se acaba el día, Rey.",
+          "Rey, última hora. Mañana se sigue."];
+  }
+
+  if (!op.length) return "";
+  /* no en todas: una de cada dos. Un acompañante que comenta SIEMPRE cansa. */
+  if (Math.random() < 0.5) return "";
+  return op[Math.floor(Math.random() * op.length)];
+}
+
+function fcSiguiente(marca, ctx) {
   var e = fcLeer(marca);
   var salida = null, clase = null;
 
@@ -564,7 +734,9 @@ function fcSiguiente(marca) {
         if (!e.usadas[cc + ":" + k] && FC.losDosDeRey.test(ll[k])) suyas.push(k);
       }
       if (!suyas.length) continue;
-      var pick = suyas[Math.floor(Math.random() * suyas.length)];
+      /* 🎯 22-12: la cuota de Tracy/Buffett también elige la que ENCAJA, no una al azar */
+      var pickCtx = fcMejorEncaje(ll, suyas, fcQuePide(ctx));
+      var pick = (pickCtx != null) ? pickCtx : suyas[Math.floor(Math.random() * suyas.length)];
       e.usadas[cc + ":" + pick] = 1;
       clase = cc; salida = ll[pick];
     }
@@ -578,7 +750,10 @@ function fcSiguiente(marca) {
       if (!e.usadas[c + ":" + i]) libres.push(i);
     }
     if (!libres.length) continue;
-    var idx = libres[Math.floor(Math.random() * libres.length)];
+    /* 🎯 22-12: aquí vivía el `Math.random()` que hacía que las frases sonaran sueltas.
+       Ahora se elige la que encaja con su momento; si ninguna encaja, azar como siempre. */
+    var idxCtx = fcMejorEncaje(lista, libres, fcQuePide(ctx));
+    var idx = (idxCtx != null) ? idxCtx : libres[Math.floor(Math.random() * libres.length)];
     e.usadas[c + ":" + idx] = 1;
     salida = lista[idx];
     clase = c;
@@ -598,7 +773,9 @@ function fcSiguiente(marca) {
   e.ts = Date.now();
   var m = marca || {};
   m.fc = e;
-  return { frase: salida, clase: clase, marca: m };
+  /* 🗣️ 22-12: la voz de Roberto viaja AL LADO, no dentro de `frase`: los bancos que
+     miden las citas siguen midiendo la cita, y quien quiera la voz la coge aparte. */
+  return { voz: fcVoz(ctx), frase: salida, clase: clase, marca: m };
 }
 
 /* para los bancos: cuántas hay y si alguna está repetida o mal formada */
@@ -634,5 +811,6 @@ function fcRevision() {
 
 if (typeof module !== "undefined" && module.exports) {
   module.exports = { FC, FC_CRECIMIENTO, FC_ABUNDANCIA, FC_AFIRMACION, FC_EMPUJE,
-    fcToca: fcToca, fcSiguiente: fcSiguiente, fcRevision: fcRevision, fcTotal: fcTotal, fcLeer: fcLeer };
+    fcToca: fcToca, fcSiguiente: fcSiguiente, fcQuePide: fcQuePide, fcVoz: fcVoz, fcJuntar: fcJuntar,
+    fcTemasDe: fcTemasDe, fcMejorEncaje: fcMejorEncaje, FC_TEMAS: FC_TEMAS, fcRevision: fcRevision, fcTotal: fcTotal, fcLeer: fcLeer };
 }

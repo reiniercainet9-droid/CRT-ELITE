@@ -23805,6 +23805,58 @@ function robVida(){
    este de aquí; con Apex detrás, esta página no está visible y manda el cuerpo flotante.
    Y la cuenta del día es la MISMA para los dos (la marca compartida que guarda Android),
    así que ninguno repite lo que ya dijo el otro. */
+/* 🎯 EN QUÉ MOMENTO ESTÁ REY — para que la frase encaje y no suene suelta (22-12-2026).
+   Rey: «las frases y citas deben ser auténticas, naturales, expresivas, no como un robot de
+   frases sueltas al aire… lo quiero sentir como si estuviera a mi lado hablándome».
+   Hasta hoy la frase salía de un `Math.random()` puro. Esto NO llama a ningún modelo (no
+   cuesta un céntimo): sólo le dice a `fcSiguiente` cómo va el día para que elija LA QUE
+   TOCA entre las que ya tenía. Todo sale de datos que la app ya tiene cargados: ni una
+   petición de más.
+   ⚠️ Si algo de aquí falla, devuelve null y las frases siguen saliendo como siempre: este
+   mecanismo puede elegir peor, pero JAMÁS puede dejarle sin frase. */
+function fcContextoAhora(){
+  try{
+    const d = new Date();
+    const hora = d.getHours();
+    const dow  = d.getDay();                       /* 0 domingo … 6 sábado */
+    let finde = (dow === 0 || dow === 6);
+    try{ if(typeof forexAbierto === "function" && typeof horaNY === "function") finde = !forexAbierto(horaNY()); }catch(_){}
+
+    /* ¿tiene algo abierto ahora mismo? con una operación viva no se le mete prisa */
+    let operacionViva = false;
+    try{ operacionViva = (Array.isArray(TRADES) ? TRADES : []).some(t => t && t.abierta); }catch(_){}
+
+    /* ¿está dentro de una de SUS ventanas? */
+    let enKillzone = false;
+    try{ enKillzone = (typeof ventanaActiva === "function") && !!ventanaActiva(); }catch(_){}
+
+    /* cómo le ha ido HOY y si viene de pérdidas: lo que más pesa al elegir */
+    let rHoy = null, ultimaFueMala = false, perdidasSeguidas = 0;
+    try{
+      const hoy = (typeof hoyISO === "function") ? hoyISO() : null;
+      const ops = (typeof opsDelDiario === "function") ? opsDelDiario() : [];
+      const conR = ops.filter(o => o && typeof o.r === "number" && !isNaN(o.r))
+                      .sort((a,b) => (a.ts||0) - (b.ts||0));
+      if(hoy){
+        const deHoy = conR.filter(o => { try{ return new Date(o.ts).toISOString().slice(0,10) === hoy; }catch(_){ return false; } });
+        if(deHoy.length) rHoy = deHoy.reduce((a,o) => a + o.r, 0);
+      }
+      if(conR.length){
+        ultimaFueMala = conR[conR.length-1].r < 0;
+        for(let i = conR.length-1; i >= 0 && conR[i].r < 0; i--) perdidasSeguidas++;
+      }
+    }catch(_){}
+
+    const ctx = { hora, finde, rHoy, perdidasSeguidas, ultimaFueMala, operacionViva, enKillzone };
+    /* 🤝 SE DEJA ESCRITO PARA EL OTRO CUERPO. Con Apex detrás manda el cuerpo flotante,
+       que no tiene el Diario ni las operaciones a mano (sólo lo que le inyecta Android).
+       Dejándolo aquí, si puede leer este almacén aprovecha lo del día; y si no puede,
+       se apaña con la hora y el finde, que los calcula él solo. */
+    try{ localStorage.setItem("apex_fc_ctx", JSON.stringify({ dia: hoyISO(), ctx })); }catch(_){}
+    return ctx;
+  }catch(_){ return null; }
+}
+
 let _fcT = null;
 function fcRelojTick(){
   try{
@@ -23818,14 +23870,20 @@ function fcRelojTick(){
        llegar uno, `fcToca` dice que no, y en la vuelta siguiente (un minuto después) ya sí. */
     const t = fcToca(robMarcaLeer(), _robEvTs);
     if(!t.toca) return;
-    const r = fcSiguiente(robMarcaLeer());
+    /* 🎯 22-12: con el momento delante, para que la frase encaje (ver fcContextoAhora) */
+    const r = fcSiguiente(robMarcaLeer(), fcContextoAhora());
     if(!r || !r.frase) return;
     robMarcaGuardar(r.marca);
-    robDecir("Roberto", r.frase, {gesto:"carino"});
+    /* 22-12: Roberto abre la boca ANTES de la cita, con lo que esta pasando de verdad
+       («dos seguidas, Rey», «+3R y aun queda dia»). Rey: «lo quiero sentir como si
+       estuviera a mi lado hablandome». Si el momento no da para comentar, `voz` viene
+       vacia y sale la cita sola, como siempre: esto nunca puede dejarle sin frase. */
+    const fraseDicha = (typeof fcJuntar === "function") ? fcJuntar(r) : ((r.voz ? r.voz + " " : "") + r.frase);
+    robDecir("Roberto", fraseDicha, {gesto:"carino"});
     /* 🎚️ v7.246 — LAS 228 FRASES DE CADA 30 MINUTOS SON LAS ÚLTIMAS DE LA COLA.
        Rey, 09-10: «las frases de Roberto por ningún motivo deben pisar alarmas ni avisos,
        deben esperar y solo después hablar». Éste es el sitio exacto donde se marca. */
-    try{ if(IA.voz && IA.voz.on) iaHablar(r.frase, -1, false, VOZ_FRASE); }catch(_){}
+    try{ if(IA.voz && IA.voz.on) iaHablar(fraseDicha, -1, false, VOZ_FRASE); }catch(_){}
   }catch(_){}
 }
 function fcReloj(){

@@ -1079,11 +1079,34 @@
       var marca = {}; try{ marca = window.__ROB_MARCA || {}; }catch(_){ marca = {}; }
       var t = fcToca(marca, ULTIMO_AVISO_TS);
       if (!t.toca) return;
-      var r = fcSiguiente(marca);
+      /* 🎯 22-12 — QUE LA FRASE ENCAJE TAMBIÉN AQUÍ, que es donde Rey las oye casi todo
+         el día (con Apex delante este cuerpo se esconde; o sea que este reloj es el que
+         más habla). Esta página no tiene el Diario: lo que SÍ sabe por sí misma es la hora
+         y si hay mercado, y eso ya separa la madrugada de la noche y el finde del resto.
+         Lo del día lo intenta leer de lo que Apex dejó escrito; si no puede, no pasa nada. */
+      var ctx = null;
+      try{
+        var d = new Date(), dow = d.getDay();
+        ctx = { hora: d.getHours(), finde: (dow === 0 || dow === 6), rHoy: null,
+                perdidasSeguidas: 0, ultimaFueMala: false, operacionViva: false, enKillzone: false };
+        try{
+          var g = JSON.parse(localStorage.getItem("apex_fc_ctx") || "null");
+          var hoy = d.toISOString().slice(0, 10);
+          /* SÓLO si es de hoy: un «vienes de 3 pérdidas» de anteayer sería mentirle */
+          if (g && g.dia === hoy && g.ctx) {
+            ctx.rHoy = g.ctx.rHoy; ctx.perdidasSeguidas = g.ctx.perdidasSeguidas || 0;
+            ctx.ultimaFueMala = !!g.ctx.ultimaFueMala; ctx.operacionViva = !!g.ctx.operacionViva;
+            ctx.enKillzone = !!g.ctx.enKillzone;
+          }
+        }catch(_){}
+      }catch(_){ ctx = null; }
+      var r = fcSiguiente(marca, ctx);
       if (!r || !r.frase) return;
       /* la cuenta del día es de los DOS cuerpos: Android la guarda y se la pasa al otro */
       try{ window.__ROB_MARCA = r.marca; console.log("BURBUJA-DICHA " + JSON.stringify(r.marca)); }catch(_){}
-      window.burbujaDecir(r.frase, "carino", true);   /* true = SE DICE en voz alta */
+      /* 🗣️ con la voz de Roberto delante cuando el momento da para comentarlo */
+      var dicho = (typeof fcJuntar === "function") ? fcJuntar(r) : r.frase;
+      window.burbujaDecir(dicho, "carino", true);   /* true = SE DICE en voz alta */
     }catch(_){}
   }
   /* ⏱️ SE REPROGRAMA SOLO, COMO `vida()`. Es una regla vieja de esta página y me la salté en
