@@ -1,64 +1,70 @@
-APEX v7.370 — TRADING DESK
+APEX v7.371 — TRADING DESK
 =========================
 
-🗣️ ROBERTO YA NO SUELTA FRASES AL AIRE — ahora encajan con tu momento
+APEX 7.371 — ROBERTO ESTÁ PENDIENTE, DEDUCE, Y TE LO DICE EN VOZ
+════════════════════════════════════════════════════════════════════════════════
 
-Me dijiste: «las frases y citas deben ser auténticas, naturales, expresivas, no como un robot
-de frases sueltas al aire… lo quiero sentir como si estuviera a mi lado hablándome».
+Rey, con la captura del panel delante: «Roberto me pone "te queda un ST" pero no me
+habla… tampoco me dice "ya no te quedan, no puedes entrar" ni "Apex te corrigió datos"
+ni "te faltan tales datos por poner"… solo lo pone a veces en un cartelito».
+Y después: «no es nada robótico, es algo natural, auténtico, real… con deducción,
+realismo y razonamiento». Y: «con sus tonalidades furioso alegre triste».
 
-Era literal, y lo medí en el código antes de tocar nada: la frase de cada 30 minutos salía de
-un azar puro. No miraba la hora, ni cómo te iba el día, ni si acababas de perder, ni si tenías
-una operación abierta, ni si el mercado estaba cerrado. No era Roberto hablando: era un
-repartidor de frases.
+1) LO QUE SE MIDIÓ ANTES DE TOCAR NADA — y era peor de lo que parecía
+────────────────────────────────────────────────────────────────────────────────
+  · `robVigilante` pintaba la nubecita con `robDecir`, te movía la boca… y AHÍ SE
+    ACABABA. Nunca llamaba a la voz. Ese cartel lleva MUDO desde la v6.71.
+  · «Apex te corrigió N datos del Diario» y las fichas incompletas salían SOLO como
+    tarjeta del parte. Tampoco hablaban.
+  · Lo único que sí hablaba eran los avisos del navegador y las frases célebres. O sea:
+    le quité el bozal a Roberto y lo único con voz eran las citas de Buffett.
+  · 39 emociones para la cara y UNA SOLA VOZ para todas: `rate = 1.0` escrito fijo.
 
-QUÉ CAMBIA
+2) POR QUÉ NO BASTABA CON DARLE VOZ AL CARTEL
+────────────────────────────────────────────────────────────────────────────────
+Porque «te queda UN stop hoy» es una PLANTILLA escrita a mano. Leerla en alto es
+exactamente el robot que Rey no quiere. Lo que faltaba no era volumen: era DEDUCCIÓN.
 
-  · La frase que te toca ahora se elige por lo que ESTÁ PASANDO. Medido ejecutándolo, 120
-    tiradas por caso:
+3) CÓMO FUNCIONA AHORA
+────────────────────────────────────────────────────────────────────────────────
+  · Apex junta los HECHOS de ese momento. El presupuesto del día NO se cuenta por
+    operaciones: sale de su riesgo, como él corrigió el 30-11.
+  · Cuando aparece algo que importa, ROBERTO LO RAZONA ÉL con esos números y lo dice.
+  · Si no hay cerebro (sin internet, sin créditos), cae a una frase de reserva: nunca
+    mudo, nunca inventándose una causa.
+  · Le habla de cuatro cosas, de la más grave a la más rutinaria:
+        se acabó tu presupuesto: NO puedes entrar más hoy   (gesto: frena)
+        te queda UNA sola entrada                           (gesto: alerta)
+        Apex te tocó el Diario con tu MT5 y no lo has visto (gesto: audita)
+        te falta el stop y el R de USDJPY por poner         (gesto: apunta)
+  · Y CALLA: lo mismo no se repite mientras no cambie el número, lo de ayer no le tapa
+    la boca hoy, con tres cosas a la vez dice solo la más grave, y hay tope de 12 al día.
 
-        vienes de 2 pérdidas       te habla de levantarse   100%  (antes 20% por azar)
-        en tu ventana, con operación   paciencia y foco     100%  (antes 13%)
-            y «empieza ahora»                                 0%  (antes 23%)
-        fin de semana, sin mercado     mirar lejos          100%  (antes  5%)
-        buen día cerrado (+3R)         humildad             100%  (antes 12%)
-        recién levantado (5:00)        arrancar             100%  (antes 40%)
+4) LAS TONALIDADES
+────────────────────────────────────────────────────────────────────────────────
+Cada emoción cae en una familia y la familia mueve el ritmo y el tono:
+        furioso (frena, alerta, rechaza)  → más grave y más rápido
+        alegre  (celebra, victoria)       → más agudo
+        triste  (preocupa, baja)          → más lento y más grave
+        cuidando (protege, vigila)        → sin prisa ni drama
+        confidencia (shhh, escucha)       → casi un susurro
+SIEMPRE como multiplicador de LO SUYO, nunca un número fijo: si él sube su tono, sube
+todo con él y sigue siendo su Roberto (ya me corrigió eso en la v6.99).
+Va en los TRES caminos de voz, incluido el nativo de Android, que es el suyo.
 
-  · Y Roberto ABRE LA BOCA antes de la cita, con tus números de verdad:
-        «Van 3 seguidas, Rey. Esto es parte del juego, no una señal de que no sirves.
-         Warren Buffett: …»
-        «Rey, llevas +3.4R. Lo difícil ahora es parar. Brian Tracy: …»
-    No comenta siempre (una de cada dos): un acompañante que comenta todo cansa igual que uno
-    que no comenta nunca.
+5) 🎧 «ESCÚCHAME ENTERO» — para oírlo, no para leerlo
+────────────────────────────────────────────────────────────────────────────────
+Rey: «quiero escuchar todo en la voz aquí en el teléfono como prueba con ejemplos».
+Botón nuevo al lado de ▶️ Probar voz, en los ajustes de voz. Lo tocas y Roberto dice
+ocho situaciones seguidas, cada una con su cara y su tono. Las OCHO frases las compone
+él razonando, en UNA sola llamada (no ocho, para no gastar créditos). Si no hay cerebro,
+te avisa de que van las de reserva en vez de fingir que pensó.
 
-  · También en el cuerpo flotante, que es el que más habla (con Apex delante Android lo
-    esconde). Esa pantalla no tiene tu Diario a mano, así que calcula la hora y el finde ella
-    sola y aprovecha lo del día SI es de hoy: contarte pérdidas de anteayer sería mentirte.
-
-LO QUE NO SE HA TOCADO, porque cada cosa es algo que pediste tú
-
-  · cada 30 minutos, de 4:00 a 23:00 (tu día empieza a las 4);
-  · la rueda crecimiento → empuje → abundancia → afirmación, en ese orden;
-  · una de cada 3 es de Brian Tracy o Warren Buffett;
-  · ninguna repetida en el mismo día;
-  · y JAMÁS pisando una alarma ni un aviso importante.
-
-POR QUÉ NO LO DICE EL MODELO
-
-Lo medí: la app no tiene ningún camino corto para pedirle una línea al modelo — todos arrastran
-su cerebro entero (~26.000 fichas). Cada 30 minutos eso es dinero de verdad. Y sobre todo: las
-frases tienen que salir TAMBIÉN con Apex cerrada, donde no hay a quién preguntarle. Así que la
-voz se construye en el propio teléfono: gratis, instantánea y sin depender de internet.
-
-⚠️ UN FALLO MÍO QUE CASI SE COLA, y te lo cuento porque es el mismo de esta mañana
-
-Mi primer etiquetador contaba «ap-REND-er» como resiliencia (por «rendirse»), y «ca-PAZ» como
-descanso. Resultado real: viniendo de dos pérdidas te salía una cita sobre estudiar media hora
-al día. Y el banco daba 100% igualmente, porque medía con el mismo error con el que elegía.
-Lo cacé MIRANDO LAS FRASES QUE SALÍAN, no leyendo el código. Quedan 7 pruebas en el banco para
-que no vuelva.
-
-El banco nuevo son 52 comprobaciones y EJECUTA las tres piezas: las frases, lo que arma Apex
-y el cuerpo flotante.
+6) SU BANCO: 43 PRUEBAS QUE EJECUTAN EL MECANISMO
+────────────────────────────────────────────────────────────────────────────────
+test-roberto-esta-pendiente-y-lo-dice.cjs — no lee el código buscando palabras: ejecuta
+el vigía con sus números y mira qué dice y qué calla. Incluye los casos feos: sin
+internet, con la voz apagada, sin datos que leer, tres avisos a la vez, y el tope del día.
 
 NOVEDADES v7.18  (🕵️ COMPROBÉ LA AUDITORÍA DE ROBERTO)
 ========================================================

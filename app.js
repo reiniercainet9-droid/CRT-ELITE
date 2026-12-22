@@ -20390,6 +20390,8 @@ function iaInit(){
         <div class="note" style="text-align:left;margin:0 0 8px">Este ritmo manda sobre el de los ajustes del teléfono: Apex fija la velocidad en cada frase, así que el de Android no le afecta. Cámbialo aquí.</div>
         <div class="note" style="text-align:left;margin:0 0 8px">Si tu teléfono solo trae voz de mujer, baja el tono (Grave++). Para una voz de HOMBRE real hay que instalarla en Ajustes del teléfono → "Texto a voz" (no en el Asistente de Google).</div>
         <button class="btn" id="iaVozTest" style="margin-bottom:14px">▶️ Probar voz</button>
+        <!-- 🎧 v7.371 — Rey: «quiero escuchar todo en la voz aquí en el teléfono como prueba» -->
+        <button class="btn" id="iaVozDemo" style="margin-bottom:14px">🎧 Escúchame entero</button>
         <button class="btn" id="iaVozAjustes" style="margin-bottom:14px;display:none">🔧 Ajustes de voz de Android</button>
         <div class="fl" id="vigiaCaja" style="display:none">🔔 Avisos de la app (sin navegador)</div>
         <div id="vigiaBox" style="display:none;margin-bottom:14px">
@@ -20602,6 +20604,11 @@ function iaInit(){
   const enApk = !!vigiaPuente();
   const hayVoz = !!(TTS || enApk);
   const vs=$("#iaVozSel"), vp=$("#iaVozTest"), tn=$("#iaVozTono");
+  /* 🎧 v7.371 — y el botón que lo dice todo seguido, con sus tonos.
+     Va aquí, al lado de «Probar voz», que es donde Rey ya va a tocar su voz. */
+  { const vd=$("#iaVozDemo");
+    if(vd){ if(!hayVoz) vd.style.display="none";
+            else vd.onclick=()=>{ try{ robDemostracion(); }catch(_){ toast("No pude ahora mismo"); } }; } }
   if(!hayVoz){
     if(vt){ vt.disabled=true; vt.innerHTML="🔇 Tu teléfono no permite voz"; }
     if(vs) vs.style.display="none";
@@ -22449,6 +22456,60 @@ let _vozYaLeido = "", _vozYaLeidoTs = 0;
      0 alarma · 1 charla (Rey preguntando) · 2 aviso · 3 frase de Roberto. */
 const VOZ_ALARMA = 0, VOZ_CHARLA = 1, VOZ_AVISO = 2, VOZ_FRASE = 3;
 
+/* 🎭 v7.371 — LA VOZ CAMBIA CON LA EMOCIÓN (REY, 22-12).
+   ═════════════════════════════════════════════════════════════════════════
+   Rey: «además de las emociones pero con sus tonalidades furioso alegre triste o sea con
+   todas las expresiones».
+   MEDIDO antes de tocar nada: Roberto tiene 39 emociones y las usa para su CARA, pero la voz
+   salía SIEMPRE igual — `u.rate = 1.0` escrito fijo en los dos caminos web, y en el nativo
+   el tono y el ritmo salían tal cual de sus ajustes. Celebrar un objetivo y cantarle que se
+   acabó el día sonaban exactamente igual. Eso es lo que hace que suene a robot.
+   CÓMO: cada emoción cae en una FAMILIA y cada familia mueve el ritmo y el tono — pero
+   SIEMPRE como multiplicador de LO SUYO, nunca con un número absoluto. Su tono grave lo
+   eligió él y ya me lo corrigió una vez (v6.99: «eso no, mejor que quede como estaba»):
+   si sube el tono de fábrica, sube todo con él y sigue siendo su Roberto.
+   Las familias, no una fila por emoción: así una emoción nueva no nace muda ni hay 39
+   números que mantener a mano ([[apex-mecanismos-no-leyes]]). */
+const ROB_TONO_FAM = {
+  /* 😡 furioso / cortante — lo que le PARA: más rápido y más grave, que suena a orden */
+  corta:   { ritmo: 1.10, tono: 0.88, vol: 1.00,
+             emos: ["rechaza","frena","alerta","serio","tetoca","firme"] },
+  /* 😄 alegre — lo que sale bien: más rápido y más agudo */
+  alegre:  { ritmo: 1.09, tono: 1.14, vol: 1.00,
+             emos: ["celebra","felicita","victoria","trofeo","aprueba","sube","dinero","saluda","apreton"] },
+  /* 😢 triste / preocupado — más lento y más grave, sin levantar la voz */
+  triste:  { ritmo: 0.87, tono: 0.92, vol: 0.95,
+             emos: ["preocupa","baja","poquito","bosteza"] },
+  /* 🛡️ cuidando — ni prisa ni drama: el tono de quien vigila algo tuyo */
+  cuida:   { ritmo: 0.95, tono: 0.96, vol: 1.00,
+             emos: ["protege","vigila","mide","otea","calcula","audita","tiempo","cuenta"] },
+  /* 🤐 confidencia — más bajo, como quien se acerca a decirte algo al oído */
+  bajito:  { ritmo: 0.92, tono: 1.00, vol: 0.78,
+             emos: ["shhh","escucha","cafecito","persiana"] },
+};
+/* emoción → familia, montado UNA vez */
+const ROB_TONO_DE = (function(){
+  const m = {};
+  for(const fam in ROB_TONO_FAM) for(const e of ROB_TONO_FAM[fam].emos) m[e] = fam;
+  return m;
+})();
+/* Lo suyo es la BASE; la emoción solo la inclina. Los topes son los de Android y los del
+   navegador: fuera de ellos la voz se deforma y deja de ser él. */
+function robTono(emo, tonoBase, ritmoBase){
+  const fam = ROB_TONO_FAM[ROB_TONO_DE[String(emo||"")] || ""] || null;
+  const t0 = (typeof tonoBase  === "number") ? tonoBase  : 0.6;
+  const r0 = (typeof ritmoBase === "number") ? ritmoBase : 0.92;
+  if(!fam) return { tono: t0, ritmo: r0, vol: 1 };
+  return {
+    tono:  Math.max(0.4, Math.min(1.6, t0 * fam.tono)),
+    ritmo: Math.max(0.6, Math.min(1.6, r0 * fam.ritmo)),
+    vol:   fam.vol,
+  };
+}
+/* la emoción de lo que está sonando AHORA: la fijan iaHablar y la cola, para que los trozos
+   siguientes de la misma frase no vuelvan al tono neutro a mitad de palabra. */
+let _vozEmo = "";
+
 /* Un aviso que ES una alarma del indicador sube al escalón de arriba. Se decide POR LAS
    PALABRAS del título, nunca por el color del emoji: Rey usa el 🔴 para todo lo rojo, y
    clasificar por color hacía que el aviso más grave se disfrazara del más común (ley del
@@ -22506,7 +22567,7 @@ function iaLeerUnaVez(c, idx, prio){
   }catch(_){}
 }
 
-function iaHablar(texto, idx, yaLimpio, prio, deLaCola){
+function iaHablar(texto, idx, yaLimpio, prio, deLaCola, emo){
   const _prio = (typeof prio === "number") ? prio : VOZ_CHARLA;
   /* 🔂 el guardia del rebote NO se aplica a lo que SALE de la cola: esa frase es la misma que
      se encoló hace un instante, así que el guardia la mataría siempre. Esto no era teoría —
@@ -22517,6 +22578,12 @@ function iaHablar(texto, idx, yaLimpio, prio, deLaCola){
     if(_huella && _huella === _vozYaLeido && (Date.now() - _vozYaLeidoTs) < 3000) return;
     _vozYaLeido = _huella; _vozYaLeidoTs = Date.now();
   }catch(_){}
+  /* 🎭 v7.371 — con qué emoción se dice. Va DESPUÉS de la guardia del rebote a propósito:
+     el banco test-la-voz-no-lee-dos-veces exige que esa guardia sea LO PRIMERO de iaHablar, y
+     tenía razón en pararme — si algo se cuela antes, el trabajo ya está hecho cuando se corta.
+     Se guarda aparte porque la frase se parte en trozos y sale por una cola: sin esto, el
+     segundo trozo volvería al tono neutro a mitad de palabra. */
+  if(!deLaCola) _vozEmo = String(emo || "");
   /* 📱 dentro de la APK: la voz del propio Android */
   const PV = vozNativa();
   if(PV){
@@ -22530,7 +22597,7 @@ function iaHablar(texto, idx, yaLimpio, prio, deLaCola){
        deformara la voz, y Rey fue claro: "eso no, mejor que quede como estaba". Su tono
        grave es suyo y se respeta tal cual; la naturalidad se arregla por donde de verdad
        fallaba, que es CÓMO se le da el texto (ver iaTextoParaVoz). */
-    const tono = (typeof IA.voz.pitch==="number") ? Math.max(0.4, Math.min(1.6, IA.voz.pitch)) : 0.6;
+    const tono0 = (typeof IA.voz.pitch==="number") ? Math.max(0.4, Math.min(1.6, IA.voz.pitch)) : 0.6;
     /* 🎙️ v7.81 — MÁS PAUSADO, Y AHORA LO ELIGE ÉL. Rey (08-09): "a veces habla tan rápido
        que ni entiendo lo que dijo… quiero bajarle un poquito el ritmo; ya lo intenté desde mi
        teléfono pero no cambia nada".
@@ -22538,7 +22605,12 @@ function iaHablar(texto, idx, yaLimpio, prio, deLaCola){
        que la de los ajustes de Android quedaba pisada siempre — y no había ningún control de
        velocidad dentro de Apex. Ahora sí lo hay (🐢 Ritmo al hablar) y el valor de fábrica
        baja de 1.12 a 0.92: por debajo de hablar normal, que es lo que pidió. */
-    const ritmo = (typeof IA.voz.ritmo==="number") ? Math.max(0.6, Math.min(1.6, IA.voz.ritmo)) : 0.92;
+    const ritmo0 = (typeof IA.voz.ritmo==="number") ? Math.max(0.6, Math.min(1.6, IA.voz.ritmo)) : 0.92;
+    /* 🎭 v7.371 — y aquí la emoción inclina lo suyo. Este es el camino del TELÉFONO:
+       si la tonalidad solo entrara por el del navegador, Rey no la oiría nunca
+       ([[apex-el-comentario-que-avisaba-del-otro-lado]]: se arregla en TODOS los caminos). */
+    const _t = robTono(_vozEmo, tono0, ritmo0);
+    const tono = _t.tono, ritmo = _t.ritmo;
     IA.hablandoIdx = (idx==null?-1:idx); try{ pintarIAChat(); }catch(_){}
     /* ⏸ v7.11 — POR TROZOS, PARA PODER PAUSARLO. Android no tiene pausa: su voz solo sabe
        hablar y callarse del todo. La única pausa real es trocear y recordar por dónde iba.
@@ -22548,7 +22620,7 @@ function iaHablar(texto, idx, yaLimpio, prio, deLaCola){
     VOZ = { trozos: iaTrocearVoz(limpio), i: 0, pausada: false, idx: (idx==null?-1:idx) };
     try{
       VOZ.trozos.forEach((tr, k)=>{
-        PV.vozHablar({ texto: tr, tono: tono, ritmo: ritmo,
+        PV.vozHablar({ texto: tr, tono: tono, ritmo: ritmo, volumen: _t.vol,
           voz: IA.voz.nativa || "", motor: IA.voz.motor || "",
           marca: "apex-"+k, anadir: k>0,
           /* 🎚️ v7.246 — el escalón solo va en el PRIMER trozo: los demás son la continuación
@@ -22574,8 +22646,10 @@ function iaHablar(texto, idx, yaLimpio, prio, deLaCola){
   const u=new SpeechSynthesisUtterance(limpio);
   const v=iaVozEspanol();
   if(v){ u.voice=v; u.lang=v.lang; } else { u.lang="es-ES"; }
-  u.rate=1.0;
-  u.pitch=(typeof IA.voz.pitch==="number")?IA.voz.pitch:0.6;  /* grave = más masculino */
+  /* 🎭 v7.371 — el ritmo ya no es 1.0 fijo: lo pone la emoción sobre lo suyo. */
+  { const _t = robTono(_vozEmo, (typeof IA.voz.pitch==="number")?IA.voz.pitch:0.6,
+                                (typeof IA.voz.ritmo==="number")?IA.voz.ritmo:1.0);
+    u.rate = _t.ritmo; u.pitch = _t.tono; u.volume = _t.vol; }   /* grave = más masculino */
   /* ✏️ v6.46 — la boca se mueve al ritmo de SU voz (mudo:true = la voz la pone Apex,
      roberto.js solo anima la boca; así no se oye dos veces) */
   /* 🔁 v7.273 (17-10) — «ARRANCÓ ALGUNA VEZ», QUE NO ES LO MISMO QUE «SUENA AHORA».
@@ -22621,8 +22695,11 @@ function iaHablar(texto, idx, yaLimpio, prio, deLaCola){
     const w = new SpeechSynthesisUtterance(sig);
     const vv = iaVozEspanol();                     /* fresca, no la de hace 20 segundos */
     if(vv){ w.voice=vv; w.lang=vv.lang; } else { w.lang="es-ES"; }
-    w.rate = 1.0;
-    w.pitch = (typeof IA.voz.pitch==="number") ? IA.voz.pitch : 0.6;
+      /* 🎭 v7.371 — el MISMO tono que el primer trozo: `_vozEmo` sigue puesto, así que
+       la frase no cambia de humor a mitad. */
+    { const _t = robTono(_vozEmo, (typeof IA.voz.pitch==="number")?IA.voz.pitch:0.6,
+                                  (typeof IA.voz.ritmo==="number")?IA.voz.ritmo:1.0);
+      w.rate = _t.ritmo; w.pitch = _t.tono; w.volume = _t.vol; }
     w.onend = u.onend; w.onerror = u.onend;   /* si uno falla, se sigue con el siguiente */
     try{ TTS.speak(w); }catch(_){ finTrozo(); }
   };
@@ -24632,12 +24709,284 @@ function robNoticiaRoja(){
     return null;
   }catch(_){ return null; }
 }
+/* 🧠 v7.371 — ROBERTO ESTÁ PENDIENTE, DEDUCE, Y LO DICE EN VOZ (REY, 22-12).
+   ═════════════════════════════════════════════════════════════════════════
+   Rey, con la captura del panel delante: «Roberto me pone "te queda un ST" pero no me habla…
+   tampoco me dice "ya no te quedan, no puedes entrar" ni "Apex te corrigió datos" ni "te faltan
+   tales datos por poner en la operación que cerró"… solo lo pone a veces en un cartelito».
+   Y después: «no es nada robótico, es algo normal, auténtico, real… con deducción, realismo y
+   razonamiento».
+
+   MEDIDO ANTES DE TOCAR NADA, y es peor de lo que parecía:
+     · `robVigilante` llama a `robDecir`, que pinta la nubecita y le mueve la boca — y AHÍ SE
+       ACABA. Nunca llama a `iaHablar`. El cartel de estado jamás ha sonado.
+     · «Apex te corrigió N datos del Diario» y las fichas incompletas salen SOLO como tarjeta.
+     · Lo único que sí hablaba eran los avisos del navegador y las frases célebres. O sea: le
+       quité el bozal a Roberto y lo único con voz eran las citas de Buffett.
+
+   POR QUÉ NO BASTA CON DARLE VOZ AL CARTEL: porque «te queda UN stop hoy» es una PLANTILLA
+   escrita a mano. Leerla en alto es exactamente el robot que Rey no quiere. Lo que falta no es
+   volumen, es DEDUCCIÓN: juntar los hechos y que ÉL saque la conclusión.
+
+   CÓMO FUNCIONA:
+     1) `robHechos()` junta los HECHOS de ahora mismo — nada escrito a mano, todo de las fuentes
+        que ya manda cada cosa: `presupuestoDia()` (el tope del día es RIESGO, no contar
+        operaciones — [[apex-el-tope-del-dia-es-riesgo]]), `mt5CambiosPendientes()`, el Diario y
+        el estado del Ejecutor.
+     2) `ROB_PENDIENTE` dice QUÉ merece que le hable, de lo más grave a lo más rutinario. Cada
+        fila trae los hechos para razonar y el gesto con el que se dice (y el gesto ya decide el
+        TONO de la voz: ver ROB_TONO_FAM).
+     3) `robPendiente()` se lo pasa a su cerebro para que lo diga ÉL razonando. Si el cerebro no
+        está (sin internet, sin créditos), cae a la frase de reserva: nunca se queda mudo y nunca
+        se inventa nada ([[apex-roberto-no-inventa]]).
+     4) Y CALLA: lo mismo no se repite mientras no cambie el número, y hay tope de veces al día,
+        porque un aviso que no caduca es ruido ([[apex-un-aviso-que-no-caduca-es-ruido]]). */
+function robHechos(e){
+  const h = Object.assign({}, e || {});
+  try{
+    /* el presupuesto del día, por RIESGO: él mismo sabe cuántas entradas le caben */
+    const pr = (typeof presupuestoDia==="function") ? presupuestoDia() : null;
+    h.gatillos   = (pr && pr.gatillos != null) ? pr.gatillos : null;
+    h.riesgoQueda= (pr && pr.queda    != null) ? pr.queda    : null;
+    h.topeDia    = (pr && pr.tope     != null) ? pr.tope     : null;
+    h.opsHoy     = (pr && pr.hechas   != null) ? pr.hechas   : null;
+    h.maxOps     = (pr && pr.maxOps   != null) ? pr.maxOps   : null;
+  }catch(_){}
+  /* lo que Apex le cambió sola y él todavía no ha visto */
+  try{
+    const p = (typeof mt5CambiosPendientes==="function") ? mt5CambiosPendientes() : null;
+    h.corrige = p ? { det:(p.det||[]).length, nue:(p.nue||[]).length,
+                      cer:(p.cer||[]).length, sinR:(p.sinR||[]).length } : null;
+  }catch(_){ h.corrige = null; }
+  /* fichas de hoy a las que les falta algo que SOLO él puede poner */
+  try{
+    const hoy = (typeof hoyISO==="function") ? hoyISO() : "";
+    const mias = (Array.isArray(TRADES)?TRADES:[]).filter(t => t && t.fecha===hoy && !t.abierta);
+    h.faltan = mias.filter(t => !t.entrada || !t.sl || t.r==null || t.r==="").map(t => ({
+      par: String(t.par||t.simbolo||"?"),
+      que: [!t.entrada?"la entrada":"", !t.sl?"el stop":"", (t.r==null||t.r==="")?"el R":""]
+             .filter(Boolean).join(" y "),
+    }));
+  }catch(_){ h.faltan = []; }
+  /* el R de hoy, sumado de SUS fichas — no hay función que lo dé ya hecho, y llamar a una
+     que no existe habría dejado esto en null para siempre sin que nadie lo notara
+     ([[apex-un-mecanismo-que-nadie-llama-no-existe]]). */
+  try{
+    const hoy2 = (typeof hoyISO==="function") ? hoyISO() : "";
+    const ops = (Array.isArray(TRADES)?TRADES:[]).filter(t => t && t.fecha===hoy2 && !t.abierta);
+    h.rHoy = ops.length ? Math.round(ops.reduce((a,t)=> a + (isFinite(+t.r)?+t.r:0), 0)*100)/100 : null;
+  }catch(_){ h.rHoy = null; }
+  return h;
+}
+/* 📋 LO QUE MERECE QUE LE HABLE, de lo más grave a lo más rutinario.
+   `porQue` son los HECHOS que se le pasan al cerebro; `reserva` es lo que se dice si el cerebro
+   no está. `marca` sirve para callarse mientras no cambie: si el número es el mismo, ya lo dijo. */
+const ROB_PENDIENTE = [
+  { id:"sinGatillo", gesto:"frena",
+    cuando:(h)=> h.gatillos === 0,
+    marca:(h)=> "0",
+    porQue:(h)=> "Se le acabó el presupuesto de riesgo de HOY: le quedan 0 entradas. Lleva "
+      + (h.opsHoy!=null?h.opsHoy:"?") + " operación(es) y el tope del día es " + (h.topeDia!=null?h.topeDia:"?")
+      + "% de riesgo. NO puede abrir otra hoy; mañana vuelve a tener presupuesto.",
+    reserva:(h)=> "no te queda presupuesto de riesgo hoy: no entres más" },
+  { id:"ultimoGatillo", gesto:"alerta",
+    cuando:(h)=> h.gatillos === 1,
+    marca:(h)=> "1",
+    porQue:(h)=> "Le queda UNA sola entrada hoy (" + (h.riesgoQueda!=null?h.riesgoQueda:"?")
+      + "% de riesgo del tope de " + (h.topeDia!=null?h.topeDia:"?") + "%). Si la pierde, se acabó el día.",
+    reserva:(h)=> "te queda una sola entrada hoy" },
+  { id:"corrige", gesto:"audita",
+    cuando:(h)=> !!(h.corrige && (h.corrige.det || h.corrige.nue || h.corrige.cer || h.corrige.sinR)),
+    marca:(h)=> [h.corrige.det,h.corrige.nue,h.corrige.cer,h.corrige.sinR].join("-"),
+    porQue:(h)=> "Apex le tocó el Diario sola, leyendo su MT5, y él todavía no lo ha mirado: "
+      + (h.corrige.det?(h.corrige.det+" dato(s) corregido(s). "):"")
+      + (h.corrige.nue?(h.corrige.nue+" operación(es) metida(s) que él no había apuntado. "):"")
+      + (h.corrige.cer?(h.corrige.cer+" cerrada(s) sola(s). "):"")
+      + (h.corrige.sinR?(h.corrige.sinR+" salió en MT5 y sigue abierta en el Diario porque sin su stop no hay R que medir. "):"")
+      + "Son SUS registros cambiados sin que él los tocara: tiene derecho a saberlo antes de analizar nada con ellos.",
+    reserva:(h)=> "toqué tu Diario con lo que dice tu MT5: míralo antes de analizar" },
+  { id:"faltanDatos", gesto:"apunta",
+    cuando:(h)=> Array.isArray(h.faltan) && h.faltan.length > 0,
+    marca:(h)=> String(h.faltan.length),
+    porQue:(h)=> "A " + h.faltan.length + " ficha(s) de hoy les falta algo que SOLO él puede poner: "
+      + h.faltan.slice(0,3).map(f => f.par + " (" + f.que + ")").join(", ")
+      + ". Sin eso no se puede medir el R ni aprender de la operación.",
+    reserva:(h)=> "te falta por poner " + (h.faltan[0] ? (h.faltan[0].que + " de " + h.faltan[0].par) : "un dato") },
+];
 /* el primero que encaja manda */
 function robMomento(e){
   for(const m of ROB_MOMENTOS){
     try{ if(m.cuando(e)) return { emo: m.emo, txt: m.di(e), id: m.id }; }catch(_){}
   }
   return { emo:"presenta", txt:"", id:"" };
+}
+/* 🎧 v7.371 — «QUIERO ESCUCHAR TODO EN LA VOZ, AQUÍ EN EL TELÉFONO, COMO PRUEBA» (REY, 22-12).
+   ═════════════════════════════════════════════════════════════════════════
+   Rey quiere OÍR de una vez lo que cambió hoy: la fluidez, las tonalidades, y cómo habla después
+   de quitarle los bozales y darle deducción. Con un botón, en su teléfono, cuando le apetezca.
+   Y preguntó bien: «¿esos son ejemplos?» — lo que vio eran las frases de RESERVA, las de cuando
+   no hay cerebro. Por eso sonaban a máquina. Aquí pasa lo mismo que en el vigía de verdad:
+   las frases las compone ÉL razonando, en UNA sola llamada (no ocho), y solo si no hay cerebro
+   se cae a las de reserva. */
+const ROB_DEMO = [
+  { gesto:"saluda",   que:"Un saludo normal, para que Rey oiga tu tono de siempre antes de compararlo." },
+  { gesto:"frena",    que:"Se le acabó el presupuesto de riesgo del día: lleva 2 operaciones y el tope es 1%. NO puede abrir otra hoy." },
+  { gesto:"alerta",   que:"Le queda UNA sola entrada hoy, 0,5% de riesgo del tope de 1%. Si la pierde, se acabó el día." },
+  { gesto:"celebra",  que:"Cerró el día en +1,2R con 2 de 2 entradas ganadoras. Alegráte de verdad, sin pasarte." },
+  { gesto:"preocupa", que:"Viene de dos stops seguidos y está a punto de abrir otra. Preocúpate, sin drama." },
+  { gesto:"audita",   que:"Apex le cambió 3 datos del Diario leyendo su MT5, sin que él los tocara, y aún no lo ha mirado." },
+  { gesto:"apunta",   que:"A la ficha de USDJPY de hoy le faltan el stop y el R, que solo puede poner él." },
+  { gesto:"shhh",     que:"Hay una noticia roja en 10 minutos. Díselo bajito, como quien se acerca a avisar." },
+];
+/* lo que se dice si no hay cerebro: cortas, suyas, y se nota que son de reserva */
+const ROB_DEMO_RESERVA = [
+  "Hola Rey, soy Roberto. Escucha cómo sueno ahora.",
+  "Se acabó el presupuesto de hoy. No abras otra.",
+  "Te queda una sola entrada. La última.",
+  "Cerraste en más uno coma dos. Bien hecho.",
+  "Dos stops seguidos, Rey. Para un momento.",
+  "Toqué tres datos de tu Diario con tu MT5. Míralos.",
+  "A la ficha de USDJPY le faltan el stop y el R.",
+  "Noticia roja en diez minutos. Espérate.",
+];
+/* le pide las OCHO de una vez: una sola llamada, no ocho */
+async function robDemoFrases(){
+  try{
+    if(typeof IA==="undefined" || !IA.url) return null;
+    const sys = "Eres Roberto, el socio de Rey en su mesa de trading. Vas a grabarle una prueba de voz: "
+      + "él quiere OÍR cómo hablas ahora. Te doy " + ROB_DEMO.length + " situaciones; devuelve UNA frase para "
+      + "cada una, en el MISMO orden, una por línea, sin numerarlas y sin comillas.\n"
+      + "REGLAS:\n"
+      + "· MÁXIMO 18 palabras cada una. Es para oírlo.\n"
+      + "· Habla como una persona real que está a su lado. Nada de locutor ni de aviso automático.\n"
+      + "· DEDUCE: di lo que la situación SIGNIFICA para él, no repitas el dato pelado.\n"
+      + "· Usa los números que te doy, exactos. No inventes ninguno.\n"
+      + "· Que cada una suene distinta de las demás: una es para alegrarse y otra para pararle los pies.\n"
+      + "· Nada de saludos de relleno ni de «Rey,» al principio de todas.";
+    const msg = ROB_DEMO.map((d,i)=> (i+1) + ") [" + d.gesto + "] " + d.que).join("\n");
+    const ctrl = new AbortController();
+    const reloj = setTimeout(()=>{ try{ ctrl.abort(); }catch(_){} }, 25000);
+    const r = await fetch(IA.url, { method:"POST", signal: ctrl.signal,
+      headers:{"content-type":"application/json"},
+      body: JSON.stringify({ system: sys, messages:[{role:"user", content: msg}] }) });
+    clearTimeout(reloj);
+    const d = await r.json();
+    const bruto = String((d && d.text) || "").trim();
+    if(!bruto) return null;
+    const g = (typeof robLeerGesto==="function") ? robLeerGesto(bruto) : { texto: bruto };
+    const lineas = String(g.texto||"").split("\n")
+      .map(x => x.replace(/^\s*\d+[\).\-]?\s*/, "").replace(/^\[[^\]]*\]\s*/, "").trim())
+      .filter(Boolean);
+    /* si no devolvió una por situación, NO se reparten a ojo: se usan las de reserva.
+       Media demostración con frases cruzadas sería peor que ninguna. */
+    return (lineas.length === ROB_DEMO.length) ? lineas : null;
+  }catch(_){ return null; }
+}
+let _robDemoVa = false;
+/* la va diciendo una a una, con su cara y su tono, esperando a que termine cada frase */
+async function robDemostracion(){
+  if(_robDemoVa) return;
+  _robDemoVa = true;
+  try{
+    try{ toast("🎧 Pensando qué decirte…"); }catch(_){}
+    const pensadas = await robDemoFrases();
+    const frases = pensadas || ROB_DEMO_RESERVA;
+    if(!pensadas) try{ toast("Sin cerebro a mano: te lo digo con las de reserva"); }catch(_){}
+    for(let i=0; i<ROB_DEMO.length; i++){
+      const txt = String(frases[i]||"").trim();
+      if(!txt) continue;
+      const gesto = ROB_DEMO[i].gesto;
+      try{ robCara(gesto, txt); }catch(_){}
+      try{ robDecir("Roberto", txt, { urge:false, gesto: gesto }); }catch(_){}
+      try{ if(IA.voz && IA.voz.on) iaHablar(txt, -1, false, VOZ_AVISO, false, gesto); }catch(_){}
+      /* el hueco entre frases: lo que tarda en decirla, más un respiro para que se note el
+         cambio de tono. La misma cuenta que usa el saludo nativo (1100 + 68 por letra). */
+      await new Promise(res => setTimeout(res, 1400 + txt.length*72));
+    }
+    try{ toast(pensadas ? "✓ Eso es lo que cambió hoy" : "✓ Esas eran las de reserva"); }catch(_){}
+  }catch(_){}
+  _robDemoVa = false;
+}
+/* 🗝️ lo ya dicho hoy, por id, con su marca: así se calla mientras no cambie el número */
+const ROB_PEND_KEY = "crtelite_robpend_v1";
+const ROB_PEND_TOPE_DIA = 12;   /* tope de veces que le habla por su cuenta en un día */
+function robPendLeer(){
+  try{
+    const g = JSON.parse(localStorage.getItem(ROB_PEND_KEY) || "null");
+    const hoy = (typeof hoyISO==="function") ? hoyISO() : new Date().toDateString();
+    if(!g || g.dia !== hoy) return { dia: hoy, dichos: {}, n: 0 };
+    return { dia: g.dia, dichos: g.dichos || {}, n: g.n || 0 };
+  }catch(_){ return { dia:"", dichos:{}, n:0 }; }
+}
+function robPendApuntar(g, id, marca){
+  try{ g.dichos[id] = marca; g.n = (g.n||0) + 1;
+       localStorage.setItem(ROB_PEND_KEY, JSON.stringify(g)); }catch(_){}
+}
+/* 🧠 QUE LO DIGA ÉL, RAZONANDO — no leyendo una plantilla en alto.
+   Se le pasan los hechos y la orden de deducir. Si no hay cerebro a mano, devuelve null y el
+   que llama usa la frase de reserva: callarse NO es una opción, inventarse una causa TAMPOCO. */
+async function robRazona(porQue, hechos){
+  try{
+    if(typeof IA==="undefined" || !IA.url) return null;
+    const sys = "Eres Roberto, el socio de Rey en su mesa de trading. Le vas a decir UNA cosa que "
+      + "acabas de notar tú solo, sin que él te pregunte nada. Habla como una persona real que "
+      + "está a su lado: natural, directo, sin sonar a aviso automático ni a locutor.\n"
+      + "REGLAS:\n"
+      + "· MÁXIMO 20 palabras. Es para oírlo, no para leerlo.\n"
+      + "· DEDUCE: di lo que eso SIGNIFICA para él ahora, no repitas el dato pelado.\n"
+      + "· Usa los números que te doy, exactos. No inventes ninguno que no esté aquí.\n"
+      + "· Nada de saludos, nada de «Rey,» al principio, nada de preguntas de relleno.\n"
+      + "· Si la situación es seria, dilo serio; si es buena, alégrate. Sin teatro.";
+    const msg = "HECHOS DE AHORA MISMO:\n" + porQue
+      + "\n\nCONTEXTO: " + JSON.stringify({
+          hora: new Date().getHours(), rHoy: hechos.rHoy, opsHoy: hechos.opsHoy,
+          gatillos: hechos.gatillos, enVentana: !!hechos.dentro, ventana: hechos.kz || "",
+          posicionViva: hechos.posicion || "", stopsHoy: hechos.stops,
+        })
+      + "\n\nDíselo en una sola frase.";
+    const ctrl = new AbortController();
+    const reloj = setTimeout(()=>{ try{ ctrl.abort(); }catch(_){} }, 12000);
+    const r = await fetch(IA.url, { method:"POST", signal: ctrl.signal,
+      headers:{"content-type":"application/json"},
+      body: JSON.stringify({ system: sys, messages:[{role:"user", content: msg}] }) });
+    clearTimeout(reloj);
+    const d = await r.json();
+    const bruto = String((d && d.text) || "").trim();
+    if(!bruto) return null;
+    /* la respuesta puede traer su gesto marcado: se limpia igual que en el chat */
+    const g = (typeof robLeerGesto==="function") ? robLeerGesto(bruto) : { texto: bruto, gesto:"" };
+    const txt = String(g.texto || "").trim();
+    return txt ? { txt: txt, gesto: String(g.gesto||"") } : null;
+  }catch(_){ return null; }
+}
+/* 👀 EL VIGÍA: mira los hechos, y si hay algo que merece la pena, se lo DICE. */
+async function robPendiente(e){
+  try{
+    const h = robHechos(e);
+    const g = robPendLeer();
+    if(g.n >= ROB_PEND_TOPE_DIA) return false;     /* ya habló bastante por hoy */
+    for(const f of ROB_PENDIENTE){
+      let toca = false;
+      try{ toca = !!f.cuando(h); }catch(_){ toca = false; }
+      if(!toca) continue;
+      let marca = ""; try{ marca = String(f.marca(h)); }catch(_){ marca = "1"; }
+      if(g.dichos[f.id] === marca) return false;   /* lo mismo y sin cambiar: se calla */
+      let txt = "", gesto = f.gesto;
+      const pensado = await robRazona(f.porQue(h), h);
+      if(pensado){ txt = pensado.txt; if(pensado.gesto) gesto = pensado.gesto; }
+      else { try{ txt = f.reserva(h); }catch(_){ txt = ""; } }
+      if(!txt) return false;
+      robPendApuntar(g, f.id, marca);
+      try{ robCara(gesto, txt); }catch(_){}
+      try{ robDecir("Roberto", txt, { urge:true, gesto: gesto }); }catch(_){}
+      /* 🗣️ Y AHORA SÍ SUENA. Esto es lo que faltaba: hasta la v7.371 el cartel se pintaba
+         y nadie lo decía nunca. Va de AVISO (no de charla) y con la emoción, que es la que
+         le pone el tono. */
+      try{ if(IA.voz && IA.voz.on) iaHablar(txt, -1, false, VOZ_AVISO, false, gesto); }catch(_){}
+      return true;
+    }
+  }catch(_){}
+  return false;
 }
 async function robVigilante(){
   try{
@@ -24675,6 +25024,9 @@ async function robVigilante(){
         if(d.on && !d.vivo) e.ejecCaido=true;
       }
     }catch(_){}
+    /* 👀 v7.371 — PRIMERO lo que hay que decirle, y si lo dice, el cartel de estado espera:
+       un «se te acabó el presupuesto» no se pisa con un «cuidando tu EURUSD». */
+    try{ if(await robPendiente(e)) return; }catch(_){}
     const mom=robMomento(e);
     let emo=mom.emo, txt=mom.txt;
     /* 💬 v6.71 — QUE LO DIGA, NO SOLO QUE LO PONGA EN LA CARA (Rey, 01-09:
@@ -24695,7 +25047,16 @@ async function robVigilante(){
       _robFondo=emo; robCara(emo,txt);
       if(txt){
         const urgente = (emo==="preocupa" || emo==="serio" || emo==="alerta" || emo==="protege" || emo==="prensa" || emo==="abre");
-        const soltar = ()=>{ try{ robDecir("Roberto", txt, { urge:urgente, ir: (emo==="vigila"||emo==="preocupa")?"ejec":"" }); }catch(_){} };
+        const soltar = ()=>{
+          try{ robDecir("Roberto", txt, { urge:urgente, gesto: emo,
+                        ir: (emo==="vigila"||emo==="preocupa")?"ejec":"" }); }catch(_){}
+          /* 🗣️ v7.371 — EL AGUJERO QUE SEÑALÓ REY: esto llevaba desde la v6.71 pintando la
+             nubecita y moviéndole la boca SIN SONAR NUNCA. «te queda UN stop hoy» lo veía, no
+             lo oía. Solo lo URGENTE se dice en alto: lo rutinario sigue siendo cartel, porque
+             un aviso que no para de sonar deja de ser un aviso
+             ([[apex-un-aviso-que-no-caduca-es-ruido]]). */
+          if(urgente) try{ if(IA.voz && IA.voz.on) iaHablar(txt, -1, false, VOZ_AVISO, false, emo); }catch(_){}
+        };
         if(primeraVez) setTimeout(soltar, 3500);   /* al abrir: deja que Apex termine de pintar */
         else soltar();
       }
