@@ -1,55 +1,56 @@
-APEX v7.375 — TRADING DESK
+APEX v7.376 — TRADING DESK
 =========================
 
-APEX 7.375 — EL SISTEMA SE LEVANTA SOLO
+APEX 7.376 — LA PASADA ENTERA AL CEREBRO DE ROBERTO
 23 de diciembre de 2026
 
-Elegí empezar por aquí y no por el cerebro de Roberto: los frenos de
-Roberto te molestan, pero esto te cuesta una cuenta. Si el Puente se cae
-estando tú fuera, te quedas sin ojos, sin avisos de tus operaciones y
-sin la vigilancia del lote y los parciales.
+Segundo punto del orden que elegí. Te prometí listarte TODAS las frases
+mías que le prohíben actuar, para que decidieras cuáles caen.
 
-TRES AGUJEROS, LOS TRES MEDIDOS HOY EN TU PC
-────────────────────────────────────────────
+LO QUE ENCONTRÉ: 33 frenos (26 dentro de sus 42 reglas, 7 fuera)
+────────────────────────────────────────────────────────────────
 
-1 · EL GUARDIÁN CONFIABA PARA SIEMPRE
-   Hoy el Puente estuvo DIEZ MINUTOS caído. El guardián corre cada 2,
-   o sea CINCO vueltas, y en todas apuntó lo mismo: «su ventana sigue
-   abierta → su propio vigilante lo relanza en 5s. No toco nada».
-   No lo relanzó nadie. Lo arranqué yo a mano.
+31 SON BUENOS Y SE QUEDAN. No te atan, te protegen:
+  · «jamás inventes ni redondees a favor»
+  · «PROHIBIDO decir "todo bien" cuando hay UNA señal mala»
+  · «jamás un chiste que suavice una verdad dura»
+  · «el giro JAMÁS puede pisar una alarma»
+  · «jamás le digas "cierra" como una orden» — decides tú
+  · «el R jamás se inventa: si falta, se lo pides»
+  · «nunca poner vigente nada sin backtest real»
+  · «solo tus pares» — ley tuya del 01-12, repetida el 20-12
 
-   AHORA: cuenta las vueltas. A la tercera igual, deja de esperar y lo
-   arranca él. Cuando el Puente vuelve, la cuenta se pone a cero.
+  Y varios le EMPUJAN a actuar, no al revés. El mejor:
+  «JAMÁS le devuelvas a Rey una pregunta que puedes contestar tú».
 
-2 · EL GUARDIÁN NO MIRABA EDGE
-   Nombraba Edge UNA vez, en un comentario. No lo comprobaba nunca.
-   Y eso importa más que lo anterior: sin Edge en el 9222 el Puente
-   arranca CIEGO y se vuelve a morir. Levantarlo no habría servido de
-   nada; lo que faltaba no era el Puente, era Edge.
+SOLO 3 TE ATABAN, y son el MISMO patrón: una regla escrita para cuando
+Roberto PROPONE, aplicada también cuando TÚ MANDAS.
 
-   AHORA: comprueba el PUERTO con TradingView dentro (un Edge sin
-   depuración no sirve) y, si no responde dos vueltas seguidas, lo abre
-   con tu gráfico. Solo ABRE: jamás mata nada, y nunca toca tu Edge
-   personal — solo el perfil de depuración.
+  1. la regla de limpieza de chats — «jamás borres por tu cuenta»
+  2. la regla 42                   — «nunca borres sin su ✓»
+  3. los rituales del mentor       — «SIEMPRE con su tarjeta»
 
-3 · LAS PESTAÑAS EN LA PANTALLA DE ERROR NO SE RECUPERABAN
-   Esta madrugada, a las 03:00, tu PC despertó puntual para Pre-Londres
-   y el Puente quedó ciego: Edge restaura las pestañas antes de que
-   vuelva la red y se quedan en chrome-error://. Y engaña, porque por
-   fuera la lista seguía mostrando la URL buena de TradingView.
-   Lo arreglé a mano a las 03:06. A mano no vale: si pasa contigo
-   dormido, tu sistema se queda sin ojos toda la ventana.
+  Los tres, al día: si TÚ lo mandas, se hace a la primera. Si lo propone
+  ÉL, sigue esperando tu OK. En los tres queda escrito de quién es la
+  iniciativa, que era justo lo que faltaba.
 
-   AHORA: al llegar al tope de tropiezos, el Puente mira DÓNDE está de
-   verdad la pestaña y, si está en una pantalla de error, la recarga él.
-   Nunca la cierra ni abre otra, así que no puede llenarte el escritorio.
+LO QUE DE VERDAD APRENDIMOS
+───────────────────────────
+Yo te dije que su cerebro estaba «lleno de frenos míos». ERA UNA
+EXAGERACIÓN, y te la debo.
 
-PROBADO EJECUTÁNDOLO, NO SOLO LEYÉNDOLO
-───────────────────────────────────────
-· guardián ejecutado de verdad → «todo en pie», memoria creada
-· EdgeResponde con puerto muerto → False · con el 9222 real → True
-· la cuenta de vueltas → 1, 2, 3, 4 · y al volver bien → 0
-· test-el-sistema-se-levanta-solo ....... 15/15
+Los tres problemas reales de estos dos días —que no propusiera, que no
+borrara, que recitara rótulos a deshora— NO venían de lo que le escribí
+que piense, sino de LO QUE LE PROGRAMÉ QUE HAGA: el vigilante al que le
+di voz, robPendiente sin filtro de hora, y una regla suelta que estaba
+FUERA de sus 42 reglas.
+
+Cuando Roberto se porte mal, el sitio donde hay que buscar son los
+MECANISMOS, no las reglas.
+
+PROBADO
+───────
+test-una-orden-no-se-confirma-dos-veces ....... 14/14
 
 NOVEDADES v7.18  (🕵️ COMPROBÉ LA AUDITORÍA DE ROBERTO)
 ========================================================
