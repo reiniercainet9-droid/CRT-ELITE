@@ -1,50 +1,55 @@
-APEX v7.374 — TRADING DESK
+APEX v7.375 — TRADING DESK
 =========================
 
-APEX 7.374 — EL RÓTULO NO SE LEE EN ALTO
+APEX 7.375 — EL SISTEMA SE LEVANTA SOLO
 23 de diciembre de 2026
 
-«Volvió a decir "te queda un ST hoy", eso está fuera de horario de todo
-y suena robótico de esa forma que lo dice, en vez de decir "Rey, ten
-presente que te queda un ST hoy", lo dice a secas… si no va a quedar
-bien, quítalo. Otra cosa: la PC habló hoy pero sonó a mujer, nada que
-ver con la voz que elegí ayer.»
+Elegí empezar por aquí y no por el cerebro de Roberto: los frenos de
+Roberto te molestan, pero esto te cuesta una cuenta. Si el Puente se cae
+estando tú fuera, te quedas sin ojos, sin avisos de tus operaciones y
+sin la vigilancia del lote y los parciales.
 
-1 · EL ROBOT QUE VOLVÍA A HABLAR
-────────────────────────────────
-Lo que apagué antes NO era la fuente. La de verdad:
+TRES AGUJEROS, LOS TRES MEDIDOS HOY EN TU PC
+────────────────────────────────────────────
 
-Esa frase NO ESTÁ ESCRITA EN NINGUNA PARTE del código. Es el RÓTULO de
-la cara de Roberto — el de dos palabras que va bajo el muñeco, escrito
-para LEERSE, no para decirse.
+1 · EL GUARDIÁN CONFIABA PARA SIEMPRE
+   Hoy el Puente estuvo DIEZ MINUTOS caído. El guardián corre cada 2,
+   o sea CINCO vueltas, y en todas apuntó lo mismo: «su ventana sigue
+   abierta → su propio vigilante lo relanza en 5s. No toco nada».
+   No lo relanzó nadie. Lo arranqué yo a mano.
 
-Anoche yo le puse una línea al vigía para que hablara. Ese vigía:
-  · repinta CADA 45 SEGUNDOS
-  · no mira tu jornada en ningún momento
-  · y lo que suelta son esas etiquetas
+   AHORA: cuenta las vueltas. A la tercera igual, deja de esperar y lo
+   arranca él. Cuando el Puente vuelve, la cuenta se pone a cero.
 
-Por eso sonaba a máquina a cualquier hora: porque son etiquetas, no
-frases. QUITADA. El cartel se sigue pintando, que es lo que hacía desde
-la v6.71 y nunca te molestó.
+2 · EL GUARDIÁN NO MIRABA EDGE
+   Nombraba Edge UNA vez, en un comentario. No lo comprobaba nunca.
+   Y eso importa más que lo anterior: sin Edge en el 9222 el Puente
+   arranca CIEGO y se vuelve a morir. Levantarlo no habría servido de
+   nada; lo que faltaba no era el Puente, era Edge.
 
-Para que Roberto HABLE hace falta algo que razone una frase suya y mire
-la hora. Un rótulo leído en alto no es eso, y no lo iba a ser nunca.
+   AHORA: comprueba el PUERTO con TradingView dentro (un Edge sin
+   depuración no sirve) y, si no responde dos vueltas seguidas, lo abre
+   con tu gráfico. Solo ABRE: jamás mata nada, y nunca toca tu Edge
+   personal — solo el perfil de depuración.
 
-2 · LA VOZ DE MUJER
-───────────────────
-No perdiste ningún ajuste. Tu voz es «Álvaro Online» (es-ES, hombre) y
-vive DENTRO DE EDGE. Hoy cerré tu Edge para construirte el APK, el
-Puente se quedó sin pestañas y cayó a su respaldo de Windows:
-«Microsoft Maria Desktop», que es pt-BR y mujer.
+3 · LAS PESTAÑAS EN LA PANTALLA DE ERROR NO SE RECUPERABAN
+   Esta madrugada, a las 03:00, tu PC despertó puntual para Pre-Londres
+   y el Puente quedó ciego: Edge restaura las pestañas antes de que
+   vuelva la red y se quedan en chrome-error://. Y engaña, porque por
+   fuera la lista seguía mostrando la URL buena de TradingView.
+   Lo arreglé a mano a las 03:06. A mano no vale: si pasa contigo
+   dormido, tu sistema se queda sin ojos toda la ventana.
 
-Tu Windows solo tiene esa y «Zira» (en-US). Ninguna sirve.
+   AHORA: al llegar al tope de tropiezos, el Puente mira DÓNDE está de
+   verdad la pestaña y, si está en una pantalla de error, la recarga él.
+   Nunca la cierra ni abre otra, así que no puede llenarte el escritorio.
 
-AHORA: si no está tu voz, SE CALLA, y deja en el log lo que iba a decir.
-Hablarte con otra voz y en otro idioma es peor que callarse.
-
-PROBADO
-───────
-test-el-rotulo-no-se-lee-en-alto ....... 8/8
+PROBADO EJECUTÁNDOLO, NO SOLO LEYÉNDOLO
+───────────────────────────────────────
+· guardián ejecutado de verdad → «todo en pie», memoria creada
+· EdgeResponde con puerto muerto → False · con el 9222 real → True
+· la cuenta de vueltas → 1, 2, 3, 4 · y al volver bien → 0
+· test-el-sistema-se-levanta-solo ....... 15/15
 
 NOVEDADES v7.18  (🕵️ COMPROBÉ LA AUDITORÍA DE ROBERTO)
 ========================================================
