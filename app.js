@@ -25113,7 +25113,24 @@ async function robVigilante(){
              lo oía. Solo lo URGENTE se dice en alto: lo rutinario sigue siendo cartel, porque
              un aviso que no para de sonar deja de ser un aviso
              ([[apex-un-aviso-que-no-caduca-es-ruido]]). */
-          if(urgente) try{ if(IA.voz && IA.voz.on) iaHablar(txt, -1, false, VOZ_AVISO, false, emo); }catch(_){}
+          /* ❌ 23-12 — QUITADA. Aquí había un iaHablar: se lo puse yo la noche del 22-12
+             porque ÉL me pidió que Roberto le HABLARA, no solo pintara el cartel. Salió mal y
+             me lo dijo dos veces el 23-12:
+               «Volvió a decir «te queda un ST hoy», eso está fuera de horario de todo y suena
+                robótico de esa forma que lo dice, en vez de decir «Rey, ten presente que te queda
+                un ST hoy», lo dice a secas… si no va a quedar bien, quítalo».
+             TRES COSAS ESTABAN MAL, y las tres son de nacimiento, no de ajuste:
+               1. ESTE VIGILANTE REPINTA CADA 45 SEGUNDOS y no mira su jornada: le hablaba a
+                  cualquier hora, con el mercado cerrado y él haciendo otra cosa.
+               2. `txt` NO ES UNA FRASE: son los RÓTULOS CORTOS de su cara («te queda un ST
+                  hoy», «Barriendo el mercado»). Escritos para LEERSE en dos palabras debajo
+                  del muñeco, no para decirse en alto. Dichos, suenan a máquina — y es que
+                  literalmente lo son.
+               3. Se disparaba con el GESTO (alerta, serio, preocupa…), no con que hubiera algo
+                  nuevo que contar. El mismo estado volvía a sonar cada vez que la cara cambiaba.
+             El cartel SIGUE pintándose, que es lo que hacía desde la v6.71 y nunca le molestó.
+             Para que Roberto HABLE hace falta algo que razone una frase suya y mire la hora,
+             no un rótulo leído en alto ([[apex-quitando-ruido-le-tape-el-aviso-que-importa]]). */
         };
         if(primeraVez) setTimeout(soltar, 3500);   /* al abrir: deja que Apex termine de pintar */
         else soltar();

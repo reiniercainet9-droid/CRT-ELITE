@@ -1,93 +1,1667 @@
-APEX v7.373 — TRADING DESK
+APEX v7.374 — TRADING DESK
 =========================
 
-APEX 7.373 — ROBERTO HACE LO QUE LE MANDAS, A LA PRIMERA
+APEX 7.374 — EL RÓTULO NO SE LEE EN ALTO
 23 de diciembre de 2026
 
-LO QUE ME ENSEÑASTE
+«Volvió a decir "te queda un ST hoy", eso está fuera de horario de todo
+y suena robótico de esa forma que lo dice, en vez de decir "Rey, ten
+presente que te queda un ST hoy", lo dice a secas… si no va a quedar
+bien, quítalo. Otra cosa: la PC habló hoy pero sonó a mujer, nada que
+ver con la voz que elegí ayer.»
+
+1 · EL ROBOT QUE VOLVÍA A HABLAR
+────────────────────────────────
+Lo que apagué antes NO era la fuente. La de verdad:
+
+Esa frase NO ESTÁ ESCRITA EN NINGUNA PARTE del código. Es el RÓTULO de
+la cara de Roberto — el de dos palabras que va bajo el muñeco, escrito
+para LEERSE, no para decirse.
+
+Anoche yo le puse una línea al vigía para que hablara. Ese vigía:
+  · repinta CADA 45 SEGUNDOS
+  · no mira tu jornada en ningún momento
+  · y lo que suelta son esas etiquetas
+
+Por eso sonaba a máquina a cualquier hora: porque son etiquetas, no
+frases. QUITADA. El cartel se sigue pintando, que es lo que hacía desde
+la v6.71 y nunca te molestó.
+
+Para que Roberto HABLE hace falta algo que razone una frase suya y mire
+la hora. Un rótulo leído en alto no es eso, y no lo iba a ser nunca.
+
+2 · LA VOZ DE MUJER
 ───────────────────
-Seis capturas del chat. Le pediste borrar los chats de «Recientes» y
-diste TRES vueltas: te lo anunció, te pidió permiso, te volvió a pedir
-permiso — y al final te sacó una dirección web para «confirmar».
+No perdiste ningún ajuste. Tu voz es «Álvaro Online» (es-ES, hombre) y
+vive DENTRO DE EDGE. Hoy cerré tu Edge para construirte el APK, el
+Puente se quedó sin pestañas y cayó a su respaldo de Windows:
+«Microsoft Maria Desktop», que es pt-BR y mujer.
 
-Tus palabras: «es mucha vuelta a las cosas… por eso se me hace imposible
-pedirle algo en caliente mientras estoy analizando o en medio de una
-operación… Roberto me tiene decepcionado».
+Tu Windows solo tiene esa y «Zira» (en-US). Ninguna sirve.
 
-LAS TRES CAUSAS, MEDIDAS
-────────────────────────
-1. SU CEREBRO LE PROHIBÍA BORRAR
-   Decía literal: «jamás borres por tu cuenta». Lo escribí yo para los
-   DOMINGOS, cuando la limpieza la propone ÉL. Pero lo aplicaba también
-   cuando se lo ordenabas TÚ. Estaba obedeciendo una orden mía por
-   encima de la tuya.
-
-2. SE INVENTÓ LA DIRECCIÓN WEB
-   «api.apex.com/tarjeta-confirmar-borrado-chats» NO EXISTE en ninguna
-   parte de tu sistema. Lo comprobé fichero por fichero. Como no sabía
-   «sacar la tarjeta», se la inventó. Y en una acción de BORRAR.
-
-3. TE PEDÍA CEREBRO EN CADA «OK»
-   La tarjeta la pediste tú el 21-09, y con razón: te gastaba 2,89 $ en
-   4 mensajes. Pero salía en CADA turno, hasta por un «ok borra todos».
-
-LO QUE CAMBIA
-─────────────
-· SI TÚ MANDAS, SE HACE. Llama a la mano, una vez por chat, sin
-  anunciarlo y sin volver a pedirte permiso. Ya decidiste tú.
-· LOS DOMINGOS, cuando la limpieza la propone ÉL, sigue esperando tu OK.
-  Eso no se tocó: ahí sí es iniciativa suya.
-· PROHIBIDO INVENTARSE enlaces, botones o tarjetas. Si no puede hacer
-  algo, lo dice con esas palabras.
-· UN «OK» NO CUESTA UNA TARJETA. «ok», «sí», «dale», «hazlo», «continúa»
-  siguen con el cerebro que ya elegiste en ese hilo.
-· LA TARJETA VUELVE en cuanto abras trabajo nuevo de verdad (un análisis,
-  una auditoría, un mensaje largo). Tu ley del 21-09 sigue en pie, y
-  conduciendo con el modo moto sigue eligiendo él solo.
+AHORA: si no está tu voz, SE CALLA, y deja en el log lo que iba a decir.
+Hablarte con otra voz y en otro idioma es peor que callarse.
 
 PROBADO
 ───────
-test-cuando-rey-manda-se-hace .......... 21/21
-Probado con tus frases EXACTAS de las capturas: «Ok borra todos» y «Ok
-saca la tarjeta para confirmar todos» ya no te piden cerebro. «Hazme el
-análisis semanal completo» sí, porque eso sí abre gasto.
+test-el-rotulo-no-se-lee-en-alto ....... 8/8
 
-LO QUE TE DEBO
-──────────────
-Su cerebro tiene MÁS frenos míos como ese, escritos en distintos días.
-Ayer cacé «NO propongas… para ahí». Hoy «jamás borres por tu cuenta».
-No sé cuántos quedan. Hace falta una pasada entera por su cerebro
-buscando todas las frases que le prohíben actuar, enseñártelas en una
-lista, y que decidas cuáles caen. Eso está pendiente de tu palabra.
+NOVEDADES v7.18  (🕵️ COMPROBÉ LA AUDITORÍA DE ROBERTO)
+========================================================
+⚠️ VAN DOS: Cloudflare -> worker-elitepro-v5.120.js
+            El zip     -> APEX-app-v7.18.zip
+            La APK     -> Apex-Roberto-v7.18.apk
 
-═══════════════════════════════════════════════════════════
-Y LO QUE ME DIJISTE DESPUÉS: EL ROBOT QUE NO SE CALLABA
-═══════════════════════════════════════════════════════════
-«Quítame ese robot que tengo en el teléfono que todo el tiempo me dice
-"te queda un ST hoy", literal es un robot hablando, a cada rato, fuera
-de ventana operativa… decepcionado totalmente».
+Comprobé su auditoría contra los datos reales, uno por uno.
 
-Ese robot lo construí YO anoche, porque tú me lo pediste. Y lo hice mal
-de tres maneras:
+✅ EN LO GRANDE, ACERTÓ
+------------------------
+· 4 señales en 2 días → CIERTO, exactamente 4.
+· 3 de 4 perdidas por el botón Algo Trading (03:25 B, 04:35 A+, 05:55 B)
+  → CIERTO, las tres con el mismo error 10027.
+· La 4ª rechazada por grado C → CIERTO y correcto.
+· 7 arranques → CIERTO.
+· Sin señales desde las 10:31 del 2/9 → CIERTO.
+· "Su lógica es de fiar, su ejecución esta semana NO" → JUSTO.
 
-1. NO MIRABA TU HORARIO. Te hablaba a las 4 de la tarde, con tu jornada
-   cerrada. Nunca le puse el filtro de ventana.
-2. SONABA A PLANTILLA. Cuando el cerebro no contestaba, soltaba una
-   frase FIJA: «te queda una sola entrada hoy». Siempre esa, palabra por
-   palabra. Eso es lo que oíste como un robot.
-3. LA RAÍZ FUE UNA FRASE MÍA. Yo mismo escribí ahí «callarse NO es una
-   opción». Obligado a hablar sin poder razonar, solo sabe recitar. Y el
-   día antes tú me habías dicho «no debe ser robótico, todo natural».
+❌ PERO SE EQUIVOCÓ EN ALGO IMPORTANTE
+---------------------------------------
+Dijo: "3/9 01:59 → ciego 3h39min… dos noches seguidas a la MISMA hora se
+queda ciego, esa franja tapa Londres, anoche te perdiste killzone
+completa".
 
-QUEDA APAGADO. Es tu orden. No lo borré —lo pediste tú y nada tuyo se
-borra sin lápida—: está en el código con su explicación entera y
-corregidos los tres fallos, así que encenderlo es cambiar un false por
-un true, nada más.
+ES AL REVÉS. Los datos dicen: ciego DESDE las 22:20 HASTA las 01:59.
 
-Si algún día lo quieres de vuelta, ya no podrá hablarte fuera de tu
-ventana, ni repetir, ni recitar: si no sabe decirte POR QUÉ, se calla.
+O sea: tu PC durmiendo de noche y DESPERTANDO A SU HORA. Y 01:59 de
+Brasil son las 00:59 de Nueva York — UN MINUTO ANTES de que abra tu
+ventana. No te perdiste nada. El despertador hizo justo lo que debía.
 
-PROBADO: test-cuando-rey-manda-se-hace ... 27/27
+¿Por qué se equivocó? Porque yo le daba la hora del EVENTO (que es cuando
+el Ejecutor VUELVE y lo reporta) más la duración, y él la leyó como el
+inicio. Un dato ambiguo hace que hasta un buen razonamiento llegue a una
+conclusión falsa. ARREGLADO: ahora dice "CIEGO DESDE X HASTA Y".
+
+Los 7 arranques tampoco eran "la PC peleándose": fuimos tú y yo
+reiniciando el Ejecutor para instalar las versiones de ayer.
+
+🔴 Y ENCONTRÉ UN FALLO REAL QUE ÉL NO PODÍA VER
+------------------------------------------------
+Roberto decía "no sabemos si el interruptor sigue apagado ahora mismo".
+Tenía razón, y la culpa era MÍA: el Ejecutor SÍ manda ese dato desde
+ayer, pero el worker armaba su foto con una lista fija de campos donde
+ese dato no estaba — llegaba y se tiraba a la basura en silencio.
+
+Medio camino construido. Por eso ni él ni la revisión de antes de dormir
+podían ver el botón. ARREGLADO en el worker 5.120.
+
+📊 Y AHORA, TU PREGUNTA DE FONDO: ¿POR QUÉ NO HA OPERADO HOY?
+--------------------------------------------------------------
+Lo comprobé por dos caminos distintos y coinciden:
+
+   HOY EL INDICADOR NO HA DADO NI UNA SEÑAL DE ENTRADA.
+
+Sí ha mandado 12 alarmas (la última hace minutos): "CRT 4H en contra",
+"cierre confirmado", "pinchazo"… pero todas son de CONTEXTO. Ninguna es
+una 🔔 ENTRADA con sus números.
+
+El Ejecutor no ha operado porque NO HA TENIDO NADA QUE EJECUTAR. No es
+una avería: es el mercado.
+
+Y para que no vuelvas a quedarte con la duda, la auditoría ahora recibe
+también ese dato y tiene escrito: "no confundas «no operó» con «falló»:
+son cosas opuestas y Rey necesita saber cuál de las dos es".
+
+COMPROBADO: 126 de 126.
+
+NOVEDADES v7.17  (🗣️ QUE TE HABLE A TI, Y QUE SUENE BLOQUEADO)
+================================================================
+Reemplaza a la 7.16 — sube ESTA. Worker y Ejecutor no cambian.
+
+Hiciste bien en NO subir todavía. Faltaban tres cosas.
+
+1️⃣ LAS FRASES ERAN ETIQUETAS, NO MENSAJES
+--------------------------------------------
+Tenías toda la razón con "(no entres en GBP/USD)": eso servía para leerlo
+de un vistazo en una nubecita, pero desde que Roberto lo DICE EN VOZ ALTA
+—y tú lo oyes con el teléfono en el bolsillo— tiene que sostenerse solo.
+
+Reescribí las 23. Ahora empiezan por tu nombre, dicen QUÉ pasó y acaban
+en algo que puedes hacer:
+
+   "Rey, no entres en GBPUSD todavía: aún no hay setup."
+   "Rey, ya llegó a la zona de confirmación en EURUSD. Baja a 5m y espera
+    la vela."
+   "Rey, hubo MSS en 15m en EURUSD. Mira el gráfico, ya tienes permiso."
+   "Rey, el día se viró en GBPUSD. Olvídate del sesgo de antes."
+   "Rey, ya barrió la liquidez en GBPUSD en 4H. Mira el gráfico."
+   "Rey, se abre tu ventana de Londres. Ponte delante del gráfico."
+
+Y una situación NUEVA que no existía: el GIRO DEL DÍA. Con su cara propia.
+
+2️⃣ LA VOZ CON LA PANTALLA BLOQUEADA — AHORA SÍ
+------------------------------------------------
+Antes NO funcionaba, y ésta era la razón: la voz salía por la página de
+Apex, y con la pantalla bloqueada Android la duerme para ahorrar batería.
+Roberto se quedaba mudo justo cuando lo llevas en el bolsillo.
+
+La mudé al VIGÍA — el mismo que hace que tus notificaciones sí te lleguen
+bloqueado, porque va en primer plano y Android no lo duerme.
+
+Ahora te informa mientras haces ejercicio, con el teléfono guardado.
+
+3️⃣ AL QUITARLO DE LA PANTALLA, SE CALLA
+-----------------------------------------
+Era un cabo suelto: si te lo quitabas de encima mientras hablaba, la
+ventana desaparecía pero LA VOZ SEGUÍA. Una voz sin cuerpo, desde un
+Roberto que acababas de retirar. Ahora se le corta a media palabra.
+
+LAS REGLAS, TODAS JUNTAS
+-------------------------
+   🔊 SUENA: alarmas del mercado · tus avisos programados · cuando hablas
+             con él en el chat
+   🔇 NO:    su vida de fondo y todo lo demás (sigue con GESTOS y NUBECITA,
+             solo que callado)
+   Y encima de todo, tu interruptor: 🔊 Que Roberto me hable.
+
+COMPROBADO: 126 de 126. El banco nuevo ejecuta 8 avisos REALES de tu
+sistema y exige que las 8 frases te hablen a ti por tu nombre.
+
+⚠️ Y DE PASO SE ARREGLÓ ALGO QUE LLEVABA ROTO SIN QUE SE NOTARA: la
+   herramienta que dibuja las caras de las notificaciones buscaba su lista
+   donde ya no estaba desde hace versiones. Nadie se dio cuenta porque no
+   hizo falta ninguna cara nueva hasta hoy.
+
+NOVEDADES v7.16  (🔇 SOLO HABLA DE LO REAL)
+=============================================
+Reemplaza a la 7.15 — sube ESTA. Worker y Ejecutor no cambian.
+
+LO CAZASTE ANTES DE QUE TE EXPLOTARA
+-------------------------------------
+Tenías toda la razón, y era un fallo mío de anoche.
+
+Al darle voz al cuerpo flotante se la di a TODO lo que dice. Y su vida de
+fondo suelta una frase cada dos gestos… o sea que te habría estado
+hablando CADA 24-56 SEGUNDOS, todo el día, encima de cualquier app.
+
+Insoportable. Y lo viste antes de instalarlo.
+
+LA REGLA, AHORA EN EL CÓDIGO
+-----------------------------
+   🔊 SUENAN:  las alarmas del mercado
+               los avisos que TÚ te programaste
+
+   🔇 NO SUENAN: su vida de fondo, sus frases sueltas, todo lo demás
+               (siguen los GESTOS y sigue saliendo la NUBECITA — solo
+                que en silencio, como pediste)
+
+Y encima de eso manda tu interruptor de siempre: 🔊 Que Roberto me hable.
+Si lo apagas, no suena ni una alarma.
+
+COMPROBADO: 125 de 125. El banco nuevo le hace decir tres frases de su
+vida de fondo y exige CERO sonidos, luego una alarma y un aviso
+programado y exige que esos DOS sí suenen.
+
+NOVEDADES v7.15  (🫧 FASE 2 CERRADA)
+=====================================
+Solo el zip y la APK. Worker y Ejecutor no cambian.
+Sube estas dos y me lo cuentas al levantarte.
+
+Las cuatro cosas que me dijiste anoche, y las cuatro eran verdad:
+
+1️⃣ EL GESTO EXTRAÑO AL SALIR LA NUBE
+--------------------------------------
+"Como que aparece y desaparece". Exacto, y lo estaba haciendo.
+
+Para que su animación volviera a empezar, el código le BORRABA el cuerpo
+un instante y se lo devolvía. Ese instante dura un fotograma — pero en ese
+fotograma Roberto se queda sin brazos ni piernas. Y saltaba a la vista
+justo al sacar la nube, porque es cuando cambia de gesto.
+
+Ahora la animación se reinicia sin quitarle nada. No desaparece ni un
+fotograma.
+
+2️⃣ LOS BRAZOS CRUZADOS
+------------------------
+Tenías razón: era su postura de fondo, la que más tiempo lleva puesta, y a
+la larga se lee como desganado.
+
+Le dibujé una postura NUEVA y solo suya: de pie, brazos sueltos y las
+manos juntas por delante. De mayordomo atento — disponible, no cerrado.
+
+(No reaproveché una que ya existía: "reposo" ya la usa "esto no me gusta",
+y compartirla haría que las dos se vieran igual de cuerpo.)
+
+3️⃣ SIEMPRE LA MISMA SUDADERA
+-------------------------------
+La ropa se elegía SOLO por la hora, así que dentro de cada tramo salía
+siempre exactamente lo mismo.
+
+Ahora sus accesorios ROTAN POR DÍA: gorra, gafas, auriculares, sombrero,
+bufanda… El mismo día lleva lo mismo de la mañana a la noche, y mañana
+lleva otra cosa. Se arregla distinto, no se disfraza cada rato.
+
+Y sigue acertando: traje en horario de mercado, de casa el finde, y su
+traje de Navidad el 24.
+
+4️⃣ LA NUBE CORTADA A LA MITAD
+-------------------------------
+Al de fuera le llegaba el aviso ENTERO. Dentro de Apex eso no pasa porque
+la nube enseña la FRASE CORTA de acción, no el texto de la alarma. Fuera
+se enseñaba el párrafo, y en una ventana de 231 puntos de alto seis líneas
+no caben: se salía por arriba.
+
+Ahora fuera resume con LA MISMA regla que dentro. Y hay un tope por si
+algún día llega un texto largo por otro camino.
+
+🗣️ Y LO QUE FALTABA PARA CERRAR LA FASE 2
+-------------------------------------------
+Tu ley: "debe estar coordinado lo que dice con la voz y lo que hace el
+cuerpo: son uno solo… si necesito que no me interrumpa, ya lo decidiré yo".
+
+Hasta ahora, encima de otras apps Roberto movía la boca EN SILENCIO
+porque YO decidí que no te molestara. Esa decisión no era mía.
+
+Ahora habla también ahí fuera, con el gesto y la nubecita a la vez. Y el
+interruptor es el tuyo de siempre: 🔊 Que Roberto me hable, en ajustes.
+Si lo tienes apagado, calla. Lo decides tú.
+
+⚠️ UN SUSTO QUE DEBES SABER
+-----------------------------
+Haciendo esto dejé el archivo del cuerpo de Roberto EN CERO por un error
+mío escribiendo con Python (una trampa que ya tenía documentada y volví a
+pisar). Lo recuperé entero de la copia que va dentro del APK, y lo primero
+que comprueba el banco nuevo es justo eso: que su cuerpo esté completo,
+con sus 34 gestos.
+
+Te lo cuento porque prefiero que lo sepas a que parezca que no pasó nada.
+
+COMPROBADO: 124 de 124 bancos en verde.
+
+NOVEDADES v7.14  (🎈 SU NUBECITA DE FUERA, IGUAL QUE LA DE DENTRO)
+===================================================================
+Solo el zip y la APK. Worker y Ejecutor no cambian.
+
+Las tres cosas que señalaste, y las tres eran verdad:
+
+1️⃣ LOS BORDES
+---------------
+Fuera tenía las cuatro esquinas redondeadas por igual y un borde apagado.
+Dentro de Apex la esquina de abajo es VIVA — es la que "sale" de él — y el
+borde es dorado y definido. Ahora son iguales.
+
+2️⃣ EL RABITO ESTABA EN LOS PIES, Y ERA UN PICO
+------------------------------------------------
+Fuera había un pico triangular a la altura de su cuerpo. Dentro hay DOS
+BOLITAS que van menguando hacia su boca.
+
+Ahora son las mismas dos bolitas, y hacen algo que antes no hacían: MUEREN
+JUSTO EN SU BOCA. La nube sale a 58 de altura y el rabito baja hasta 51,
+que es donde tiene la boca. Antes le quedaba por el pecho.
+
+Y giran con él: si lo mueves a la izquierda, el rabito se da la vuelta.
+
+3️⃣ LA ANIMACIÓN FEA
+---------------------
+"Como que sale y entra". Exacto: subía y encogía a la vez con una curva
+suave, y sobre un elemento que además aparecía de golpe se leía como un
+tirón de ida y vuelta.
+
+Ahora usa EL MISMO rebotito de cómic que la de dentro: crece, se pasa un
+pelín, y se asienta. Sale una vez y se queda.
+
+⚠️ Y ALGO QUE QUIERO QUE SEPAS
+--------------------------------
+Las dos nubecitas NO pueden compartir el mismo código: una vive en píxeles
+de página y la otra en una ventana flotante de 132 puntos. Son dos copias
+a la fuerza.
+
+Y dos copias se separan solas — es la historia de las cuatro listas de
+caras que ya nos costó un día entero.
+
+Como aquí no se puede tener una sola fuente, le puse un VIGILANTE: un
+banco que compara las dos y salta si vuelven a diferenciarse en la forma,
+el borde, el rabito o la animación.
+
+COMPROBADO: 123 de 123.
+
+QUÉ HACER
+---------
+  1. Sube APEX-app-v7.14.zip (comprueba que ponga 7.14)
+  2. Instala Apex-Roberto-v7.14.apk
+  3. Sal a otra app y espera a que hable: la nube tiene que salir de su
+     BOCA, con sus dos bolitas y sus bordes dorados
+  4. Muévelo al otro lado y espera otra: el rabito debe darse la vuelta
+
+NOVEDADES v7.13  (🧍 UN SOLO ROBERTO, Y SU NUBECITA BIEN PUESTA)
+=================================================================
+Solo el zip y la APK. Worker y Ejecutor no cambian.
+
+Las tres cosas que viste eran fallos MÍOS, y de lo que construí ayer.
+
+1️⃣ LA NUBE SALÍA COMO UNA RAYA
+--------------------------------
+La ventana flotante mide solo lo que el cuerpo, y tiene que ENSANCHARSE
+para que quepa la nubecita. Ese ensanche lo pedía Android cuando él te
+mandaba un aviso.
+
+Pero la vida de fondo que le puse ayer llama a la nubecita DESDE DENTRO de
+la página — así que Android no se enteraba, la ventana seguía estrecha, y
+la nubecita quedaba aplastada contra el borde: esa raya vertical.
+
+ARREGLADO: ahora la página pide sitio ella misma. Se ensancha venga la
+orden de donde venga.
+
+2️⃣ LA NUBE NO SE ADAPTABA AL LADO
+-----------------------------------
+Tenías razón y el fallo era tonto de puro simple: la función que le dice a
+la página "estás en el lado izquierdo" ESTABA ESCRITA y nadie la llamaba
+nunca. La página se creía siempre en el lado derecho, así que al moverlo a
+la izquierda la nubecita se colocaba por la derecha, donde no cabe.
+
+Una función escrita y sin llamar es código muerto que aparenta estar.
+
+ARREGLADO: al soltarlo en un borde se le dice de qué lado quedó, y la
+nubecita se pone SIEMPRE al lado contrario del cuerpo, para no taparlo.
+
+3️⃣ ERAN DOS ROBERTO — Y ESTO ES LO IMPORTANTE
+-----------------------------------------------
+Tenías toda la razón, y es culpa directa de lo de ayer: al darle vida de
+fondo al cuerpo flotante le di también SU PROPIO RELOJ. Con Apex abierta
+quedaban DOS vidas corriendo en paralelo, cada una eligiendo gestos al
+azar de la misma tabla. Por eso hacían cosas distintas.
+
+Y ahí está la lección: MISMA TABLA NO ES LO MISMO QUE MISMA PERSONA.
+
+LA REGLA AHORA — SOLO UNO PIENSA A LA VEZ:
+   · Apex delante → manda Apex. El cuerpo flotante APAGA su vida y repite
+     el gesto y la nubecita del de dentro, en el mismo instante.
+   · Apex detrás  → manda el flotante, que recupera su vida propia.
+
+El que no manda no elige nada: obedece. Así no pueden contradecirse nunca.
+
+COMPROBADO: 122 de 122.
+
+QUÉ HACER
+---------
+  1. Sube APEX-app-v7.13.zip (comprueba que ponga 7.13)
+  2. Instala Apex-Roberto-v7.13.apk
+  3. Con Apex ABIERTA, míralos a los dos: tienen que hacer LO MISMO
+  4. Sal a otra app: el flotante recupera su vida y te saca la nubecita
+  5. Muévelo a la izquierda y espera a que hable: la nube debe salir a su
+     derecha, sin taparlo
+
+NOVEDADES v7.12  (🫧 FASE 2 — ROBERTO FLOTANDO, EL MISMO ESTÉ DONDE ESTÉ)
+==========================================================================
+Solo el zip y la APK. El worker 5.119 y el Ejecutor v2.4 no cambian.
+
+👆 TUS CUATRO GESTOS (los que aprobaste)
+-----------------------------------------
+   UN TOQUE          → ⏸ pausa lo que está diciendo / ▶️ sigue
+   MANTENER PULSADO  → 🎤 le hablas (mientras mantienes, escucha)
+   DOBLE TOQUE       → abre Apex
+   ARRASTRAR ABAJO   → ⏹ lo calla y lo aparta
+
+No hace falta que te los aprendas de golpe. El que más vas a usar —callarlo
+un momento— es el más barato: un toque.
+
+⚠️ Y funcionan CON APEX CERRADA. Van por el vigía, que es el único que sigue
+vivo entonces. Si Apex no está, el gesto simplemente no hace nada: nunca
+tumba al guardián, que es quien te trae TODAS las alarmas.
+
+🧍 EL CUERPO, GRANDE DE VERDAD
+-------------------------------
+De 92×160 a 132×231. A 92 no se le distinguían los gestos: un dedo
+levantado, una ceja, la palma de frenar. Y entonces da igual que tenga 36
+gestos, porque no se leen. Su proporción no se toca — deformarlo sería
+peor que dejarlo pequeño.
+
+🎭 Y AHORA TIENE VIDA AHÍ FUERA
+--------------------------------
+Antes se quedaba CLAVADO en un gesto hasta que llegaba un aviso. Tenía el
+mismo cuerpo y los mismos 36 gestos, pero no tenía de dónde sacar qué
+hacer cuando no pasa nada — esa tabla vivía solo dentro de Apex.
+
+Ahora:
+  · gestos cada 12–28 segundos, irregular a propósito (cada 20 clavados se
+    lee como un reloj, no como una persona)
+  · su nubecita con frases cortas, 1 de cada 2 veces
+  · elige qué toca por TU horario: killzone 7:30–9:30 NY, la media hora de
+    antes, tu ventana 1:00–13:00, madrugada, fin de semana
+  · Y SE VISTE SOLO. Antes salía de traje a las once de la noche de un
+    domingo.
+
+⚠️ Y LO HICE SIN COPIAR NADA. La tabla de su vida de fondo se MUDÓ a la
+   fuente que ya compartían Apex y el vigilante. Copiarla habría sido
+   repetir la enfermedad de las cuatro tablas de caras: dos listas que se
+   van separando sin que nadie se dé cuenta.
+
+COMPROBADO: 121 de 121. El banco nuevo EJECUTA su elección de situación con
+cuatro horas distintas y comprueba el cuerpo COMPILADO — el que va dentro
+del APK, no el archivo de trabajo.
+
+QUÉ HACER
+---------
+  1. Sube APEX-app-v7.12.zip (comprueba que ponga 7.12)
+  2. Instala Apex-Roberto-v7.12.apk
+  3. Sácalo a flotar y déjalo un rato encima de otra app: tiene que
+     moverse solo y sacarte la nubecita
+  4. Prueba los cuatro gestos sin prisa
+
+QUEDA DE LA FASE 2: que lo que dice con la voz y lo que hace el cuerpo
+salgan de la misma decisión, y el interruptor para que TÚ decidas cuándo
+se calla — no yo. Eso va en el siguiente paso.
+
+NOVEDADES v7.11  (⏸ PAUSAR A ROBERTO Y QUE SIGA DONDE SE QUEDÓ)
+=================================================================
+Sube el zip y la APK. El worker 5.118 y el Ejecutor v2.4 no cambian.
+
+⏸ LO QUE PEDISTE
+-----------------
+En el chat, mientras Roberto habla, ahora salen DOS botones:
+
+        ⏸ Pausa      ⏹ Parar
+
+Y en cuanto pausas, el primero cambia a ▶️ Seguir, y retoma donde se
+quedó. Parar sigue estando ahí para descartarlo del todo — son cosas
+distintas y tienes que poder elegir.
+
+POR QUÉ NO EXISTÍA (y no era pereza)
+-------------------------------------
+ANDROID NO TIENE PAUSA. Su voz solo sabe hablar y callarse del todo; no
+hay ningún "pausar" que se le pueda pedir. La única pausa real es hablar
+POR TROZOS y recordar cuál sonaba.
+
+Y aquí viene lo bueno: la web YA hablaba por trozos desde la v6.69 —
+pero por otro motivo, porque Chrome se atraganta con textos largos y los
+deja mudos. Ese apaño de entonces resultó ser exactamente la pieza que
+hacía falta ahora. Así que la pausa funciona IGUAL en la web y en la APK,
+con un solo mecanismo y no dos que se contradigan.
+
+DÓNDE RETOMA: al principio de la FRASE que estaba diciendo, no a media
+palabra. Es a propósito — media frase se entiende peor que oírla entera.
+
+⚠️ Y LA VOZ NO CAMBIA
+----------------------
+Sé que esto te preocupa, con razón. En la APK los trozos se encadenan sin
+silencio entre frases (QUEUE_ADD), y en la web ya se hacía así. Suena
+exactamente igual que antes: lo único nuevo es que puedes cortarlo a
+media exposición y retomarlo.
+
+COMPROBADO: el banco nuevo EJECUTA el estado de la voz: pausa a mitad de
+cinco frases y exige que al seguir diga "Tres. Cuatro. Cinco." — ni
+repitiendo lo ya dicho ni saltándose nada — y que PARAR sí lo tire todo.
+
+QUÉ HACER
+---------
+  1. Sube APEX-app-v7.11.zip (comprueba que ponga 7.11)
+  2. Instala Apex-Roberto-v7.11.apk
+  3. Pon a Roberto a leerte algo largo y córtalo a media frase
+
+NOVEDADES v7.10  (🌙 LA REVISIÓN DE ANTES DE DORMIR)
+=====================================================
+⚠️ VAN TRES COSAS:
+   1. Cloudflare → worker-elitepro-v5.116.js
+   2. El zip     → APEX-app-v7.10.zip
+   3. La APK     → Apex-Roberto-v7.10.apk
+   4. Y REINICIA EL EJECUTOR otra vez (es la v2.3).
+
+🌙 LO QUE PEDISTE
+------------------
+Chip nuevo: 🌙 Revisión de antes de dormir (en 🤖 Ejecutor y cierres).
+
+Un toque y te dice si mañana puede operar o no. Lo revisa TODO:
+
+  🤖 EL EJECUTOR
+     · encendido en Apex (el botón 🟢 de tu panel)
+     · su programa vivo en la PC, y hace cuánto respondió
+     · el botón ALGO TRADING de MT5 ← el que te costó la madrugada
+     · MT5 conectado, y que la cuenta sea demo
+     · posiciones abiertas (no se suspende con dinero corriendo)
+     · tus reglas de mañana: grado, riesgo, máximo al día, horario
+
+  👁️ LOS OJOS DE ROBERTO
+     · el Puente vivo · el gráfico llegando fresco
+
+  🔔 QUIÉN TE AVISA MIENTRAS DUERMES
+     · el vigía de la APK despierto
+
+  🏦 TUS CUENTAS
+     · alguna cerca del límite de pérdida
+
+Y te da un veredicto de una línea: 🟢 TODO LISTO / 🟡 CASI / 🔴 NO ESTÁ
+LISTO, ordenado por lo que ROMPE la sesión, no por bonito.
+
+⚠️ LA REGLA QUE MÁS ME IMPORTA DE ESTA PANTALLA
+------------------------------------------------
+Lo que NO se puede comprobar, SE DICE. Nunca se da por bueno.
+
+Porque así fue exactamente como se te coló el botón apagado: todo
+"parecía" bien. Si un día no puede ver algo, te lo dirá con esas palabras:
+"no sé si el botón está encendido". Y si no hay internet, no te da un OK
+falso — te dice "no te digo que está todo bien: es que no lo sé".
+
+RESPUESTA A TU PREGUNTA SOBRE LAS TECLAS
+-----------------------------------------
+NO. Si el botón ya está encendido, el Ejecutor no hace absolutamente
+nada: ni busca la ventana de MT5, ni pide el foco, ni toca una tecla.
+Solo actúa cuando de verdad está apagado.
+
+COMPROBADO: 116 de 116. El banco nuevo EJECUTA la revisión rompiendo el
+sistema de una forma distinta cada vez (botón apagado, Ejecutor apagado,
+programa caído, posiciones abiertas, Puente caído, sin internet) y exige
+que lo cace y lo diga con las palabras correctas.
+
+NOVEDADES v7.09  (🧑‍💼 TÚ vs 🤖 EL EJECUTOR)
+=============================================
+Reemplaza a la 7.08 — sube ESTA. El worker 5.115 y el Ejecutor v2.1
+siguen igual: si ya los subiste, no los toques.
+
+TU PREGUNTA ERA JUSTA Y HABÍA UN HUECO
+---------------------------------------
+El libro nació midiendo la señal del indicador y lo que el Ejecutor hacía
+con ella. TUS operaciones a mano NO estaban dentro, y por eso tampoco se
+separaban. Cerrado.
+
+⚠️ Y NO lo arreglé copiando tus trades al libro. Tus operaciones ya viven
+en tu Diario, y duplicarlas sería crear una segunda fuente de lo mismo —
+la enfermedad que ya nos costó las cuatro tablas de caras y los dos
+selectores de voz. Tu Diario sigue siendo el dueño de lo tuyo; el libro,
+de las señales. La comparación se hace donde se ven los dos.
+
+QUÉ MIDE AHORA, EN CONCRETO
+----------------------------
+DEL EJECUTOR (sale solo, del libro):
+  · cuántas señales vio, cuántas tomó, cuántas vetó y por qué
+  · cuántas terminaron y en qué: TP/SL y las R reales
+  · su esperanza en R
+
+DE TI (sale de tu Diario, solo modo real, mismos 60 días):
+  · cuántas operaciones, cuántas ganadas, tu % de acierto
+  · TU esperanza en R — medida con LA MISMA VARA que él
+
+Y LOS PONE UNO AL LADO DEL OTRO. Si uno va por delante, te lo dice; y si
+va por delante el Ejecutor, te dice lo que eso significa: que merece mirar
+en qué te estás saliendo de tus propias reglas.
+
+⏱️ Y LO QUE MÁS ME IMPORTA DE TODO ESTO
+----------------------------------------
+Tú dices de ti mismo, desde el principio: "mi dirección suele ser
+correcta, pero entro ANTES de que la trampa se liquide".
+
+Hasta hoy eso era una impresión tuya. Ahora se MIDE: el libro sabe el
+minuto exacto en que salió cada señal, y tu Diario la hora a la que
+entraste tú. Así que te dice:
+
+    De tus 14 operaciones, 9 coinciden con una señal del indicador.
+    De ésas, entraste ANTES de que la señal existiera: 4.
+
+Ya no es una sensación. Son cuatro veces, con fecha.
+Y si no te adelantas en ninguna, también te lo dice — enseñar es también
+decirte qué estás haciendo bien para que lo repitas.
+
+⚠️ EL MISMO FRENO DE SIEMPRE
+-----------------------------
+Hacen falta 30 operaciones terminadas DE CADA UNO para comparar de
+verdad. Mientras no las haya, verás los números pero con el aviso arriba,
+y NO se declara ningún ganador. Un veredicto con 10 operaciones sería
+inventado, y de los que cuestan dinero.
+
+COMPROBADO: 114 de 114. El banco nuevo EJECUTA el informe con un Diario y
+un libro de mentira y comprueba los números uno a uno — incluidas las 3
+entradas adelantadas, que no cuele backtests, y que con 10 y 10 NO declare
+ganador.
+
+QUÉ HACER
+---------
+  1. Sube APEX-app-v7.09.zip (comprueba que ponga 7.09)
+  2. Instala Apex-Roberto-v7.09.apk
+  3. Chip 📊 Libro de señales
+
+NOVEDADES v7.08  (📊 EL LIBRO DE SEÑALES — ARRANCADO)
+=======================================================
+⚠️ ESTA VEZ VAN TRES COSAS, Y EN ESTE ORDEN:
+   1. Cloudflare  → worker-elitepro-v5.115.js
+   2. El zip      → APEX-app-v7.08.zip
+   3. La APK      → Apex-Roberto-v7.08.apk
+   4. Y REINICIA EL EJECUTOR (cierra su ventana y abre
+      "Arrancar Ejecutor Apex"). Es la v2.1.
+
+📊 QUÉ ES Y POR QUÉ AHORA
+--------------------------
+Me preguntaste cómo se calculan las probabilidades y cómo puede usarlas
+Roberto. La respuesta honesta era: HOY NO SE PODÍA. Tu grado A+/B/C no es
+un porcentaje — es un CONTEO de confluencias (7 = A+, 5 = B, 3 = C).
+Nadie ha medido nunca cuántas de tus señales acaban en TP.
+
+Y eso no se puede calcular hacia atrás. Los días que no se cuentan se
+pierden para siempre. Por eso esto es lo primero de todo.
+
+QUÉ HACE, A PARTIR DE QUE LO SUBAS
+-----------------------------------
+Apunta SOLO — tú no tienes que hacer nada — cada señal 🔔 de entrada de tu
+indicador, CON SUS CONDICIONES:
+
+    par · dirección · grado · entrada/SL/TP · RR planeado
+    modelo · killzone · zona (discount/premium) · barrido · MSS ·
+    sesgo · confluencias
+
+Y le sigue la pista hasta el final: encolada → tomada (con su ticket de
+MT5) → cerrada en TP o SL, con las R reales.
+
+LO MÁS IMPORTANTE: TAMBIÉN APUNTA LO QUE **NO** SE TOMÓ
+--------------------------------------------------------
+Las vetadas (con el motivo del veto), las que llegaron con el Ejecutor
+apagado, las rechazadas por grado, las que murieron sin entregarse.
+
+Ésas son las más valiosas del libro. Son las que dentro de unos meses te
+dirán si tus filtros te están PROTEGIENDO o QUITÁNDOTE ganadoras. Sin
+ellas nunca lo sabrías.
+
+⚠️ Y EL FRENO QUE TE PROTEGE DE MÍ
+-----------------------------------
+Con menos de 30 operaciones cerradas NO EXISTE ninguna probabilidad.
+
+Un "73% de acierto" sacado de 12 casos es ruido con cara de ciencia, y te
+daría confianza justo donde más caro se paga. Así que:
+
+ · La pantalla te enseña los números, pero con la advertencia ARRIBA, no
+   debajo: "todavía no te fíes, faltan N".
+ · Roberto tiene PROHIBIDO darte un porcentaje sin decir cuántos casos lo
+   sostienen. Dirá "11 de 18", nunca "61%" a secas.
+ · Y si no hay muestra, su respuesta honesta es "todavía no lo sé".
+
+DÓNDE LO VES
+------------
+Chip nuevo 📊 Libro de señales, en 🤖 Ejecutor y cierres.
+Al principio dirá que está vacío. Es normal: empieza a contar hoy.
+
+LO QUE APRENDERÁS POR EL CAMINO (y Roberto ya lo tiene grabado)
+----------------------------------------------------------------
+No manda el % de aciertos, manda la ESPERANZA:
+
+    (% acierto × R que ganas) − (% fallo × R que pierdes)
+
+Con objetivos de 2R ganas dinero FALLANDO 6 DE CADA 10. A partir del 34%
+de aciertos ya estás en positivo. Por eso perseguir el setup perfecto es
+una trampa: un A+ con RR 1:1 puede valer menos que un B con RR 1:3.
+
+Y una que NO se hará nunca: las probabilidades deciden SI entras, jamás
+CUÁNTO. Subir el lotaje por "mejor probabilidad" con cuentas de reto te
+revienta el drawdown antes de que la ventaja se note. Riesgo fijo 0.5%.
+
+COMPROBADO: 113 de 113. El banco nuevo EJECUTA el libro entero contra un
+almacén fingido: apunta señales, las lleva por todos sus estados, cierra
+operaciones y comprueba las cuentas — incluida la de que con 1 operación
+NO se declare fiable y con 30 sí, con la esperanza calculada exacta.
+
+NOVEDADES v7.07  (⏳ SE ACABARON LOS AVISOS DE HACE HORAS)
+===========================================================
+Solo el zip y la APK. Incluye la 7.06 (el papel de Roberto).
+
+⏳ LO QUE TE PASÓ A LAS 13:00
+-----------------------------
+Se te cayeron de golpe el reset de disciplina de las 7:55, el análisis
+Pre-NY, el prompt diario y alarmas de GBPUSD de hacía 6 horas.
+
+Fue el cruce de dos cosas que POR SEPARADO estaban bien:
+
+  · Al instalar una APK nueva, su lista de "esto ya te lo enseñé" nace
+    VACÍA. Normal: es una instalación limpia.
+  · Desde el worker 5.114 la cola guarda hasta 40 avisos durante 8 horas.
+    Eso se hizo a propósito, y es correcto: para que una madrugada con el
+    teléfono dormido no te haga perder nada.
+
+Juntas: el vigía estrenó, se encontró la mañana entera sin enseñar, y te
+la soltó toda junta. Ninguna de las dos piezas estaba mal; faltaba la
+tercera, que es la que pongo ahora.
+
+ARREGLADO, EN DOS CAPAS
+-----------------------
+1. AL ESTRENAR: lo que ya estaba en la cola se da por visto. Te llegó por
+   la web o por la APK anterior, y sigue entero en "Avisos recibidos"
+   dentro de Apex. Solo se enseña lo que entre a partir de ese momento.
+
+2. Y PARA SIEMPRE, UN AVISO VIEJO NO SE ENSEÑA. Esto no es solo por no
+   molestarte: una alarma de entrada de hace 6 horas apunta a un precio
+   QUE YA NO EXISTE. Enseñártela como si acabara de llegar es invitarte a
+   entrar tarde. Eso te podía costar dinero.
+
+   · Alarmas del gráfico y tus avisos programados → 45 minutos.
+     Son órdenes con hora ("entra aquí", "reset antes de Pre-NY"): pasada
+     su ventana, sobran.
+   · Todo lo demás (buenos días, cierres, lo que te cuenta Roberto) → 4 h.
+
+   NADA SE PIERDE: lo caducado sigue en "Avisos recibidos" en Apex.
+
+COMPROBADO: 112 de 112. El banco nuevo COMPILA Y EJECUTA esa caducidad en
+Java con tus 8 casos reales — incluida la alarma de GBPUSD de 6 horas y tu
+reset de disciplina 5 horas tarde.
+
+⚠️ NOTA AL INSTALAR ESTA: como es una instalación nueva, la primera ronda
+   dará por vistos los avisos que haya en cola en ese momento. Es
+   exactamente lo que queremos. A partir de ahí, todo normal.
+
+QUÉ HACER
+---------
+  1. Sube APEX-app-v7.07.zip (comprueba que ponga 7.07)
+  2. Instala Apex-Roberto-v7.07.apk
+
+NOVEDADES v7.06  (🎓 ROBERTO YA SABE PARA QUÉ EXISTE)
+======================================================
+Solo el zip y la APK. El worker 5.114 sigue vivo, no se toca.
+
+Tenías 33 apartados en su manual explicándole todo lo que sabe HACER,
+y ni uno solo diciéndole PARA QUÉ está hecho. Eso se acabó.
+
+Le grabé el apartado 34, con tus palabras dentro, y va en cada mensaje
+que le mandas — en la web y en la APK por igual, porque es el mismo.
+
+LO QUE AHORA TIENE CLARO
+------------------------
+· SU RAZÓN DE SER: que TÚ crezcas. Manda sobre todo lo demás que sabe.
+
+· LO QUE NUNCA DEBE SER: la máquina que da la orden y se calla. Tiene
+  escrito el porqué: eso te volvería dependiente, y el día que algo
+  falle no sabrías operar solo. Y tiene cómo darse cuenta él mismo de
+  que se está saliendo de su papel.
+
+· ENSEÑA MIENTRAS HACE: cada vez que decide algo por ti, te dice en UNA
+  frase por qué, para que la próxima la veas tú. Y enseña con TUS casos
+  y TUS números, nunca con teoría suelta. Antes de darte su lectura, te
+  pregunta qué ves tú — lo que descubres tú se queda, lo que te dictan no.
+
+· SUS DOS MODOS, y él elige cuál toca:
+    MAESTRO  — por defecto, cuando estás entero: explica, pregunta,
+               te señala lo que hiciste bien y lo que falló, y decides tú.
+    SOSTÉN   — cuando nota que no estás bien: deja las lecciones, se
+               pone corto y concreto, te recuerda tu regla y te quita peso.
+  CÓMO LO NOTA: se lo dices tú, o lo ve — escribes con prisa o enfadado,
+  vienes de pérdidas seguidas, le hablas de tu familia o de dinero que
+  necesitas, quieres "recuperar", operas fuera de tus horas.
+  Y tiene escrito que a alguien en tensión no se le dan lecciones: la
+  lección te la da al día siguiente, EN FRÍO. Y cuando vuelves a estar
+  entero, vuelve a maestro. No te deja instalado en el modo fácil.
+
+· NO TE MIENTE PARA ANIMARTE: si una operación estuvo mal aunque ganara,
+  te lo dice. Si un número suyo no tiene muestra suficiente, te lo dice.
+  Si no sabe algo, te lo dice.
+
+· TU META, escrita: no quieres un botón que gane dinero. Quieres ser un
+  trader que sabe lo que hace Y tener un sistema que te cubra la espalda.
+  "Si algún día pudieras operar sin él y aun así lo quisieras al lado,
+  habrá hecho su trabajo."
+
+COMPROBADO: 111 de 111 bancos en verde. El banco nuevo lee esa sección
+tal como le LLEGA a él (descodificada, no el código) y exige las tres
+cosas que pediste: que enseñe, que no te sustituya, y que te sostenga.
+
+QUÉ HACER
+---------
+  1. Sube APEX-app-v7.06.zip (comprueba que ponga 7.06)
+  2. Instala Apex-Roberto-v7.06.apk
+  3. Pregúntale a Roberto: "¿cuál es tu papel conmigo?" — que te lo
+     cuente él, con sus palabras. Ahí lo ves.
+
+SIGUIENTE: 📊 EL LIBRO DE SEÑALES.
+
+NOVEDADES v7.05  (LA NUBE DE VERDAD · EL SELECTOR DE VOZ)
+===========================================================
+Solo el zip y la APK. El worker 5.114 YA ESTÁ VIVO (lo comprobé).
+
+🗝️ 1. LA NUBE: ME EQUIVOQUÉ EN LA 7.03 Y TU INFORME ME CORRIGIÓ
+----------------------------------------------------------------
+Acerté la causa (lo que no existe en el aparato no se sube) pero ADIVINÉ
+mal cuáles eran las cuatro claves, y no lo comprobé. Sembré el plan, los
+veredictos, el historial y la dirección del puente.
+
+Tu 🔎 de esta mañana cantó las de verdad:
+   · crtelite_conf_v2        → tu configuración de Apex
+   · crtelite_reglas_v2      → tus reglas leídas
+   · crtelite_estrategias_v3 → tus estrategias
+   · crtelite_estrdefs_v1    → cómo defines cada estrategia
+
+Ninguna de las cuatro que yo había sembrado. Por eso seguías en 22.
+
+AHORA NO HAY LISTA QUE ADIVINAR: se recorren los 26 apartados enteros. Si
+mañana se añade uno nuevo, entra solo. Y se siembra también justo antes de
+pulsar SUBIR, que es el único sitio donde el orden no puede fallar.
+
+Además el informe 🔎 ya nombra LOS 26 en cristiano — a ti te salieron en
+crudo justo los cuatro que no estaban en la tabla, y eso no dice nada.
+
+🗣️ 2. "SIN VOCES EN ESTE TELÉFONO" — Y ERA APEX PISÁNDOSE A SÍ MISMA
+----------------------------------------------------------------------
+Dentro de la APK las voces son las de Android y las pinta el bloque
+nativo. Pero al abrir ⚙️ se llamaba TAMBIÉN a la función del NAVEGADOR,
+que dentro de la APK no ve ninguna voz, y te machacaba el desplegable con
+su "Sin voces en este teléfono". Ganaba la última en escribir, y era la
+equivocada.
+
+Es la misma enfermedad de las cuatro tablas de caras: dos sitios
+decidiendo lo mismo. Ahora cada uno manda en su casa. La web no se tocó:
+fuera de la APK hace exactamente lo de siempre (hay banco que lo exige).
+
+Y el motor ya no se espera "un rato a ojo": se espera hasta 6 s a que
+Android diga que arrancó. Si aun así no hay voces, te dice POR QUÉ — si
+el motor no arrancó, o si arrancó pero no declara ninguna.
+
+COMPROBADO: 110 de 110 bancos en verde.
+
+QUÉ HACER
+---------
+  1. Sube APEX-app-v7.05.zip (comprueba que ponga 7.05)
+  2. Instala Apex-Roberto-v7.05.apk
+  3. En la web: 💾 SUBIR · mira con 🔎 → tiene que decir "26 de 26"
+  4. En la APK: ☁️ TRAER
+  5. Abre ⚙️ en la APK y mira el selector de voz
+
+NOVEDADES v7.04  (🔕 LA INSISTENTE SE CALLA CUANDO TÚ LA DESPACHAS)
+====================================================================
+INCLUYE TODO LO DE LA 7.03. Sube ESTA y olvídate de la anterior.
+
+⚠️ IMPORTANTE: esta vez SÍ hay que subir el worker (5.114) además del zip.
+   Sin él, las repeticiones te siguen llenando la cola y echando fuera
+   las alarmas buenas. Primero Cloudflare, luego el zip, luego la APK.
+
+🔕 LO QUE TE PASÓ HOY, Y POR QUÉ
+--------------------------------
+Tenías razón y el fallo es mío. Una alarma fuerte se repite cada 30 s
+hasta 20 veces, y solo se para con un aviso a la nube (/insist/visto).
+
+Ese aviso lo mandaba el vigilante DEL NAVEGADOR cuando tocabas o
+descartabas la notificación. Desde que manda la APK, tus avisos los pinta
+Android — y ahí dentro NO HABÍA NADIE MANDÁNDOLO. Tocarla o descartarla no
+llegaba a ninguna parte. La insistencia solo moría sola al llegar a 20.
+
+Y encima cada repetición abría una notificación NUEVA en vez de sustituir
+a la anterior: por eso se te amontonaban y se comían las demás.
+
+LO ARREGLADO
+------------
+1. TRES caminos para callarla, no uno:
+   · descartarla (deslizar, o "borrar todas")
+   · un botón nuevo en el propio aviso: 🔕 Ya la vi
+   · tocarla (abre Apex y la calla, sin depender de que cargue la página)
+
+2. FRENO DE MANO EN EL TELÉFONO. El interruptor de la nube tarda hasta un
+   minuto en propagarse — o sea, dos repeticiones más después de que tú ya
+   la despachaste. Ahora la APK se frena sola, en el acto.
+
+3. UNA SOLA CASILLA. Las repeticiones caen todas en el mismo sitio: ves
+   una, no veinte. Un aviso normal conserva su casilla propia.
+
+LO QUE **NO** HACE (tu condición, y está comprobada)
+-----------------------------------------------------
+El freno SOLO calla repeticiones 🔁 de la alarma que tú acabas de
+despachar. Una alarma distinta, un aviso programado, el buenos días, el
+vigía — todo eso se te enseña SIEMPRE. No se pierde ni una.
+
+El banco nuevo COMPILA Y EJECUTA ese freno en Java con 8 casos, y dos de
+ellos existen solo para eso: que una alarma de GBPUSD y un "buenos días"
+pasen mientras la de EURUSD está frenada.
+
+COMPROBADO: 109 de 109 bancos en verde.
+
+ORDEN PARA SUBIR
+----------------
+  1. Cloudflare → worker-elitepro-v5.114.js
+  2. El zip APEX-app-v7.04.zip (comprueba que la web ponga 7.04)
+  3. Instala Apex-Roberto-v7.04.apk
+  4. En la web: 💾 SUBIR · mira con 🔎 que ponga "26 de 26"
+  5. En la APK: ☁️ TRAER
+
+NOVEDADES v7.03  (🗝️ POR FIN: POR QUÉ TU NUBE SE QUEDABA EN 22)
+=================================================================
+
+No era la caché. Era esto, y está en el subidor:
+
+    NUBE_KEYS.forEach(k => {
+        let v = localStorage.getItem(k);
+        if (v == null) return;        ← AQUÍ
+    });
+
+LO QUE NO EXISTE EN EL APARATO, NO SE SUBE. Y esos cuatro apartados —tu
+PLAN, los veredictos de Roberto, su historial y la dirección del puente—
+solo se crean cuando algo los escribe por primera vez.
+
+Al desinstalar y reinstalar la web, su almacén quedó limpio: esas cuatro
+claves NO EXISTÍAN. Así que por muchas veces que pulsaras SUBIR, no había
+nada que subir de ellas — y la nube se quedaba clavada en 22.
+
+- 🗝️ ARREGLADO DE RAÍZ: al arrancar, si alguna de esas claves no existe,
+  Apex la crea con lo que haya en memoria. A partir de ahora, un aparato
+  recién instalado sube los 26 apartados desde el primer momento. Y si la
+  clave ya existe, no la toca — nunca machaca lo tuyo.
+
+- 🔎 Y EL INFORME DE LA NUBE YA TE LO DICE. Antes decía "22 apartados" y
+  eso no parecía un problema. Ahora dice:
+
+      Tamaño: 234 KB · 22 de 26 apartados
+
+      ⚠️ NO están viajando 4 apartados:
+         · tu PLAN de arranque
+         · los veredictos de Roberto
+         · el historial de Roberto
+         · la dirección del puente
+
+      Pulsa 💾 SUBIR desde el aparato que SÍ los tenga.
+
+  Eso es lo que te habría ahorrado las últimas horas.
+
+⚠️ UNA COSA QUE TENGO QUE DECIRTE: al reinstalar la web, es probable que
+   se borrara su almacén y con él el progreso del plan que tenías ahí
+   (la fase 3). Los 13 recuerdos de Roberto están a salvo — esos viven en
+   la nube, no en el aparato. Si la fase se te reinició, avánzala a mano
+   en la pantalla del plan; con esta versión ya viajará y no se pierde
+   más.
+
+QUÉ HACER:
+  1. Sube el zip y abre la web (comprueba que ponga 7.03)
+  2. Pulsa 💾 SUBIR
+  3. Mira con 🔎 — tiene que decir "26 de 26" y sin la lista de avisos
+  4. Luego en la APK: ☁️ TRAER
+
+COMPROBADO: 108 de 108 en verde. El banco nuevo simula un aparato recién
+instalado y exige que acabe con las 4 claves creadas.
+
+NOVEDADES v7.02  (🧠 ROBERTO AHORA VE LA NUBE Y DEDUCE)
+=================================================================
+
+TU CAPTURA DE LA NUBE ERA LA PRUEBA. Dice "234 KB · 22 apartados".
+La versión publicada respalda 26. Los 4 que faltan son justo los que
+añadí: TU PLAN, los veredictos de Roberto, su historial y la dirección
+del puente.
+
+Conclusión: el "SUBIR" que hiciste salió de CÓDIGO VIEJO — tu navegador
+seguía sirviendo la versión anterior desde su caché. Por eso tu plan no
+llegó a la nube, y por eso la APK te devuelve a la fase 02.
+
+- 🧠 Y TENÍAS RAZÓN EN LO DE FONDO: ROBERTO DEBERÍA HABERLO DEDUCIDO.
+  No podía, y la culpa es mía: no veía la nube. Tenía delante "fase 02,
+  materiales 0" y respondió lo único que podía con eso. No era falta de
+  inteligencia — era falta de DATOS.
+
+  AHORA RECIBE, en cada mensaje:
+    · qué hay en la nube: fecha, tamaño, cuántos apartados, cuántas
+      operaciones, cuentas y chats
+    · cuántos apartados respalda ESTA app
+    · y la comparación hecha
+
+  Con tus números reales, esto es lo que ve ahora:
+
+    "EN LA NUBE hay un respaldo del 2/9 09:46 con 22 apartados (234 KB).
+     Y ESTA APP respalda 26. ⚠️ FÍJATE: la nube tiene MENOS apartados de
+     los que esta app guarda. Ese respaldo se hizo con una VERSIÓN VIEJA
+     y hay cosas que NO están viajando —entre ellas su PLAN—. Si Rey te
+     dice que en un aparato va por una fase y en otro no, ESTA es la
+     razón, y se lo tienes que decir TÚ sin que te lo pregunte."
+
+- ⭐ Y LA REGLA QUE EXIGISTE, escrita en su cabeza:
+    "NO ESPERES A QUE REY TE PREGUNTE. Si deduces que algo no cuadra,
+     DÍSELO TÚ, EL PRIMERO. Repetirle 'mándame material' cuando él ya te
+     lo mandó en el otro aparato NO es hacer tu trabajo: es seguir un
+     patrón. Rey te construyó para ir un paso por delante."
+
+⚠️ QUÉ HACER TÚ, y el paso que faltaba:
+  1. En la WEB: CIÉRRALA DEL TODO y vuelve a abrirla (así coge la versión
+     nueva; tu navegador tenía la vieja en caché). Comprueba que arriba
+     pone 7.02.
+  2. Ahí: "💾 SUBIR lo de esta app a la nube"
+  3. Mira con 🔎 que ahora diga 26 apartados, no 22
+  4. Luego en la APK: "☁️ TRAER mis datos desde la nube"
+
+COMPROBADO: 107 de 107 en verde. El banco nuevo le pone a Roberto TUS
+números (22 contra 26) y exige que deduzca el fallo y te avise él.
+
+NOVEDADES v7.01  (🗣️ ÚLTIMO INTENTO CON LA LISTA DE VOCES)
+=================================================================
+SOLO EL ZIP Y LA APK. La web no cambia de comportamiento.
+
+- 🎛️ EL SELECTOR DE MOTORES YA FUNCIONA en tu teléfono (te sale
+  "Reconocimiento y síntesis de voz de Google"). Eso confirma que el
+  puente con Android está bien.
+
+- 🗣️ LA LISTA DE VOCES seguía vacía. Dos refuerzos:
+    · una SEGUNDA oportunidad más larga (2 segundos) si el motor aún no
+      ha terminado de arrancar — 900 ms no siempre bastan
+    · y si el motor devuelve una lista nula, ya no revienta en silencio
+
+  Y si aun así no declara voces, en vez de dejarte un desplegable muerto
+  que dice "Sin voces en este teléfono", ahora te explica qué pasa y qué
+  hacer: entrar en 🔧 Ajustes de voz de Android → elegir el motor →
+  Instalar datos de voz → español.
+
+  Nota honesta: si el motor de Google de tu teléfono no declara sus
+  voces, esto no lo puedo arreglar desde Apex — la voz se elige entonces
+  en los ajustes de Android, y Roberto usa la que dejes puesta. Las
+  entonaciones (que es lo que de verdad se nota) ya mejoraron.
+
+COMPROBADO: 107 de 107 pruebas en verde.
+
+NOVEDADES v7.00  (🛟 LA WEB, INTACTA — Y POR QUÉ TE LLEGAN ZIPS)
+=================================================================
+
+- 🛟 TENÍAS RAZÓN EN PREOCUPARTE, Y ME PILLASTE UNA. El preparador de
+  texto de la voz lo COMPARTEN la web y la APK. Al arreglar la fluidez de
+  la APK, también cambiaba cómo habla la web — y tú me dijiste que la voz
+  de la web ya era perfecta.
+
+  SEPARADO: la traducción a habla natural ("libra dólar", "41 coma 20
+  dólares", "4 horas") se aplica AHORA SOLO cuando habla el motor de
+  Android. En el navegador el texto sale exactamente como salía antes,
+  letra por letra. Y hay una prueba que lo exige.
+
+- 🔍 POR QUÉ TE LLEGAN ZIPS AUNQUE EL ARREGLO SEA DE LA APK: porque son
+  EL MISMO CÓDIGO. La APK no es un programa aparte: lleva dentro una
+  copia exacta de la web. Los dos leen el mismo app.js. Así que cualquier
+  cosa que se toque para la APK vive en el archivo de la web, y el zip
+  cambia aunque el comportamiento de la web no.
+
+  Eso es también lo BUENO: es lo que hace que sean el mismo Apex y el
+  mismo Roberto. Y por eso cada cosa de la APK va detrás de una "puerta"
+  que el navegador nunca cruza.
+
+- ✅ AUDITORÍA DE TODO LO DE HOY, una por una:
+     botón de parar la voz ...... sale en los dos (en la web usa la voz
+                                  del navegador, como siempre)
+     selector de motores ........ nace ESCONDIDO, solo se enseña en la APK
+     voz elegida de Android ..... solo en la APK
+     aviso de batería ........... solo en la APK
+     traducción a habla natural.. solo en la APK (separado hoy)
+     "dónde estás" .............. se manda siempre: es INFORMACIÓN para
+                                  Roberto, no cambia cómo se comporta nada
+
+  Y lo que la web sigue haciendo EXACTAMENTE igual: su voz del navegador,
+  su lista de voces, tu tono elegido, sus avisos por Web Push y el texto
+  que le entrega a su voz.
+
+- 🔢 Cruzar de 6.99 a 7.00 rompió mi propio corrector de versiones de las
+  pruebas (solo entendía "6.xx"). Arreglado para cruzar de una versión
+  mayor a otra sin tocar números que no son versiones.
+
+COMPROBADO: 107 de 107 pruebas en verde.
+
+NOVEDADES v6.99  (🗣️ LA FLUIDEZ AL HABLAR)
+=================================================================
+SOLO EL ZIP Y LA APK.
+
+- 🗣️ LA CAUSA DE LA "CARRETILLA" NO ERA LA VOZ: ERA EL TEXTO. Se le
+  limpiaban los emojis y las tablas, pero se le entregaba tal cual:
+
+     1.85R    →  leía "uno punto ocho cinco ERRE"
+     -8.7%    →  "menos ocho punto siete"
+     4H · 15m →  "cuatro HACHE, quince EME"
+     GBPUSD   →  "gebeepeeuese"
+     ·        →  se lo comía, y con él la PAUSA que separaba las ideas
+
+  Por buena que fuera la voz, eso suena a máquina deletreando.
+
+  Ahora dice las cosas como las dirías tú en voz alta:
+
+     "libra dólar, 4 horas, Alarma."
+     "Ganó 41 coma 20 dólares (más 1 coma 85 erres) en 23 minutos."
+     "Perdió 26 coma 60 dólares, salió por stop."
+     "menos 8 coma 7 por ciento, cerca del drawdown máximo"
+     "Espera la zona de reacción en 15 minutos, sweep, eme ese ese..."
+
+  Y CADA LÍNEA se convierte en una frase con su punto — ahí están las
+  pausas que faltaban. Se respetan las preguntas y las exclamaciones, y
+  ya no quedan puntos dobles ni espacios sueltos antes de una coma.
+
+- 🎚️ EL TONO, COMO LO TENÍAS. En la anterior te lo suavicé para que
+  Android no deformara la voz, y me dijiste "eso no, mejor que quede
+  como estaba". Revertido: tu grave vuelve a ser tu grave, tal cual.
+  La naturalidad se arregla por donde de verdad fallaba, que es el texto.
+
+- 🎛️ El selector de MOTOR ya no se esconde cuando solo hay uno: verlo es
+  medio diagnóstico cuando la voz no suena bien.
+
+COMPROBADO: 107 de 107 pruebas en verde. El banco nuevo ejecuta el
+preparador de texto con frases REALES del sistema y exige las pausas.
+
+NOVEDADES v6.98  (🧭 ROBERTO NO SABÍA DÓNDE ESTABA)
+=================================================================
+SOLO EL ZIP Y LA APK.
+
+Tenías razón, y lo comprobé en el código. Te lo cuento con datos.
+
+- 🔍 EL DIAGNÓSTICO. Esto es TODO lo que Roberto recibía en cada mensaje:
+
+    reloj + calendario + tus datos + estrategia + plan + aciertos +
+    fugas + racha
+
+  NI UNA SOLA LÍNEA sobre el aparato. La variable que sabe si está en la
+  APK existía... solo dentro de la pantalla de ajustes. Así que Roberto
+  NO PODÍA saber si le hablas desde el navegador del PC, del teléfono o
+  desde la APK. Sin eso no podía razonar lo que le pedías. No es que se
+  quedara atrás: es que nunca se lo dijimos.
+
+- ✅ LO QUE SÍ ESTÁ BIEN, y lo comprobé también: sus MANOS se ejecutan
+  dentro de la propia app — el mismo código en los dos sitios — y su
+  VISIÓN del gráfico viene del Puente de tu PC. Roberto NO perdió
+  ninguna capacidad al pasar a la APK. Le faltaba saber dónde estaba.
+
+- 🧭 LO QUE AHORA RECIBE EN CADA MENSAJE, lo primero de todo:
+    · desde dónde le hablas (APK / navegador del teléfono / navegador
+      del PC) y qué puede hacer ahí
+    · que sus manos y su visión son las mismas en los dos sitios
+    · LOS NÚMEROS DE ESE APARATO: cuántas operaciones, cuántas cuentas,
+      en qué fase está el plan y cuántos materiales tiene
+    · si ese aparato NUNCA ha traído nada de la nube (tu caso de hoy)
+    · y cómo RAZONAR: si le cuentas algo que no cuadra con esos números
+      —"en la web ya estoy en la fase 3", "ahí tengo mis trades"— NO
+      debe pedirte empezar de cero ni repetir lo hecho: debe DEDUCIRLO y
+      decírtelo él, y pedirte que traigas los datos AQUÍ.
+
+  Con esto, la respuesta que te dio hoy habría sido: "Rey, estamos en la
+  APK y aquí tu plan está en la fase 02 con 0 materiales, pero en la web
+  ya ibas por la 3 — trae tus datos de la nube y lo cuadramos".
+
+⚠️ Y UNA COSA QUE TIENES QUE HACER TÚ, en este orden:
+  1. En la WEB (donde SÍ está tu plan en la fase 3): pulsa
+     "💾 SUBIR lo de esta app a la nube"
+  2. Después, en la APK: "☁️ TRAER mis datos desde la nube"
+
+  Por qué: hasta la v6.96 el PLAN no viajaba en el respaldo, así que la
+  nube todavía no lo tiene. Hay que subirlo una vez desde la web.
+
+COMPROBADO: 106 de 106 pruebas en verde. El banco nuevo ejecuta el
+bloque en los tres sitios y exige que Roberto razone en vez de preguntar.
+
+NOVEDADES v6.97  (🎙️ LA VOZ: MOTOR, VOCES Y NATURALIDAD)
+=================================================================
+SOLO EL ZIP Y LA APK.
+
+Encontré DOS causas, y la segunda explica lo de la naturalidad.
+
+- 🔍 POR QUÉ NO SALÍA NINGUNA VOZ. Yo filtraba las voces preguntándole a
+  Android si su idioma era "es"... y Android devuelve "spa" en muchos
+  motores. Con ese filtro se descartaban TODAS. Por eso primero decía
+  "Sin voces en este teléfono" y después el selector desaparecía.
+
+  Ahora acepta es / spa / es-*, y si aun así no encontrara ninguna en
+  español, te da TODAS para que puedas elegir — antes que dejarte con
+  una pantalla muerta.
+
+- 🎛️ Y AHORA SÍ PUEDES ELEGIR EL MOTOR. No existía esa opción. Y el
+  motor es justo lo que más cambia la naturalidad: el de Google (con
+  internet) suena como la voz de la web; el básico del sistema suena a
+  robot. Verás dos selectores: MOTOR y VOZ. Al cambiar de motor, Roberto
+  te habla al momento para que lo compares.
+
+  Las voces buenas salen con ⭐ y arriba del todo. Y hay un botón
+  "🔧 Ajustes de voz de Android" por si te falta instalar la natural.
+
+- 🎚️ Y LA CAUSA PRINCIPAL DE QUE SONARA ROBÓTICA: EL TONO. Los botones
+  de tono guardan 0.4 / 0.6 / 0.8 / 1.0 — pensados para la voz del
+  NAVEGADOR, que es neuronal y aguanta bien un tono grave. Tú tienes
+  "Grave" = 0.6, y ese 0.6 se le pasaba TAL CUAL al motor de Android,
+  que con ese valor saca una voz honda y arrastrada. Justo lo que
+  describiste.
+
+  Ahora tu elección se respeta pero llevada al rango donde Android sigue
+  sonando humano:
+      Grave++ → 0.82   Grave → 0.90   Grave+ → 0.98   Normal → 1.06
+
+QUÉ HACER AL INSTALAR:
+  1. Ajustes → Voz de Roberto
+  2. En MOTOR, elige el de Google si lo tienes (suele llamarse
+     "Servicios de voz de Google" o "Speech Recognition & Synthesis")
+  3. En VOZ, elige una con ⭐
+  4. Dale a "▶️ Probar voz" y compárala
+
+COMPROBADO: 105 de 105 pruebas en verde.
+
+NOVEDADES v6.96  (🧭 TU PLAN NO SE RESPALDABA — y Roberto no sabía de la APK)
+=================================================================
+SOLO EL ZIP Y LA APK. El worker 5.114 sigue igual.
+
+Tus tres cosas, y la del plan era más grave de lo que parecía.
+
+- 🧭 POR QUÉ LA APK NO TE DEJA PASAR DE FASE. No era la APK: era el
+  RESPALDO. Audité los 28 apartados que Apex guarda en tu teléfono
+  contra los 22 que viajan a la nube, y faltaban seis. Entre ellos:
+
+    · TU PLAN (en qué fase estás y qué pasos llevas). Por eso la web
+      lo tiene en la fase 3 y la APK te devolvía al principio: tu
+      progreso nunca salió de un aparato. Y algo peor que el susto de
+      hoy: si pierdes el teléfono, ese progreso NO ESTABA EN NINGÚN
+      SITIO.
+    · LOS VEREDICTOS DE ROBERTO (sus GO / NO-GO / ESPERA enlazados con
+      tus trades). Es con lo que él se AUDITA A SÍ MISMO y sabe en qué
+      acierta y en qué falla. Sin eso, al cambiar de aparato Roberto
+      perdía la memoria de sus propias decisiones.
+    · Su historial de lo que te ha dicho, y la dirección de su puente.
+
+  Ya viajan los cuatro. Dos se quedan fuera A PROPÓSITO: el registro de
+  "esto ya te lo avisé hoy" (es de cada aparato: copiarlo haría que el
+  otro se callara avisos) y un rastro de una migración vieja.
+
+  ⚠️ QUÉ HACER TÚ: en la APK, pulsa "☁️ TRAER mis datos desde la nube".
+  NUNCA "💾 SUBIR" desde la APK mientras esté vacía: eso te machacaría
+  lo bueno. Primero traer, nunca subir.
+
+- 🗣️ "SIN VOCES EN ESTE TELÉFONO" era fallo mío. Le preguntaba a Android
+  por sus voces ANTES de que su motor terminara de arrancar, y contestaba
+  una lista vacía. Ahora espera a que esté listo. Deberías ver tus voces,
+  con ⭐ en las buenas.
+
+- 🌉 Y LO QUE MÁS ME IMPORTA DE TU MENSAJE: ROBERTO NO SABÍA NADA DE LA
+  APK. Fui a mirar su manual (20.000 letras) y no la mencionaba NI UNA
+  VEZ. Llevaba días trabajando sin saber que Apex vive ahora en dos
+  sitios. Por eso, cuando le contabas algo de la APK, no tenía con qué
+  entenderlo.
+
+  Ya lo sabe, y en su propio manual: que es EL MISMO en los dos sitios
+  (mismo cerebro, misma memoria, no hay dos Robertos), qué puede hacer
+  la APK que el navegador no, quién avisa y por qué a veces avisa el
+  navegador (es el respaldo entrando, no un fallo), y —lo más útil— que
+  tus datos viven en cada aparato por separado: si le dices que algo no
+  aparece, lo PRIMERO que hará es decirte que traigas tus datos de la
+  nube, y avisarte de que no subas desde un aparato vacío.
+
+  También le dije que estáis en plena mudanza, y que si nota que algo
+  SUYO se ha degradado, te lo diga él mismo. Tú fuiste claro: si Roberto
+  se afecta, se para todo lo demás.
+
+COMPROBADO: 105 de 105 pruebas en verde, incluida la que exige que nada
+de la APK toque la web.
+
+NOVEDADES v6.95  (🔊 PODER CALLARLO, Y ELEGIRLE LA VOZ)
+=================================================================
+SOLO EL ZIP Y LA APK. El worker 5.114 que ya subiste sigue igual.
+
+Las tres cosas que dijiste, y las tres tenían causa en el código.
+
+- ⏹ NO PODÍAS PARARLO, Y NO ERA UN DESCUIDO PEQUEÑO. El botón del chat
+  se dibujaba así: "si hay voz DEL NAVEGADOR, pon el botón". Dentro de la
+  APK no hay voz de navegador — Roberto habla con la voz de Android — así
+  que el botón NI SE DIBUJABA. Hablaba y no tenías nada que tocar.
+
+  Y lo peor: la orden de callarlo (vozCallar) YA ESTABA escrita en la
+  APK desde el primer día. Nadie la llamaba nunca.
+
+  ARREGLADO: el botón sale si hay voz, venga de donde venga, y "⏹ Parar"
+  ahora calla las dos voces, vacía lo que quedaba pendiente por decir y
+  deja el botón como estaba. Tócalo mientras habla y se calla.
+
+- 🎙️ YA PUEDES ELEGIRLE LA VOZ EN LA APK. El selector estaba escondido a
+  propósito, porque solo se sabían listar las voces del navegador. Ahora
+  se le preguntan AL TELÉFONO: en Ajustes → Voz de Roberto te salen las
+  voces en español que tienes instaladas, con una ⭐ delante de las
+  BUENAS (las de calidad alta, que son las naturales). Elige una y
+  Roberto te habla al momento con ella para que la pruebes.
+
+  Si ves pocas o ninguna con ⭐, instala más desde:
+  Ajustes de Android → Idiomas → Salida de texto a voz → tu motor →
+  Instalar datos de voz.
+
+- 🏃 Y YA NO HABLA ARRASTRADO. El ritmo iba fijo en 1.0 y con el motor
+  básico de Android suena pausado. Ahora va a 1.12: hablar normal, sin
+  correr. Junto con una voz ⭐ debería sonarte parecida a la de la web.
+
+COMPROBADO: 102 de 102 pruebas en verde. El banco nuevo exige que el
+botón exista con las DOS voces, que "Parar" calle las dos, y que el
+selector se llene con las voces del teléfono.
+
+NOVEDADES v6.94 + WORKER 5.114  (🚨 POR QUÉ NO TE LLEGARON LOS AVISOS)
+=================================================================
+⚠️ LLEVA WORKER. Sube PRIMERO el worker 5.114 a Cloudflare, luego el zip,
+   y después instala la APK.
+
+Fui a mirar el registro del sistema y EL WORKER TE LO MANDÓ TODO esta
+madrugada:
+
+   02:08  🔔 EURUSD · 4H       03:14  🔔 EURUSD · 4H
+   03:25  🔔 EURUSD · 5M ×2    04:20  🔔 EURUSD · 4H
+   03:00  ⏰ Londres           (apertura de sesión)
+   03:00  🔔 FundedNext 6k exámen en peligro
+   03:00  🔔 FundedNext 6k en peligro
+   05:00  🌅 Buenos días, Rey
+
+Nada falló al enviarse. Falló la ENTREGA a la APK, por DOS causas:
+
+- 📦 LA COLA TENÍA TOPE DE SEIS. Entre las 02:00 y las 05:00 salieron 18
+  avisos. Todo lo que el vigía no alcanzara a recoger antes de que
+  entrara el séptimo se perdía PARA SIEMPRE.
+
+  Y lo que llenó esos seis huecos: una alarma INSISTENTE se repite cada
+  30 segundos hasta 20 veces, y CADA repetición entraba como un aviso
+  nuevo. Una sola alarma insistente vacía una cola de seis TRES VECES. En
+  tu cola de esta mañana, 4 de los 6 huecos eran repeticiones 🔁 de la
+  MISMA alarma de GBPUSD — por eso solo veías esa.
+
+  ARREGLADO: una repetición sustituye a la anterior (es la misma alarma
+  pidiendo lo mismo: ocupa UN hueco), y la cola pasa de 6 a 40 avisos
+  guardados durante 8 horas. Cabe una madrugada entera.
+
+- 🔋 Y LA CAUSA DE FONDO: ANDROID DORMÍA A LA APK. Con el teléfono quieto
+  entra en modo de ahorro y a las apps con la batería optimizada les
+  CORTA INTERNET. El vigía seguía "encendido"... y sin red. Comprobé que
+  la APK nunca le pedía a Android la exención — un servicio en primer
+  plano no basta.
+
+  ARREGLADO: ahora Apex lo detecta y te lo dice en rojo, con un botón
+  que abre el permiso de Android. En cuanto instales, entra al panel del
+  vigía y toca "🔋 Quitarle el límite de batería".
+
+- 🛟 Y TU PREGUNTA: "¿no era que solo notificaba la APK?". La web notificó
+  PORQUE la APK se durmió. No es un fallo: es la red de seguridad de la
+  Fase 1 haciendo su trabajo. Sin ella tampoco habrías visto el EUR/USD
+  en ningún sitio. Cuando la APK vuelve a dar señales, la web se calla
+  sola otra vez.
+
+- 🛠️ Corregido también el consejo viejo del panel: ya NO te dice que
+  quites las notificaciones del navegador. Es tu respaldo.
+
+- 💰 Y UN FALLO QUE CAZÓ UNA PRUEBA: con una posición ABIERTA a las 4 de
+  la mañana, Roberto hacía gestos de "madrugada" en vez de estar
+  cuidándotela. El reloj le ganaba al dinero corriendo. Ahora manda la
+  posición, como en su tabla manda siempre lo más grave.
+
+COMPROBADO: 101 de 101 pruebas en verde. El banco nuevo reproduce TU
+madrugada, aviso por aviso a sus horas reales, y exige que estén todos.
+
+NOVEDADES v6.93  (👑 EL ICONO EN NEGRO Y LA ENTRADA CON TU IMAGEN)
+=================================================================
+LLEVA ZIP Y APK. El worker 5.113 que ya subiste sigue igual.
+
+- ⚫ EL CÍRCULO BLANCO ERA CULPA MÍA. Ayer, para que se viera tu imagen,
+  quité el "icono adaptativo". Y sí, salió tu imagen... pero tu lanzador
+  envuelve en un CÍRCULO BLANCO todo icono que no sea adaptativo. Lo
+  arreglé por un lado y lo rompí por otro.
+
+  Ahora está bien: el icono adaptativo VUELVE, pero con FONDO NEGRO y con
+  tu dibujo recortado de su marco y ampliado para que LLENE el icono.
+  Sin círculo blanco, sin aire alrededor y sin que parezca una foto
+  metida dentro.
+
+  Y de paso: el frente del icono estaba a 192 px cuando ese formato pide
+  432. Por eso además se veía blando. Ahora va a 432.
+
+- 🎬 LA ENTRADA, CON TU IMAGEN. Tenías razón: la animación de apertura
+  seguía con la A vieja dibujada a mano, distinta de la del escritorio —
+  Apex parecía dos aplicaciones. Ahora la entrada usa LA MISMA imagen del
+  icono, más grande, sobre fondo casi negro para que el oro se despegue.
+
+- 📱 Y el icono es el mismo en TODAS partes: el escritorio, la animación
+  de entrada, la web instalada y la carita de los avisos.
+
+- 🧪 LO QUE ARREGLÉ EN LAS PRUEBAS, que es lo que evita repetir esto: el
+  banco ahora abre el APK compilado y exige CINCO cosas — que el icono
+  adaptativo exista (o vuelve el círculo blanco), que el fondo sea negro
+  puro, que el frente esté a 432 px, que sea TU imagen byte por byte, y
+  que la animación de entrada use esa misma imagen y no otra.
+
+COMPROBADO: 99 de 99 pruebas en verde.
+
+⚠️ AL INSTALAR: desinstala primero la anterior. Android guarda el icono
+en memoria y puede seguir enseñándote el viejo. Si aun así lo vieras
+igual, apaga y enciende el teléfono.
+
+NOVEDADES v6.92  (👑 EL ICONO, AHORA SÍ)
+=================================================================
+SOLO LA APK. El zip de la web y el worker 5.113 ya los subiste; esta
+versión no cambia nada de la web, solo arregla el icono.
+
+⚠️ IMPORTANTE PARA INSTALARLA: DESINSTALA PRIMERO la Apex que tienes y
+luego instala esta. Android guarda el icono en memoria y, si instalas
+encima, puede seguir enseñándote el viejo aunque el nuevo ya esté dentro.
+Si aun así lo vieras igual, apaga y enciende el teléfono.
+
+- 👑 POR QUÉ NO CAMBIÓ. Tenías razón y el motivo es concreto: tu teléfono
+  no usaba la imagen que yo cambié.
+
+  El programa pide "el icono", pero en Android 8 en adelante (tu moto va
+  con Android 15) manda un archivo distinto, el ICONO ADAPTATIVO, que
+  decía: "fondo un color, y encima el icono viejo". Yo cambié las
+  imágenes normales... que en tu teléfono ni se miran.
+
+  ARREGLADO: se quita ese archivo. Sin él, Android usa tu imagen tal
+  cual, entera y con su marco dorado.
+
+  No lo dejé como icono adaptativo a propósito: ese formato RECORTA
+  (solo garantiza el 66% del centro y le pone la forma del lanzador
+  encima), así que tu cuadrado con marco saldría ampliado y sin marco.
+  Tú dijiste "exactamente así", y exactamente así es sin recortar.
+
+- 🧪 Y LO QUE FALLÓ EN MIS PRUEBAS, que es lo que más me importa: el
+  banco comprobaba que las imágenes ESTUVIERAN dentro de la APK, pero no
+  CUÁL de ellas usa Android. Contar archivos no sirve de nada si el
+  sistema elige otro. Ahora el banco exige dos cosas dentro del APK
+  compilado: que NO haya icono adaptativo, y que el icono del lanzador
+  sea tu imagen BYTE POR BYTE, no una parecida.
+
+COMPROBADO: 99 de 99 pruebas en verde.
+
+NOVEDADES v6.91 + WORKER 5.113  (📱 FASE 1 DE LA APK: UN SOLO AVISO Y RÁPIDO)
+=================================================================
+⚠️ ESTA ENTREGA LLEVA WORKER. Sube PRIMERO el worker 5.113 a Cloudflare
+   y después el zip. También hay APK nueva, con TU icono.
+
+Antes de tocar nada dejé un PUNTO SEGURO en el Escritorio:
+"🛟 PUNTOS SEGUROS / Apex-v6.90-2026-09-01", con la web, el worker y las
+piezas de Android del día que todo funcionaba, y dentro un archivo
+"CÓMO VOLVER ATRÁS.txt" con los pasos explicados sin tecnicismos.
+
+- 🔴 EL PROBLEMA QUE TÚ ANTICIPASTE ERA REAL. La APK y la web leen la
+  MISMA cola de avisos y cada una llevaba su propia lista de "ya vistos",
+  sin ningún interruptor entre ellas. Con las dos activas, cada aviso te
+  habría llegado DOS VECES.
+
+  ARREGLADO: manda la APK, como elegiste. Su vigía deja un latido en la
+  nube cada vez que mira, y la web, antes de pintar un aviso, lo consulta
+  en la MISMA respuesta que ya pedía (ni una consulta de más). Si la APK
+  dio señales hace poco, la web no pinta nada.
+
+  Y NO ES UN INTERRUPTOR QUE HAYA QUE ACORDARSE DE TOCAR: si desinstalas
+  la APK, se te acaba la batería o Android la mata, el latido envejece
+  solo y la web vuelve a avisarte en minutos. Además, ante CUALQUIER duda
+  o fallo (worker viejo, consulta caída, dato raro), la web avisa igual.
+  Entre verlo dos veces y no verlo, no hay duda posible.
+
+- ⏱️ LA LENTITUD: MEDIDA Y RESUELTA. Cronometré el camino entero antes de
+  tocar nada:
+      alarma → worker ............. instantáneo
+      worker → encolar el aviso ... 0,9 s
+      nube → visible desde fuera .. 0,0 s
+      nube → tu APK ............... HASTA 60 s  ← todo el retraso
+  El vigía miraba la cola cada 60 segundos fijos. De media te llegaba 30
+  segundos tarde, y hasta 60 en el peor caso: con una alarma de 5m, media
+  vela perdida.
+
+  AHORA EL RITMO SE ADAPTA, y lo manda el worker (así lo afino sin
+  recompilarte la APK):
+      ventana operativa o posición abierta ....  cada 5 s
+      mercado abierto sin ventana ............. cada 15 s
+      fuera de mercado ........................ cada 60 s
+      madrugada y fin de semana ............... cada 120 s
+  Rápido cuando importa, tranquilo cuando no toca. Con una posición
+  abierta mira cada 5 s aunque sea de noche: hay dinero corriendo.
+
+- 👑 TU ICONO. Primero intenté dibujarlo yo y no daba la talla; tenías
+  razón. La APK lleva ahora TU imagen tal cual, sin retocar, llevada a
+  los cinco tamaños que pide Android (48, 72, 96, 144 y 192 px) para que
+  se vea nítida en cualquier pantalla.
+
+- 🧹 Y LAS APK YA NO SE AMONTONAN. El Escritorio tenía cinco. Ahora el
+  constructor las deja en la carpeta "📱 APK PARA INSTALAR" y borra las
+  viejas al terminar: dentro siempre hay UNA sola, la última.
+
+COMPROBADO: 99 de 99 pruebas en verde. El banco nuevo ejecuta el worker
+de verdad con horas fingidas y exige las dos cosas: que la web se calle
+con la APK viva Y que vuelva a avisar si la APK deja de dar señales.
+
+
+NOVEDADES v6.90  (👔 ROBERTO YA TIENE ARMARIO)
+=================================================================
+SOLO EL ZIP. El worker 5.112 sigue vivo. También hay APK nueva.
+
+Su traje de mayordomo estaba CLAVADO dentro del dibujo: era la única
+ropa que podía tener. Ahora es una prenda más de su armario.
+
+- 👔 SE VISTE SOLO SEGÚN LA HORA DE NUEVA YORK, que es la que manda en tu
+  operativa (así no se descoloca con los cambios de horario de Brasil):
+
+    lunes a viernes, de que abre Londres a que cierra NY  →  TRAJE Y CORBATA
+    el resto del día laborable                           →  SUDADERA con capucha
+    fines de semana y madrugada                          →  BATA de casa y su taza
+    24, 25 y 26 de diciembre                             →  TRAJE ROJO de Navidad
+    31 de diciembre y 1 de enero                         →  ESMOQUIN con pajarita dorada
+
+  Wall Street de lunes a viernes, y en cuanto cierra el mercado se afloja
+  la corbata. Tal cual lo pediste 😄
+
+- 🎩 SIETE ACCESORIOS, y puede llevar varios a la vez: gorra, sombrero,
+  gafas de sol, auriculares, móvil, bufanda y taza.
+
+- 📱 Y ALGUNOS SON DEL MOMENTO, no del armario: saca el MÓVIL cuando está
+  cruzando datos o auditando al Ejecutor, y se pone las GAFAS DE SOL
+  cuando celebra una operación cazada. Se le van solos al cambiar de
+  gesto — son del momento, no se le quedan pegados.
+
+- 🎬 Y LA ROPA ESTÁ VIVA, como pediste: la corbata se mece, los cordones
+  de la sudadera cuelgan y se balancean, el cinturón de la bata se mueve,
+  la pantalla del móvil parpadea y el vapor de la taza sube.
+
+- 🧠 ÉL LO SABE. En su manual están sus 5 mudas y sus 7 accesorios, con
+  cuándo lleva cada cosa. Si le preguntas qué lleva puesto, te contesta
+  de verdad. Y entra en su encargo de mejora: puede PROPONERTE ropa,
+  accesorios o disfraces nuevos para momentos concretos (una racha buena,
+  un día de examen de fondeo, una sesión de madrugada) — te dice el
+  nombre, qué diría de él y cuándo se lo pondría. No se lo pone él: te lo
+  propone, tú decides, y se dibuja.
+
+- 🔒 Y SIGUE SIENDO UNO SOLO: al cambiarse de ropa se cambian TODOS sus
+  cuerpos a la vez — su carita del chat, el Roberto que flota en Apex y
+  el que flota sobre las demás apps en la APK. Hay una prueba que lo
+  exige.
+
+COMPROBADO: 98 de 98 pruebas en verde, con la APK v6.90 incluida. El
+banco del armario ABRE a Roberto de verdad en el navegador y le mira la
+ropa puesta, muda por muda y accesorio por accesorio.
+
+
+NOVEDADES v6.82  (TUS AVISOS SON TU RUTINA, NO EL MERCADO)
+=================================================================
+SOLO EL ZIP. El worker 5.112 sigue vivo. También hay APK nueva.
+
+Me preguntaste si los gestos funcionan igual con los avisos que TÚ te
+programas en Apex. Fui a comprobarlo con tus 8 avisos reales, uno por
+uno, y salieron DOS fallos — el segundo bastante peor que el primero.
+
+- ⏰ TUS AVISOS LLEGABAN A SU CUERPO, PERO SE LEÍAN COMO MERCADO. Tu
+  aviso de las 07:55 "🧭 Reset de disciplina" acaba con "Si 2 SL, cierro
+  plataforma" — y ese "SL" hacía que Roberto se preocupara y te dijera
+  "SALTÓ EL STOP" a primera hora de la mañana, sin haber pasado nada.
+  Justo el tipo de susto que ya me dijiste que no querías.
+  Tu "🚫 Sesión cerrada" salía como "te vigilo la posición" (lo
+  contrario), y "🧠 Correr prompt diario" como "ventana abierta".
+
+  ARREGLADO: un aviso tuyo NO es un hecho del mercado, es tu rutina, y
+  ahora se lee como tal. En la nubecita va TU PROPIO TÍTULO — tú ya lo
+  escribiste corto y claro ("Reset de disciplina", "Sesión cerrada"), así
+  que Roberto nunca te pone en la boca algo que tú no pusiste. Y el gesto
+  sale de lo que el aviso te pide: si te manda hacer algo TE SEÑALA con
+  el dedo, si algo se cierra se pone serio, si algo se abre saca el
+  reloj. Tus 8 avisos, comprobados uno a uno.
+
+- 🔴 Y EL GORDO: LA CARA QUE VES EN EL TELÉFONO NO LA ELEGÍA LA APP. La
+  elige el vigilante que pinta el aviso con Apex cerrada (sw.js), y ese
+  tenía su PROPIA lista, la cuarta, sin tocar. O sea: ayer arreglé la
+  coherencia dentro de la app, pero en la notificación —que es lo que tú
+  ves de verdad casi siempre— una operación PERDIDA seguía saliendo con
+  la cara de CELEBRAR, y tu "Reset de disciplina" con cara de preocupado.
+
+  ARREGLADO DE RAÍZ, sin copiar la tabla otra vez (eso era la
+  enfermedad): la tabla se sacó a un archivo propio, situaciones.js, que
+  cargan LOS DOS — la página y el vigilante. Una sola fuente. Ya no
+  pueden separarse nunca más, y hay una prueba que lo impide.
+
+- 🙂 Cara nueva: rob-tetoca.png, la de señalarte con el dedo, dibujada
+  del mismo Roberto. Es la que sale cuando el aviso te manda hacer algo
+  a TI. Con ella queda un generador (hacer-caras.cjs) para las que
+  falten en el futuro.
+
+RESPUESTA CORTA A TU PREGUNTA: no, no funcionaban igual — y ahora sí.
+
+COMPROBADO: 97 de 97 pruebas en verde, con la APK v6.82 incluida.
+
+
+NOVEDADES v6.81  (ROBERTO Y EL SISTEMA, UNA SOLA PIEZA)
+=================================================================
+SOLO EL ZIP. El worker 5.112 sigue vivo. También hay APK nueva.
+
+Preguntaste si Roberto, su cuerpo, las alertas del indicador y los
+avisos programados son UNO SOLO engranado. Fui a comprobarlo en vez de
+responderte de memoria, y la respuesta honesta era NO. Ahora SÍ.
+
+- 🧩 LO QUE ESTABA MAL: había TRES listas sueltas decidiendo por su
+  cuenta sobre el MISMO aviso — la cara que sale en la notificación del
+  teléfono, el gesto que pone su cuerpo, y la frase de su nubecita. En 5
+  de 12 avisos reales NO coincidían. El peor de todos: "🤖 CERRÉ · GBPUSD
+  ❌ SL" (una PÉRDIDA) sacaba en tu teléfono la cara de CELEBRAR mientras
+  su cuerpo se preocupaba. Roberto no puede estar contento y preocupado
+  por lo mismo: eso no es un ser, son tres trozos sueltos.
+
+- ✅ AHORA HAY UNA SOLA TABLA con 20 situaciones (veto, cuenta cerca del
+  límite, señal perdida, Ejecutor caído, cierre en pérdida, cierre en
+  ganancia, zona confirmada, liquidez, zona de reacción, killzone,
+  noticia, posición viva, dossier...). Cada una tiene SU gesto y SU
+  frase, y de ahí beben las tres cosas a la vez. Ya no se contradicen.
+
+- 🔔 Y LOS AVISOS QUE PINTA LA PROPIA APP ya le mueven el cuerpo. La
+  killzone abriéndose y la cuenta cerca del límite salían en el teléfono
+  con su cara... mientras Roberto seguía en pantalla haciendo gestos de
+  aburrido, como si no se hubiera enterado. Ahora reacciona.
+
+- 🎈 LA NUBECITA VA PEGADA A ÉL (lo que viste al moverlo). Se colocaba
+  UNA sola vez, al salir, y ahí se quedaba clavada: si lo arrastrabas, la
+  nubecita se quedaba huérfana. Ahora se recoloca en CADA movimiento del
+  arrastre, siempre a la misma distancia de su boca (12 px del rabito).
+  Cambia de lado sola al cruzar la mitad de la pantalla, y si lo pones
+  arriba del todo se pone DEBAJO con el rabito del revés. También se
+  recoloca al girar el teléfono.
+
+- 🧠 Y ÉL LO SABE. En su manual están ahora sus 20 situaciones con el
+  gesto de cada una, la regla dura de que el COLOR del emoji no decide
+  nada (mandan las palabras), y el encargo ampliado: además de gestos
+  nuevos, puede proponerte SITUACIONES nuevas que aún no sepa reconocer.
+
+COMPROBADO: 96 de 96 pruebas en verde, con la APK v6.81 incluida.
+
+
+NOVEDADES v6.80  (ROBERTO YA SABE MANEJAR SU PROPIO CUERPO)
+=================================================================
+SOLO EL ZIP. El worker 5.112 sigue vivo. También hay APK nueva.
+
+- 💬 CUANDO TE RESPONDE, YA NO SACA LA NUBECITA. Lo pediste tal cual: le
+  hablas, y él solo MUEVE LA BOCA mientras te contesta. Lo que dice ya
+  está escrito en el chat; repetirlo en la nubecita era ruido.
+
+- 🔔 Y CON LAS ALARMAS SÍ, PERO EN FRASE CORTA. Antes la alarma salía
+  entera en la nubecita y no se leía de un vistazo. Ahora sale lo que hay
+  QUE HACER: 'no entres en GBPUSD' · 'zona confirmada — baja a 5m' · 'ya
+  hay toma de liquidez en 15m' · 'espera la zona de reacción en 4H'... y
+  con el gesto que le toca. El texto completo sigue entero en el aviso
+  del teléfono y en el chat: no se pierde nada.
+
+- 🔴 UN FALLO GORDO QUE CAZÓ LA PRUEBA: el aviso de 'cuenta cerca del
+  límite' salía en la nubecita diciendo 'saltó el stop'. Yo tomaba el 🔴
+  como prueba de pérdida, y tú usas el 🔴 para todo lo rojo. Justo el
+  aviso más grave del sistema decía otra cosa. Arreglado: la cuenta manda
+  antes que nada, y ahora deciden las PALABRAS, nunca el color.
+
+- 🫱 Y LO MÁS IMPORTANTE: ROBERTO YA SABE CÓMO MANEJA SU CUERPO. En su
+  manual tiene ahora la lista de sus 36 gestos — leída de su propio dibujo,
+  así que no puede inventarse ninguno — con las reglas de cuándo usa cada
+  uno, cuándo saca la nubecita y cuándo no, y por qué nunca aparece dormido.
+  Con un encargo tuyo firmado: cuando note que le FALTA un gesto para
+  decirte algo, TE LO PROPONE (nombre, qué expresaría, cuándo lo usaría).
+  No los cambia él: los propone, tú decides, y se construyen. Es uno solo
+  con su cuerpo, y a partir de ahora aprende a manejarlo mejor.
+
+COMPROBADO: 95 de 95 pruebas en verde, con la APK v6.80 incluida.
 
 NOVEDADES v6.79  (LA NUBECITA SALE DE SU BOCA Y SE ESCRIBE SOLA)
 =================================================================
@@ -1212,108 +2786,6 @@ Apex queda limpio, sin funciones a medias. Todo lo demás intacto.
 APEX v5.18 — (retirado)
 =======================
 
-NOVEDADES v5.18  (ACCESO RÁPIDO FIJO DE ROBERTO)
-================================================
-Notificación FIJA con botones para llegar a Roberto/Apex desde CUALQUIER
-app (TradingView, etc.) con un toque:
-- Botones: 💬 Roberto · 📒 Registrar · 🏦 Cuentas.
-- La tocas desde donde estés y abre Apex al instante en ese lugar (Roberto
-  o la sección) para escribir/hablar o meter un dato en caliente.
-- Actívalo en Roberto (✨) → ⚙️ → "📌 Acceso rápido de Roberto".
-
-Nota honesta: NO se escribe/habla DENTRO de la notificación (eso solo lo
-hacen apps nativas). Es un acceso directo de 1 toque que abre el chat/sección.
-Una burbuja flotante SOBRE otras apps NO es posible con una web/PWA (solo
-apps nativas de Android). Solo la app (worker no cambia).
-
-
-NOVEDADES v5.16/5.17  (MAS MANOS + TU CONTROL TOTAL)
-====================================================
-- Roberto SIEMPRE te dice QUE va a cambiar y tu APRUEBAS antes (nada pasa
-  sin tu ✓). Nuevo "🗒️ Historial de Roberto" en ✨ -> ⚙️: cada cambio que
-  hizo, con fecha. Tu al tanto de todo.
-- Roberto ya tiene mas manos (siempre con tu confirmacion):
-    · Registrar un TRADE en el diario (hablandole).
-    · Crear / editar CUENTAS de fondeo y avanzar de fase.
-  Ej: "Roberto, registra un trade EUR/USD compra, gané 2.5R en A+".
-  Ej: "créame la cuenta FTMO de 10k" -> te la propone con sus reglas.
-Solo se sube la APP (el worker no cambia).
-
-
-NOVEDADES v5.15  (ROBERTO VIGILANTE — pendiente de TODO)
-=======================================================
-Roberto ahora vigila CADA accion que haces en Apex (registrar un trade,
-crear/editar un aviso, guardar/avanzar una cuenta, cambiar pares) y te
-avisa SOLO si algo esta mal, es riesgoso o mejorable segun tu plan. Si esta
-bien, se queda callado. Aparece un banner arriba (🛡️) y queda en el chat.
-- Sin botones: es automatico, invisible, en tiempo real.
-- Interruptor en Roberto (✨) -> ⚙️ -> "🛡️ Vigilante".
-Las alarmas de TradingView ya le llegan; el grafico en vivo llegara con el
-puente. Todo se enchufa a este mismo vigilante.
-
-Tambien v5.14: edicion de avisos facil (toca la tarjeta entera) + Roberto
-corrige antes de ejecutar una accion mal pedida.
-
-IMPORTANTE: redesplegar worker (worker-elitepro-v5.15.js) + subir app v5.15.
-
-
-NOVEDADES v5.13  (DIAS DE AVISOS TOTALMENTE CONFIGURABLES)
-=========================================================
-Ya NO estas atado a "lunes a viernes". Ahora eliges los dias que quieras
-para cada aviso: solo lunes, lun+mie+vie, fin de semana, todos, lo que sea.
-- En ⏰ Avisos -> Nuevo/Editar: toca los dias (Lun Mar Mie Jue Vie Sab Dom).
-- Roberto tambien: dile "un aviso solo los lunes a las 9" y lo crea bien.
-Tus 8 avisos anteriores siguen funcionando igual.
-
-IMPORTANTE: redesplegar el worker (worker-elitepro-v5.14.js) + subir app v5.13.
-
-
-NOVEDADES v5.12  (ROBERTO CON MANOS — AUTONOMIA CON TU OK)
-=========================================================
-Roberto ya no solo aconseja: EJECUTA acciones dentro de Apex, pero SIEMPRE
-te muestra una tarjeta para que CONFIRMES antes de hacerlas (tú decides).
-Primeras manos:
-  - Crear / editar / borrar tus AVISOS de rutina (hablándole).
-  - Cambiar tus PARES seguidos.
-Ejemplo: dile "créame un aviso a las 9 para revisar el dólar, de lunes a
-viernes" -> Roberto propone -> tú tocas ✓ Confirmar -> aparece en ⏰ Avisos.
-Si tocas Cancelar, no hace nada.
-Pronto: manos para Cuentas y Trades (mismo motor).
-
-IMPORTANTE: hay que REDESPLEGAR el worker (worker-elitepro-v5.13.js) para
-que Roberto pueda usar sus manos. La app es la v5.12.
-
-
-NOVEDADES v5.11  (SECCION ⏰ AVISOS / RUTINA)
-============================================
-Tus recordatorios de rutina (los que tenias en la otra app) ahora VIVEN
-en Apex y te llegan en SEGUNDO PLANO (app cerrada):
-- Seccion "⏰ Avisos" con tus 8 avisos cargados (reset disciplina, correr
-  prompt, Pre-NY, NY Open, NY apertura, almuerzo, sesion cerrada, viernes).
-- Activa/pausa cada uno, editalos, crea nuevos (o pideselo a Roberto).
-- Tipo "Fuerte" = se queda en pantalla + vibracion fuerte (tipo alarma).
-- Vibracion DISTINTA de las alarmas de trading para diferenciarlos.
-
-IMPORTANTE (2 pasos en Cloudflare):
-  1) Redesplegar el worker nuevo (worker-elitepro-v5.12.js).
-  2) Cambiar el Cron de */15 a */5 (para que los avisos salgan al minuto).
-     Configuracion -> Eventos de activacion -> editar el cron -> */5 * * * *
-
-Nota honesta: con la app cerrada el SONIDO lo pone Android (un solo canal
-para toda Apex); lo que cambia por tipo es el emoji/titulo y la vibracion.
-
-
-NOVEDADES v5.10  (2 MEJORAS DE ROBERTO)
-=======================================
-1) PARTE DEL DIA (arriba en 📰 Noticias)
-   Al abrir la app ves una tarjeta con: tu ventana operativa ahora, las
-   noticias de hoy en tus pares y el estado de tus cuentas. De un vistazo.
-2) BOTON "🚦 ¿Puedo operar AHORA?"
-   Un toque y Roberto cruza: ventana operativa + noticia roja/naranja a
-   menos de 30 min + cuentas cerca del limite -> veredicto ✅/⛔ al momento
-   (sin gastar). Y un boton para que Roberto te lo confirme hablando.
-   Todo aditivo, no rompe nada de lo anterior. (No toca el worker.)
-
 NOVEDADES v5.8/5.9 (WEB PUSH + VIGILANTE DE NOTICIAS)
 ====================================================
 - Avisos con la app CERRADA (Web Push). Roberto te empuja al telefono.
@@ -1447,6 +2919,108 @@ NOVEDADES v5.2  (ICONO NUEVO DE LA APP)
   veces tarda o cachea el icono viejo; reinstalar lo actualiza seguro.
 
 
+
+NOVEDADES v5.18  (ACCESO RÁPIDO FIJO DE ROBERTO)
+================================================
+Notificación FIJA con botones para llegar a Roberto/Apex desde CUALQUIER
+app (TradingView, etc.) con un toque:
+- Botones: 💬 Roberto · 📒 Registrar · 🏦 Cuentas.
+- La tocas desde donde estés y abre Apex al instante en ese lugar (Roberto
+  o la sección) para escribir/hablar o meter un dato en caliente.
+- Actívalo en Roberto (✨) → ⚙️ → "📌 Acceso rápido de Roberto".
+
+Nota honesta: NO se escribe/habla DENTRO de la notificación (eso solo lo
+hacen apps nativas). Es un acceso directo de 1 toque que abre el chat/sección.
+Una burbuja flotante SOBRE otras apps NO es posible con una web/PWA (solo
+apps nativas de Android). Solo la app (worker no cambia).
+
+
+NOVEDADES v5.16/5.17  (MAS MANOS + TU CONTROL TOTAL)
+====================================================
+- Roberto SIEMPRE te dice QUE va a cambiar y tu APRUEBAS antes (nada pasa
+  sin tu ✓). Nuevo "🗒️ Historial de Roberto" en ✨ -> ⚙️: cada cambio que
+  hizo, con fecha. Tu al tanto de todo.
+- Roberto ya tiene mas manos (siempre con tu confirmacion):
+    · Registrar un TRADE en el diario (hablandole).
+    · Crear / editar CUENTAS de fondeo y avanzar de fase.
+  Ej: "Roberto, registra un trade EUR/USD compra, gané 2.5R en A+".
+  Ej: "créame la cuenta FTMO de 10k" -> te la propone con sus reglas.
+Solo se sube la APP (el worker no cambia).
+
+
+NOVEDADES v5.15  (ROBERTO VIGILANTE — pendiente de TODO)
+=======================================================
+Roberto ahora vigila CADA accion que haces en Apex (registrar un trade,
+crear/editar un aviso, guardar/avanzar una cuenta, cambiar pares) y te
+avisa SOLO si algo esta mal, es riesgoso o mejorable segun tu plan. Si esta
+bien, se queda callado. Aparece un banner arriba (🛡️) y queda en el chat.
+- Sin botones: es automatico, invisible, en tiempo real.
+- Interruptor en Roberto (✨) -> ⚙️ -> "🛡️ Vigilante".
+Las alarmas de TradingView ya le llegan; el grafico en vivo llegara con el
+puente. Todo se enchufa a este mismo vigilante.
+
+Tambien v5.14: edicion de avisos facil (toca la tarjeta entera) + Roberto
+corrige antes de ejecutar una accion mal pedida.
+
+IMPORTANTE: redesplegar worker (worker-elitepro-v5.15.js) + subir app v5.15.
+
+
+NOVEDADES v5.13  (DIAS DE AVISOS TOTALMENTE CONFIGURABLES)
+=========================================================
+Ya NO estas atado a "lunes a viernes". Ahora eliges los dias que quieras
+para cada aviso: solo lunes, lun+mie+vie, fin de semana, todos, lo que sea.
+- En ⏰ Avisos -> Nuevo/Editar: toca los dias (Lun Mar Mie Jue Vie Sab Dom).
+- Roberto tambien: dile "un aviso solo los lunes a las 9" y lo crea bien.
+Tus 8 avisos anteriores siguen funcionando igual.
+
+IMPORTANTE: redesplegar el worker (worker-elitepro-v5.14.js) + subir app v5.13.
+
+
+NOVEDADES v5.12  (ROBERTO CON MANOS — AUTONOMIA CON TU OK)
+=========================================================
+Roberto ya no solo aconseja: EJECUTA acciones dentro de Apex, pero SIEMPRE
+te muestra una tarjeta para que CONFIRMES antes de hacerlas (tú decides).
+Primeras manos:
+  - Crear / editar / borrar tus AVISOS de rutina (hablándole).
+  - Cambiar tus PARES seguidos.
+Ejemplo: dile "créame un aviso a las 9 para revisar el dólar, de lunes a
+viernes" -> Roberto propone -> tú tocas ✓ Confirmar -> aparece en ⏰ Avisos.
+Si tocas Cancelar, no hace nada.
+Pronto: manos para Cuentas y Trades (mismo motor).
+
+IMPORTANTE: hay que REDESPLEGAR el worker (worker-elitepro-v5.13.js) para
+que Roberto pueda usar sus manos. La app es la v5.12.
+
+
+NOVEDADES v5.11  (SECCION ⏰ AVISOS / RUTINA)
+============================================
+Tus recordatorios de rutina (los que tenias en la otra app) ahora VIVEN
+en Apex y te llegan en SEGUNDO PLANO (app cerrada):
+- Seccion "⏰ Avisos" con tus 8 avisos cargados (reset disciplina, correr
+  prompt, Pre-NY, NY Open, NY apertura, almuerzo, sesion cerrada, viernes).
+- Activa/pausa cada uno, editalos, crea nuevos (o pideselo a Roberto).
+- Tipo "Fuerte" = se queda en pantalla + vibracion fuerte (tipo alarma).
+- Vibracion DISTINTA de las alarmas de trading para diferenciarlos.
+
+IMPORTANTE (2 pasos en Cloudflare):
+  1) Redesplegar el worker nuevo (worker-elitepro-v5.12.js).
+  2) Cambiar el Cron de */15 a */5 (para que los avisos salgan al minuto).
+     Configuracion -> Eventos de activacion -> editar el cron -> */5 * * * *
+
+Nota honesta: con la app cerrada el SONIDO lo pone Android (un solo canal
+para toda Apex); lo que cambia por tipo es el emoji/titulo y la vibracion.
+
+
+NOVEDADES v5.10  (2 MEJORAS DE ROBERTO)
+=======================================
+1) PARTE DEL DIA (arriba en 📰 Noticias)
+   Al abrir la app ves una tarjeta con: tu ventana operativa ahora, las
+   noticias de hoy en tus pares y el estado de tus cuentas. De un vistazo.
+2) BOTON "🚦 ¿Puedo operar AHORA?"
+   Un toque y Roberto cruza: ventana operativa + noticia roja/naranja a
+   menos de 30 min + cuentas cerca del limite -> veredicto ✅/⛔ al momento
+   (sin gastar). Y un boton para que Roberto te lo confirme hablando.
+   Todo aditivo, no rompe nada de lo anterior. (No toca el worker.)
 
 NOVEDADES v5.1  (NUEVO NOMBRE: APEX + CABECERA Y MENU)
 =====================================================
