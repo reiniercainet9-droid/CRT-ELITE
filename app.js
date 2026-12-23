@@ -22473,20 +22473,27 @@ const VOZ_ALARMA = 0, VOZ_CHARLA = 1, VOZ_AVISO = 2, VOZ_FRASE = 3;
 const ROB_TONO_FAM = {
   /* 😡 furioso / cortante — lo que le PARA: más rápido y más grave, que suena a orden */
   corta:   { ritmo: 1.10, tono: 0.88, vol: 1.00,
-             emos: ["rechaza","frena","alerta","serio","tetoca","firme"] },
+             emos: ["rechaza","frena","alerta","serio","tetoca","firme","prensa"] },
   /* 😄 alegre — lo que sale bien: más rápido y más agudo */
   alegre:  { ritmo: 1.09, tono: 1.14, vol: 1.00,
-             emos: ["celebra","felicita","victoria","trofeo","aprueba","sube","dinero","saluda","apreton"] },
+             emos: ["celebra","felicita","victoria","trofeo","aprueba","sube","dinero","saluda","apreton",
+                    "carcajada","guino","chocalas","carino","orgulloso","presumido","animo","burla","lengua","abre"] },
   /* 😢 triste / preocupado — más lento y más grave, sin levantar la voz */
   triste:  { ritmo: 0.87, tono: 0.92, vol: 0.95,
-             emos: ["preocupa","baja","poquito","bosteza"] },
+             emos: ["preocupa","baja","poquito","bosteza","apenado","siesta","confundido"] },
   /* 🛡️ cuidando — ni prisa ni drama: el tono de quien vigila algo tuyo */
   cuida:   { ritmo: 0.95, tono: 0.96, vol: 1.00,
-             emos: ["protege","vigila","mide","otea","calcula","audita","tiempo","cuenta"] },
+             emos: ["protege","vigila","mide","otea","calcula","audita","tiempo","cuenta",
+                    "apunta","espera","huele","olfatea"] },
   /* 🤐 confidencia — más bajo, como quien se acerca a decirte algo al oído */
   bajito:  { ritmo: 0.92, tono: 1.00, vol: 0.78,
              emos: ["shhh","escucha","cafecito","persiana"] },
 };
+/* 💭 LOS QUE SIGUEN NEUTROS, Y A PROPÓSITO: presenta, ensena, analiza, idea, explica, ok,
+   ojala, sorprende. Son gestos INFORMATIVOS — está contando algo, no sintiendo algo — y
+   ponerles tono sería ponerle emoción a una frase que no la tiene. Se oyen con la voz suya
+   de siempre, que es lo correcto. (Medido el 22-12: de los 57 gestos de Roberto, 45 tienen
+   tono propio y 12 son de estos.) */
 /* emoción → familia, montado UNA vez */
 const ROB_TONO_DE = (function(){
   const m = {};
@@ -24959,6 +24966,26 @@ async function robRazona(porQue, hechos){
     return txt ? { txt: txt, gesto: String(g.gesto||"") } : null;
   }catch(_){ return null; }
 }
+/* 🎭 v7.371 — QUE LA CARA CUADRE CON LO QUE DICE (REY, 22-12).
+   Rey, después de oír la prueba: «solo falta comprobar que corresponda la acción y el gesto
+   de Roberto con lo que dice». Miré y tenía un agujero de los feos: cuando el cerebro
+   devolvía su propia marca `[[gesto:x]]`, yo se la aceptaba TAL CUAL — así que Roberto podía
+   ponerle cara de fiesta, y tono alegre, diciéndole que se le acabó el presupuesto del día.
+   AHORA MANDA LA SITUACIÓN, no el modelo: el gesto propuesto solo se acepta si existe de
+   verdad en Roberto Y cae en la MISMA familia de tono que el de la situación. Así puede
+   matizar (`serio` en vez de `frena`) pero NUNCA contradecir.
+   Es la misma idea de siempre: los hechos los pone Apex, la redacción la pone él. */
+function robGestoQueCuadra(propuesto, deLaSituacion){
+  const p = String(propuesto||"").trim();
+  if(!p) return deLaSituacion;
+  /* 1) que exista de verdad: un gesto inventado deja la cara a medias y el tono neutro */
+  try{
+    if(typeof Roberto==="undefined" || !Roberto.emociones || !Roberto.emociones[p]) return deLaSituacion;
+  }catch(_){ return deLaSituacion; }
+  /* 2) que no contradiga: misma familia de tono que la situación */
+  const fp = ROB_TONO_DE[p] || "", fs = ROB_TONO_DE[deLaSituacion] || "";
+  return (fp === fs) ? p : deLaSituacion;
+}
 /* 👀 EL VIGÍA: mira los hechos, y si hay algo que merece la pena, se lo DICE. */
 async function robPendiente(e){
   try{
@@ -24973,7 +25000,9 @@ async function robPendiente(e){
       if(g.dichos[f.id] === marca) return false;   /* lo mismo y sin cambiar: se calla */
       let txt = "", gesto = f.gesto;
       const pensado = await robRazona(f.porQue(h), h);
-      if(pensado){ txt = pensado.txt; if(pensado.gesto) gesto = pensado.gesto; }
+      if(pensado){ txt = pensado.txt;
+        /* su marca de gesto se acepta solo si CUADRA con la situación (ver arriba) */
+        if(pensado.gesto) gesto = robGestoQueCuadra(pensado.gesto, f.gesto); }
       else { try{ txt = f.reserva(h); }catch(_){ txt = ""; } }
       if(!txt) return false;
       robPendApuntar(g, f.id, marca);

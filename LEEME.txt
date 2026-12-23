@@ -1,70 +1,50 @@
-APEX v7.371 — TRADING DESK
+APEX v7.372 — TRADING DESK
 =========================
 
-APEX 7.371 — ROBERTO ESTÁ PENDIENTE, DEDUCE, Y TE LO DICE EN VOZ
+APEX 7.372 — QUE LA CARA Y EL TONO CORRESPONDAN CON LO QUE DICE
 ════════════════════════════════════════════════════════════════════════════════
 
-Rey, con la captura del panel delante: «Roberto me pone "te queda un ST" pero no me
-habla… tampoco me dice "ya no te quedan, no puedes entrar" ni "Apex te corrigió datos"
-ni "te faltan tales datos por poner"… solo lo pone a veces en un cartelito».
-Y después: «no es nada robótico, es algo natural, auténtico, real… con deducción,
-realismo y razonamiento». Y: «con sus tonalidades furioso alegre triste».
+Rey, después de escuchar la prueba de voz entera: «Ya las escuché todas bien, solo
+falta comprobar que corresponda la acción y el gesto de Roberto con lo que dice».
 
-1) LO QUE SE MIDIÓ ANTES DE TOCAR NADA — y era peor de lo que parecía
-────────────────────────────────────────────────────────────────────────────────
-  · `robVigilante` pintaba la nubecita con `robDecir`, te movía la boca… y AHÍ SE
-    ACABABA. Nunca llamaba a la voz. Ese cartel lleva MUDO desde la v6.71.
-  · «Apex te corrigió N datos del Diario» y las fichas incompletas salían SOLO como
-    tarjeta del parte. Tampoco hablaban.
-  · Lo único que sí hablaba eran los avisos del navegador y las frases célebres. O sea:
-    le quité el bozal a Roberto y lo único con voz eran las citas de Buffett.
-  · 39 emociones para la cara y UNA SOLA VOZ para todas: `rate = 1.0` escrito fijo.
+Lo comprobé y había un agujero de los feos.
 
-2) POR QUÉ NO BASTABA CON DARLE VOZ AL CARTEL
+1) EL AGUJERO: EL CEREBRO PODÍA PONERLE LA CARA QUE QUISIERA
 ────────────────────────────────────────────────────────────────────────────────
-Porque «te queda UN stop hoy» es una PLANTILLA escrita a mano. Leerla en alto es
-exactamente el robot que Rey no quiere. Lo que faltaba no era volumen: era DEDUCCIÓN.
+Cuando Roberto devolvía su propia marca `[[gesto:x]]`, yo se la aceptaba TAL CUAL.
+Sin ningún freno. O sea que podía ponerle CARA DE FIESTA, y tono alegre, mientras le
+decía que se le acabó el presupuesto del día. O un gesto que ni existe, y entonces la
+cara se queda a medias y el tono sale plano.
 
-3) CÓMO FUNCIONA AHORA
-────────────────────────────────────────────────────────────────────────────────
-  · Apex junta los HECHOS de ese momento. El presupuesto del día NO se cuenta por
-    operaciones: sale de su riesgo, como él corrigió el 30-11.
-  · Cuando aparece algo que importa, ROBERTO LO RAZONA ÉL con esos números y lo dice.
-  · Si no hay cerebro (sin internet, sin créditos), cae a una frase de reserva: nunca
-    mudo, nunca inventándose una causa.
-  · Le habla de cuatro cosas, de la más grave a la más rutinaria:
-        se acabó tu presupuesto: NO puedes entrar más hoy   (gesto: frena)
-        te queda UNA sola entrada                           (gesto: alerta)
-        Apex te tocó el Diario con tu MT5 y no lo has visto (gesto: audita)
-        te falta el stop y el R de USDJPY por poner         (gesto: apunta)
-  · Y CALLA: lo mismo no se repite mientras no cambie el número, lo de ayer no le tapa
-    la boca hoy, con tres cosas a la vez dice solo la más grave, y hay tope de 12 al día.
+ARREGLO: manda la SITUACIÓN, no el modelo. `robGestoQueCuadra()` acepta el gesto
+propuesto sólo si (a) existe de verdad en Roberto y (b) cae en la MISMA familia de
+tono que el de la situación. Así puede matizar —decirlo `serio` en vez de `frena`—
+pero NUNCA contradecir. Los hechos los pone Apex; la redacción, él.
 
-4) LAS TONALIDADES
+2) Y OTRA QUE NO ESTABA PEDIDA: 26 GESTOS SONABAN PLANOS
 ────────────────────────────────────────────────────────────────────────────────
-Cada emoción cae en una familia y la familia mueve el ritmo y el tono:
-        furioso (frena, alerta, rechaza)  → más grave y más rápido
-        alegre  (celebra, victoria)       → más agudo
-        triste  (preocupa, baja)          → más lento y más grave
-        cuidando (protege, vigila)        → sin prisa ni drama
-        confidencia (shhh, escucha)       → casi un susurro
-SIEMPRE como multiplicador de LO SUYO, nunca un número fijo: si él sube su tono, sube
-todo con él y sigue siendo su Roberto (ya me corrigió eso en la v6.99).
-Va en los TRES caminos de voz, incluido el nativo de Android, que es el suyo.
+MEDIDO: de los 57 gestos de Roberto, sólo 31 tenían tono. Podía REÍRSE A CARCAJADAS
+CON VOZ NEUTRA, o pedirte un dato que falta sonando igual que una frase cualquiera.
+Repartidos los que tienen emoción clara:
+    carcajada, guiño, chócalas, cariño, orgulloso, presumido, ánimo,
+    burla, lengua y «¡abre Nueva York!»      → alegre
+    apenado, siesta, confundido              → triste
+    apunta, espera, huele, olfatea           → cuidando
+    prensa (noticia roja)                    → cortante
+Ahora son 45 con tono propio.
 
-5) 🎧 «ESCÚCHAME ENTERO» — para oírlo, no para leerlo
-────────────────────────────────────────────────────────────────────────────────
-Rey: «quiero escuchar todo en la voz aquí en el teléfono como prueba con ejemplos».
-Botón nuevo al lado de ▶️ Probar voz, en los ajustes de voz. Lo tocas y Roberto dice
-ocho situaciones seguidas, cada una con su cara y su tono. Las OCHO frases las compone
-él razonando, en UNA sola llamada (no ocho, para no gastar créditos). Si no hay cerebro,
-te avisa de que van las de reserva en vez de fingir que pensó.
+LOS 12 QUE SIGUEN NEUTROS, Y A PROPÓSITO: presenta, enseña, analiza, idea, explica,
+ok, ojalá, sorprende… Son gestos de CONTAR algo, no de sentir algo. Ponerles emoción
+sería fingirla. Queda escrito en el código para que nadie lo «arregle» mañana.
 
-6) SU BANCO: 43 PRUEBAS QUE EJECUTAN EL MECANISMO
+3) SU BANCO SUBE DE 43 A 52 PRUEBAS
 ────────────────────────────────────────────────────────────────────────────────
-test-roberto-esta-pendiente-y-lo-dice.cjs — no lee el código buscando palabras: ejecuta
-el vigía con sus números y mira qué dice y qué calla. Incluye los casos feos: sin
-internet, con la voz apagada, sin datos que leer, tres avisos a la vez, y el tope del día.
+Las nuevas ejecutan el freno de verdad:
+  · si el cerebro propone cara de fiesta para un «no entres», se le ignora
+  · un gesto inventado tampoco pasa
+  · pero SÍ puede matizar dentro de la misma familia
+  · los 12 gestos que usa el mecanismo existen de verdad en roberto.js
+  · y la prueba de voz recorre 8 situaciones con 5 tonos distintos
 
 NOVEDADES v7.18  (🕵️ COMPROBÉ LA AUDITORÍA DE ROBERTO)
 ========================================================
