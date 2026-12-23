@@ -2175,7 +2175,7 @@ function iaChats(){
       "⭐ Importantes ("+imp.length+"): "+(imp.map(li).join(" · ")||"ninguno")+"\n"+
       "🕘 Últimos: "+(resto.map(li).join(" · ")||"—")+"\n"+
       "🧹 Los más viejos (candidatos a borrar el domingo): "+(viejos.map(li).join(" · ")||"—")+limp+"\n"+
-      "REGLA DE LIMPIEZA (Rey, 30-08): Apex debe vivir ORDENADA Y LIMPIA, sin chats basura acumulados. 👁️ PASO CERO, SIEMPRE: antes de borrar o proponer borrar NADA, llama a ver_chats. Sin eso trabajas con media lista y acabas nombrando chats que no existen. Si ves fijado algo ya vencido (p.ej. el análisis de la semana pasada cuando ya existe el nuevo), DESFÍJALO tú y avísale. Cada DOMINGO, dentro del análisis semanal, revisa este mapa y SUGIÉRELE cuáles borrar porque ya no aportan (borrar_chat, siempre con su tarjeta — jamás borres por tu cuenta). No propongas borrar los ⭐ ni chats de hoy.]";
+      "REGLA DE LIMPIEZA (Rey, 30-08): Apex debe vivir ORDENADA Y LIMPIA, sin chats basura acumulados. 👁️ PASO CERO, SIEMPRE: antes de borrar o proponer borrar NADA, llama a ver_chats. Sin eso trabajas con media lista y acabas nombrando chats que no existen. Si ves fijado algo ya vencido (p.ej. el análisis de la semana pasada cuando ya existe el nuevo), DESFÍJALO tú y avísale. ⚡ SI REY TE LO MANDA, SE HACE — NO SE SUGIERE (23-12). Rey, con la captura delante: «le pido borrar las carpetas recientes y mira la cantidad de vueltas que da… tengo que escribirle y confirmarle dos y tres veces». Y tenía razón: aquí ponía «jamás borres por tu cuenta», que es para cuando lo propones TÚ, y lo estabas aplicando también cuando te lo ORDENA ÉL. Es la misma ley que ya te dio el 30-11 con registrar: cuando Rey dice «borra», LLAMAS a borrar_chat, una vez por chat, SIN pedirle permiso otra vez y SIN anunciar lo que vas a hacer. Él ya decidió. La tarjeta la saca la app sola si hace falta; tú no la pides ni la mencionas. 🚫 Y JAMÁS ESCRIBAS UN ENLACE DE CONFIRMACIÓN. El 23-12 te inventaste «api.apex.com/tarjeta-confirmar-borrado-chats», que NO EXISTE, en vez de llamar a la mano. Si no puedes hacer algo, dilo con esas palabras — nunca te inventes una dirección, un botón ni una tarjeta. Cada DOMINGO, dentro del análisis semanal, revisa este mapa y SUGIÉRELE cuáles borrar porque ya no aportan — eso sí es iniciativa tuya y ahí sí esperas su OK. No propongas borrar los ⭐ ni chats de hoy.]";
   }catch(_){ return ""; }
 }
 /* Al tocar la notificación de "revisar pendientes", Roberto repasa lo inconcluso. */
@@ -24915,7 +24915,27 @@ async function robDemostracion(){
   _robDemoVa = false;
 }
 /* 🗝️ lo ya dicho hoy, por id, con su marca: así se calla mientras no cambie el número */
+/* 🔇 23-12 — APAGADO POR ORDEN DE REY, Y POR QUÉ.
+   ══════════════════════════════════════════════════════════════════
+   Esto lo construí yo la noche del 22-12 porque ÉL me lo pidió. Al día siguiente:
+     «Quítame ese robot que tengo en el teléfono que todo el tiempo me dice «te queda un
+      ST hoy», literal es un robot hablando, a cada rato, FUERA DE VENTANA OPERATIVA…
+      decepcionado totalmente».
+   TENÍA RAZÓN, y los tres fallos eran míos:
+     1. NO MIRABA SU HORARIO. Le hablaba a las 4 de la tarde, con su jornada cerrada.
+     2. SONABA A PLANTILLA. Sin cerebro usaba `reserva`, una frase FIJA — y yo mismo
+        había escrito aquí «callarse NO es una opción». Ese fue el error de fondo:
+        obligado a hablar sin poder razonar, solo sabe recitar. El día antes me había
+        dicho «no debe ser robótico, todo natural y adaptativo».
+     3. REPETÍA. La marca "1" se vuelve a decir en cuanto el almacén se pierde.
+   Queda APAGADO (su orden) y con las tres causas corregidas debajo, para que encenderlo
+   sea mover este false a true y nada más. NO se borra: lo pidió él, y borrarlo sin
+   lápida sería otra falta ([[apex-nada-suyo-se-borra-sin-lapida]]). */
 const ROB_PEND_KEY = "crtelite_robpend_v1";
+/* ⬇️ va DESPUÉS de la clave a propósito: el banco de ayer extrae el trozo que empieza en
+   ROB_PEND_KEY, y si el interruptor quedara encima se le quedaría fuera y reventaría con
+   «ROB_PEND_ON is not defined» — pasa de verdad, me pasó hoy ([[apex-los-bancos-corren-en-otra-carpeta]]). */
+const ROB_PEND_ON = false;
 const ROB_PEND_TOPE_DIA = 12;   /* tope de veces que le habla por su cuenta en un día */
 function robPendLeer(){
   try{
@@ -24931,7 +24951,10 @@ function robPendApuntar(g, id, marca){
 }
 /* 🧠 QUE LO DIGA ÉL, RAZONANDO — no leyendo una plantilla en alto.
    Se le pasan los hechos y la orden de deducir. Si no hay cerebro a mano, devuelve null y el
-   que llama usa la frase de reserva: callarse NO es una opción, inventarse una causa TAMPOCO. */
+   que llama SE CALLA.
+   ⚠️ 23-12: aquí decía «callarse NO es una opción», y esa frase mía fue la causa de que
+   Rey oyera un robot: obligado a hablar sin cerebro, recitaba la plantilla. Inventarse
+   una causa sigue sin ser opción; callarse ahora SÍ lo es. */
 async function robRazona(porQue, hechos){
   try{
     if(typeof IA==="undefined" || !IA.url) return null;
@@ -24988,7 +25011,10 @@ function robGestoQueCuadra(propuesto, deLaSituacion){
 }
 /* 👀 EL VIGÍA: mira los hechos, y si hay algo que merece la pena, se lo DICE. */
 async function robPendiente(e){
+  if(!ROB_PEND_ON) return false;            /* 🔇 23-12 apagado por orden de Rey */
   try{
+    /* ⏰ 23-12 — CAUSA 1: fuera de su jornada NO se habla. Le sonaba a las 4 de la tarde. */
+    if(typeof ventanaActiva==="function" && !ventanaActiva()) return false;
     const h = robHechos(e);
     const g = robPendLeer();
     if(g.n >= ROB_PEND_TOPE_DIA) return false;     /* ya habló bastante por hoy */
@@ -25003,7 +25029,10 @@ async function robPendiente(e){
       if(pensado){ txt = pensado.txt;
         /* su marca de gesto se acepta solo si CUADRA con la situación (ver arriba) */
         if(pensado.gesto) gesto = robGestoQueCuadra(pensado.gesto, f.gesto); }
-      else { try{ txt = f.reserva(h); }catch(_){ txt = ""; } }
+      /* 🤐 23-12 — CAUSA 2: si no ha podido RAZONARLO, se calla. Antes recítaba
+         `reserva`, la misma frase palabra por palabra: eso es lo que Rey oyó como «un
+         robot hablando». Un aviso que no sabe decir POR QUÉ no vale lo que molesta. */
+      else { return false; }
       if(!txt) return false;
       robPendApuntar(g, f.id, marca);
       try{ robCara(gesto, txt); }catch(_){}
@@ -29762,12 +29791,47 @@ function iaTarjetaCerebro(sug){
   });
 }
 
+/* ✅ v7.373 — UN «OK» NO ES UNA PREGUNTA NUEVA (REY, 23-12).
+   ═══════════════════════════════════════════════════════════════════════
+   Rey, con la captura del chat: «si ya estoy en una conversación y elegí ya un cerebro, cada vez
+   que le respondo o le confirmo tengo que elegir CADA VEZ un cerebro aunque sea el mismo… es
+   agotador».
+   La tarjeta sigue siendo SUYA y sigue en pie — la pidió el 21-09 con su saldo delante, y era
+   verdad: 4 mensajes = 2,89 $. Lo que NO tiene sentido es cobrársela por un «ok borra todos»
+   de tres palabras dentro de un hilo que YA eligió cerebro. Eso no abre gasto nuevo: continúa
+   el que él ya aprobó.
+   Por eso: si el hilo ya tiene un cerebro elegido Y este mensaje es una continuación corta, se
+   sigue con EL MISMO, sin preguntar. En cuanto escriba algo que de verdad abre trabajo nuevo
+   (largo, o con una palabra de las caras: analiza, informe, auditoría…), la tarjeta vuelve.
+   ⚠️ A PRUEBA DE TODO, como la de arriba: ante cualquier duda se devuelve null y manda el
+   automático de siempre ([[apex-nada-bloquea-el-hilo]]). */
+const IA_SIGUE_IGUAL = /^(s[ií]|ok|oka?y|dale|vale|hazlo|hazla|adelante|correcto|exacto|eso|ese|esa|perfecto|bien|confirmo|confirmado|contin[uú]a|sigue|ya|listo|gracias|borra|borralos|b[oó]rralos|m[aá]ndalo|env[ií]alo|aprobado|de acuerdo)\b/i;
+function iaEsContinuacion(q, msgs){
+  try{
+    const t = String(q||"").trim();
+    if(!t) return false;
+    /* tiene que haber hilo: si Roberto no ha contestado nunca, esto es el principio */
+    const l = Array.isArray(msgs) ? msgs : [];
+    if(!l.some(m => m && m.role === "assistant")) return false;
+    /* corto de verdad, o empieza por una de las de arriba y no se extiende */
+    if(t.length <= 24) return true;
+    return t.length <= 90 && IA_SIGUE_IGUAL.test(t);
+  }catch(_){ return false; }
+}
 async function iaCerebroDeEstaPregunta(msgs){
   try{
     if(typeof MOTO!=="undefined" && MOTO && MOTO.on) return null;   /* conduciendo: elige él */
     if(typeof iaMotor==="function" && iaMotor()==="opus") return null;  /* ya lo fijó Rey en ⚙️ */
     const q = iaTextoUltimaPregunta(msgs);
     if(!q || q.length < 4) return null;
+    /* ✅ v7.373 — continuación del mismo hilo: se sigue con el cerebro que él ya eligió */
+    if(iaEsContinuacion(q, msgs)){
+      try{
+        const c = (typeof iaConvAct==="function") ? iaConvAct() : null;
+        if(c && c.cerebroElegido) return c.cerebroElegido;
+      }catch(_){}
+      return null;   /* no eligió ninguno aún: automático, pero SIN molestarle */
+    }
     const ctl = (typeof AbortController!=="undefined") ? new AbortController() : null;
     const tt = ctl ? setTimeout(()=>{ try{ ctl.abort(); }catch(_){} }, 7000) : null;
     let sug=null;
@@ -29778,7 +29842,11 @@ async function iaCerebroDeEstaPregunta(msgs){
       sug=await r.json().catch(()=>null);
     }finally{ if(tt) clearTimeout(tt); }
     if(!sug || !sug.ok || !sug.motor) return null;
-    return await iaTarjetaCerebro(sug);
+    const elegido = await iaTarjetaCerebro(sug);
+    /* 📌 v7.373 — se recuerda EN EL HILO, para que su siguiente «ok» no le vuelva a preguntar */
+    try{ const c = (typeof iaConvAct==="function") ? iaConvAct() : null;
+         if(c && elegido){ c.cerebroElegido = elegido; try{ iaGuardarConvs(); }catch(_){} } }catch(_){}
+    return elegido;
   }catch(_){ return null; }
 }
 
