@@ -1,56 +1,69 @@
-APEX v7.376 — TRADING DESK
+APEX v7.377 — TRADING DESK
 =========================
 
-APEX 7.376 — LA PASADA ENTERA AL CEREBRO DE ROBERTO
-23 de diciembre de 2026
+APEX 7.377 — 24-12-2026
+═══════════════════════════════════════════════════════════════════
 
-Segundo punto del orden que elegí. Te prometí listarte TODAS las frases
-mías que le prohíben actuar, para que decidieras cuáles caen.
+🛡️ EL LOTE YA CUENTA EL SPREAD QUE TE COBRAN AL CERRAR
 
-LO QUE ENCONTRÉ: 33 frenos (26 dentro de sus 42 reglas, 7 fuera)
-────────────────────────────────────────────────────────────────
+Qué pasó hoy, medido al céntimo en tu MT5:
+vendiste USD/JPY 1,11 lotes a 161,920 con el stop en 162,001.
+El lote estaba PERFECTO — 61,08 USD de riesgo ÷ 55,03 por lote = 1,11 —
+y si saltaba el stop perdías 61,08, que es tu 1% clavado.
+Perdiste 68,58 = 1,123%.
 
-31 SON BUENOS Y SE QUEDAN. No te atan, te protegen:
-  · «jamás inventes ni redondees a favor»
-  · «PROHIBIDO decir "todo bien" cuando hay UNA señal mala»
-  · «jamás un chiste que suavice una verdad dura»
-  · «el giro JAMÁS puede pisar una alarma»
-  · «jamás le digas "cierra" como una orden» — decides tú
-  · «el R jamás se inventa: si falta, se lo pides»
-  · «nunca poner vigente nada sin backtest real»
-  · «solo tus pares» — ley tuya del 01-12, repetida el 20-12
+Los 7,54 de más no fueron mala suerte: MT5 te cerró en 162,012,
+y 162,012 ERA EL ASK. Una venta se cierra al ask, no al bid que ves
+en el gráfico. El precio recorre tu stop Y ADEMÁS un spread, siempre:
+  · VENDIENDO: entras al bid (lo que ves) y cierras al ASK
+  · COMPRANDO: entras al ASK (peor que lo que ves) y cierras al bid
 
-  Y varios le EMPUJAN a actuar, no al revés. El mejor:
-  «JAMÁS le devuelvas a Rey una pregunta que puedes contestar tú».
+El cálculo contaba tu comisión desde el 01-12, pero no contaba eso.
+Y con margen cero, cualquier spread ya te sacaba de tu 1%.
 
-SOLO 3 TE ATABAN, y son el MISMO patrón: una regla escrita para cuando
-Roberto PROPONE, aplicada también cuando TÚ MANDAS.
+AHORA el lote se calcula con tu stop MÁS un colchón, y el colchón sale
+de tres medidas de TU bróker — manda la peor de las tres:
+  1) el spread de ahora mismo (ask − bid) en tu MT5
+  2) el techo de ESA HORA del bróker, de 60.000 velas de un minuto
+  3) lo peor que te han hecho de verdad: la distancia entre el stop que
+     pusiste y el precio al que te lo cerraron
 
-  1. la regla de limpieza de chats — «jamás borres por tu cuenta»
-  2. la regla 42                   — «nunca borres sin su ✓»
-  3. los rituales del mentor       — «SIEMPRE con su tarjeta»
+La tercera hace falta porque las otras dos se quedan cortas: una vela de
+un minuto guarda UN spread, y el que te cobran es el del tick. El máximo
+de USD/JPY a las 12 h en 41 días de velas son 0,90 pips y hoy pagaste 1,10.
 
-  Los tres, al día: si TÚ lo mandas, se hace a la primera. Si lo propone
-  ÉL, sigue esperando tu OK. En los tres queda escrito de quién es la
-  iniciativa, que era justo lo que faltaba.
+Con esto, tu operación de hoy habría sido de 0,98 lotes en vez de 1,11,
+y la pérdida 60,55 USD = 0,991%: DENTRO de tu 1%.
 
-LO QUE DE VERDAD APRENDIMOS
-───────────────────────────
-Yo te dije que su cerebro estaba «lleno de frenos míos». ERA UNA
-EXAGERACIÓN, y te la debo.
+Va por HORA del bróker a propósito: el spread de USD/JPY es 9,20 pips
+mirando las 24 h y 1,20 en las horas en que tú operas. Los 9,20 son el
+rollover, cuando duermes. Con un número único te partiría el lote por la
+mitad por un spread que no pagas nunca.
 
-Los tres problemas reales de estos dos días —que no propusiera, que no
-borrara, que recitara rótulos a deshora— NO venían de lo que le escribí
-que piense, sino de LO QUE LE PROGRAMÉ QUE HAGA: el vigilante al que le
-di voz, robPendiente sin filtro de hora, y una regla suelta que estaba
-FUERA de sus 42 reglas.
+Y NO es un porcentaje, porque tu deslizamiento es constante en PIPS, no
+en %: medido en tus 61 stops reales, EUR/USD 0,21 pips de media y USD/JPY
+1,1. El 13,6% de hoy fueron 1,1 pips sobre un stop corto de 8,1.
 
-Cuando Roberto se porte mal, el sitio donde hay que buscar son los
-MECANISMOS, no las reglas.
+Nada de esto lleva un par escrito a mano: se mide contra los 96 símbolos
+de tu ventana de MT5 y se recalcula solo cada 24 h. Si mañana operas un
+par que hoy no existe, ya sabe protegerlo.
 
-PROBADO
-───────
-test-una-orden-no-se-confirma-dos-veces ....... 14/14
+🔍 EL VIGILANTE MIDE CON LA MISMA VARA
+Antes juzgaba tus órdenes con el stop pelado, así que una orden que iba a
+costarte el 1,12% te salía como «dentro de tu 1%». Hoy se calló con razón
+(61,07 contra 61,08) y el stop te costó 68,58. Ahora cuenta el spread
+igual que el lote, y el aviso te dice cuánto colchón lleva y de dónde sale.
+
+🧮 LA CALCULADORA DE LOTAJE YA NO TE DA UN NÚMERO MÁS GRANDE
+Tu Puente contaba la comisión desde el 01-12 y esta pantalla no. Con tus
+números de hoy el Puente decía 1,11 y la calculadora 1,22: más riesgo por
+abrir una pantalla en vez de otra. Ahora cuenta la MISMA comisión, desde
+tu mismo interruptor de ⚙️ Ejecutor, y te avisa de que el colchón de
+spread aquí no se puede contar (el spread lo lee el Puente de tu MT5).
+
+🏋️ EL CHÁNDAL GANA A LA NAVIDAD
+Cinco días al año (24, 25 y 26 de diciembre, 31 y 1) la ropa de fiesta de
+Roberto tapaba la señal de que estás entrenando. Ahora el chándal manda.
 
 NOVEDADES v7.18  (🕵️ COMPROBÉ LA AUDITORÍA DE ROBERTO)
 ========================================================

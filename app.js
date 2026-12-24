@@ -12152,9 +12152,28 @@ function calcLotaje(){
   BAL={bal:b,pct:p,pips:s,par,ctaId}; save(K.bal,BAL);
   const out=$("#calcOut"); if(!out) return;
   const dinero=b*(p/100);
-  const lotes= (s>0 && pv>0) ? dinero/(s*pv) : 0;
+  /* 🛡️ v7.377 (24-12-2026) — ESTA CALCULADORA DABA UN LOTE MÁS GRANDE QUE EL DE ROBERTO.
+     ════════════════════════════════════════════════════════════════════════════════════════
+     Rey, hoy, tras perder 68,58 USD con el riesgo al 1%: «en el lote debo estar protegido de
+     las comisiones de los deslizamientos o sea de todo para que no vuelva a suceder eso».
+     Y al mirarlo salió que esta pantalla era OTRO camino al mismo sitio: el Puente cuenta la
+     comisión desde el 01-12, y aquí no se contaba. Con sus números de hoy (61,08 de riesgo,
+     8,1 pips, USD/JPY) el Puente le cantaba 1,11 y esta calculadora 1,22 — un 10% más de
+     riesgo por abrir una pantalla en vez de otra. Dos leyes para una cuenta sola.
+     Ahora cuenta la MISMA comisión y desde SU mismo interruptor: si lo apaga, aquí se apaga
+     ([[apex-reglas-en-manos-de-rey]], [[apex-dos-nombres-para-el-mismo-dato]]).
+
+     ⚠️ LO QUE AQUÍ NO SE PUEDE CONTAR es el colchón de spread, y por eso se DICE en vez de
+     callarlo: el spread vivo lo lee el Puente de su MT5 y este teléfono no lo tiene. El lote
+     bueno, con todo contado, es el que le llega en el aviso 🧮 ([[apex-roberto-no-inventa]]). */
+  let comLote=0;
+  try{ const _e=load(K.ejeccfg,null); const _c=_e&&_e.cfg;
+       if(_c && _c.contarComision===true && isFinite(+_c.comisionPorLote) && +_c.comisionPorLote>0) comLote=+_c.comisionPorLote; }catch(_){}
+  const porLote = (s>0 && pv>0) ? (s*pv + comLote) : 0;
+  const lotes= porLote>0 ? dinero/porLote : 0;
   out.innerHTML=`<div class="t">Riesgo: $${r2(dinero)} · ${r2(lotes)} lotes</div>
-    <div class="s">${(lotes*contratoDe(par)).toFixed(2).replace(/[.]00$/,"")} ${nombreUnidad(par)} · $${r2(pv)}/pip por lote · ${esc(par)}</div>`;
+    <div class="s">${(lotes*contratoDe(par)).toFixed(2).replace(/[.]00$/,"")} ${nombreUnidad(par)} · $${r2(pv)}/pip por lote · ${esc(par)}${comLote>0?" · comisión de $"+r2(comLote)+" por lote ya contada":""}</div>
+    <div class="note" style="margin-top:6px">${comLote>0?"":"⚠️ <b>Sin comisión:</b> la tienes apagada en ⚙️ Ejecutor, así que este lote no la cuenta.<br>"}⚠️ <b>Sin colchón de spread.</b> Al cerrar te cobran un spread además de tu stop, y aquí no lo sé: lo lee el Puente de tu MT5. El lote con <i>todo</i> contado es el del aviso 🧮 del Puente — este se queda corto de protección.</div>`;
 
   /* 🧮 v7.305 — Y AQUÍ ES DONDE DEJA DE SER UNA CALCULADORA SUELTA:
      el % que acaba de elegir se guarda EN SU CUENTA, que es el único sitio desde el que

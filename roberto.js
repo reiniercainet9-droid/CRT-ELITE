@@ -1653,6 +1653,22 @@ ROB_CSS += "\n" + Object.keys(POSES).map(function (k) { return '[data-pose="' + 
   function ropaDeAhora() {
     var t = ahoraNY();
     if (!t) return { ropa: "wallstreet", acc: "" };
+    /* 🏋️ v7.377 (24-12-2026) — EL CHÁNDAL VA ANTES QUE LA NAVIDAD, Y NO ES UN CAPRICHO.
+       Lo cazó la regresión HOY, 24 de diciembre, que es justo uno de los cinco días del año
+       en que se notaba: la ropa de fiesta se decidía ARRIBA y se llevaba por delante al
+       chándal, así que si Rey entrenaba el 24, 25, 26, 31 de diciembre o el 1 de enero,
+       Roberto seguía de navidad y él no tenía forma de verlo.
+       El chándal no es decoración: es la SEÑAL de que está entrenando, lo único que
+       distingue ese rato del resto del día. La navidad es estética y puede esperar dos
+       horas; la señal, no. Como dice el banco que lo vigila: «una señal que no se distingue
+       de lo normal no es una señal». */
+    try {
+      var hastaFiesta = (typeof Roberto !== "undefined" && Roberto && Roberto.entrenaHasta) || 0;
+      if (hastaFiesta > Date.now()) {
+        var CHF = ["chandalAzul", "chandalGris", "chandalVerde"];
+        return { ropa: CHF[((t.num || 1) + (t.mes || 1)) % CHF.length], acc: "" };
+      }
+    } catch (_) {}
     if (t.mes === 12 && t.num >= 24 && t.num <= 26) return { ropa: "navidad", acc: "" };
     if ((t.mes === 12 && t.num === 31) || (t.mes === 1 && t.num === 1)) return { ropa: "fiesta", acc: "" };
     /* 🏋️ v7.152 — ENTRENANDO: CHÁNDAL. Dos horas desde que suena su alarma del templo.
