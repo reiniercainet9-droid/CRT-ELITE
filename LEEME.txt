@@ -1,69 +1,91 @@
-APEX v7.377 — TRADING DESK
+APEX v7.378 — TRADING DESK
 =========================
 
-APEX 7.377 — 24-12-2026
+APEX 7.378 — 25-12-2026
 ═══════════════════════════════════════════════════════════════════
 
-🛡️ EL LOTE YA CUENTA EL SPREAD QUE TE COBRAN AL CERRAR
+🪞 EL ESPEJO: TUS PATRONES BUENOS Y MALOS, EN UNA TABLA FIJA
 
-Qué pasó hoy, medido al céntimo en tu MT5:
-vendiste USD/JPY 1,11 lotes a 161,920 con el stop en 162,001.
-El lote estaba PERFECTO — 61,08 USD de riesgo ÷ 55,03 por lote = 1,11 —
-y si saltaba el stop perdías 61,08, que es tu 1% clavado.
-Perdiste 68,58 = 1,123%.
+Pediste dos cosas y van juntas, como las pediste:
+que el diario se rellene solo con lo que MT5 ya sabe, y que haya
+un resumen de los patrones que se te repiten — los buenos para
+profundizar y los malos para corregirlos.
 
-Los 7,54 de más no fueron mala suerte: MT5 te cerró en 162,012,
-y 162,012 ERA EL ASK. Una venta se cierra al ask, no al bid que ves
-en el gráfico. El precio recorre tu stop Y ADEMÁS un spread, siempre:
-  · VENDIENDO: entras al bid (lo que ves) y cierras al ASK
-  · COMPRANDO: entras al ASK (peor que lo que ves) y cierras al bid
+───────────────────────────────────────────────────────────────────
+1) LO QUE YA NO TIENES QUE ESCRIBIR
 
-El cálculo contaba tu comisión desde el 01-12, pero no contaba eso.
-Y con margen cero, cualquier spread ya te sacaba de tu 1%.
+Tu parte sigue siendo la tuya: lo psicológico y el setup de entrada.
+Lo demás ya lo sabía MT5 y ahora entra solo en cada ficha:
 
-AHORA el lote se calcula con tu stop MÁS un colchón, y el colchón sale
-de tres medidas de TU bróker — manda la peor de las tres:
-  1) el spread de ahora mismo (ask − bid) en tu MT5
-  2) el techo de ESA HORA del bróker, de 60.000 velas de un minuto
-  3) lo peor que te han hecho de verdad: la distancia entre el stop que
-     pusiste y el precio al que te lo cerraron
+  · MAE — hasta dónde fue EN CONTRA antes de cerrarse, en R
+  · MFE — hasta dónde llegó A FAVOR, en R
+  · R planificado — calculado de TU TP y TU SL
+  · Motivo del cierre — dicho por MT5, no deducido
 
-La tercera hace falta porque las otras dos se quedan cortas: una vela de
-un minuto guarda UN spread, y el que te cobran es el del tick. El máximo
-de USD/JPY a las 12 h en 41 días de velas son 0,90 pips y hoy pagaste 1,10.
+Está MEDIDO de las velas de tu propio bróker, entre tu entrada y tu
+salida. No es una estimación: es el máximo y el mínimo que hubo.
+142 de tus 150 operaciones ya lo llevan.
 
-Con esto, tu operación de hoy habría sido de 0,98 lotes en vez de 1,11,
-y la pérdida 60,55 USD = 0,991%: DENTRO de tu 1%.
+Cada ficha dice con qué velas se midió (M1 al minuto, M15 aproximado),
+porque tus operaciones son de 16 meses y las velas finas no llegan
+tan atrás. Prefiero decírtelo a fingir una exactitud que no hay.
 
-Va por HORA del bróker a propósito: el spread de USD/JPY es 9,20 pips
-mirando las 24 h y 1,20 en las horas en que tú operas. Los 9,20 son el
-rollover, cuando duermes. Con un número único te partiría el lote por la
-mitad por un spread que no pagas nunca.
+⚠️ Tu desplegable de salida NO se toca. El motivo de MT5 va en su
+propio campo. Lo que tú eliges manda siempre.
 
-Y NO es un porcentaje, porque tu deslizamiento es constante en PIPS, no
-en %: medido en tus 61 stops reales, EUR/USD 0,21 pips de media y USD/JPY
-1,1. El 13,6% de hoy fueron 1,1 pips sobre un stop corto de 8,1.
+───────────────────────────────────────────────────────────────────
+2) EL ESPEJO — en Análisis, fijo y arriba
 
-Nada de esto lleva un par escrito a mano: se mide contra los 96 símbolos
-de tu ventana de MT5 y se recalcula solo cada 24 h. Si mañana operas un
-par que hoy no existe, ya sabe protegerlo.
+Tabla con dos mitades: 🟢 lo que te funciona y 🔴 lo que te cuesta
+dinero. Cada fila dice CUÁNTOS CASOS la sostienen y si está
+mejorando o empeorando (últimos 30 días contra los 30 anteriores).
 
-🔍 EL VIGILANTE MIDE CON LA MISMA VARA
-Antes juzgaba tus órdenes con el stop pelado, así que una orden que iba a
-costarte el 1,12% te salía como «dentro de tu 1%». Hoy se calló con razón
-(61,07 contra 61,08) y el stop te costó 68,58. Ahora cuenta el spread
-igual que el lote, y el aviso te dice cuánto colchón lleva y de dónde sale.
+Y al final, lo que pediste con tus palabras:
+  ⛔ DEBES TRABAJAR EN ESTO PARA ELIMINARLO
+  ✅ DEBES REFORZAR ESTO PARA SEGUIR MEJORANDO
 
-🧮 LA CALCULADORA DE LOTAJE YA NO TE DA UN NÚMERO MÁS GRANDE
-Tu Puente contaba la comisión desde el 01-12 y esta pantalla no. Con tus
-números de hoy el Puente decía 1,11 y la calculadora 1,22: más riesgo por
-abrir una pantalla en vez de otra. Ahora cuenta la MISMA comisión, desde
-tu mismo interruptor de ⚙️ Ejecutor, y te avisa de que el colchón de
-spread aquí no se puede contar (el spread lo lee el Puente de tu MT5).
+TU REGLA DE LOS 30 MANDA. Lo que no llega a 30 casos sale marcado
+como «indicio», no como patrón. El motor viejo sacaba hallazgos con
+5 operaciones — contra tu propia ley. Ahora, si hay un patrón firme
+y un indicio llamativo, se elige el firme aunque el indicio brille
+más: un consejo de cinco casos te hace cambiar el plan para nada.
 
-🏋️ EL CHÁNDAL GANA A LA NAVIDAD
-Cinco días al año (24, 25 y 26 de diciembre, 31 y 1) la ropa de fiesta de
-Roberto tapaba la señal de que estás entrenando. Ahora el chándal manda.
+───────────────────────────────────────────────────────────────────
+3) TRES «PATRONES» QUE SON MENTIRA, Y POR QUÉ NO TE LOS DIGO
+
+Si se segmenta por todo, salen estas filas preciosas:
+  «tocó el objetivo» → +2,80R, 100% ganadas
+  «con parcial»      → +2,02R, 100% ganadas
+  «tocó el stop»     → −0,58R,   9% ganadas
+
+Y las tres son inútiles como consejo: si tocó el take profit ganó
+POR DEFINICIÓN, y solo tomas parcial cuando YA vas a favor. Es el
+resultado mirándose al espejo. Decirte «refuerza tomar parciales»
+sería confundir la consecuencia con la causa.
+Están, pero aparte y plegadas: describen, no aconsejan.
+
+───────────────────────────────────────────────────────────────────
+4) LO QUE YA TE DICE, MEDIDO EN TUS 147 OPERACIONES
+
+  ⛔ A ELIMINAR: esperar a que vuelva una que ya va 0,8R en contra.
+     De las 74 veces que pasó, solo el 7% acabó ganando.
+     74 casos: esto no es un indicio.
+
+  💸 10 operaciones llegaron a +2R o más y cerraron bajo +1R.
+     25,9R dejados sobre la mesa.
+
+  ✋ Las 27 que cerraste a mano desde el móvil: te llevaste +1,04R
+     de media y habían llegado a +2,43R. 1,38R por operación.
+
+───────────────────────────────────────────────────────────────────
+5) Y TE DICE DE QUÉ NO PUEDE HABLARTE
+
+Si tus fichas no llevan setup, zona o ventana anotados, el resumen
+NO se inventa patrones de eso: te dice cuántas lo llevan puesto.
+Callarlo sería dejarte creer que ya lo miró todo.
+
+Roberto bebe del mismo resumen, así que no puede aconsejarte lo
+contrario de lo que te pone el panel.
 
 NOVEDADES v7.18  (🕵️ COMPROBÉ LA AUDITORÍA DE ROBERTO)
 ========================================================
