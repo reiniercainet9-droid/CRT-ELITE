@@ -30798,6 +30798,33 @@ function iaTarjetaCerebro(sug){
      ([[apex-declarar-no-es-dar]]). No llama a ningun modelo: mirar lo que cuesta no
      puede costar. */
   try{ iaRefrescarPrefijo(); }catch(_){}
+  /* 🎫 v7.384 (26-12) — UNA ELECCIÓN ENTRE DOS COSAS IGUALES NO ES UNA ELECCIÓN.
+     ═══════════════════════════════════════════════════════════════════════════════════════
+     Rey, 26-12, con la captura delante: «al tener una sola cabeza para todo ¿es necesario
+     elegir cerebro con esa tarjeta o podemos eliminarla para que el diálogo entre nosotros sea
+     más directo y real?».
+     Tenía razón y la propia tarjeta lo enseñaba: ese mismo día pasó TODO Roberto a una sola
+     cabeza, y la tarjeta le ofrecía «⚡ Ágil · claude-haiku-5.5» contra «🧠 A fondo ·
+     claude-haiku-5.5». Las dos puertas daban al mismo sitio. Le costaba un toque, le cortaba la
+     conversación y encima gastaba una llamada al portero para decidir algo que ya no tenía nada
+     que decidir (en su captura: «el portero falló»).
+     NO se borra la tarjeta: se le pone un MECANISMO, que es su ley — nada fijo, nada definitivo
+     ([[apex-mecanismos-no-leyes]], [[apex-un-aviso-que-no-caduca-es-ruido]]). Mientras los dos
+     cerebros sean el MISMO modelo, la tarjeta no aparece y Roberto contesta directo. El día que
+     Rey vuelva a poner dos modelos distintos —Sonnet para pensar y Haiku para lo rápido— la
+     tarjeta vuelve sola, sin que nadie tenga que acordarse de encenderla.
+     Se mira el modelo de verdad que manda la nube (`IA_CEREBROS_CACHE`), no una lista escrita a
+     mano aquí, que es lo que envejece ([[apex-una-etiqueta-escrita-a-mano-no-la-compara-nadie]]).
+     Si por lo que sea no se sabe cuál es, se pregunta como siempre: ante la duda, él decide. */
+  try{
+    const cc = IA_CEREBROS_CACHE;
+    const mA = cc && cc.agil  && cc.agil.modelo  ? String(cc.agil.modelo).trim()  : "";
+    const mF = cc && cc.fondo && cc.fondo.modelo ? String(cc.fondo.modelo).trim() : "";
+    if(mA && mF && mA === mF){
+      try{ console.log("[cerebro] una sola cabeza ("+mA+"): no hay nada que elegir, voy directo"); }catch(_){}
+      return Promise.resolve(null);   /* null = sigue el camino de siempre, sin preguntar */
+    }
+  }catch(_){}
   return new Promise(resolve=>{
     let resuelto=false;
     const fin=(v)=>{ if(resuelto) return; resuelto=true;
@@ -30861,6 +30888,21 @@ async function iaCerebroDeEstaPregunta(msgs){
   try{
     if(typeof MOTO!=="undefined" && MOTO && MOTO.on) return null;   /* conduciendo: elige él */
     if(typeof iaMotor==="function" && iaMotor()==="opus") return null;  /* ya lo fijó Rey en ⚙️ */
+    /* 🎫 v7.384 (26-12) — CON UNA SOLA CABEZA NO SE LLAMA NI AL PORTERO.
+       El corte gemelo de `iaTarjetaCerebro` evita PINTAR la tarjeta; éste evita además
+       PREGUNTAR a quién hay que pintarla. Son dos sitios porque son dos gastos distintos:
+       aquí se ahorra la llamada a `/cerebro/sugerir` (el «portero») y hasta 7 segundos de
+       espera antes de que Roberto abra la boca — que es justo lo que Rey pidió, «que el
+       diálogo entre nosotros sea más directo y real». En su captura del 26-12 esa llamada
+       salía además fallada («el portero falló») para decidir entre dos modelos idénticos.
+       Se pregunta a la nube cuáles son los dos cerebros DE VERDAD; si todavía no se sabe,
+       se sigue el camino de siempre y el corte de la tarjeta lo caza un paso más allá. */
+    try{
+      const cc = await iaCerebrosDisponibles();
+      const mA = cc && cc.agil  && cc.agil.modelo  ? String(cc.agil.modelo).trim()  : "";
+      const mF = cc && cc.fondo && cc.fondo.modelo ? String(cc.fondo.modelo).trim() : "";
+      if(mA && mF && mA === mF) return null;   /* una sola cabeza: directo, sin preguntar nada */
+    }catch(_){}
     const q = iaTextoUltimaPregunta(msgs);
     if(!q || q.length < 4) return null;
     /* ✅ v7.373 — continuación del mismo hilo: se sigue con el cerebro que él ya eligió */
