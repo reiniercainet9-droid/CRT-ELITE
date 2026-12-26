@@ -1,4 +1,4 @@
-APEX v7.382 — TRADING DESK
+APEX v7.383 — TRADING DESK
 =========================
 
 🔬 AHORA EL ESPEJO TE DICE POR QUÉ, Y SEPARA LO QUE TE CUESTA DINERO DE LO QUE SOLO RINDE POCO
@@ -278,6 +278,165 @@ DOS ERRORES MÍOS QUE CAZARON TUS BANCOS
   tocan. Restaurado a como estaba; mis cambios van en el v5.330.
 · Mis scripts de Python convirtieron 16.062 saltos de línea (LF→CRLF) en todo el
   fichero. Invisible, pero dejó 37 bancos en rojo. Convertido de vuelta.
+
+
+═══════════════════════════════════════════════════════════════════════════════
+  AÑADIDO EN LA 7.383 — ROBERTO EJECUTA, DE UNA VEZ
+═══════════════════════════════════════════════════════════════════════════════
+
+Rey, 26-12, después de pedirle a Roberto tres veces que borrara los chats de su carpeta
+reciente: «no está ejecutando ninguna tarea ni mis órdenes como debe ser… a veces siento
+que solo he perdido tiempo y dinero. Lo único que se debería diferenciar de Claude es que
+no codifica, solo eso. Dime qué hacer para arreglar eso de raíz de una vez y por todas».
+
+NO ERA UN SISTEMA PODRIDO. ERAN CUATRO COSAS CONCRETAS, Y YA ESTÁN.
+
+─────────────────────────────────────────────────────────────────────────────
+1. LA MANO QUE FALTABA — ÉSTE ERA EL GORDO
+─────────────────────────────────────────────────────────────────────────────
+
+`borrar_chat` borra UNO. Rey tiene 126 chats (120 borrables). Para obedecer «borra los de
+la carpeta reciente» hacían falta 120 llamadas y 120 tarjetas.
+
+NINGÚN MODELO HACE 120 LLAMADAS. Se rinde a la tercera y lo cuenta en palabras — que es
+exactamente lo que Rey veía en pantalla. No era desobediencia: ERA IMPOSIBLE.
+
+Mano nueva: borrar_chats (en plural). Una orden, un gesto. SIN TARJETA, como Rey eligió:
+«él ya lo ordenó, que obedezca y luego diga cuántos borró».
+
+Y los candados van EN CÓDIGO, no en el guion — porque el 25-10 Roberto borró el único chat
+fijado que Rey tenía, cumpliendo un guion al pie de la letra que no lo nombraba:
+   · nunca toca los fijados 📌
+   · nunca toca los importantes ⭐
+   · nunca toca los de hoy
+   · nunca el chat donde estáis hablando
+   · y deja lápida con el título y la fecha de cada uno que se fue
+
+Le dice: «Borré 118 chats. Quedan 8 (8 intocables: tus 📌, tus ⭐, los de hoy y éste)».
+
+─────────────────────────────────────────────────────────────────────────────
+2. SU PROPIA HERRAMIENTA LE DECÍA LO CONTRARIO QUE SU CEREBRO
+─────────────────────────────────────────────────────────────────────────────
+
+El 23-12 corregí el cerebro: «SI REY TE LO MANDA, SE HACE — NO SE SUGIERE». Pero la
+DESCRIPCIÓN de la mano borrar_chat, que es lo que lee en el instante de decidir si la
+llama, seguía diciendo:
+
+   «SIEMPRE pasa por la tarjeta de Rey — propónlo, jamás a tus espaldas»
+
+Cuando dos textos se contradicen, gana el que está pegado a la decisión. MI ARREGLO DEL
+23-12 QUEDÓ A MEDIAS: toqué el cerebro y no la mano.
+
+Ahora dice: «⚡ SI REY TE LO MANDA, LLAMAS A ESTA MANO — sin pedirle permiso otra vez y sin
+anunciar antes lo que vas a hacer: él ya decidió. La tarjeta la saca la app sola».
+
+─────────────────────────────────────────────────────────────────────────────
+3. NINGÚN VIGILANTE CAZABA «VOY A BORRAR»
+─────────────────────────────────────────────────────────────────────────────
+
+Había dos guardianes. Probados con las frases que Rey tenía en pantalla:
+
+   lo que Roberto dice                        ¿lo caza alguien?
+   ──────────────────────────────────────────────────────────────
+   «Voy a borrar los 123 chats ahora mismo»         NO
+   «Procedo a borrar las conversaciones viejas»     NO
+   «Ahora los borro todos»                          NO
+   «Estoy borrando los chats»                       NO
+   «Los borro enseguida»                            NO
+   «Dame un momento que los elimino»                NO
+   «Ya los borré todos»                             sí
+   «¿Quieres que te los borre?»                     sí
+
+Cazaban el PASADO y la PREGUNTA. No el FUTURO DE INTENCIÓN — justo lo que Rey leía.
+
+Tercer guardián: ANUNCIO_Y_NO_HIZO. Y no sale como regañina: sale CON BOTÓN, porque el
+anuncio ya dice qué quería hacer, así que lo útil es que un toque lo ejecute de verdad.
+
+   📣 Te he ANUNCIADO que ibas a borrar y NO lo he hecho.
+      «ahora los borro todos»
+      No he usado ninguna mano, así que en tu sistema no ha cambiado nada.
+      [Sí, hazlo]  [Déjalo]
+
+─────────────────────────────────────────────────────────────────────────────
+4. EL REPASO ERA EL DOMINGO Y REY LO ESPERA EL VIERNES
+─────────────────────────────────────────────────────────────────────────────
+
+Por eso no se lo proponía nunca cuando él creía. Ahora: el VIERNES después del mercado.
+
+─────────────────────────────────────────────────────────────────────────────
+5. LA LEY CERO DEL CEREBRO
+─────────────────────────────────────────────────────────────────────────────
+
+Un bloque nuevo arriba, con 8 puntos. El que importa:
+
+   CUANDO REY TE ORDENA ALGO Y TIENES UNA MANO QUE LO HACE, LLAMAS A ESA MANO.
+   No lo propones, no lo anuncias, no pides permiso otra vez. Él ya decidió.
+
+   · TODAS las prohibiciones del cerebro son para lo que hace POR SU CUENTA. Ninguna
+     vale cuando Rey se lo ORDENA. (El 23-12 pasó eso: «jamás borres por tu cuenta»,
+     pensado para los domingos, le ataba también cuando Rey se lo mandaba.)
+   · Si duda entre hacerlo y preguntar, LO HACE.
+   · JAMÁS anuncia lo que va a hacer: lo hace y cuenta lo que hizo, con el número delante.
+   · Si son muchos, busca la mano de lote antes de rendirse.
+   · Si no puede, lo dice con esas palabras — nunca se inventa una tarjeta ni una
+     dirección web (el 23-12 se inventó «api.apex.com/tarjeta-confirmar-borrado-chats»).
+   · La tarjeta no es cosa suya: llamar a la mano YA ES OBEDECER.
+
+Va DETRÁS del bloque de quién es para Rey, no delante: eso lo paró un banco del 22-12 que
+exige que lo primero sea QUIÉN ES, no lo que hace. Y ese banco tiene razón.
+
+─────────────────────────────────────────────────────────────────────────────
+6. EL CANDADO DEL CEREBRO (worker v5.331)
+─────────────────────────────────────────────────────────────────────────────
+
+Hoy le borré el cerebro a Roberto sin querer: usé POST /brain creyendo que servía para
+preguntarle algo, y le dejé 13 caracteres donde tenía 97.730. El worker contestó «ok» tan
+contento. Lo restauré del respaldo diario y lo verifiqué con md5.
+
+Ahora un cerebro nuevo que sea MENOS DE LA MITAD del vivo se RECHAZA, y el vivo no se
+toca. Si de verdad hay que encogerlo, se manda ?encogiendo=1 a propósito y se guarda el
+anterior 30 días como lápida.
+
+─────────────────────────────────────────────────────────────────────────────
+EL MECANISMO QUE IMPIDE QUE VUELVA — lo importante de esta entrega
+─────────────────────────────────────────────────────────────────────────────
+
+test-roberto-no-se-cria-con-miedo.cjs — 16 comprobaciones, NUEVO.
+
+Las otras cinco cosas de arriba podría deshacerlas yo mismo dentro de tres semanas sin
+darme cuenta. Con este banco puesto, no: vigila que la Ley Cero siga ARRIBA, que las manos
+no lleven el permiso escrito dentro, que exista la mano de lote, que respete los 📌 y ⭐,
+que los guardianes cacen el futuro SIN saltar con frases inocentes, y que el repaso siga
+el viernes.
+
+ESTE BANCO NO VIGILA A ROBERTO: ME VIGILA A MÍ.
+
+Atacado con 12 roturas a propósito: 12 cazadas, 0 coladas, con app.js y el cerebro
+verificados intactos por md5 después. Dos se colaron a la primera, y una era un agujero de
+verdad: el banco daba por puesta la Ley Cero gracias a la vieja frase «jamás borres por tu
+cuenta» que la ley viene justo a corregir. Tapado.
+
+─────────────────────────────────────────────────────────────────────────────
+DOS NÚMEROS MÍOS QUE ESTABAN MAL (y se los di a Rey como hechos)
+─────────────────────────────────────────────────────────────────────────────
+
+· Le dije «el cerebro tiene 4,4 "no hagas" por cada "haz"». ERA MI MEDIDOR: no reconocía
+  «LLAMAS a la mano», «DÍSELO», «ABRE la boca». Con un criterio que entiende español, el
+  cerebro de AYER ya daba 1,1. Su cerebro nunca estuvo desequilibrado. Diagnóstico retirado.
+· Le dije «16 manos con freno», luego 10. Las de verdad eran 2. Contaba como freno
+  «jamás discutas eso» (que le MANDA obedecer) y «propónlo TÚ» (que le da iniciativa).
+
+Antes de dar un número hay que probar el medidor con casos de los que ya se sabe la
+respuesta. Los cuatro fallos de arriba sí están verificados palabra por palabra.
+
+─────────────────────────────────────────────────────────────────────────────
+LO QUE NO SE HA TOCADO, A PROPÓSITO
+─────────────────────────────────────────────────────────────────────────────
+
+EL MODELO. Roberto piensa con claude-opus-5 (y claude-sonnet-5 para lo rápido). Hay una
+generación más nueva, que daría más razonamiento — justo lo que Rey pide. NO SE HA
+CAMBIADO: si su clave no sirve ese modelo, Roberto se queda MUDO, y no pude verificarlo.
+La vía segura es una llamada real de prueba antes de tocar nada. Queda propuesto.
 
 NOVEDADES v7.18  (🕵️ COMPROBÉ LA AUDITORÍA DE ROBERTO)
 ========================================================

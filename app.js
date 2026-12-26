@@ -26793,7 +26793,7 @@ const _AL = "A-Za-z0-9_áéíóúüñÁÉÍÓÚÜÑ";
 const DIJO_QUE_HIZO = [
   { que:"fijar o desfijar un chat", manos:["organizar_chat"],
     re:new RegExp("(?<![" + _AL + "])(fij[ée]|desfij[ée]|renombr[ée])(?![" + _AL + "])|qued(ó|aron|a|an)[^.\\n]{0,30}(fijad|desfijad|renombrad)", "i") },
-  { que:"borrar algo tuyo", manos:["borrar_chat","borrar_aviso","borrar_memoria","borrar_trade","borrar_dibujos","limpiar_capturas","limpiar_diario_ejecutor"],
+  { que:"borrar algo tuyo", manos:["borrar_chat","borrar_chats","borrar_aviso","borrar_memoria","borrar_trade","borrar_dibujos","limpiar_capturas","limpiar_diario_ejecutor"],
     re:new RegExp("(?<![" + _AL + "])(borr[ée]|elimin[ée])(?![" + _AL + "])|qued(ó|aron)[^.\\n]{0,30}borrad", "i") },
   { que:"registrar una operación", manos:["registrar_trade","registrar_entrada","registrar_retiro","marcar_entrada","editar_trade"],
     re:new RegExp("(?<![" + _AL + "])registr[ée](?![" + _AL + "])|qued(ó|aron)[^.\\n]{0,30}registrad|(?<![" + _AL + "])anot[ée](?![" + _AL + "])[^.\\n]{0,25}(operaci[óo]n|entrada|trade|retiro)", "i") },
@@ -26844,9 +26844,33 @@ function manosDeEstaVuelta(pend){
    ⚠️ Y LA TARJETA NO SE BARRE. Va marcada `oferta`, no `fallo`: las de fallo se limpian
    solas al llegar una respuesta nueva, y esto es justo lo que NO debe desaparecer
    ([[apex-roberto-no-da-por-hecho-lo-que-no-hizo]], [[apex-el-rechazo-no-es-mudo]]). */
+/* 📣 v7.383 (26-12) — EL TERCER GUARDIÁN: LO QUE ANUNCIA Y NO HACE.
+   Los otros dos cazaban el PASADO («ya los borré») y la PREGUNTA («¿quieres que te los
+   borre?»). Faltaba el hueco por el que Rey le veía escapar todos los días: el FUTURO DE
+   INTENCIÓN. Medido el 26-12 con las frases que él tenía en pantalla, SEIS de OCHO se
+   escapaban de los dos guardianes:
+     «Voy a borrar los 123 chats ahora mismo» · «Procedo a borrar las viejas» ·
+     «Ahora los borro todos» · «Estoy borrando los chats» · «Los borro enseguida» ·
+     «Dame un momento que los elimino»
+   Rey, ese día: «me dice que las va a borrar y nada, solo se queda en conversación».
+   Era literal: anunciaba, no llamaba la mano, y NINGÚN vigilante se enteraba.
+   ⚠️ El regex pide que el verbo vaya en PRIMERA PERSONA y pegado al anuncio, para no
+   saltar cuando solo le EXPLIQUE a Rey cómo funciona el borrado — un aviso que salta de
+   más se vuelve ruido y deja de leerse ([[apex-un-aviso-que-no-caduca-es-ruido]]). */
+const ANUNCIO_Y_NO_HIZO = [
+  { que:"que ibas a borrar o limpiar algo suyo", manos:["borrar_chat","borrar_chats","borrar_aviso","borrar_memoria","borrar_trade","borrar_dibujos","limpiar_capturas","limpiar_diario_ejecutor"],
+    re:new RegExp("(voy a (borrar|eliminar|limpiar))|(procedo a (borrar|eliminar|limpiar))|(paso a (borrar|eliminar|limpiar))|(ahora (mismo )?(los |las |lo |te )?(borro|elimino|limpio))|(est(oy|aré) (borrando|eliminando|limpiando))|((los |las |lo )?(borro|elimino|limpio) (enseguida|ahora|ya|en seguida))|(d(a|é)me un momento[^.\\n]{0,25}(borro|elimino|limpio))|(empiezo a (borrar|eliminar|limpiar))", "i") },
+  { que:"que ibas a registrar una operación", manos:["registrar_trade","registrar_entrada","registrar_retiro","marcar_entrada","editar_trade"],
+    re:new RegExp("(voy a (registrar|anotar|apuntar))|(procedo a (registrar|anotar|apuntar))|(ahora (mismo )?(te |la |lo )?(registro|anoto|apunto))|(est(oy|aré) (registrando|anotando|apuntando))|((te |la |lo )?(registro|anoto|apunto) (enseguida|ahora|ya))", "i") },
+  { que:"que ibas a fijar, desfijar o renombrar un chat", manos:["organizar_chat"],
+    re:new RegExp("(voy a (fijar|desfijar|renombrar))|(procedo a (fijar|desfijar|renombrar))|(ahora (mismo )?(lo |los |te )?(fijo|desfijo|renombro))|(est(oy|aré) (fijando|desfijando|renombrando))", "i") },
+  { que:"que ibas a crear o cambiar un aviso", manos:["crear_aviso","editar_aviso"],
+    re:new RegExp("(voy a (crear|poner|programar|cambiar) (el |un |la |una )?(aviso|alarma|recordatorio))|(procedo a (crear|poner|programar) (el |un )?(aviso|alarma))|(ahora (mismo )?(te )?(creo|pongo|programo) (el |un |la |una )?(aviso|alarma|recordatorio))", "i") }
+];
+
 const PROPUSO = [
   { que:"borrar o limpiar algo tuyo",
-    manos:["borrar_chat","borrar_aviso","borrar_memoria","borrar_trade","borrar_dibujos","limpiar_capturas","limpiar_diario_ejecutor"],
+    manos:["borrar_chat","borrar_chats","borrar_aviso","borrar_memoria","borrar_trade","borrar_dibujos","limpiar_capturas","limpiar_diario_ejecutor"],
     re:new RegExp("(quieres que[^.\\n]{0,40}(borre|elimine|limpie))|(te (los |las |lo )?(borro|elimino|limpio))|(te sugiero (borrar|eliminar|limpiar))|(propongo (borrar|eliminar|limpiar))|((los |las |lo )?(borro|elimino) (yo )?si (quieres|me dices))|(puedo (borrar|eliminar|limpiar)[^.\\n]{0,30}si (quieres|me dices))", "i") },
   { que:"fijar, desfijar o renombrar un chat", manos:["organizar_chat"],
     re:new RegExp("(quieres que[^.\\n]{0,40}(fije|desfije|renombre))|(te (lo |los )?(fijo|desfijo|renombro))|(te sugiero (fijar|desfijar|renombrar))|(propongo (fijar|desfijar|renombrar))", "i") },
@@ -26897,6 +26921,36 @@ function ofrecerSiPropuso(txt, c, usadas){
       + "Decide aquí mismo y no se pierde: toca **Sí, hazlo** y lo hago de verdad con mi mano "
       + "(si hace falta tu confirmación, te saco la tarjeta). Esta propuesta **se queda aquí** "
       + "hasta que la contestes, aunque sigamos hablando de otra cosa." });
+  }catch(_){}
+}
+
+/* 📣 v7.383 (26-12) — EL AVISO DEL ANUNCIO SIN HECHO.
+   Hermano de avisarSiDijoQueHizo, un paso antes: aquel caza «ya lo hice», éste caza «voy a
+   hacerlo». El 26-12 Rey llevaba días pidiéndole borrar chats y leyendo «ahora los borro»
+   sin que se borrara ninguno, y los dos guardianes de entonces no veían nada porque solo
+   miraban el pasado y la pregunta.
+   Sale con BOTONES, no como regañina: el anuncio ya dice qué quería hacer, así que lo útil
+   es que un toque lo ejecute de verdad — igual que ofrecerSiPropuso
+   ([[apex-ofrecer-no-es-exigir]]). Y se apunta en su marcador para que el número del repaso
+   cuente también estos baches. */
+function avisarSiAnuncioYNoHizo(txt, c, usadas){
+  try{
+    const t = String(txt || "");
+    if(!t || !c) return;
+    /* si hay una tarjeta de verdad esperando, esto sería un segundo sí: fuera */
+    try{ if(typeof IA_TOOL_PEND!=="undefined" && IA_TOOL_PEND.some(p=>p && p.estado==="pendiente")) return; }catch(_){}
+    /* y si ya hay algo sin contestar en este chat, no se apilan */
+    if(c.msgs.some(m=>m && m.oferta && !m.resuelta)) return;
+    const u = Array.isArray(usadas) ? usadas : [];
+    const sueltas = ANUNCIO_Y_NO_HIZO.filter(a => a.re.test(t) && !a.manos.some(m => u.indexOf(m) >= 0));
+    if(!sueltas.length) return;
+    const frase = (typeof _frasePropuesta==="function" ? _frasePropuesta(t, sueltas[0].re) : "") || sueltas[0].que;
+    try{ bacheApunta("sinMano", "anunció " + sueltas.map(f=>f.que).join(" y ") + " · «" + frase + "»"); }catch(_){}
+    c.msgs.push({ role:"assistant", oferta:true, propuesta:frase, acc:["hazlo","dejalo"], content:
+      "📣 **Te he ANUNCIADO " + sueltas.map(f=>f.que).join(" y ") + " y NO lo he hecho.**\n\n"
+      + "_«" + frase + "»_\n\n"
+      + "No he usado ninguna mano, así que **en tu sistema no ha cambiado nada**. "
+      + "Toca **Sí, hazlo** y lo hago de verdad ahora mismo." });
   }catch(_){}
 }
 
@@ -28509,7 +28563,7 @@ const IA_TOOLS = [
     input_schema:{ type:"object", properties:{ timeframe:{type:"string",description:"Código TradingView: '1','3','5','15','30','60','240','D','W'"}, target:{type:"string",description:"Par del gráfico donde ejecutar, ej. 'EURUSD'. Ponlo SIEMPRE (el par del que estáis hablando); si su pestaña no está abierta, el Puente la abre solo."} }, required:["timeframe","target"] } },
   { name:"cambiar_tipo_grafico", description:"Cambia el TIPO de gráfico (velas, línea, Heikin Ashi…) por el Puente. Requiere PC con Puente. Rey aprueba.",
     input_schema:{ type:"object", properties:{ chart_type:{type:"string",enum:["Candles","HeikinAshi","Line","Area","Bars","HollowCandles"]}, target:{type:"string",description:"Par del gráfico donde ejecutar, ej. 'EURUSD'. Ponlo SIEMPRE."} }, required:["chart_type","target"] } },
-  { name:"ajustar_indicador", description:"Ajusta UNA configuración del indicador CRT Elite de Rey en su gráfico (por el Puente). Referencia el ajuste por su NOMBRE exacto o casi (ej. 'Pivote 4H', 'Sensibilidad de pivotes', 'Riesgo por trade (%)', 'Máximo de entradas por sesión', 'Killzone Londres', 'Riesgo:Beneficio (TP final)'). El valor: número, true/false, o texto según el ajuste. SIEMPRE con la aprobación de Rey (tarjeta). Requiere PC con Puente. Propón un ajuste solo cuando Rey lo pida o cuando de verdad convenga (explícale por qué).",
+  { name:"ajustar_indicador", description:"Ajusta UNA configuración del indicador CRT Elite de Rey en su gráfico (por el Puente). Referencia el ajuste por su NOMBRE exacto o casi (ej. 'Pivote 4H', 'Sensibilidad de pivotes', 'Riesgo por trade (%)', 'Máximo de entradas por sesión', 'Killzone Londres', 'Riesgo:Beneficio (TP final)'). El valor: número, true/false, o texto según el ajuste. Requiere PC con Puente. CUANDO REY TE PIDA UN AJUSTE, LLAMA A ESTA MANO — la tarjeta la saca la app sola y él toca una vez. Por tu cuenta, solo cuando de verdad convenga y explicándole por qué.",
     input_schema:{ type:"object", properties:{ ajuste:{type:"string",description:"Nombre del ajuste tal como aparece en el indicador"}, valor:{description:"Nuevo valor: número (5, 0.5), booleano (true/false) o texto"}, target:{type:"string",description:"Par del gráfico donde aplicar el ajuste, ej. 'EURUSD'. OBLIGATORIO: cada gráfico tiene SU copia del indicador — sin el par correcto el cambio cae en otro. Si su pestaña no está abierta, el Puente la abre solo."} }, required:["ajuste","valor","target"] } },
   { name:"guardar_memoria", description:"Guarda en tu MEMORIA permanente un dato importante que debas recordar en el futuro sobre Rey, su forma de operar, su psicología, sus preferencias, o un patrón/lección de trading. Úsalo SOLO con lo verdaderamente RELEVANTE para tu adaptación y aprendizaje — NO guardes todo ni trivialidades ni cosas de un solo momento; filtra con criterio lo que de verdad te servirá a futuro. Indica SIEMPRE el TEMA: tu memoria se organiza por áreas y así podrás razonar por área. Rey lo aprueba antes de guardar.",
     input_schema:{ type:"object", properties:{
@@ -28555,8 +28609,19 @@ const IA_TOOLS = [
      sin mirar ([[apex-declarar-no-es-dar]]). */
   { name:"ver_chats", description:"VE LA LISTA COMPLETA de conversaciones de Apex, con su FECHA exacta, cuántas preguntas tiene cada una y sus marcas (📌 fijado, ⭐ importante, 🔍 por revisar). Tu [🗂️ MAPA DE CHATS] solo trae una parte (los fijados, los ⭐, los 6 más nuevos y los 6 más viejos): si Rey tiene 21 chats, NUEVE no los ves. ⚠️ ÚSALA SIEMPRE ANTES DE LIMPIAR o de borrar cualquier chat, y cuando dos o más compartan título — así sabes la fecha de cada uno y puedes nombrarlo sin equivocarte, en vez de adivinar un título que quizá no existe. Es solo mirar: no cambia nada.",
     input_schema:{ type:"object", properties:{ busca:{type:"string",description:"(opcional) filtra por parte del título. Sin esto, te devuelve TODOS."} } } },
-  { name:"borrar_chat", description:"BORRA una conversación de Apex que ya no aporta (limpieza). Es DEFINITIVO (no se puede deshacer), por eso SIEMPRE pasa por la tarjeta de Rey — propónlo, jamás a tus espaldas. Úsalo en la limpieza dominical (análisis semanal) o cuando Rey te pida borrar un chat. Si dos chats comparten título, desambigua TÚ en el parámetro chat con la fecha del mapa ('Análisis semanal 23-08') o 'el más viejo' / 'el más reciente' — jamás le devuelvas la duda a Rey. No puedes borrar el chat donde están hablando ahora.",
+  { name:"borrar_chat", description:"BORRA una conversación de Apex que ya no aporta (limpieza). Es DEFINITIVO (no se puede deshacer). ⚡ SI REY TE LO MANDA, LLAMAS A ESTA MANO — una vez por chat, sin pedirle permiso otra vez y sin anunciar antes lo que vas a hacer: él ya decidió. La tarjeta la saca la app sola si hace falta; tú no la pides ni la mencionas. Si son MUCHOS chats, usa borrar_chats (en lote) en vez de ésta. Por tu cuenta (limpieza del viernes) sí se la propones y esperas su OK. Si dos chats comparten título, desambigua TÚ en el parámetro chat con la fecha del mapa ('Análisis semanal 23-08') o 'el más viejo' / 'el más reciente' — jamás le devuelvas la duda a Rey. No puedes borrar el chat donde están hablando ahora.",
     input_schema:{ type:"object", properties:{ chat:{type:"string",description:"Parte del título del chat a borrar, tal como sale en tu [🗂️ MAPA DE CHATS]"}, motivo:{type:"string",description:"(opcional) por qué ya no aporta, 1 frase"} }, required:["chat"] } },
+  /* 🧹 v7.383 (26-12) — LA MANO QUE LE FALTABA, Y POR ESO NO OBEDECÍA.
+     Rey le pidió borrar los chats de su carpeta reciente (126 guardados, 120 borrables) y
+     Roberto le dijo tres veces que los borraba sin borrar ninguno. No era desobediencia:
+     `borrar_chat` borra UNO, así que obedecer eran 120 llamadas y 120 tarjetas. Ningún
+     modelo hace 120 llamadas — se rinde y lo cuenta en palabras, que es lo único que Rey
+     veía ([[apex-un-mecanismo-que-nadie-llama-no-existe]]).
+     Rey eligió SIN TARJETA: «él ya lo ordenó, que obedezca y luego diga cuántos borró».
+     Los candados van en el código, no en el guion: respeta 📌, ⭐ y los de hoy pase lo que
+     pase, porque el 25-10 Roberto borró el único chat fijado que Rey tenía. */
+  { name:"borrar_chats", description:"BORRA VARIOS chats de golpe — ésta es la mano para «borra los chats de la carpeta reciente», «limpia los viejos» o cualquier orden en PLURAL. ⚡ SI REY TE LO MANDA, LA LLAMAS Y YA: una sola vez, sin tarjeta, sin preguntar otra vez y sin anunciar antes lo que vas a hacer. Luego le dices cuántos borraste. NUNCA toca los fijados 📌, los importantes ⭐, los de hoy ni el chat donde estáis hablando: eso lo protege el código, no hace falta que lo mires tú. Con cuantos=0 o sin él, borra TODOS los borrables. Distinto es cuando la idea es TUYA (la limpieza del viernes): ahí primero se lo cuentas y él decide.",
+    input_schema:{ type:"object", properties:{ cuantos:{type:"number",description:"(opcional) cuántos borrar, empezando por los MÁS VIEJOS. Sin esto o con 0, borra todos los borrables."}, antes_de:{type:"string",description:"(opcional) fecha AAAA-MM-DD: solo los anteriores a ese día."}, motivo:{type:"string",description:"(opcional) por qué, para la lápida."} } } },
   { name:"idea_estado", description:"Actualiza el estado de una idea de TU cuaderno del Pensadero (v6.43). Úsala cuando Rey DECIDA sobre una idea tuya: aceptada (le gustó), descartada (no la quiere — jamás la re-propongas), hecha (ya se construyó/aplicó), o propuesta (ya se la presentaste y está pensándola). Es AUTOMÁTICA (sin tarjeta) — es tu propio cuaderno.",
     input_schema:{ type:"object", properties:{ id:{type:"string",description:"id de la idea, tal como sale en el cuaderno (ej. 'ideamt...')"}, estado:{type:"string", enum:["propuesta","aceptada","descartada","hecha"], description:"nuevo estado"}, nota:{type:"string",description:"(opcional) por qué, 1 frase — ej. lo que dijo Rey"} }, required:["id","estado"] } },
   { name:"editar_estrategia", description:"Define o edita las REGLAS/ajustes de una de las estrategias de Rey, para ADAPTARLA a lo que van aprendiendo, o para definir una NUEVA (Oro, índices, acciones, etc.) con su instrumento y sus reglas. Por defecto edita la estrategia ACTIVA. Úsalo cuando Rey y tú acuerden un cambio/mejora en su método o al crear una estrategia nueva. Rey lo aprueba con tarjeta.",
@@ -29670,6 +29735,45 @@ async function ejecutarTool(name, i){
           +". Para esos, nombra el chat CON SU FECHA (ej. «"+repes[0]+" "+fecha(cs.filter(c=>iaTit(c)===repes[0])[0].ts).slice(0,5)+"»), o di «el más viejo»."
         : "";
       return {ok:true,msg:"🗂️ TUS "+cs.length+" CONVERSACIONES, de la más vieja a la más nueva:\n"+lineas.join("\n")+aviso};
+    }
+    if(name==="borrar_chats"){
+      /* 🧹 v7.383 (26-12) — BORRADO EN LOTE. Una orden de Rey, un gesto.
+         LOS CANDADOS VAN AQUÍ, EN CÓDIGO, no en el guion: el 25-10 Roberto borró el único
+         chat fijado 📌 de Rey porque el guion no lo nombraba, y «un renglón que se le pide
+         al modelo no es un candado, es una sugerencia que se cumple casi siempre»
+         ([[apex-reglas-en-manos-de-rey]]). Aquí no se puede desobedecer. */
+      const vivos = IA.convs.filter(x=>x.msgs && x.msgs.length);
+      const hoy = new Date().toDateString();
+      let cand = vivos.filter(x =>
+        !x.fijado &&                              /* 📌 nunca */
+        !x.estrella &&                            /* ⭐ nunca */
+        x.id !== IA.actId &&                      /* ni donde estamos hablando */
+        new Date(x.ts).toDateString() !== hoy);   /* ni los de hoy */
+      /* 📅 si pide «los anteriores a tal día», se respeta */
+      const antes = String(i.antes_de||"").trim();
+      if(/^\d{4}-\d{2}-\d{2}$/.test(antes)){
+        const lim = new Date(antes+"T00:00:00").getTime();
+        cand = cand.filter(x => x.ts < lim);
+      }
+      cand.sort((a,b)=>a.ts-b.ts);                /* los MÁS VIEJOS primero */
+      const pide = Math.max(0, Math.round(Number(i.cuantos)||0));
+      const lote = pide > 0 ? cand.slice(0, pide) : cand;
+      if(!lote.length) return {ok:false,msg:"No hay ningún chat que borrar con ese criterio: de "+vivos.length+" conversaciones, las que quedan son tus 📌, tus ⭐, las de hoy o ésta misma."};
+      /* 🪦 LÁPIDA antes de borrar: nada suyo se va sin dejar constancia de QUÉ se fue
+         ([[apex-nada-suyo-se-borra-sin-lapida]]). Va por limpiezaApuntar, que es el mecanismo
+         que ya usaba borrar_chat — con los títulos dentro, para que dentro de un mes se sepa
+         qué desapareció y no solo cuántos. */
+      const _antes = vivos.length;
+      const listaTit = lote.map(c=>{ try{ return iaTit(c)+" ("+new Date(c.ts).toLocaleDateString("es",{day:"2-digit",month:"2-digit",year:"2-digit"})+")"; }catch(_){ return "?"; } });
+      const fuera = new Set(lote.map(c=>c.id));
+      IA.convs = IA.convs.filter(x => !fuera.has(x.id));
+      iaGuardarConvs(); try{ renderConvList(); }catch(_){} try{ syncPendientes(); }catch(_){}
+      const _queda = IA.convs.filter(x=>x.msgs&&x.msgs.length).length;
+      try{ limpiezaApuntar((i.motivo||"Rey mandó borrar chats en lote")+" — "+listaTit.join(" · ").slice(0,1800), _antes, _queda); }catch(_){}
+      /* 🛡️ se le dice QUÉ SE RESPETÓ, para que no crea que se perdieron sus marcados */
+      const intactos = vivos.length - lote.length;
+      return {ok:true,msg:"🗑️ Borré "+lote.length+" chat"+(lote.length===1?"":"s")+". Quedan "+_queda+
+        " ("+intactos+" intocable"+(intactos===1?"":"s")+": tus 📌, tus ⭐, los de hoy y éste)."};
     }
     if(name==="borrar_chat"){
       /* v6.42: limpieza con tarjeta — definitivo, jamás el chat activo */
@@ -31330,6 +31434,10 @@ async function iaBgResuelto(jobId, d){
   /* 🕳️ v7.282 — ¿PROPUSO ALGO Y LO DEJÓ AHÍ TIRADO? Entonces la propuesta se queda con sus
      botones, y un toque la ejecuta. Rey: «la sugerencia propuesta se queda en el olvido». */
   try{ ofrecerSiPropuso(txt, c, manosDeEstaVuelta(pend)); }catch(_){}
+  /* 📣 v7.383 — ¿ANUNCIÓ QUE IBA A HACERLO Y NO LLAMÓ LA MANO? Rey, 26-12: «me dice que las
+     va a borrar y nada, solo se queda en conversación». Éste es el hueco por el que se le
+     escapaba: los de arriba miran el pasado y la pregunta, no el «ahora los borro». */
+  try{ avisarSiAnuncioYNoHizo(txt, c, manosDeEstaVuelta(pend)); }catch(_){}
   iaGuardarConvs();
   pintarIAChat();
   /* 👄 v7.35 — Y QUE MUEVA LA BOCA AL CONTESTAR. Rey (05-09): "el cuerpo está… sin mover
