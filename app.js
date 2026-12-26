@@ -2495,11 +2495,137 @@ function patronesAntesDelCorte(desde){
   }catch(_){ return null; }
 }
 
+/* ═══════════════════════════════════════════════════════════════════════════════════════
+   🔬 EL PORQUÉ, MEDIDO — NUNCA INVENTADO  (26-12, PEDIDO POR REY)
+   ═══════════════════════════════════════════════════════════════════════════════════════
+   Rey: «las explicaciones deben ser bien explícitas y detalladas para que yo, viendo el
+   recuadro explicativo y las sugerencias, pueda deducir al final del día en qué debo mejorar
+   y reforzar con claridad objetiva» + «mecanismos automáticos, nada escrito en el aire que se
+   pueda romper y dar datos errados».
+
+   EL PROBLEMA QUE RESUELVE: el recuadro decía QUÉ pasa («entrar con dirección Compra, 0.15R
+   contra tu 0.52R») y nada más. Con eso no se decide nada: no dice dónde está la diferencia
+   ni qué hacer mañana. Y escribir la explicación A MANO por cada caso es justamente lo que
+   Rey prohíbe — el día que cambien sus datos, el texto seguiría igual y le estaría mintiendo
+   ([[apex-una-etiqueta-escrita-a-mano-no-la-compara-nadie]]).
+
+   CÓMO FUNCIONA: no interpreta ni supone. Compara el grupo contra el RESTO de sus operaciones
+   en seis cosas que se pueden medir una a una, y se queda con la que más se separa. Cada una
+   significa algo distinto y lleva su propia acción:
+
+     · MFE menor          → el precio no se mueve a su favor ahí. No es gestión: no hay sitio.
+     · MAE mayor          → entra antes de tiempo y lo paga aguantando.
+     · suelta (sólo en las que GANA) → el recorrido estaba y lo soltó: eso sí es gestión.
+     · se le dan la vuelta → iban +1R a favor y acabaron en rojo: no aseguró.
+     · acierto menor      → falla más veces, con el mismo tamaño.
+     · perdedoras mayores → cuando pierde ahí, pierde más de lo planeado.
+
+   La misma resta sirve para lo malo y para lo bueno cambiándole el signo (`lado`), así que el
+   ✅ REFORZAR también explica QUÉ hace bien ahí, que si no, no hay nada que reforzar.
+
+   Si el grupo no tiene MAE/MFE medidos, devuelve null y el recuadro dice que todavía no puede
+   explicarlo, en vez de inventarse una causa ([[apex-roberto-no-inventa]]).
+   ═══════════════════════════════════════════════════════════════════════════════════════ */
+function patronesPorQue(grupo, todas, lado){
+  try{
+    const peor = (lado !== "mejor");            /* por defecto se busca dónde va PEOR */
+    const R = (t)=>parseFloat(t.r);
+    const conMM = (l)=>l.filter(t=>t && t.mae!=null && t.mfe!=null && isFinite(+t.mae) && isFinite(+t.mfe) && !isNaN(R(t)));
+    const ids = new Set(grupo.map(t=>t.id));
+    const dentro = conMM(grupo), fuera = conMM(todas.filter(t=>!ids.has(t.id)));
+    if(dentro.length < 3 || fuera.length < 3) return null;
+    const med = (l,f)=>l.reduce((a,t)=>a+f(t),0)/l.length;
+    const un = (x)=>(Math.round(x*100)/100).toFixed(2);
+    /* ⚠️ el signo se pone AQUÍ y no pegando un "+" delante en el texto: la primera versión
+       escribía «cierras en +-0.37R» cuando el grupo acababa en rojo. */
+    const sgR = (x)=>(x >= 0 ? "+" : "−") + un(Math.abs(x));
+
+    const mfeD = med(dentro,(t)=>+t.mfe), mfeF = med(fuera,(t)=>+t.mfe);
+    const maeD = med(dentro,(t)=>+t.mae), maeF = med(fuera,(t)=>+t.mae);
+    const winD = dentro.filter(t=>R(t)>0.05).length/dentro.length;
+    const winF = fuera.filter(t=>R(t)>0.05).length/fuera.length;
+    const perD = dentro.filter(t=>R(t)<=0.05), perF = fuera.filter(t=>R(t)<=0.05);
+    /* 🔴 `MFE − R` NO DISTINGUE DOS COSAS MUY DISTINTAS, y por eso la primera versión mintió.
+       Crece igual si soltó una ganadora barata que si la operación fue a favor y se le dio la
+       vuelta hasta el stop. MEDIDO: con un grupo que entraba TARDE (MAE 1,4 contra 0,5) y con
+       otro que perdía el DOBLE de lo planeado, esta vía ganaba igual y le decía «deja correr
+       hasta tu objetivo» — el consejo contrario del que tocaba, y tapando al de verdad.
+       Se parte en dos, porque son dos problemas con dos soluciones distintas:
+         · SOLTAR      → sólo sobre las que acabaron EN VERDE: ganó, pero menos de lo que había
+         · LA VUELTA   → las que ya iban +1R a favor y acabaron EN ROJO: eso no es soltar, es
+                         no haber asegurado, y se arregla moviendo el stop a la entrada. */
+    const ganD = dentro.filter(t=>R(t)>0.05), ganF = fuera.filter(t=>R(t)>0.05);
+    const sueD = ganD.length ? med(ganD,(t)=>+t.mfe-R(t)) : null;
+    const sueF = ganF.length ? med(ganF,(t)=>+t.mfe-R(t)) : null;
+    const ivaD = dentro.filter(t=>+t.mfe >= 1), ivaF = fuera.filter(t=>+t.mfe >= 1);
+    const vueD = ivaD.length ? ivaD.filter(t=>R(t)<=0.05).length/ivaD.length : null;
+    const vueF = ivaF.length ? ivaF.filter(t=>R(t)<=0.05).length/ivaF.length : null;
+
+    /* `sep` es cuánto se separa el grupo del resto EN LA DIRECCIÓN QUE SE BUSCA. Gana la que
+       más se separa: la explicación la elige la MEDICIÓN, no yo escogiendo cuál me gusta. */
+    const vias = [];
+    const sg = (x)=>peor ? x : -x;
+    vias.push({ sep: sg(mfeF - mfeD), grande: 0.4,
+      hecho: "ahí el precio llega a +"+un(mfeD)+"R a tu favor y en el resto a +"+un(mfeF)+"R",
+      lectura: peor ? "no es cómo lo gestionas: es que ahí el recorrido no está"
+                    : "ahí el precio SÍ te da sitio, por eso te cunde",
+      accion: peor ? "antes de entrar ahí, mide si hay sitio de verdad hasta tu objetivo; si no lo hay, ese trade no es tuyo"
+                   : "ahí tu objetivo cabe: no lo recortes ni tomes el parcial antes de tiempo" });
+    vias.push({ sep: sg(maeD - maeF), grande: 0.25,
+      hecho: "ahí el precio se te va "+un(maeD)+"R en contra antes de girar y en el resto "+un(maeF)+"R",
+      lectura: peor ? "entras antes de tiempo y lo pagas aguantando"
+                    : "ahí entras finísimo: casi no te va en contra",
+      accion: peor ? "ahí espera la confirmación completa aunque se te escape la entrada: tu stop no está para sostener una entrada temprana"
+                   : "esa entrada es tu patrón bueno: mira qué confirmación usas ahí y llévatela a los demás momentos" });
+    if(sueD != null && sueF != null && ganD.length >= 2 && ganF.length >= 2){
+      vias.push({ sep: sg(sueD - sueF), grande: 0.4,
+        hecho: "ahí, DE LAS QUE GANAS, llegan a +"+un(med(ganD,(t)=>+t.mfe))+"R y cierras en "+
+               sgR(med(ganD,R))+"R, o sea sueltas "+un(sueD)+"R; en el resto sueltas "+un(sueF)+"R",
+        lectura: peor ? "el recorrido SÍ estaba y lo dejaste ir: esto sí es gestión tuya"
+                      : "ahí aguantas hasta el final y te llevas casi todo el recorrido",
+        accion: peor ? "ahí deja correr hasta tu objetivo y toma el parcial por plan, no por nervio"
+                     : "ésa es tu gestión buena: haz lo mismo cuando la operación sea de otro momento" });
+    }
+    if(vueD != null && vueF != null && ivaD.length >= 3 && ivaF.length >= 3){
+      vias.push({ sep: sg((vueD - vueF) * 2.2), grande: 0.3,
+        hecho: "ahí "+ivaD.filter(t=>R(t)<=0.05).length+" de las "+ivaD.length+" que ya iban +1R a favor acabaron en pérdida ("+
+               Math.round(100*vueD)+"%), y en el resto pasa el "+Math.round(100*vueF)+"%",
+        lectura: peor ? "ahí se te dan la vuelta DESPUÉS de ir ganando: no es que entres mal, es que no aseguras"
+                      : "ahí lo que se pone a favor casi nunca se te da la vuelta",
+        accion: peor ? "en cuanto una llegue a +1R ahí, mueve el stop a tu entrada: esa operación ya no puede costarte dinero"
+                     : "ahí tu entrada aguanta: por eso puedes dejarla correr sin tocar el stop tan pronto" });
+    }
+    vias.push({ sep: sg((winF - winD) * 2.2), grande: 0.3,
+      hecho: "ahí aciertas el "+Math.round(100*winD)+"% y en el resto el "+Math.round(100*winF)+"%",
+      lectura: peor ? "no es el tamaño: es que ahí fallas más veces"
+                    : "ahí fallas menos veces que en el resto",
+      accion: peor ? "ahí pide una confirmación más antes de entrar, o no entres"
+                   : "ahí tu lectura acierta: es el sitio por donde empezar el día" });
+    if(perD.length >= 2 && perF.length >= 2){
+      const pD = -med(perD,R), pF = -med(perF,R);
+      vias.push({ sep: sg(pD - pF), grande: 0.25,
+        hecho: "cuando pierdes ahí te llevas −"+un(pD)+"R y en el resto −"+un(pF)+"R",
+        lectura: peor ? "ahí tus pérdidas salen más caras que tu stop planeado"
+                      : "ahí, cuando fallas, te cuesta menos que en el resto",
+        accion: peor ? "revisa si ahí el spread o el hueco te está ampliando la pérdida por encima de tu 1R"
+                     : "ahí tus pérdidas están contenidas: ése es el riesgo que quieres en todas" });
+    }
+
+    vias.sort((a,b)=>b.sep-a.sep);
+    const g = vias[0];
+    if(!g || !(g.sep > 0)) return null;
+    return { hecho: g.hecho, lectura: g.lectura, accion: g.accion,
+             /* «claro» = la separación es grande de verdad, no un pelo. Si no lo es, el
+                recuadro lo dice en vez de vendérselo como explicación cerrada. */
+             claro: g.sep >= g.grande, medidas: dentro.length };
+  }catch(_){ return null; }
+}
+
 function patronesResumen(modo){
   const lst = patronesLista(modo || "real");
   const out = { n: lst.length, buenos: [], malos: [], gestion: [], descriptivos: [],
-                resueltos: [], avg: null, eliminar: null, reforzar: null, pocos: false,
-                cobertura: {}, desde: null, hasta: null, antes: null };
+                resueltos: [], avg: null, eliminar: null, rinde: null, reforzar: null,
+                pocos: false, cobertura: {}, desde: null, hasta: null, antes: null };
   if(lst.length < 8){ out.pocos = true; return out; }
   const R = (t)=>parseFloat(t.r);
   const avg = lst.reduce((a,t)=>a+R(t),0)/lst.length;
@@ -2538,6 +2664,11 @@ function patronesResumen(modo){
                      /* la R que de verdad entró o salió de su cuenta en este grupo. Hace
                         falta para el ⛔: ver la lápida del coste, más abajo. */
                      sumaR: v.reduce((s,t)=>s+R(t),0),
+                     /* 🔬 el PORQUÉ de este grupo, medido contra el resto de sus operaciones.
+                        Se calcula aquí, con el grupo delante, y no se escribe a mano en ningún
+                        sitio: si mañana sus datos cambian, cambia el texto. A los grupos que
+                        van MEJOR se les pide el porqué en positivo, para poder reforzarlos. */
+                     porque: patronesPorQue(v, lst, gap > 0 ? "mejor" : "peor"),
                      peso: Math.abs(gap)*Math.sqrt(v.length) };
       (gap > 0 ? out.buenos : out.malos).push(fila);
     }
@@ -2556,6 +2687,11 @@ function patronesResumen(modo){
         /* ⚠️ el `firme` cuenta los casos DEL PATRÓN (10), no el total de fichas con MAE (142):
            con el total, diez operaciones se presentaban como patrón firme. */
         coste: perdido, firme: dejadas.length >= PAT_CASOS_FIRMES,
+        /* 💰 26-12 — DE DÓNDE SALE EL NÚMERO: dinero que NO ENTRÓ (llegaron a +2R y cerró más
+           abajo), no dinero que salió de su cuenta. Ver el reparto ⛔/👀 más abajo. */
+        costeEs: "dejado",
+        lectura:"el recorrido estaba y lo soltaste antes de tiempo",
+        accion:"cuando una llegue a +2R, mueve el stop a tu entrada y deja correr el resto hasta el objetivo: el parcial por plan, no por nervio",
         /* ⚠️ y este texto va dentro de «debes trabajar en esto para ELIMINAR», así que nombra
            el HÁBITO que sobra, no la virtud. Puesto al revés decía «elimina dejar correr lo que
            ya va a favor»: el consejo contrario del que se quería dar. */
@@ -2588,6 +2724,11 @@ function patronesResumen(modo){
         detalle:"te llevaste "+(aMano.reduce((s,t)=>s+R(t),0)/aMano.length).toFixed(2)+"R de media y habían llegado a "+
                 (aMano.reduce((s,t)=>s+(+t.mfe),0)/aMano.length).toFixed(2)+"R",
         coste: deja*aMano.length, firme: aMano.length >= PAT_CASOS_FIRMES,
+        /* dinero que NO ENTRÓ: esas GANARON (0,96R de media). El número cuenta lo que se
+           quedó en la mesa desde el 2,21R al que habían llegado. */
+        costeEs: "dejado",
+        lectura:"cerrar a mano mientras va a favor te cuesta más que cualquier stop",
+        accion:"si quieres asegurar, asegura con el stop (muévelo a tu entrada) y no con el botón de cerrar: así el resto sigue corriendo",
         consejo:"cerrar a mano una operación que aún iba a favor" });
     }
     const salvadas = conMM.filter(t=>+t.mae >= 0.8 && R(t) > 0.05);
@@ -2601,6 +2742,11 @@ function patronesResumen(modo){
       out.gestion.push({ ico:"🩹", que:"cuando se te va 0,8R en contra", n:hondas,
         total:conMM.length, detalle:"solo "+pct+"% acabaron ganando", pct, coste,
         firme: hondas >= PAT_CASOS_FIRMES,
+        /* éste SÍ es dinero que SALIÓ de su cuenta: lo que perdieron de más las que no
+           volvieron, por encima de lo que habría perdido cortando ahí mismo. */
+        costeEs: "perdido",
+        lectura:"una que ya va 0,8R en contra casi nunca vuelve, y esperarla te cuesta más que cortarla",
+        accion:"cuando una llegue a 0,8R en contra, ciérrala ahí: de "+hondas+" veces solo "+salvadas.length+" volvió",
         consejo: pct < 35 ? "esperar a que vuelva una que ya va 0,8R en contra" : null });
     }
   }
@@ -2646,23 +2792,63 @@ function patronesResumen(modo){
     const fiab = (x)=> (x.n || 0) / ((x.n || 0) + PAT_MIN_CASOS);
     return pool.slice().sort((a,b)=>peso(b)*fiab(b) - peso(a)*fiab(a))[0] || null;
   };
+  /* 🔴 26-12 (segunda vuelta, APROBADA POR REY) — EL ⛔ DECÍA «TE HA COSTADO 6,3R» DE ALGO
+     QUE LE GANÓ +2,5R.
+     ═══════════════════════════════════════════════════════════════════════════════════
+     MEDIDO dentro de su teléfono con la 7.379 ya instalada: el ⛔ eligió «entrar con
+     dirección Compra» — 17 casos, el que más evidencia tiene, así que ELEGIR eligió bien — y
+     lo presentó como «DEBES TRABAJAR EN ESTO PARA ELIMINARLO · te ha costado ~6,3R». Pero
+     esas 17 compras GANARON +2,49R. Los 6,3R eran lo que deja de ganar frente a su media, no
+     dinero perdido. Dos mentiras en una tarjeta: el verbo («elimina comprar») y el número
+     (presentar como pérdida lo que fue ganancia corta).
+
+     EL REPARTO, por si el dinero SALIÓ de su cuenta o si es dinero que NO ENTRÓ:
+       · ⛔ ELIMINAR → sólo lo que le sacó dinero. El número es la pérdida real.
+         (el 🩹 de aguantar el 0,8R, y los contextos que cierran en rojo)
+       · 👀 MIRAR    → lo que rinde por debajo de su media sin sacarle dinero. El número es lo
+         que se queda en la mesa, y el verbo NO es eliminar.
+         (el ✋ de cerrar a mano, el 💸 de soltar ganadoras, y los contextos en verde flojo)
+
+     Su ⛔ y su ✅ son suyos y literales («debes trabajar en ésto para eliminar y debes reforzar
+     ésto para seguir mejorando»): el 👀 va ENTRE los dos, sin tocar ninguno. */
   const cands = [];
   out.gestion.filter(x=>x.consejo).forEach(x=>cands.push({
-    tipo:"gestion", texto:x.consejo, por:x.detalle, n:x.n, cuesta:Math.abs(x.coste||0), firme:x.firme }));
+    tipo:"gestion", texto:x.consejo, por:x.detalle, n:x.n, cuesta:Math.abs(x.coste||0),
+    salio:(x.costeEs === "perdido"), firme:x.firme,
+    hecho:x.detalle, lectura:x.lectura || null, accion:x.accion || null, claro:true, medidas:x.n }));
   out.malos.forEach(x=>cands.push({
     tipo:"contexto",
     texto:(x.eje==="hora"||x.eje==="ventana"||x.eje==="día") ? ("operar en "+x.que) : ("entrar con "+x.eje+" "+x.que),
     por:x.avg.toFixed(2)+"R de media contra tu "+avg.toFixed(2)+"R general ("+x.win+"% ganadas)",
-    n:x.n, cuesta:(x.sumaR < 0 ? -x.sumaR : Math.abs(x.gap*x.n)), firme:x.firme }));
-  const el = elegir(cands, (x)=>x.cuesta);
-  if(el) out.eliminar = { texto:el.texto, por:el.por, n:el.n, cuesta:el.cuesta, firme:el.firme };
+    /* el contexto que cierra en rojo cuesta su rojo; el que cierra en verde no cuesta nada,
+       deja de ganar su oportunidad — y por eso se va al 👀 y no al ⛔. */
+    n:x.n, cuesta:(x.sumaR < 0 ? -x.sumaR : Math.abs(x.gap*x.n)),
+    salio:(x.sumaR < 0), firme:x.firme,
+    hecho:(x.porque||{}).hecho || null, lectura:(x.porque||{}).lectura || null,
+    accion:(x.porque||{}).accion || null, claro:(x.porque||{}).claro || false,
+    medidas:(x.porque||{}).medidas || 0 }));
+
+  /* cada recuadro se lleva el paquete entero: qué pasa, qué veo, qué significa y qué hacer. */
+  const paquete = (c, extra)=>Object.assign({
+    texto:c.texto, por:c.por, n:c.n, firme:c.firme,
+    hecho:c.hecho || null, lectura:c.lectura || null, accion:c.accion || null,
+    claro:!!c.claro, medidas:c.medidas || 0 }, extra || {});
+  const el = elegir(cands.filter(x=>x.salio), (x)=>x.cuesta);
+  if(el) out.eliminar = paquete(el, { cuesta:el.cuesta });
+  const fl = elegir(cands.filter(x=>!x.salio), (x)=>x.cuesta);
+  if(fl) out.rinde = paquete(fl, { deja:fl.cuesta });
 
   const buenos = out.buenos.map(x=>({
     texto:(x.eje==="hora"||x.eje==="ventana"||x.eje==="día") ? ("operar en "+x.que) : (x.eje+" "+x.que),
     por:x.avg.toFixed(2)+"R de media contra tu "+avg.toFixed(2)+"R general, "+x.win+"% ganadas",
-    n:x.n, gana:Math.abs(x.gap*x.n), firme:x.firme }));
+    n:x.n, gana:Math.abs(x.gap*x.n), firme:x.firme,
+    /* el ✅ también necesita el PORQUÉ: «refuerza las 03h» sin decir qué hace bien ahí no se
+       puede reforzar. Viene pedido en positivo, así que el hecho medido dice dónde gana. */
+    hecho:(x.porque||{}).hecho || null, lectura:(x.porque||{}).lectura || null,
+    claro:(x.porque||{}).claro || false, medidas:(x.porque||{}).medidas || 0 }));
   const bu = elegir(buenos, (x)=>x.gana);
-  if(bu) out.reforzar = bu;
+  if(bu) out.reforzar = Object.assign({}, bu, {
+    accion:"repite ahí exactamente lo que ya haces: misma lectura, mismo tamaño y mismo plan de salida — y cuando dudes del día, empieza por aquí" });
   return out;
 }
 
@@ -2738,7 +2924,14 @@ function patronesTarjeta(){
     r.gestion.forEach(x=>{
       h += `<div style="padding:7px 0;border-top:1px solid var(--card3);font-size:12.5px">
         ${x.ico} <b>${esc(x.que)}</b> — ${esc(x.detalle)}
-        <div style="color:var(--txt2);font-size:11px;margin-top:2px">${x.n} de tus ${x.total} operaciones medidas${x.coste ? (" · te cuesta <b style='color:var(--red)'>"+x.coste.toFixed(1)+"R</b>") : ""} ${x.firme?"":"· todavía indicio"}</div></div>`;
+        <div style="color:var(--txt2);font-size:11px;margin-top:2px">${x.n} de tus ${x.total} operaciones medidas${x.coste ? (
+          /* el mismo reparto que abajo: «te cuesta» sólo si el dinero SALIÓ de su cuenta. El
+             ✋ y el 💸 son operaciones que GANARON: ahí el número es lo que se quedó en la mesa. */
+          x.costeEs === "dejado"
+            ? (" · dejas en la mesa <b style='color:var(--gold)'>"+x.coste.toFixed(1)+"R</b>")
+            : (" · te cuesta <b style='color:var(--red)'>"+x.coste.toFixed(1)+"R</b>")
+        ) : ""} ${x.firme?"":"· todavía indicio"}</div>
+        ${x.accion ? `<div style="color:var(--txt);font-size:11px;margin-top:3px">↳ <b style="color:var(--gold)">QUÉ HACER:</b> ${esc(x.accion)}.</div>` : ""}</div>`;
     });
   }
 
@@ -2754,21 +2947,59 @@ function patronesTarjeta(){
     });
   }
 
-  /* ⛔/✅ EL CIERRE QUE PIDIÓ, con SUS PALABRAS */
+  /* ═══════════════════════════════════════════════════════════════════════════════════
+     ⛔ / 👀 / ✅ — EL CIERRE QUE PIDIÓ, CON SUS PALABRAS Y AHORA CON EL PORQUÉ
+     ═══════════════════════════════════════════════════════════════════════════════════
+     Rey (26-12): «las explicaciones deben ser bien explícitas y detalladas para que yo,
+     viendo el recuadro explicativo y las sugerencias, pueda deducir al final del día en qué
+     debo mejorar y reforzar con claridad objetiva».
+     Antes el recuadro decía QUÉ y nada más, y con eso no se decide nada. Ahora cada uno lleva
+     cuatro cosas, y las cuatro salen de MEDIR, no de un texto escrito a mano:
+       1. QUÉ PASA      → el titular, con sus números y sus casos
+       2. QUÉ VEO       → el hecho medido: dónde está exactamente la diferencia (MAE/MFE/acierto)
+       3. QUÉ SIGNIFICA → la lectura de ese hecho
+       4. QUÉ HACER     → la acción concreta para mañana
+     Si no hay MAE/MFE bastantes, los puntos 2-4 NO salen y se dice por qué. Y si la diferencia
+     medida es pequeña va marcado como pista, no como conclusión ([[apex-roberto-no-inventa]]). */
+  const explica = (x, color)=>{
+    if(!x.hecho && !x.accion) return `<div style="color:var(--txt2);font-size:11px;margin-top:6px;padding-top:6px;border-top:1px dashed var(--card3)">
+      🔬 <b>Todavía no puedo explicarte por qué:</b> hacen falta al menos 3 operaciones con MAE y MFE
+      medidos dentro de este grupo y 3 fuera. En cuanto las tengas, aquí sale dónde está la diferencia exacta.</div>`;
+    let t = `<div style="margin-top:7px;padding-top:7px;border-top:1px dashed var(--card3);font-size:11.5px;line-height:1.55">`;
+    if(x.hecho) t += `<div><b style="color:${color}">QUÉ VEO:</b> ${esc(x.hecho)}.</div>`;
+    if(x.lectura) t += `<div><b style="color:${color}">QUÉ SIGNIFICA:</b> ${esc(x.lectura)}.</div>`;
+    if(x.accion) t += `<div><b style="color:${color}">QUÉ HACER:</b> ${esc(x.accion)}.</div>`;
+    if(x.hecho && !x.claro) t += `<div style="color:var(--txt2);margin-top:3px">⚠️ La diferencia existe pero es pequeña${x.medidas?(", medida sobre "+x.medidas+" operaciones"):""}: tómalo como pista, no como conclusión.</div>`;
+    return t + `</div>`;
+  };
+
   h += `<div style="margin-top:16px;padding-top:12px;border-top:2px solid var(--card3)">`;
   if(r.eliminar){
     h += `<div style="background:rgba(255,80,80,.10);border-left:3px solid var(--red);padding:10px 12px;border-radius:8px;margin-bottom:8px">
       <b style="color:var(--red);font-size:12.5px">⛔ DEBES TRABAJAR EN ESTO PARA ELIMINARLO</b>
       <div style="font-size:14px;font-weight:700;margin:4px 0">${esc(r.eliminar.texto)}</div>
-      <div style="color:var(--txt2);font-size:11.5px">${esc(r.eliminar.por)} · ${r.eliminar.n} casos${r.eliminar.firme?"":" (todavía indicio, confírmalo con más operaciones)"}${r.eliminar.cuesta?(" · te ha costado ~"+r.eliminar.cuesta.toFixed(1)+"R"):""}</div></div>`;
+      <div style="color:var(--txt2);font-size:11.5px">${esc(r.eliminar.por)} · ${r.eliminar.n} casos${r.eliminar.firme?"":" (todavía indicio, confírmalo con más operaciones)"}${r.eliminar.cuesta?(" · te ha sacado ~<b style='color:var(--red)'>"+r.eliminar.cuesta.toFixed(1)+"R</b> de la cuenta"):""}</div>
+      ${explica(r.eliminar, "var(--red)")}</div>`;
+  }
+  /* 👀 26-12 — NI ELIMINAR NI REFORZAR: MIRAR. Lo que rinde por debajo de su media SIN
+     sacarle dinero. Antes se colaba en el ⛔ diciéndole «te ha costado 6,3R» de unas compras
+     que le GANARON 2,5R. Aquí el número es lo que se queda en la mesa, y lo dice así. */
+  if(r.rinde){
+    h += `<div style="background:rgba(255,190,70,.10);border-left:3px solid var(--gold);padding:10px 12px;border-radius:8px;margin-bottom:8px">
+      <b style="color:var(--gold);font-size:12.5px">👀 ESTO NO TE QUITA DINERO, PERO TE RINDE POR DEBAJO DE TU MEDIA</b>
+      <div style="font-size:14px;font-weight:700;margin:4px 0">${esc(r.rinde.texto)}</div>
+      <div style="color:var(--txt2);font-size:11.5px">${esc(r.rinde.por)} · ${r.rinde.n} casos${r.rinde.firme?"":" (todavía indicio)"}${r.rinde.deja?(" · dejas de ganar ~<b style='color:var(--gold)'>"+r.rinde.deja.toFixed(1)+"R</b> frente a tu media"):""}
+      <br><b>No es para eliminarlo</b>: es para mirar por qué ahí rindes menos.</div>
+      ${explica(r.rinde, "var(--gold)")}</div>`;
   }
   if(r.reforzar){
     h += `<div style="background:rgba(80,200,120,.10);border-left:3px solid var(--green);padding:10px 12px;border-radius:8px">
       <b style="color:var(--green);font-size:12.5px">✅ DEBES REFORZAR ESTO PARA SEGUIR MEJORANDO</b>
       <div style="font-size:14px;font-weight:700;margin:4px 0">${esc(r.reforzar.texto)}</div>
-      <div style="color:var(--txt2);font-size:11.5px">${esc(r.reforzar.por)} · ${r.reforzar.n} casos${r.reforzar.firme?"":" (todavía indicio, no cambies tu plan por esto aún)"}</div></div>`;
+      <div style="color:var(--txt2);font-size:11.5px">${esc(r.reforzar.por)} · ${r.reforzar.n} casos${r.reforzar.firme?"":" (todavía indicio, no cambies tu plan por esto aún)"}</div>
+      ${explica(r.reforzar, "var(--green)")}</div>`;
   }
-  if(!r.eliminar && !r.reforzar) h += `<div style="color:var(--txt2);font-size:12.5px">Nada destaca lo bastante como para decirte que lo elimines o lo refuerces. Sigue registrando.</div>`;
+  if(!r.eliminar && !r.rinde && !r.reforzar) h += `<div style="color:var(--txt2);font-size:12.5px">Nada destaca lo bastante como para decirte que lo elimines o lo refuerces. Sigue registrando.</div>`;
   h += `</div>`;
 
   /* 🕳️ LO QUE NO PUEDE DECIR, Y POR QUÉ. Si el setup está vacío en sus fichas, el resumen
@@ -2857,13 +3088,31 @@ function patronesDigest(){
       });
       r.gestion.forEach(g=>{
         out += "  · " + g.que + ": " + g.detalle + " (" + g.n + " de " + g.total +
-               (g.coste ? (", le cuesta ~" + (Math.round(g.coste*10)/10) + "R") : "") +
+               (g.coste ? ((g.costeEs === "dejado" ? ", deja en la mesa ~" : ", le cuesta ~")
+                          + (Math.round(g.coste*10)/10) + "R") : "") +
                (g.firme ? "" : ", todavía indicio") + ")\n";
       });
-      if(r.eliminar) out += "  ⛔ A ELIMINAR: " + r.eliminar.texto + " — " + r.eliminar.por +
-                            " (" + r.eliminar.n + " casos" + (r.eliminar.firme ? "" : ", indicio") + ")\n";
+      /* 🔬 el porqué MEDIDO viaja con cada consejo: si Roberto se inventa otra explicación,
+         Rey tiene dos versiones del mismo hecho y no sabe a cuál creer
+         ([[apex-roberto-sabia-y-no-abria-la-boca]], [[apex-roberto-no-inventa]]). */
+      const porQue = (x)=>!x ? "" : (
+        (x.hecho   ? "\n       QUÉ VEO: " + x.hecho + "." : "") +
+        (x.lectura ? "\n       QUÉ SIGNIFICA: " + x.lectura + "." : "") +
+        (x.accion  ? "\n       QUÉ HACER: " + x.accion + "." : "") +
+        (x.hecho && !x.claro ? "\n       (la diferencia es pequeña: pista, no conclusión — no se la vendas como segura)" : "") +
+        (!x.hecho ? "\n       (todavía no hay MAE/MFE bastantes para explicar el porqué: NO te lo inventes)" : ""));
+      if(r.eliminar) out += "  ⛔ A ELIMINAR (esto le SACA dinero de la cuenta): " + r.eliminar.texto +
+                            " — " + r.eliminar.por + " (" + r.eliminar.n + " casos" +
+                            (r.eliminar.firme ? "" : ", indicio") + ")" + porQue(r.eliminar) + "\n";
+      /* 👀 lo que rinde flojo SIN quitarle dinero, dicho como tal: si Roberto lo trata como un
+         fallo le estará diciendo que elimine algo que le da dinero. */
+      if(r.rinde) out += "  👀 A MIRAR, NO a eliminar (no le quita dinero, rinde por debajo de su media): " +
+                         r.rinde.texto + " — " + r.rinde.por + " (" + r.rinde.n + " casos, deja de ganar ~" +
+                         (Math.round(r.rinde.deja*10)/10) + "R" + (r.rinde.firme ? "" : ", indicio") + ")" +
+                         porQue(r.rinde) + "\n";
       if(r.reforzar) out += "  ✅ A REFORZAR: " + r.reforzar.texto + " — " + r.reforzar.por +
-                            " (" + r.reforzar.n + " casos" + (r.reforzar.firme ? "" : ", indicio") + ")\n";
+                            " (" + r.reforzar.n + " casos" + (r.reforzar.firme ? "" : ", indicio") + ")" +
+                            porQue(r.reforzar) + "\n";
       const faltan = Object.keys(r.cobertura).filter(k=>r.cobertura[k].conDato < Math.max(8, r.cobertura[k].total*0.3));
       if(faltan.length) out += "  🕳️ De esto NO hay datos suyos todavía (no lo inventes ni lo des por sabido): " +
                                faltan.join(", ") + "\n";
