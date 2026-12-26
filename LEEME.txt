@@ -1,91 +1,72 @@
-APEX v7.378 — TRADING DESK
+APEX v7.379 — TRADING DESK
 =========================
 
-APEX 7.378 — 25-12-2026
-═══════════════════════════════════════════════════════════════════
+🪞 EL ESPEJO AHORA ELIGE BIEN, DICE DESDE CUÁNDO MIDE Y TE CUENTA LO QUE YA ARREGLASTE
 
-🪞 EL ESPEJO: TUS PATRONES BUENOS Y MALOS, EN UNA TABLA FIJA
+Tres cosas, las tres medidas contra MT5 antes y después.
 
-Pediste dos cosas y van juntas, como las pediste:
-que el diario se rellene solo con lo que MT5 ya sabe, y que haya
-un resumen de los patrones que se te repiten — los buenos para
-profundizar y los malos para corregirlos.
+1) ⛔ EL CONSEJO DEL DÍA YA NO SE LO LLEVA EL NÚMERO MÁS GORDO
 
-───────────────────────────────────────────────────────────────────
-1) LO QUE YA NO TIENES QUE ESCRIBIR
+   Qué pasaba: el ⛔ te señalaba «operar en NY Apertura» — 8 operaciones, 25% ganadas — y
+   dejaba atrás «esperar a que vuelva una que ya va 0,8R en contra» — 16 operaciones, 6%
+   ganadas. El consejo del día salía del grupo con menos pruebas.
 
-Tu parte sigue siendo la tuya: lo psicológico y el setup de entrada.
-Lo demás ya lo sabía MT5 y ahora entra solo en cada ficha:
+   Por qué: el coste de un contexto estaba inflado. Se medía como coste de OPORTUNIDAD
+   (|gap × casos|), que supone que esas 8 operaciones las habrías hecho en otro momento
+   ganando tu media. Daba 6,78R cuando lo que de verdad salió de tu cuenta ahí fueron 2,64R.
+   Los avisos de gestión sí miden pérdida real. Se comparaban dos varas distintas y ganaba
+   siempre la inflada.
 
-  · MAE — hasta dónde fue EN CONTRA antes de cerrarse, en R
-  · MFE — hasta dónde llegó A FAVOR, en R
-  · R planificado — calculado de TU TP y TU SL
-  · Motivo del cierre — dicho por MT5, no deducido
+   Qué cambia:
+     · si un grupo te deja en ROJO, el coste es el rojo de verdad;
+     · si te deja en verde pero por debajo de tu media, se queda el de oportunidad, que es
+       lo único que hay;
+     · y el peso se pondera por cuántos casos lo sostienen (vale la mitad en el mínimo de 5
+       y sube hacia 1 según se acumulan).
 
-Está MEDIDO de las velas de tu propio bróker, entre tu entrada y tu
-salida. No es una estimación: es el máximo y el mínimo que hubo.
-142 de tus 150 operaciones ya lo llevan.
+   Tu regla de los 30 no se toca: si hay algún patrón firme, sigue mandando sobre el indicio
+   más vistoso.
 
-Cada ficha dice con qué velas se midió (M1 al minuto, M15 aproximado),
-porque tus operaciones son de 16 meses y las velas finas no llegan
-tan atrás. Prefiero decírtelo a fingir una exactitud que no hay.
+2) 📅 LA TARJETA DICE DESDE CUÁNDO MIDE
 
-⚠️ Tu desplegable de salida NO se toca. El motivo de MT5 va en su
-propio campo. Lo que tú eliges manda siempre.
+   Decía «sobre tus 39 operaciones reales cerradas» y callaba que arrancan en tu primera
+   ficha del Diario (29 sep 2026) y que MT5 guarda 109 operaciones anteriores (del 11 ago
+   2025 al 26 jun 2026) que no entran. El corte está bien puesto —antes de esa fecha tu
+   Diario no existía— pero mirando la tarjeta no había forma de saber que existía un corte.
 
-───────────────────────────────────────────────────────────────────
-2) EL ESPEJO — en Análisis, fijo y arriba
+   Ahora lo dice, con las fechas, y con lo que cambió desde entonces.
 
-Tabla con dos mitades: 🟢 lo que te funciona y 🔴 lo que te cuesta
-dinero. Cada fila dice CUÁNTOS CASOS la sostienen y si está
-mejorando o empeorando (últimos 30 días contra los 30 anteriores).
+3) 🟩 LO QUE YA ARREGLASTE DEJA DE DESAPARECER
 
-Y al final, lo que pediste con tus palabras:
-  ⛔ DEBES TRABAJAR EN ESTO PARA ELIMINARLO
-  ✅ DEBES REFORZAR ESTO PARA SEGUIR MEJORANDO
+   La fila 💸 «ganadoras que dejaste ir» no salía porque hoy vale CERO. Y ese cero es tu
+   mejor noticia: de las 13 que llegaron a +2R no soltaste barata ninguna. Antes del corte,
+   de las 26 que llegaron a +2R dejaste ir 10 (el 38%).
 
-TU REGLA DE LOS 30 MANDA. Lo que no llega a 30 casos sale marcado
-como «indicio», no como patrón. El motor viejo sacaba hallazgos con
-5 operaciones — contra tu propia ley. Ahora, si hay un patrón firme
-y un indicio llamativo, se elige el firme aunque el indicio brille
-más: un consejo de cinco casos te hace cambiar el plan para nada.
+   El panel lo hacía desaparecer en silencio. Ahora sale un bloque «🟩 Lo que ya arreglaste
+   (no lo sueltes)» y Roberto lo recibe marcado como ya arreglado, para que no te lo vuelva
+   a sacar como fallo.
 
-───────────────────────────────────────────────────────────────────
-3) TRES «PATRONES» QUE SON MENTIRA, Y POR QUÉ NO TE LOS DIGO
+SOBRE SI ESTÁ BIEN CALCULADO
 
-Si se segmenta por todo, salen estas filas preciosas:
-  «tocó el objetivo» → +2,80R, 100% ganadas
-  «con parcial»      → +2,02R, 100% ganadas
-  «tocó el stop»     → −0,58R,   9% ganadas
+   Verificado contra MT5 operación por operación:
+     · el espejo: 39 operaciones, 16 ganadas (41%), media +0,52R
+     · MT5 en el mismo tramo: 38 operaciones, 16 ganadas (42%), media +0,556R
+     · la diferencia de 1 es una ficha tuya del Diario que MT5 no tiene (38 de 39 llevan el
+       motivo de MT5); aporta ≈ −1R. No es un error de cuentas.
+     · el aviso del 0,8R: MT5 dice 15 casos y 1 ganó (7%); el panel dice 16 y 6%. Cuadra con
+       esa misma ficha de más.
 
-Y las tres son inútiles como consejo: si tocó el take profit ganó
-POR DEFINICIÓN, y solo tomas parcial cuando YA vas a favor. Es el
-resultado mirándose al espejo. Decirte «refuerza tomar parciales»
-sería confundir la consecuencia con la causa.
-Están, pero aparte y plegadas: describen, no aconsejan.
+   Y lo de antes del corte, calculado con la misma vara y contrastado contra MT5 crudo:
+     · 109 operaciones, 28 ganadas (26%), media −0,076R
+     · de las 26 que llegaron a +2R, 10 cerraron por debajo de +1R
 
-───────────────────────────────────────────────────────────────────
-4) LO QUE YA TE DICE, MEDIDO EN TUS 147 OPERACIONES
+   O sea: pasaste de −0,08R a +0,52R por operación, y el error de soltar las ganadoras
+   baratas lo cerraste del todo.
 
-  ⛔ A ELIMINAR: esperar a que vuelva una que ya va 0,8R en contra.
-     De las 74 veces que pasó, solo el 7% acabó ganando.
-     74 casos: esto no es un indicio.
-
-  💸 10 operaciones llegaron a +2R o más y cerraron bajo +1R.
-     25,9R dejados sobre la mesa.
-
-  ✋ Las 27 que cerraste a mano desde el móvil: te llevaste +1,04R
-     de media y habían llegado a +2,43R. 1,38R por operación.
-
-───────────────────────────────────────────────────────────────────
-5) Y TE DICE DE QUÉ NO PUEDE HABLARTE
-
-Si tus fichas no llevan setup, zona o ventana anotados, el resumen
-NO se inventa patrones de eso: te dice cuántas lo llevan puesto.
-Callarlo sería dejarte creer que ya lo miró todo.
-
-Roberto bebe del mismo resumen, así que no puede aconsejarte lo
-contrario de lo que te pone el panel.
+BANCO NUEVO
+   bancos/test-el-espejo-elige-por-evidencia.cjs — 30 comprobaciones. No mira el texto del
+   código: ejecuta el motor con casos construidos y pinta la tarjeta de verdad para leer el
+   HTML que sale. Atacado con 9 roturas a propósito: 9 cazadas, 0 coladas.
 
 NOVEDADES v7.18  (🕵️ COMPROBÉ LA AUDITORÍA DE ROBERTO)
 ========================================================

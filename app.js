@@ -2459,14 +2459,55 @@ function patronesLista(modo){
     .sort(cron);
 }
 
+/* 📅 LO QUE QUEDA FUERA DEL ESPEJO — Y CON QUÉ VARA MEDÍA ÉL ENTONCES.
+   El Diario arranca en su ficha más antigua: `crearFichasQueFaltanDeMt5` no crea nada
+   anterior ("antes de eso su sistema no existía"). La decisión es buena, pero mirando la
+   tarjeta NO hay forma de saberla: dice «tus 39 operaciones reales» y MT5 guarda 150. Peor
+   aún, su mejor noticia está justo ahí fuera —antes del corte dejaba ir ganadoras y su R
+   medio era negativo— y el espejo no se lo podía contar.
+   Devuelve null si MT5 todavía no ha contestado o si no hay bastante antes del corte:
+   NUNCA un cero que parezca medido ([[apex-declarar-no-es-dar]]). */
+function patronesAntesDelCorte(desde){
+  try{
+    const o = (typeof _opsMT5 !== "undefined") ? _opsMT5 : null;
+    const ops = (o && Array.isArray(o.operaciones)) ? o.operaciones : null;
+    if(!ops || !ops.length || !desde) return null;
+    /* el campo de SU MT5 es `rMedido`; `r` se deja de alternativa, igual que en el cuadre
+       del Diario, para que los dos lean lo mismo y fallen a la vez si cambia de nombre. */
+    const R = (x)=>{ const v = (x.rMedido != null) ? x.rMedido : x.r;
+                     const n = parseFloat(v); return isNaN(n) ? null : n; };
+    const previas = ops.filter(x=>{
+      const f = String(x.fecha || "").slice(0,10);
+      return f && f < String(desde) && R(x) != null;
+    });
+    if(previas.length < 8) return null;
+    const fechas = previas.map(x=>String(x.fecha).slice(0,10)).sort();
+    const rs = previas.map(R);
+    const conMM = previas.filter(x=>x.mfe != null && isFinite(+x.mfe));
+    const llegaron = conMM.filter(x=>+x.mfe >= 2);
+    return {
+      n: previas.length, desde: fechas[0], hasta: fechas[fechas.length-1],
+      avg: rs.reduce((a,b)=>a+b,0)/rs.length,
+      ganadas: rs.filter(v=>v>0.05).length,
+      conMM: conMM.length, llegaron: llegaron.length,
+      dejadas: llegaron.filter(x=>R(x) < 1).length
+    };
+  }catch(_){ return null; }
+}
+
 function patronesResumen(modo){
   const lst = patronesLista(modo || "real");
   const out = { n: lst.length, buenos: [], malos: [], gestion: [], descriptivos: [],
-                avg: null, eliminar: null, reforzar: null, pocos: false, cobertura: {} };
+                resueltos: [], avg: null, eliminar: null, reforzar: null, pocos: false,
+                cobertura: {}, desde: null, hasta: null, antes: null };
   if(lst.length < 8){ out.pocos = true; return out; }
   const R = (t)=>parseFloat(t.r);
   const avg = lst.reduce((a,t)=>a+R(t),0)/lst.length;
   out.avg = avg;
+  /* desde cuándo mide esto. `lst` viene en orden cronológico, así que son los extremos. */
+  out.desde = String((lst[0]||{}).fecha || "").slice(0,10) || null;
+  out.hasta = String((lst[lst.length-1]||{}).fecha || "").slice(0,10) || null;
+  out.antes = patronesAntesDelCorte(out.desde);
 
   /* ventana de tendencia: últimos 30 días contra los 30 anteriores */
   const hoy = Date.now(), DIA = 86400000;
@@ -2494,6 +2535,9 @@ function patronesResumen(modo){
       const fila = { ico, eje, que: String(k), n: v.length, avg: a, gap,
                      win: Math.round(100*v.filter(t=>R(t)>0.05).length/v.length),
                      firme: v.length >= PAT_CASOS_FIRMES, tend,
+                     /* la R que de verdad entró o salió de su cuenta en este grupo. Hace
+                        falta para el ⛔: ver la lápida del coste, más abajo. */
+                     sumaR: v.reduce((s,t)=>s+R(t),0),
                      peso: Math.abs(gap)*Math.sqrt(v.length) };
       (gap > 0 ? out.buenos : out.malos).push(fila);
     }
@@ -2516,6 +2560,26 @@ function patronesResumen(modo){
            el HÁBITO que sobra, no la virtud. Puesto al revés decía «elimina dejar correr lo que
            ya va a favor»: el consejo contrario del que se quería dar. */
         consejo:"cerrar las ganadoras antes de tiempo" });
+    }
+    /* ✅ LO QUE YA ARREGLÓ — Rey: «que yo vaya viendo diariamente en que estoy mejorando».
+       Un hábito que hoy vale CERO se cae de la lista en silencio, y ese cero puede ser su
+       mejor noticia: de las que llegaron a +2R no soltó barata NINGUNA. Antes del corte le
+       pasaba, y MT5 lo tiene medido. Callarlo es dejarle creer que nunca fue un problema, y
+       la tarjeta entera existe para que vea en qué está mejorando.
+       Solo se dice con base para decirlo: hacen falta 8 que llegaran a +2R, para que el cero
+       signifique algo y no sea «no te ha dado tiempo a fallar». */
+    const llegaron2R = conMM.filter(t=>+t.mfe >= 2);
+    if(llegaron2R.length >= 8 && dejadas.length < 3){
+      const ant = out.antes;
+      out.resueltos.push({ ico:"💸", que:"ya no cierras baratas las que llegan a +2R",
+        detalle: llegaron2R.length+" llegaron a +2R y "+(dejadas.length
+          ? ("solo "+dejadas.length+" cerr"+(dejadas.length===1?"ó":"aron")+" por debajo de +1R")
+          : "ninguna cerró por debajo de +1R"),
+        /* el «antes» NO se inventa: sale de las operaciones de MT5 anteriores al corte, con
+           la misma vara (mfe>=2 y R<1). Si MT5 no ha contestado todavía, no se dice nada. */
+        antes: (ant && ant.dejadas >= 3 && ant.llegaron >= 8)
+          ? ("antes del "+out.desde+" te pasó "+ant.dejadas+" veces de "+ant.llegaron) : null,
+        n: llegaron2R.length });
     }
     const aMano = conMM.filter(t=>String(t.motivoMT5||"").indexOf("cerraste")>=0);
     if(aMano.length >= PAT_MIN_CASOS){
@@ -2563,10 +2627,24 @@ function patronesResumen(modo){
      propia regla prohibe, y lo peor: un consejo así le hace madrugar para nada. Se eligen
      primero los que llegan a 30 casos; solo si no hay ninguno se ofrece el mejor indicio, y
      entonces va DICHO que es un indicio ([[apex-un-stop-de-3-pips-no-aguanta-nada]]). */
+  /* 🔴 26-12 — Y EL SEGUNDO FALLO, el que lo hacía elegir MAL teniendo los números bien.
+     Medido en sus 39: el ⛔ le señalaba «operar en NY Apertura» (8 casos, 25% ganadas) y
+     dejaba atrás «esperar a que vuelva una que ya va 0,8R en contra» (16 casos, 6% ganadas).
+     Dos causas, y la gorda no era la de los casos:
+     1) EL COSTE DE UN CONTEXTO ESTABA INFLADO. `|gap*n|` es coste de OPORTUNIDAD: supone que
+        esas 8 operaciones las habría hecho en otro momento ganando su media. Eso daba 6,78R
+        cuando lo que de verdad salió de su cuenta ahí fueron 2,64R. Los de gestión sí miden
+        pérdida real, así que se comparaban dos varas distintas y ganaba siempre la inflada.
+        Ahora: si el grupo le deja en ROJO, el coste es el rojo de verdad; si le deja en verde
+        pero por debajo de su media, se queda el coste de oportunidad, que es lo único que hay.
+     2) el peso no miraba cuántos casos lo sostienen. Se pondera con n/(n+PAT_MIN_CASOS): en
+        el mínimo (5 casos) vale la mitad, y sube hacia 1 según se acumulan. No sustituye al
+        `firme`, que sigue mandando cuando hay alguno ([[apex-un-stop-de-3-pips-no-aguanta-nada]]). */
   const elegir = (lista, peso)=>{
     const firmes = lista.filter(x=>x.firme);
     const pool = firmes.length ? firmes : lista;
-    return pool.slice().sort((a,b)=>peso(b)-peso(a))[0] || null;
+    const fiab = (x)=> (x.n || 0) / ((x.n || 0) + PAT_MIN_CASOS);
+    return pool.slice().sort((a,b)=>peso(b)*fiab(b) - peso(a)*fiab(a))[0] || null;
   };
   const cands = [];
   out.gestion.filter(x=>x.consejo).forEach(x=>cands.push({
@@ -2575,7 +2653,7 @@ function patronesResumen(modo){
     tipo:"contexto",
     texto:(x.eje==="hora"||x.eje==="ventana"||x.eje==="día") ? ("operar en "+x.que) : ("entrar con "+x.eje+" "+x.que),
     por:x.avg.toFixed(2)+"R de media contra tu "+avg.toFixed(2)+"R general ("+x.win+"% ganadas)",
-    n:x.n, cuesta:Math.abs(x.gap*x.n), firme:x.firme }));
+    n:x.n, cuesta:(x.sumaR < 0 ? -x.sumaR : Math.abs(x.gap*x.n)), firme:x.firme }));
   const el = elegir(cands, (x)=>x.cuesta);
   if(el) out.eliminar = { texto:el.texto, por:el.por, n:el.n, cuesta:el.cuesta, firme:el.firme };
 
@@ -2625,10 +2703,28 @@ function patronesTarjeta(){
       <th style="text-align:left;padding:4px 6px">qué</th><th style="padding:4px 6px">R medio</th>
       <th style="padding:4px 6px">gana</th><th style="padding:4px 6px">casos</th><th style="padding:4px 6px">tendencia</th></tr>`;
 
+  /* 📅 26-12 — DESDE CUÁNDO MIDE. Decía «sobre tus 39 operaciones reales» y callaba que
+     arrancan en su primera ficha del Diario y que MT5 guarda 109 anteriores. Mirando la
+     tarjeta no había forma de saber ni la fecha de corte ni que existía un corte. */
+  const fx = (iso)=>{ try{ return iso ? fechaCorta(iso)+" "+String(iso).slice(0,4) : null; }catch(_){ return iso||null; } };
+  const tramo = (r.desde && r.hasta && r.desde !== r.hasta) ? ` · del <b>${fx(r.desde)}</b> al <b>${fx(r.hasta)}</b>` : "";
+
   let h = `<div class="card-h"><span class="ic">🪞</span><h2>Tus patrones</h2></div>
     <div style="color:var(--txt2);font-size:12px;margin:-4px 0 10px">
-      Sobre tus <b>${r.n}</b> operaciones reales cerradas · tu media es <b>${sg(r.avg)}R</b> por operación.
+      Sobre tus <b>${r.n}</b> operaciones reales cerradas${tramo} · tu media es <b>${sg(r.avg)}R</b> por operación.
       «Indicio» = menos de 30 casos: se mira, pero todavía no es probabilidad.</div>`;
+
+  if(r.antes){
+    const a = r.antes, mejor = r.avg - a.avg;
+    h += `<div style="margin:-4px 0 10px;padding:9px 11px;background:var(--card2);border-radius:8px;font-size:11.5px;color:var(--txt2)">
+      📅 <b>Esto empieza en tu primera ficha del Diario (${fx(r.desde)}).</b> MT5 guarda
+      <b>${a.n}</b> operaciones anteriores (del ${fx(a.desde)} al ${fx(a.hasta)}) que no entran aquí,
+      porque entonces tu Diario todavía no existía.
+      ${mejor >= 0.15 ? `Con aquellas tu media era <b style="color:var(--red)">${sg(a.avg)}R</b> y
+        ganabas el ${Math.round(100*a.ganadas/a.n)}%; con estas vas a
+        <b style="color:var(--green)">${sg(r.avg)}R</b>. <b>No es el mismo trader.</b>`
+      : `Con aquellas tu media era <b>${sg(a.avg)}R</b> y ganabas el ${Math.round(100*a.ganadas/a.n)}%.`}</div>`;
+  }
 
   if(r.buenos.length) h += `<div style="font-size:13px;font-weight:700;color:var(--green);margin:10px 0 2px">🟢 Lo que te funciona</div>
     <table style="width:100%;border-collapse:collapse;font-size:13px">${cab}${filas(r.buenos,"var(--green)")}</table>`;
@@ -2643,6 +2739,18 @@ function patronesTarjeta(){
       h += `<div style="padding:7px 0;border-top:1px solid var(--card3);font-size:12.5px">
         ${x.ico} <b>${esc(x.que)}</b> — ${esc(x.detalle)}
         <div style="color:var(--txt2);font-size:11px;margin-top:2px">${x.n} de tus ${x.total} operaciones medidas${x.coste ? (" · te cuesta <b style='color:var(--red)'>"+x.coste.toFixed(1)+"R</b>") : ""} ${x.firme?"":"· todavía indicio"}</div></div>`;
+    });
+  }
+
+  /* ✅ 26-12 — LO QUE YA ARREGLÓ. Un hábito resuelto vale cero y se caía de la lista sin
+     decir nada: el panel le hacía DESAPARECER su mejor noticia. Rey pidió ver «en que estoy
+     mejorando», no solo en qué falla ([[apex-quitando-ruido-le-tape-el-aviso-que-importa]]). */
+  if(r.resueltos.length){
+    h += `<div style="font-size:13px;font-weight:700;color:var(--green);margin:16px 0 4px">🟩 Lo que ya arreglaste (no lo sueltes)</div>`;
+    r.resueltos.forEach(x=>{
+      h += `<div style="padding:7px 0;border-top:1px solid var(--card3);font-size:12.5px">
+        ${x.ico} <b>${esc(x.que)}</b> — ${esc(x.detalle)}
+        ${x.antes ? `<div style="color:var(--txt2);font-size:11px;margin-top:2px">Y ${esc(x.antes)}: esto lo cambiaste tú.</div>` : ""}</div>`;
     });
   }
 
@@ -2735,7 +2843,18 @@ function patronesDigest(){
   try{
     const r = patronesResumen("real");
     if(r && !r.pocos){
-      out += "\n— El espejo (lo que Rey está viendo ahora mismo en su panel, sobre " + r.n + " operaciones reales):\n";
+      out += "\n— El espejo (lo que Rey está viendo ahora mismo en su panel, sobre " + r.n + " operaciones reales" +
+             ((r.desde && r.hasta) ? ", del " + r.desde + " al " + r.hasta : "") + "):\n";
+      /* 📅 el corte y el ANTES, para que Roberto no le felicite ni le riña con media historia.
+         Sin esto podía decirle «vas a +0.52R» ignorando que hay 109 operaciones fuera. */
+      if(r.antes) out += "  📅 Fuera del espejo hay " + r.antes.n + " operaciones anteriores en MT5 (del " +
+                         r.antes.desde + " al " + r.antes.hasta + "): entonces su media era " +
+                         f(r.antes.avg) + "R y ganaba el " + Math.round(100*r.antes.ganadas/r.antes.n) +
+                         "%. El Diario arranca en su primera ficha, por eso no entran.\n";
+      r.resueltos.forEach(x=>{
+        out += "  🟩 YA ARREGLADO (recuérdaselo, no se lo vuelvas a sacar como fallo): " + x.que +
+               " — " + x.detalle + (x.antes ? (" · " + x.antes) : "") + "\n";
+      });
       r.gestion.forEach(g=>{
         out += "  · " + g.que + ": " + g.detalle + " (" + g.n + " de " + g.total +
                (g.coste ? (", le cuesta ~" + (Math.round(g.coste*10)/10) + "R") : "") +
