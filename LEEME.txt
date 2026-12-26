@@ -1,4 +1,4 @@
-APEX v7.380 — TRADING DESK
+APEX v7.381 — TRADING DESK
 =========================
 
 🔬 AHORA EL ESPEJO TE DICE POR QUÉ, Y SEPARA LO QUE TE CUESTA DINERO DE LO QUE SOLO RINDE POCO
@@ -107,6 +107,30 @@ explicaciones DISTINTAS — si todas dan la misma, es que una vía se está comi
 demás y el consejo sale cambiado.
 
 Atacado con 13 roturas a propósito: 13 cazadas, 0 coladas.
+
+─────────────────────────────────────────────────────────────────────────────
+AÑADIDO EN LA 7.381 — MEDIDO DENTRO DE TU TELÉFONO
+─────────────────────────────────────────────────────────────────────────────
+
+Con la 7.380 ya instalada, tu ⛔ salía así:
+
+   ⛔ … solo 6% acabaron ganando · 16 casos · te ha sacado ~2.4R de la cuenta
+      QUÉ VEO: solo 6% acabaron ganando.
+
+Repetía la misma frase dos veces. Eso es lo contrario de explícito.
+
+Pasaba porque los tres avisos de gestión (💸 ✋ 🩹) usaban su propio titular como
+«QUÉ VEO» en vez de dar el dato medido. Ahora cada uno trae el suyo:
+
+   🩹 → «de las 16 veces que se te fue 0,8R en contra, 1 acabó ganando y 15
+         terminaron en pérdida»
+   ✋ → «esas 5 habían llegado a +2.21R y las cerraste en +0.96R de media, con el
+         stop todavía sin tocar»
+   💸 → «esas N llegaron a +X R de media y las cerraste en +Y R»
+
+Y el candado para que no vuelva a pasar venga de donde venga: si el «QUÉ VEO»
+acaba diciendo lo mismo que el titular, no se pinta — ni en la tarjeta ni en lo
+que recibe Roberto. El banco lo comprueba en los tres recuadros.
 
 NOVEDADES v7.18  (🕵️ COMPROBÉ LA AUDITORÍA DE ROBERTO)
 ========================================================

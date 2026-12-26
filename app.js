@@ -2526,6 +2526,25 @@ function patronesAntesDelCorte(desde){
    Si el grupo no tiene MAE/MFE medidos, devuelve null y el recuadro dice que todavía no puede
    explicarlo, en vez de inventarse una causa ([[apex-roberto-no-inventa]]).
    ═══════════════════════════════════════════════════════════════════════════════════════ */
+/* 🔁 ¿dicen lo mismo estas dos frases? — el candado contra repetirse.
+   26-12: su ⛔ decía «solo 6% acabaron ganando» en el titular y justo debajo «QUÉ VEO: solo 6%
+   acabaron ganando». Decir dos veces lo mismo no explica nada, y lo que Rey pidió fue
+   explicaciones explícitas, no más texto.
+   La causa de aquel caso ya está arreglada en la raíz (cada aviso trae su propio hecho medido),
+   así que esto es el SEGUNDO cerrojo: cubre cualquier texto que se añada en el futuro y que
+   acabe repitiendo su titular. Función aparte para que el banco la pueda ejecutar: un candado
+   que nadie puede probar no se sabe si cierra ([[apex-un-mecanismo-que-nadie-llama-no-existe]]).
+   Compara ignorando mayúsculas, acentos y todo lo que no sea letra o número, porque un punto o
+   una tilde de diferencia no convierten una repetición en una explicación. */
+function patronesMismoTexto(a, b){
+  const limpia = (s)=>String(s==null?"":s)
+    .normalize("NFD").replace(/[\u0300-\u036f]/g,"")   /* fuera acentos */
+    .replace(/[^a-z0-9]+/gi,"").toLowerCase();
+  const x = limpia(a), y = limpia(b);
+  if(!x || !y) return false;   /* si una está vacía no hay repetición que evitar */
+  return x === y;
+}
+
 function patronesPorQue(grupo, todas, lado){
   try{
     const peor = (lado !== "mejor");            /* por defecto se busca dónde va PEOR */
@@ -2690,6 +2709,8 @@ function patronesResumen(modo){
         /* 💰 26-12 — DE DÓNDE SALE EL NÚMERO: dinero que NO ENTRÓ (llegaron a +2R y cerró más
            abajo), no dinero que salió de su cuenta. Ver el reparto ⛔/👀 más abajo. */
         costeEs: "dejado",
+        hecho:"esas "+dejadas.length+" llegaron a +"+(dejadas.reduce((s,t)=>s+(+t.mfe),0)/dejadas.length).toFixed(2)+
+              "R de media y las cerraste en +"+(dejadas.reduce((s,t)=>s+R(t),0)/dejadas.length).toFixed(2)+"R",
         lectura:"el recorrido estaba y lo soltaste antes de tiempo",
         accion:"cuando una llegue a +2R, mueve el stop a tu entrada y deja correr el resto hasta el objetivo: el parcial por plan, no por nervio",
         /* ⚠️ y este texto va dentro de «debes trabajar en esto para ELIMINAR», así que nombra
@@ -2727,6 +2748,9 @@ function patronesResumen(modo){
         /* dinero que NO ENTRÓ: esas GANARON (0,96R de media). El número cuenta lo que se
            quedó en la mesa desde el 2,21R al que habían llegado. */
         costeEs: "dejado",
+        hecho:"esas "+aMano.length+" habían llegado a +"+(aMano.reduce((s,t)=>s+(+t.mfe),0)/aMano.length).toFixed(2)+
+              "R y las cerraste en +"+(aMano.reduce((s,t)=>s+R(t),0)/aMano.length).toFixed(2)+
+              "R de media, con el stop todavía sin tocar",
         lectura:"cerrar a mano mientras va a favor te cuesta más que cualquier stop",
         accion:"si quieres asegurar, asegura con el stop (muévelo a tu entrada) y no con el botón de cerrar: así el resto sigue corriendo",
         consejo:"cerrar a mano una operación que aún iba a favor" });
@@ -2745,6 +2769,12 @@ function patronesResumen(modo){
         /* éste SÍ es dinero que SALIÓ de su cuenta: lo que perdieron de más las que no
            volvieron, por encima de lo que habría perdido cortando ahí mismo. */
         costeEs: "perdido",
+        /* 🔬 el QUÉ VEO de este aviso: el dato COMPLETO, no el titular otra vez. La primera
+           versión usaba el `detalle` como hecho y el recuadro decía dos veces seguidas «solo
+           6% acabaron ganando» — repetirse es lo contrario de explicar. */
+        hecho:"de las "+hondas+" veces que se te fue 0,8R en contra, "+salvadas.length+
+              (salvadas.length===1?" acabó":" acabaron")+" ganando y "+perdidasHondas.length+
+              (perdidasHondas.length===1?" terminó":" terminaron")+" en pérdida",
         lectura:"una que ya va 0,8R en contra casi nunca vuelve, y esperarla te cuesta más que cortarla",
         accion:"cuando una llegue a 0,8R en contra, ciérrala ahí: de "+hondas+" veces solo "+salvadas.length+" volvió",
         consejo: pct < 35 ? "esperar a que vuelva una que ya va 0,8R en contra" : null });
@@ -2815,7 +2845,9 @@ function patronesResumen(modo){
   out.gestion.filter(x=>x.consejo).forEach(x=>cands.push({
     tipo:"gestion", texto:x.consejo, por:x.detalle, n:x.n, cuesta:Math.abs(x.coste||0),
     salio:(x.costeEs === "perdido"), firme:x.firme,
-    hecho:x.detalle, lectura:x.lectura || null, accion:x.accion || null, claro:true, medidas:x.n }));
+    /* 🔁 el QUÉ VEO sale del `hecho` propio del aviso, NO de su `detalle`: el detalle ya es el
+       titular, y usarlo aquí hacía que el recuadro dijera dos veces seguidas la misma frase. */
+    hecho:x.hecho || null, lectura:x.lectura || null, accion:x.accion || null, claro:true, medidas:x.n }));
   out.malos.forEach(x=>cands.push({
     tipo:"contexto",
     texto:(x.eje==="hora"||x.eje==="ventana"||x.eje==="día") ? ("operar en "+x.que) : ("entrar con "+x.eje+" "+x.que),
@@ -2966,7 +2998,11 @@ function patronesTarjeta(){
       🔬 <b>Todavía no puedo explicarte por qué:</b> hacen falta al menos 3 operaciones con MAE y MFE
       medidos dentro de este grupo y 3 fuera. En cuanto las tengas, aquí sale dónde está la diferencia exacta.</div>`;
     let t = `<div style="margin-top:7px;padding-top:7px;border-top:1px dashed var(--card3);font-size:11.5px;line-height:1.55">`;
-    if(x.hecho) t += `<div><b style="color:${color}">QUÉ VEO:</b> ${esc(x.hecho)}.</div>`;
+    /* 🔁 candado contra repetirse: si el QUÉ VEO acaba diciendo lo mismo que el titular (el
+       `por` de la cabecera), no se pinta. Pasó el 26-12 en su teléfono: el ⛔ decía «solo 6%
+       acabaron ganando» y debajo «QUÉ VEO: solo 6% acabaron ganando». Decir dos veces lo mismo
+       no es explicar, y Rey pidió explicaciones explícitas, no más texto. */
+    if(x.hecho && !patronesMismoTexto(x.hecho, x.por)) t += `<div><b style="color:${color}">QUÉ VEO:</b> ${esc(x.hecho)}.</div>`;
     if(x.lectura) t += `<div><b style="color:${color}">QUÉ SIGNIFICA:</b> ${esc(x.lectura)}.</div>`;
     if(x.accion) t += `<div><b style="color:${color}">QUÉ HACER:</b> ${esc(x.accion)}.</div>`;
     if(x.hecho && !x.claro) t += `<div style="color:var(--txt2);margin-top:3px">⚠️ La diferencia existe pero es pequeña${x.medidas?(", medida sobre "+x.medidas+" operaciones"):""}: tómalo como pista, no como conclusión.</div>`;
@@ -3096,7 +3132,7 @@ function patronesDigest(){
          Rey tiene dos versiones del mismo hecho y no sabe a cuál creer
          ([[apex-roberto-sabia-y-no-abria-la-boca]], [[apex-roberto-no-inventa]]). */
       const porQue = (x)=>!x ? "" : (
-        (x.hecho   ? "\n       QUÉ VEO: " + x.hecho + "." : "") +
+        (x.hecho && !patronesMismoTexto(x.hecho, x.por) ? "\n       QUÉ VEO: " + x.hecho + "." : "") +
         (x.lectura ? "\n       QUÉ SIGNIFICA: " + x.lectura + "." : "") +
         (x.accion  ? "\n       QUÉ HACER: " + x.accion + "." : "") +
         (x.hecho && !x.claro ? "\n       (la diferencia es pequeña: pista, no conclusión — no se la vendas como segura)" : "") +
