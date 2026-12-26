@@ -2432,6 +2432,7 @@ function gemeloDisciplinado(){
 const PAT_MIN_CASOS = 5;        /* por debajo de esto no se mira: es anécdota */
 const PAT_CASOS_FIRMES = 30;    /* su regla: desde aquí es probabilidad, antes es indicio */
 const PAT_GAP = 0.35;           /* R de diferencia con su media para que merezca mirarse */
+const PAT_CORTE_MIN = 20;       /* para FIJAR un umbral de salida hace falta más base que para señalar un patrón */
 
 function patronesEjes(){
   const DIAS = ["domingo","lunes","martes","miércoles","jueves","viernes","sábado"];
@@ -2536,6 +2537,108 @@ function patronesAntesDelCorte(desde){
    que nadie puede probar no se sabe si cierra ([[apex-un-mecanismo-que-nadie-llama-no-existe]]).
    Compara ignorando mayúsculas, acentos y todo lo que no sea letra o número, porque un punto o
    una tilde de diferencia no convierten una repetición en una explicación. */
+/* ═══════════════════════════════════════════════════════════════════════════════════════
+   🩹 EL PUNTO DE CORTE — ¿a cuánto en contra conviene cerrar?   (26-12, PEDIDO POR REY)
+   ═══════════════════════════════════════════════════════════════════════════════════════
+   Rey: «¿en qué porcentaje o a qué media de R en contra debería cerrar una operación que va en
+   contra? ... si es importante la entrada, más importante es saber cuándo salir».
+   Y: «esos números como el 0.8 NO SON FIJOS, son adaptativos según yo vaya operando».
+
+   🔴 POR QUÉ EXISTE ESTO: hasta hoy el aviso 🩹 llevaba 0,8R ESCRITO A MANO y recetaba
+   «ciérrala ahí». Medido el 26-12 sobre sus 142 operaciones de MT5: cortar a 0,8R le RESTA
+   5,0R en su histórico y 2,2R en su tramo nuevo — y eso sin contar el spread. La razón es que
+   su stop ya está a 1R: cuando una llega a 0,8R en contra sólo quedan 0,2R por perder, y de
+   las 74 que llegaron ahí, 10 acabaron MEJOR de −0,8R y 5 acabaron GANANDO (+1,72R de media).
+   El dato de supervivencia era cierto; el consejo era el equivocado.
+
+   CÓMO ELIGE (todo medido, nada escrito):
+   para cada umbral de la rejilla compara el R que REALMENTE sacó ese grupo contra el que
+   habría sacado cortando ahí (−U por operación), y además exige ROBUSTEZ: que los vecinos a
+   ±0,1R también ganen. Un óptimo que cambia de signo moviéndolo 0,05R es casualidad, no un
+   umbral — el 26-12 el «mejor» era 0,40R (+2,3R) y a 0,35R daba −12,6R.
+
+   Devuelve siempre el punto donde la vuelta deja de ser probable (eso es información real y
+   sirve para avisar en vivo), y por separado dice si cortar ahí GANA dinero o no, para que
+   nadie confunda «casi nunca vuelve» con «ciérrala».
+   null si no hay operaciones bastantes con MAE y R medidos. */
+function patronesPuntoDeCorte(lst){
+  try{
+    const R = (t)=>(typeof t.r === "number" ? t.r : (typeof t.rMedido === "number" ? t.rMedido : null));
+    const con = (lst||[]).filter(t=>{
+      const r = R(t);
+      return t && t.mae != null && isFinite(+t.mae) && r != null && isFinite(r);
+    });
+    /* 🔒 este mecanismo decide CUÁNDO CERRAR DINERO SUYO, así que pide más base que el resto
+       del espejo: PAT_MIN_CASOS (5) basta para señalar un patrón, no para fijar un umbral de
+       salida. Con 20 operaciones medidas cada escalón de la rejilla puede tener algo detrás. */
+    if(con.length < PAT_CORTE_MIN) return null;
+
+    /* ⚠️ la rejilla va en CENTÉSIMAS DE R, en enteros. Con decimales, `Math.abs(0.45-0.35)`
+       da 0.10000000000000003 y un vecino de verdad se queda fuera del test de robustez por un
+       error de redondeo: el 26-12 eso dejó pasar como «robusto» un 0,40R cuyo vecino de abajo
+       perdía 7,7R. Con enteros no hay nada que redondear. */
+    const REJILLA = [30,35,40,45,50,55,60,65,70,80,90];
+    const filas = [];
+    for(const c of REJILLA){
+      const U = c / 100;
+      const g = con.filter(t=>+t.mae >= U);
+      if(g.length < 5) continue;                     /* menos de 5 no dice nada */
+      const vuelven = g.filter(t=>R(t) > 0.05);
+      const rReal = g.reduce((s,t)=>s+R(t), 0);
+      filas.push({ U, c, n:g.length, vuelven:vuelven.length,
+        pct: Math.round(vuelven.length / g.length * 100),
+        /* lo que ganan las que vuelven: es lo que se tira al cortar */
+        ganaronLasQueVuelven: vuelven.reduce((s,t)=>s+R(t), 0),
+        /* positivo = cortar ahí habría dado MÁS R que dejarlas correr */
+        ahorro: (-U * g.length) - rReal });
+    }
+    if(!filas.length) return null;
+
+    /* 1️⃣ ¿hay algún umbral donde cortar GANE y además aguante moverlo?
+       Robusto = sus VECINOS INMEDIATOS de la rejilla también ganan, los dos. Así no vale un
+       pico solitario: hace falta una meseta. Y los vecinos se cogen por posición, no por
+       distancia, que es lo que el 26-12 se rompió con la coma flotante. */
+    const vecinoOk = (f)=>{
+      const i = filas.indexOf(f);
+      const lados = [filas[i-1], filas[i+1]].filter(Boolean);
+      /* en los extremos de la rejilla sólo hay un lado; se exige ese */
+      return lados.length > 0 && lados.every(o=>o.ahorro > 0);
+    };
+    const ganadores = filas.filter(f=>f.ahorro > 0 && vecinoOk(f))
+                           .sort((a,b)=>b.ahorro - a.ahorro);
+    const gana = ganadores[0] || null;
+
+    /* 2️⃣ y el punto donde la vuelta deja de ser probable: el primero cuyo % de vuelta cae
+       por debajo de la mitad de su acierto general. Relativo A ÉL, no un 10% inventado:
+       si él acierta el 40%, volver el 15% ya es raro; si acierta el 70%, no lo es. */
+    const ganadas = con.filter(t=>R(t) > 0.05).length;
+    const suAcierto = Math.round(ganadas / con.length * 100);
+    const umbralRaro = Math.max(5, Math.round(suAcierto / 2));
+    const raro = filas.filter(f=>f.pct <= umbralRaro).sort((a,b)=>a.U - b.U)[0] || filas[filas.length-1];
+
+    /* el número que se usa para AVISAR en vivo: si hay uno que gana dinero, ése; si no, el
+       punto donde la vuelta ya es rara, que es lo que de verdad sabemos. */
+    const elegido = gana || raro;
+    return {
+      R: elegido.U,
+      n: elegido.n,
+      vuelven: elegido.vuelven,
+      pct: elegido.pct,
+      /* ⚠️ la diferencia que importa y que el 26-12 estuvo mal: ¿cortar ahí GANA dinero? */
+      cortarGana: !!gana,
+      ahorro: Math.round(elegido.ahorro * 10) / 10,
+      tiraria: Math.round(elegido.ganaronLasQueVuelven * 10) / 10,
+      suAcierto: suAcierto,
+      base: con.length,
+      firme: elegido.n >= PAT_CASOS_FIRMES,
+      /* y la rejilla entera, para que la ventana de Apex pueda enseñarla: Rey mira ahí los
+         datos completos, y en la notificación sólo va la sugerencia. */
+      curva: filas.map(f=>({ R:f.U, n:f.n, vuelven:f.vuelven, pct:f.pct,
+                             ahorro: Math.round(f.ahorro*10)/10 }))
+    };
+  }catch(_){ return null; }
+}
+
 function patronesMismoTexto(a, b){
   const limpia = (s)=>String(s==null?"":s)
     .normalize("NFD").replace(/[\u0300-\u036f]/g,"")   /* fuera acentos */
@@ -2755,29 +2858,54 @@ function patronesResumen(modo){
         accion:"si quieres asegurar, asegura con el stop (muévelo a tu entrada) y no con el botón de cerrar: así el resto sigue corriendo",
         consejo:"cerrar a mano una operación que aún iba a favor" });
     }
-    const salvadas = conMM.filter(t=>+t.mae >= 0.8 && R(t) > 0.05);
-    const perdidasHondas = conMM.filter(t=>+t.mae >= 0.8 && R(t) <= 0.05);
-    if(salvadas.length + perdidasHondas.length >= PAT_MIN_CASOS){
+    /* 🩹 EL AGUANTE — 26-12 REHECHO ENTERO. Antes el umbral era 0,8R ESCRITO A MANO y el
+       consejo decía «ciérrala ahí». Medido sobre sus 142 de MT5: cortar a 0,8R le RESTABA 5,0R
+       (su stop está a 1R, así que a 0,8R sólo quedan 0,2R por perder, y de las 74 que llegaron
+       ahí 10 acabaron mejor y 5 acabaron ganando). El dato era cierto, el consejo no.
+       Ahora el umbral lo pone `patronesPuntoDeCorte` MIDIENDO sus operaciones, y se mueve solo
+       según vaya operando — Rey: «esos números no son fijos, son adaptativos». */
+    out.corte = patronesPuntoDeCorte(conMM);
+    const UC = out.corte ? out.corte.R : null;
+    if(UC != null){
+      const salvadas = conMM.filter(t=>+t.mae >= UC && R(t) > 0.05);
+      const perdidasHondas = conMM.filter(t=>+t.mae >= UC && R(t) <= 0.05);
       const hondas = salvadas.length + perdidasHondas.length;
-      const pct = Math.round(100*salvadas.length/hondas);
-      /* lo que le cuesta aguantar: lo que perdieron las que NO volvieron, menos lo que
-         habrían perdido cortando ahí mismo (0,8R). Es el ahorro real, no un número bonito. */
-      const coste = perdidasHondas.reduce((a,t)=>a + Math.max(0, (-R(t)) - 0.8), 0);
-      out.gestion.push({ ico:"🩹", que:"cuando se te va 0,8R en contra", n:hondas,
-        total:conMM.length, detalle:"solo "+pct+"% acabaron ganando", pct, coste,
-        firme: hondas >= PAT_CASOS_FIRMES,
-        /* éste SÍ es dinero que SALIÓ de su cuenta: lo que perdieron de más las que no
-           volvieron, por encima de lo que habría perdido cortando ahí mismo. */
-        costeEs: "perdido",
-        /* 🔬 el QUÉ VEO de este aviso: el dato COMPLETO, no el titular otra vez. La primera
-           versión usaba el `detalle` como hecho y el recuadro decía dos veces seguidas «solo
-           6% acabaron ganando» — repetirse es lo contrario de explicar. */
-        hecho:"de las "+hondas+" veces que se te fue 0,8R en contra, "+salvadas.length+
-              (salvadas.length===1?" acabó":" acabaron")+" ganando y "+perdidasHondas.length+
-              (perdidasHondas.length===1?" terminó":" terminaron")+" en pérdida",
-        lectura:"una que ya va 0,8R en contra casi nunca vuelve, y esperarla te cuesta más que cortarla",
-        accion:"cuando una llegue a 0,8R en contra, ciérrala ahí: de "+hondas+" veces solo "+salvadas.length+" volvió",
-        consejo: pct < 35 ? "esperar a que vuelva una que ya va 0,8R en contra" : null });
+      if(hondas >= PAT_MIN_CASOS){
+        const pct = Math.round(100*salvadas.length/hondas);
+        const uTxt = String(UC).replace(".", ",") + "R";
+        /* el coste es el AHORRO MEDIDO de cortar ahí, el mismo número que decide el umbral.
+           Si cortar no gana, no hay coste que cobrarle: el aviso pasa a ser informativo. */
+        const ahorro = out.corte.ahorro;
+        out.gestion.push({ ico:"🩹", que:"cuando se te va "+uTxt+" en contra", n:hondas,
+          total:conMM.length, detalle:"solo "+pct+"% acabaron ganando", pct,
+          /* 💰 sólo se le cobra si cortar ahí GANA dinero de verdad y aguanta mover el umbral.
+             Lo contrario es lo que pasó el 26-12: cobrarle 2,4R por no hacer algo que le
+             habría costado más. */
+          coste: (out.corte.cortarGana && ahorro > 0) ? ahorro : 0,
+          costeEs: "perdido",
+          firme: out.corte.firme,
+          hecho:"de las "+hondas+" veces que se te fue "+uTxt+" en contra, "+salvadas.length+
+                (salvadas.length===1?" acabó":" acabaron")+" ganando y "+perdidasHondas.length+
+                (perdidasHondas.length===1?" terminó":" terminaron")+" en pérdida"+
+                (out.corte.cortarGana
+                  ? ("; cortando ahí habrías tenido "+ahorro+"R más")
+                  : ("; cortando ahí habrías tenido "+Math.abs(ahorro)+"R MENOS, porque "+
+                     "las pocas que vuelven ganan más de lo que ahorrarías")),
+          lectura: out.corte.cortarGana
+            ? ("desde "+uTxt+" en contra la vuelta es rara (vuelve el "+pct+
+               "% cuando tú aciertas el "+out.corte.suAcierto+"%), y el dinero que se salva cortando "+
+               "pesa más que el de las que remontan")
+            : ("desde "+uTxt+" en contra la vuelta es rara, pero cortar ahí NO te sale a cuenta: "+
+               "tu stop ya está cerca y las pocas que remontan pagan de sobra las que no"),
+          accion: out.corte.cortarGana
+            ? ("cuando una llegue a "+uTxt+" en contra, ciérrala: de "+hondas+" veces volvi"+
+               (salvadas.length===1?"ó":"eron")+" "+salvadas.length)
+            : ("no la cierres a mano por ir "+uTxt+" en contra: deja que trabaje tu stop. "+
+               "Lo que decide esto es dónde pones el stop al entrar, no cerrar a media operación"),
+          /* y al ⛔/👀 sólo va como fallo si cortar ahí GANA; si no, no hay nada que eliminar */
+          consejo: (out.corte.cortarGana && pct < 35)
+            ? ("esperar a que vuelva una que ya va "+uTxt+" en contra") : null });
+      }
     }
   }
 
@@ -3166,7 +3294,16 @@ function patronesSync(){
     _patSync=ahora;
     const texto=patronesDigest();
     if(!texto||texto==="(sin datos)") return;
-    fetch(nubeUrl()+"/patrones",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({texto})})
+    /* 🩹 26-12 — SU PUNTO DE CORTE VIAJA CON EL DIGEST.
+       El aviso en vivo («va 0,45R en contra → ciérrala») lo manda el worker, que no tiene sus
+       operaciones. El número lo mide AQUÍ `patronesPuntoDeCorte` y se espeja arriba, así que
+       se mueve solo según él vaya operando — Rey: «esos números no son fijos, son adaptativos».
+       Si no sube, el worker calla en vez de inventarse un umbral. */
+    let corte=null;
+    try{ const r=patronesResumen("real"); corte = (r && r.corte) ? {
+      R:r.corte.R, pct:r.corte.pct, n:r.corte.n, vuelven:r.corte.vuelven,
+      cortarGana:r.corte.cortarGana, firme:r.corte.firme } : null; }catch(_){}
+    fetch(nubeUrl()+"/patrones",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({texto, corte})})
       .then(r=>{ if(r&&r.ok){ try{ localStorage.setItem("crtelite_patsync",String(ahora)); }catch(_){} } }).catch(()=>{});
   }catch(_){}
 }

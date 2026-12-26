@@ -1,4 +1,4 @@
-APEX v7.381 — TRADING DESK
+APEX v7.382 — TRADING DESK
 =========================
 
 🔬 AHORA EL ESPEJO TE DICE POR QUÉ, Y SEPARA LO QUE TE CUESTA DINERO DE LO QUE SOLO RINDE POCO
@@ -131,6 +131,153 @@ Pasaba porque los tres avisos de gestión (💸 ✋ 🩹) usaban su propio titul
 Y el candado para que no vuelva a pasar venga de donde venga: si el «QUÉ VEO»
 acaba diciendo lo mismo que el titular, no se pinta — ni en la tarjeta ni en lo
 que recibe Roberto. El banco lo comprueba en los tres recuadros.
+
+═══════════════════════════════════════════════════════════════════════════════
+  AÑADIDO EN LA 7.382 — CUÁNDO SALIR, Y QUE LOS AVISOS NO SE PISEN
+═══════════════════════════════════════════════════════════════════════════════
+
+Dos cosas que pediste: a qué R en contra cerrar, y que las notificaciones dejen de
+pisarse y de ser párrafos. Más tres fallos que destapó tu captura de pantalla.
+
+─────────────────────────────────────────────────────────────────────────────
+1) A QUÉ R EN CONTRA CERRAR: 0,45R — Y NO ES UN NÚMERO MÍO
+─────────────────────────────────────────────────────────────────────────────
+
+Preguntaste a qué R en contra deberías cerrar. Lo medí sobre tus 142 operaciones de
+MT5 con MAE: para cada umbral, lo que GANASTE de verdad contra lo que habrías ganado
+cortando ahí.
+
+   cortar en │ llegan │ vuelven │  histórico  │  tu tramo nuevo
+   ──────────┼────────┼─────────┼─────────────┼─────────────────
+     0,45R   │   94   │ 12 (13%)│   +5,4R ✅  │   +1,4R ✅
+     0,50R   │   91   │ 11 (12%)│   +2,8R ✅  │   +0,5R ✅
+     0,80R   │   74   │  5 ( 7%)│   −5,0R ❌  │   −2,2R ❌   ← el que tenías
+
+EL 0,8R QUE TENÍAS PUESTO LO ESCRIBÍ YO A MANO, Y TE RESTABA DINERO.
+
+Por qué: tu stop ya está a 1R. Cuando una llega a 0,8R en contra solo quedan 0,2R por
+perder. De las 74 que llegaron ahí:
+   · 59 acabaron en −1R igual     → cortar ahorra 0,2R
+   · 10 acabaron MEJOR de −0,8R   → cortarlas las EMPEORA 0,42R cada una
+   ·  5 acabaron GANANDO (+1,72R) → cortarlas te quita 2,52R cada una
+
+Ahora el número lo calcula un mecanismo de TUS operaciones, cada vez que abres la
+tarjeta. Si mañana cambias de stop, de pares o de horario, el número se mueve solo.
+
+DOS CANDADOS, para que no te dé un número de casualidad:
+   · hacen falta 20 operaciones con MAE medido. Con menos, no fija umbral: calla.
+   · tiene que haber MESETA: los umbrales de al lado también tienen que ganar. El
+     primer cálculo daba 0,40R como «el mejor» (+2,3R), pero a 0,35R daba −12,6R.
+     Un número que cambia de signo moviéndolo un pelo es casualidad, no un umbral.
+     Tu 0,45R aguanta: de 0,45R a 0,65R cortar gana, y sale el mismo número tanto en
+     tus 142 históricas como en tus 39 recientes.
+
+Y SI ALGÚN DÍA TUS DATOS DICEN QUE CORTAR NO SALE A CUENTA, el aviso te lo dirá y NO
+te mandará cerrar: «no la cierres a mano por ir X R en contra, deja que trabaje tu
+stop — lo que decide esto es dónde pones el stop al entrar».
+
+─────────────────────────────────────────────────────────────────────────────
+2) EL AVISO EN VIVO CUANDO VA EN CONTRA
+─────────────────────────────────────────────────────────────────────────────
+
+Como el del 50% a favor, pero por el otro lado. Sale UNA vez por operación:
+
+   🩹 Va -0.45R en contra · EURUSD
+      desde 0,45R solo vuelve el 11% → ciérrala
+
+Corto: la sugerencia y un dato. El resto se lee en Apex.
+
+El número no está escrito en el worker: lo mide Apex y se lo espeja. Si no ha llegado,
+el aviso CALLA en vez de inventarse un umbral.
+
+─────────────────────────────────────────────────────────────────────────────
+3) QUE NO SE PISEN: COLA POR PRIORIDAD
+─────────────────────────────────────────────────────────────────────────────
+
+MEDIDO: el worker puede mandarte 80 avisos distintos, 16 sin prioridad declarada, y NO
+había NADA que los espaciara ni que los ordenara. Lo que había era antirrepetición (que
+el mismo aviso no salga dos veces) y ventanas de silencio, que es otra cosa.
+
+Ahora cada aviso entra con su prioridad, deducida de lo que ya trae:
+   3 URGENTE    tu operación viva, el stop, el parcial, tu dinero
+   2 importante lo marcado como fuerte (vigía, noticias)
+   1 normal     estado del sistema
+   0 puede esperar  frases, repasos, buenos días
+
+Si acaba de sonar uno y llega otro que NO es más importante, el nuevo espera turno y
+sale en la siguiente pasada. LO URGENTE NO ESPERA NUNCA: hacer esperar a tu operación
+viva sería peor que el pisado.
+
+─────────────────────────────────────────────────────────────────────────────
+4) LOS TRES FALLOS DE TU CAPTURA
+─────────────────────────────────────────────────────────────────────────────
+
+Mandaste la pantalla con el repaso de una lección que hablaba de «su regla del 80% al
+75%» y dijiste: «esa gestión la quitamos hace tiempo, son datos viejos — Roberto
+debería estar un paso por delante, no 5 por detrás». Había tres fallos:
+
+a) LAS LECCIONES NO CADUCABAN NUNCA. Se guardan con la fecha y el texto, sin ningún
+   sello de qué regla citaban. Cambiaste la regla y la lección siguió viva. Nada la
+   revisaba.
+   Ahora, AL REPASAR, se comparan los números que la lección cita con tu configuración
+   viva; si no cuadran, se retira con lápida. Se hace al repasar y no al guardar a
+   propósito: así caza también las que ya estaban guardadas — tu caso exacto.
+
+b) TU REGLA ESTABA MAL EN EL WORKER. Tenía parcialEnPct=75 (dónde) y parcialPct=80
+   (cuánto). Tu regla es 50 y 50: «habíamos dejado claro EN 50 mover ST y cerrar
+   parciales». Corregido en los tres sitios.
+
+c) EL AVISO SE CORTABA. Metía 160 caracteres de la lección y el teléfono la partía a
+   media frase («...del …»). Ahora va el arranque y la pregunta.
+
+─────────────────────────────────────────────────────────────────────────────
+5) LOS PÁRRAFOS, A CONCRETOS
+─────────────────────────────────────────────────────────────────────────────
+
+El peor era éste, que te soltaba ~500 caracteres cuando devolvías lo ganado:
+
+   «Tu compra en EURUSD llegó a +1.50R y ahora va +0.30R: has devuelto 1.20R sin
+    asegurar nada. 📊 Esto es TU número, de tus 135 operaciones: 85 acabaron en el
+    stop sin parcial previo y te costaron −2.107,67 USD con un 1% de aciertos. Las 24
+    en las que sí tomaste parcial no perdieron NI UNA — ni siquiera las 7 a las que
+    luego les saltó el stop. Tu regla cierra el 80 % en 1R y mueve el stop...»
+
+Y esos números (135, 85, −2.107,67 USD) estaban ESCRITOS A MANO el 13-12. Hoy tienes
+150 operaciones: te estaba mintiendo con cifras viejas.
+
+Ahora dice:
+   «Llegó a +1.50R y va +0.30R: devolviste 1.20R → asegura con el stop en tu entrada.»
+
+El dato de los 85 stops sin parcial NO se ha perdido: sigue vivo y MEDIDO en el espejo
+de Apex, que es donde tú miras los datos completos. Lo que se fue es el párrafo.
+
+Otros tres acortados: el Ejecutor caído, el crédito de IA y el repaso del domingo.
+
+─────────────────────────────────────────────────────────────────────────────
+LOS MECANISMOS QUE VIGILAN TODO ESTO
+─────────────────────────────────────────────────────────────────────────────
+
+· test-el-espejo-elige-por-evidencia.cjs — 86 comprobaciones (eran 71)
+  Entre ellas: que el umbral SALE de los datos (dos poblaciones opuestas → dos
+  veredictos opuestos), que tiene meseta, que con poca base no fija ninguno, y que si
+  cortar no gana no te cobra ni te manda cerrar. La regla del umbral se comprueba sobre
+  60 poblaciones distintas generadas con semilla fija.
+  Atacado con 20 roturas a propósito: 20 cazadas, 0 coladas.
+
+· test-los-avisos-no-se-pisan-ni-van-viejos.cjs — 31 comprobaciones (NUEVO)
+  Nace de tu captura. Ejecuta las funciones del worker: que tu regla de parcial es la
+  tuya, que la lección de tu captura queda retirada, que ningún aviso pasa de 160
+  caracteres, que ninguno lleva el número de tus operaciones escrito a mano, que las
+  prioridades son las correctas, y que lo urgente nunca se encola.
+
+─────────────────────────────────────────────────────────────────────────────
+DOS ERRORES MÍOS QUE CAZARON TUS BANCOS
+─────────────────────────────────────────────────────────────────────────────
+
+· Edité el worker v5.329, que TÚ YA HABÍAS SUBIDO. Las versiones entregadas no se
+  tocan. Restaurado a como estaba; mis cambios van en el v5.330.
+· Mis scripts de Python convirtieron 16.062 saltos de línea (LF→CRLF) en todo el
+  fichero. Invisible, pero dejó 37 bancos en rojo. Convertido de vuelta.
 
 NOVEDADES v7.18  (🕵️ COMPROBÉ LA AUDITORÍA DE ROBERTO)
 ========================================================
