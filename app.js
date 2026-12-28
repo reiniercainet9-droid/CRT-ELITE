@@ -180,7 +180,14 @@ const NUBE_KEYS = ["crtelite_negocio_v1","crtelite_trades_v2",/* 📅 v7.272 —
      Si se quedara solo en este teléfono, al cambiar de aparato la limpieza se ejecutaría otra
      vez y le volvería a apagar avisos que él hubiera vuelto a encender a propósito
      ([[apex-nada-en-un-solo-aparato]], [[apex-cambiar-de-aparato]]). */
-  "crtelite_templo_subido_v1"];
+  "crtelite_templo_subido_v1",
+  /* 📬 v7.385 (28-12) — «QUÉ AVISOS SE LE PUSIERON YA ALGUNA VEZ». Esto TIENE que viajar, y
+     no por comodidad: es lo único que distingue «este aviso es nuevo» de «este aviso lo
+     borró él». Si viviera en un solo aparato, el día que cambie de teléfono o restaure un
+     respaldo la lista saldría vacía y la siembra le RESUCITARÍA todos los avisos que quitó
+     a propósito —hoy mismo, tres— sin que nadie se enterara. Lo cazó el banco
+     ([[apex-nada-en-un-solo-aparato]], [[apex-nada-suyo-se-borra-sin-lapida]]). */
+  "crtelite_avisos_sembrados_v1"];
 /* 🏷️ v7.05 — LOS 26 APARTADOS, CADA UNO CON SU NOMBRE EN CRISTIANO.
    El informe 🔎 de la v7.03 solo sabía nombrar siete, y a Rey le salieron justo los otros:
    leyó "crtelite_conf_v2, crtelite_reglas_v2, crtelite_estrategias_v3, crtelite_estrdefs_v1"
@@ -7152,11 +7159,200 @@ const AVISOS_DEFAULT = [
   { id:"r5", hora:"11:30", nyMin:570, tit:"🇺🇸 NY Apertura activa", dias:"LV", tipo:"normal", on:true, msg:"NY Apertura activa. Ventana válida hasta la hora de corte del Ejecutor." },
   { id:"r6", hora:"13:15", nyMin:675, tit:"⚠️ Se acaban las entradas en 15 min", dias:"LV", tipo:"normal", on:true, msg:"Se cierra tu ventana de entradas: te quedan 15 minutos. Si vas a entrar hoy, es ahora." },
   { id:"r7", hora:"13:30", nyMin:690, tit:"🚫 Se acabaron las entradas", dias:"LV", tipo:"normal", on:true, msg:"Se acabaron las entradas. A partir de aquí, solo gestión de lo que ya está abierto." },
-  { id:"r8", hora:"14:00", nyMin:720, tit:"📅 Viernes — cerrar posiciones", dias:"V", tipo:"fuerte", on:true, msg:"Viernes — cierra posiciones antes del fin de semana. No abras nuevas. Revisa la bitácora de la semana." }
+  { id:"r8", hora:"14:00", nyMin:720, tit:"📅 Viernes — cerrar posiciones", dias:"V", tipo:"fuerte", on:true, msg:"Viernes — cierra posiciones antes del fin de semana. No abras nuevas. Revisa la bitácora de la semana." },
+  /* 🕐 v7.385 (28-12) — LOS CUATRO MOMENTOS QUE MIDIÓ SU ESTUDIO.
+     Encargo de Rey: «calcular basado en datos históricos no sólo mío sino de lo que ha hecho
+     el mercado los mejores horarios exactos para buscar entradas en las diferentes Killzone
+     Asia Londres y NY… para así poner notificaciones para esos horarios», y después:
+     «elige las que pasaron la prueba y colócalas sin que se pisen con nada… ponlas por lo
+     menos 5 minutos antes para estar preparado y ya estar mirando el gráfico».
+     De dónde salen: `herramientas/mejores-horarios-por-killzone.cjs` sobre 180.000 velas M5
+     de SU bróker (14,5 meses). Se eligió el minuto que está en el top-3 de los DOS pares.
+     ⚠️ LONDRES NO ESTÁ AQUÍ A PROPÓSITO: su mejor minuto cambia de una mitad del periodo a
+     la otra en los dos pares (cae al 6º y al 7º puesto), así que es ruido y no merece una
+     alarma. La ventana de Londres entera sigue valiendo; el minuto exacto, no.
+     🔑 Y EL TEXTO NO LLEVA NI UNA HORA ESCRITA: lo escribe `avisosDelEstudioAlDia()` desde
+     `nyMin`, igual que r6 y r7. Si mañana el estudio mueve un momento, el texto se mueve
+     solo. Esto es exactamente lo que Rey reclamó el 28-12 ([[apex-mecanismos-no-leyes]]). */
+  { id:"e1", hora:"21:40", nyMin:1180, tit:"🌏 Asia · el mejor momento", dias:"LV", tipo:"fuerte", on:true, msg:"" },
+  { id:"e2", hora:"03:40", nyMin:100,  tit:"🌆 Pre-Londres · el mejor momento", dias:"LV", tipo:"fuerte", on:true, msg:"" },
+  { id:"e3", hora:"10:10", nyMin:490,  tit:"🌍 Solape Londres-NY · el mejor del día", dias:"LV", tipo:"fuerte", on:true, msg:"" },
+  { id:"e4", hora:"11:10", nyMin:550,  tit:"🇺🇸 Nueva York · el mejor momento", dias:"LV", tipo:"fuerte", on:true, msg:"" }
 ];
+/* 🕐 LOS MOMENTOS MEDIDOS, Y CUÁNTO ANTES AVISAR.
+   `pico` = el minuto NY que ganó el estudio. `antes` = lo que Rey pidió: estar ya delante
+   del gráfico. El aviso se dispara en `pico - antes`, que es el `nyMin` de arriba. */
+const AVISOS_DEL_ESTUDIO = {
+  e1: { pico: 1185, antes: 5, zona: "la sesión de Asia" },
+  e2: { pico: 105,  antes: 5, zona: "Pre-Londres" },
+  e3: { pico: 495,  antes: 5, zona: "el solape Londres-Nueva York" },
+  e4: { pico: 555,  antes: 5, zona: "la sesión de Nueva York" }
+};
+/* los minutos que tiene que haber como poco entre dos avisos suyos para no pisarse */
+const AVISOS_SEPARACION_MIN = 10;
 let REMINDERS = load(K.reminders, null);
 if(!Array.isArray(REMINDERS)) REMINDERS = AVISOS_DEFAULT.map(x=>({...x}));
 function guardarReminders(){ save(K.reminders, REMINDERS); }
+/* ══════════════════════════════════════════════════════════════════════════════════════
+   📬 v7.385 (28-12) — EL TUBO ESTABA CORTADO: UN AVISO NUEVO NO LLEGABA NUNCA
+   ──────────────────────────────────────────────────────────────────────────────────────
+   REY, 28-12, con la captura de su propia notificación delante: «hay cosas clavadas en las
+   notificaciones como esa 0.50 de riesgo, los cambios que se han hecho no son automáticos
+   ni tienen mecanismos, hay muchos que están clavados». TENÍA RAZÓN Y ERA GRAVE.
+
+   MEDIDO ese día contra la nube, no supuesto:
+       el código de aquí decía   «El cupo de hoy es el de mi config del panel 🤖»
+       a su teléfono le llegaba  «Máx 2 trades hoy»            ← el texto de hace meses
+
+   LA CAUSA, en dos líneas de aquí arriba: `REMINDERS = load(...)` y, SOLO si no hay nada
+   guardado, `AVISOS_DEFAULT`. Es decir: el día que su teléfono guardó la lista por primera
+   vez, los textos de fábrica dejaron de mirarse PARA SIEMPRE. Cambiarlos aquí no le llegaba
+   jamás — y un aviso NUEVO tampoco habría aparecido nunca, que es justo lo que hacía falta
+   para los cuatro momentos que midió su estudio.
+
+   ⚠️ LO QUE NO PUEDE HACER ESTO: resucitarle un aviso que él borró a propósito. Por eso no
+   basta con «si no está, ponlo»: se lleva la lista de los que YA se sembraron alguna vez.
+   Si un aviso se sembró y hoy no está, es que lo quitó él, y no vuelve. La lista arranca
+   con los ocho de siempre precisamente para que r3, r4 y r5 —que él borró— sigan borrados.
+   ══════════════════════════════════════════════════════════════════════════════════════ */
+const K_AVISOS_SEMBRADOS = "crtelite_avisos_sembrados_v1";
+/* los ids que ya existían ANTES de este mecanismo: se dan por sembrados para no resucitar
+   ninguno que Rey hubiera borrado. Un id nuevo NO se añade aquí: se añade a AVISOS_DEFAULT. */
+const AVISOS_YA_EXISTIAN = ["r1","r2","r3","r4","r5","r6","r7","r8"];
+function sembrarAvisosNuevos(){
+  try{
+    if(!Array.isArray(REMINDERS)) return false;
+    let ya = null;
+    try{ ya = JSON.parse(localStorage.getItem(K_AVISOS_SEMBRADOS) || "null"); }catch(_){}
+    if(!Array.isArray(ya)) ya = AVISOS_YA_EXISTIAN.slice();   /* primera vez: nada resucita */
+    const tiene = {}; REMINDERS.forEach(r => { if(r && r.id) tiene[r.id] = 1; });
+    const puestos = [];
+    AVISOS_DEFAULT.forEach(d => {
+      if(!d || !d.id) return;
+      if(tiene[d.id]){ if(ya.indexOf(d.id) < 0) ya.push(d.id); return; }
+      if(ya.indexOf(d.id) >= 0) return;        /* se sembró y no está: LO BORRÓ ÉL */
+      REMINDERS.push(Object.assign({}, d));
+      ya.push(d.id);
+      puestos.push(d.tit || d.id);
+    });
+    try{ localStorage.setItem(K_AVISOS_SEMBRADOS, JSON.stringify(ya)); }catch(_){}
+    if(!puestos.length) return false;
+    guardarReminders();
+    try{ robertoVigila("Le he puesto " + puestos.length + " aviso(s) nuevo(s) que antes no"
+      + " podían llegarle porque la lista de su teléfono tapaba la de fábrica: "
+      + puestos.join(" · ") + "."); }catch(_){}
+    return true;
+  }catch(_){ return false; }
+}
+/* ⏰ ¿a qué minuto del día (hora de Rey) suena un aviso? */
+function avisoMinutoSuyo(r, d){
+  try{
+    if(r && typeof r.nyMin === "number" && typeof d === "number") return (((r.nyMin + d) % 1440) + 1440) % 1440;
+    const p = String((r && r.hora) || "").split(":");
+    return (parseInt(p[0], 10) || 0) * 60 + (parseInt(p[1], 10) || 0);
+  }catch(_){ return -999; }
+}
+/* 🚦 COLOCAR UN AVISO SIN PISARLE NINGUNO SUYO — encargo de Rey: «colócalas sin que se
+   pisen con nada, con ninguna otra notificación».
+   Solo se mueve hacia ATRÁS (más pronto). Llegar antes nunca estorba: le da más margen
+   para ponerse delante del gráfico. Llegar DESPUÉS del momento medido lo dejaría inútil,
+   que es justo lo contrario de lo que pidió. Si no hay hueco, se queda donde estaba:
+   mejor que suenen juntos que inventarse una hora rara ([[apex-roberto-no-inventa]]). */
+function avisoSinPisar(quieroNY, miId, d){
+  try{
+    const mios = (Array.isArray(REMINDERS) ? REMINDERS : [])
+      .filter(r => r && r.id !== miId && r.on !== false);
+    const comparten = (a, b) => { try{ const x = parseDias(a), y = parseDias(b);
+      return x.some(dd => y.indexOf(dd) >= 0); }catch(_){ return true; } };
+    const yo = (Array.isArray(REMINDERS) ? REMINDERS : []).find(r => r && r.id === miId);
+    const misDias = yo ? yo.dias : "LV";
+    const ocupados = mios.filter(r => comparten(r.dias, misDias)).map(r => avisoMinutoSuyo(r, d));
+    for(const atras of [0, 5, 10, 15, 20, 25, 30]){
+      const ny = (((quieroNY - atras) % 1440) + 1440) % 1440;
+      const suyo = (((ny + d) % 1440) + 1440) % 1440;
+      const choca = ocupados.some(m => {
+        const dif = Math.abs(m - suyo);
+        return Math.min(dif, 1440 - dif) < AVISOS_SEPARACION_MIN;
+      });
+      if(!choca) return ny;
+    }
+  }catch(_){}
+  return quieroNY;
+}
+/* 🕐 LOS CUATRO AVISOS DEL ESTUDIO SE ESCRIBEN SOLOS, CADA DÍA.
+   Ni la hora ni el texto están escritos en ningún sitio: salen de `nyMin` y del desfase
+   medido con Nueva York. Si Rey mueve uno a mano, deja de ser mío y no se vuelve a tocar
+   —la huella es `estudioNY`, el mismo truco que ya funciona en `robAvisosCorteAlDia()`. */
+function avisosDelEstudioAlDia(){
+  let d; try{ d = desfaseNYaBR(); }catch(_){ return false; }
+  if(typeof d !== "number") return false;
+  let tocado = false; const lista = [];
+  (Array.isArray(REMINDERS) ? REMINDERS : []).forEach(r => {
+    const def = r && AVISOS_DEL_ESTUDIO[r.id];
+    if(!def) return;
+    if(typeof r.nyMin !== "number") return;
+    const deFabrica = (((def.pico - def.antes) % 1440) + 1440) % 1440;
+    const mio = (r.nyMin === deFabrica) || (typeof r.estudioNY === "number" && r.nyMin === r.estudioNY);
+    if(!mio) return;                      /* lo movió él: no es mío para moverlo */
+    const donde = avisoSinPisar(deFabrica, r.id, d);
+    const falta = (((def.pico - donde) % 1440) + 1440) % 1440;
+    const horaSuya = robHHMM(donde + d);
+    const msg = "En " + falta + " minutos entra " + def.zona + ", el mejor momento que midió"
+      + " tu estudio en 14,5 meses del mercado: " + robHHMM(def.pico) + " de Nueva York, las "
+      + robHHMM(def.pico + d) + " tuyas. Ponte delante del gráfico y busca setup.";
+    if(r.nyMin !== donde || r.hora !== horaSuya || r.msg !== msg || r.estudioNY !== donde){
+      if(r.nyMin !== donde) lista.push((r.tit || r.id) + ": " + r.hora + " → " + horaSuya);
+      r.nyMin = donde; r.hora = horaSuya; r.msg = msg; r.estudioNY = donde;
+      tocado = true;
+    }
+  });
+  if(tocado){
+    guardarReminders();
+    if(lista.length){
+      try{ robertoVigila("He apartado sus avisos del estudio para que no le caigan encima de"
+        + " otro: " + lista.join(" · ") + "."); }catch(_){}
+    }
+  }
+  return tocado;
+}
+/* ══════════════════════════════════════════════════════════════════════════════════════
+   🧭 v7.385 (28-12) — EL «RIESGO 0.5%» DEL RESET ESTABA ESCRITO A MANO
+   ──────────────────────────────────────────────────────────────────────────────────────
+   El aviso de las 06:55 NY le cantaba «Riesgo 0.5%» y «Máx 2 trades» con los números
+   TECLEADOS en el texto. Su riesgo y su cupo los pone él en el Ejecutor: el día que los
+   cambiara, el aviso le seguiría diciendo lo de antes. Un aviso que miente sobre su propia
+   regla es peor que no tenerlo, porque lo lee a primera hora y se lo cree.
+   Ahora los números SALEN de su configuración. Y si esa configuración no se puede leer o
+   está caducada, NO SE TOCA EL TEXTO: nunca un número inventado ([[apex-roberto-no-inventa]]).
+   La frase «Si 2 SL, cierro plataforma» es SUYA y se respeta tal cual: no es un dato del
+   sistema, es su regla ([[apex-el-stop-lo-pone-rey-roberto-no-opina]]).
+   ══════════════════════════════════════════════════════════════════════════════════════ */
+function avisoResetAlDia(){
+  try{
+    if(corteCopiaVieja()) return false;            /* dato viejo: mejor callarse */
+    const g = load(K.ejeccfg, null);
+    const c = (g && g.cfg) ? g.cfg : null;
+    if(!c) return false;
+    const r = (Array.isArray(REMINDERS) ? REMINDERS : []).find(x => x && x.id === "r1");
+    if(!r) return false;
+    const partes = [];
+    if(c.riesgoPct != null && isFinite(+c.riesgoPct)) partes.push("riesgo " + (+c.riesgoPct) + "%");
+    if(c.maxOpsDia != null && isFinite(+c.maxOpsDia)) partes.push("máximo " + (+c.maxOpsDia) + " operación(es)");
+    if(c.grado) partes.push("grado mínimo " + String(c.grado));
+    if(!partes.length) return false;               /* nada que decir: no se escribe nada */
+    const msg = "RESET DE DISCIPLINA antes de Pre-NY. Hoy, según tu propia configuración: "
+      + partes.join(" · ") + ". Si 2 SL, cierro plataforma.";
+    /* ¿sigue siendo mío? si él reescribió el texto, no se toca */
+    const mio = (typeof r.resetTexto !== "string") || (r.msg === r.resetTexto);
+    if(!mio) return false;
+    if(r.msg === msg){ if(r.resetTexto !== msg){ r.resetTexto = msg; guardarReminders(); } return false; }
+    r.msg = msg; r.resetTexto = msg;
+    guardarReminders();
+    try{ robertoVigila("Su aviso del Reset ya no lleva el riesgo ni el cupo escritos a mano:"
+      + " los lee de su Ejecutor. Hoy dice «" + partes.join(" · ") + "»."); }catch(_){}
+    return true;
+  }catch(_){ return false; }
+}
 /* ══════════════════════════════════════════════════════════════════════════════
    ⏰ LOS AVISOS QUE REY VE SON LOS QUE LA NUBE DISPARA — v7.25
    ═════════════════════════════════════════════════════════════════════════════
@@ -7223,7 +7419,20 @@ async function avisosAlRelojDelTelefono(){
    del corte se atan a su Ejecutor (que también escribe la hora de Brasil), y solo después se
    apartan los choques y se mandan al reloj del teléfono. Al revés, el corte escribiría una
    hora que el paso siguiente volvería a pisar. */
-function syncRemindersDeGuardia(){ try{ robAvisosNYaSuHora(); }catch(_){} try{ robAvisosCorteAlDia(); }catch(_){} try{ kegelApartarDeLosChoques(); }catch(_){} try{ syncReminders(false); }catch(_){} try{ avisosAlRelojDelTelefono(); }catch(_){}
+/* 📬 v7.385 — EL ORDEN DE AQUÍ ABAJO NO ES CASUAL: primero SEMBRAR (si un aviso nuevo no
+   existe todavía, no hay nada que colocar), luego ponerlos a la hora de Nueva York, y los
+   del estudio AL FINAL, para que tengan la última palabra sobre dónde caen y puedan
+   apartarse de todo lo demás.
+   ⚠️ ESTE COMENTARIO VA FUERA DE LA FUNCIÓN A PROPÓSITO, Y NO NOMBRA LA CABECERA.
+   Dos bancos comprueban que estas llamadas siguen vivas buscando la cabecera de la función
+   de abajo y leyendo SOLO SU PRIMERA LÍNEA. Eso me puso dos rojos seguidos, los dos míos y
+   ninguno del código:
+     1) escribir esto DENTRO empujaba las llamadas a la línea siguiente;
+     2) y al sacarlo fuera, por citar la cabecera entre comillas aquí mismo, el banco
+        encontraba MI COMENTARIO antes que la función y leía 53 caracteres de prosa.
+   Por eso aquí no se escribe esa cabecera de ninguna manera. Los bancos leen el TEXTO: un
+   comentario mío en medio es un cambio de verdad ([[apex-mi-comentario-pone-rojo-un-banco]]). */
+function syncRemindersDeGuardia(){ try{ sembrarAvisosNuevos(); }catch(_){} try{ robAvisosNYaSuHora(); }catch(_){} try{ robAvisosCorteAlDia(); }catch(_){} try{ avisosDelEstudioAlDia(); }catch(_){} try{ avisoResetAlDia(); }catch(_){} try{ kegelApartarDeLosChoques(); }catch(_){} try{ syncReminders(false); }catch(_){} try{ avisosAlRelojDelTelefono(); }catch(_){}
   /* 🕰️ y, por detrás, se pide su hora de corte DE VERDAD a la nube y se vuelve a colocar.
      Lo de aquí arriba corre con lo que haya guardado; esto lo corrige en cuanto llega. Sin
      esta línea, el freno de la copia vieja dejaría sus avisos parados para siempre
@@ -23481,18 +23690,72 @@ function vozWebSiguiente(){
    Se marca EL MENSAJE, que es lo único que no caduca. ⚠️ El botón de leer a mano NO pasa
    por aquí a propósito: eso tiene que poder repetirse las veces que Rey quiera.
    ═══════════════════════════════════════════════════════════════════════════════ */
+/* 🔂 v7.384 (26-12) — LA MARCA EN EL MENSAJE NO BASTA: SE MARCA TAMBIÉN EL TEXTO.
+   ═══════════════════════════════════════════════════════════════════════════════════════
+   Rey, 26-12: «el chat llega completo una sola vez pero lo dice DOS VECES por voz».
+   El guardia de la v7.288 marca `m.dicho` en el OBJETO del mensaje, y eso se pierde en
+   cuanto otro camino crea un objeto nuevo con el mismo texto — que es exactamente lo que
+   hace `iaMostrarJob` con su `c.msgs.push({role:"assistant",content:txt})`. El mensaje es
+   el mismo para Rey, pero para el guardia es otro, y lo lee otra vez.
+   Así que se marca lo único que de verdad no cambia: EL TEXTO. Dos lecturas automáticas
+   del mismo texto en menos de dos minutos son la misma lectura, venga del camino que venga
+   —incluidos los caminos que yo no haya encontrado—. Eso es lo que hace que esto sea un
+   mecanismo y no un parche a un sitio concreto ([[apex-mecanismos-no-leyes]]).
+   ⚠️ El botón de leer a mano sigue sin pasar por aquí, a propósito: eso tiene que poder
+   repetirse las veces que Rey quiera. */
+const IA_VOZ_VENTANA_MS = 120000;
 function iaLeerUnaVez(c, idx, prio){
+  /* ⚠️ ESTA FUNCIÓN TIENE QUE VALER POR SÍ SOLA, SIN NADA DE FUERA.
+     `test-una-respuesta-se-lee-una-vez.cjs` la arranca del código vivo y la ejecuta con
+     `new Function("iaHablar", fuente)`, inyectándole SOLO `iaHablar`. Cualquier variable de
+     fuera que use aquí dentro revienta ahí con un ReferenceError que el `catch` se traga, y
+     entonces no lee NADA: el banco lo cazó al primer intento con «la primera vez no la lee».
+     Por eso el estado va en una propiedad de la propia función y la ventana es local. Es la
+     misma lección de siempre: lo que no se ejecuta no está probado
+     ([[apex-los-bancos-corren-en-otra-carpeta]]). */
+  const VENTANA = 120000;               /* 2 min; el gemelo de arriba es el que leen los bancos */
   try{
     const m = c && c.msgs && c.msgs[idx];
     if(!m || m.role!=="assistant" || !m.content) return;
     if(/^⚠️|^💳|^🚫|^✅/.test(m.content)) return;
     if(m.dicho) return;                 /* ya se leyó: ni se repite ni se pisa */
+    /* la huella: el largo, el principio y el final del texto — lo identifica sin guardarlo
+       entero. Dos respuestas distintas no coinciden en las tres cosas a la vez. */
+    const t = String(m.content);
+    const huella = t.length + "\u00b7" + t.slice(0, 80) + "\u00b7" + t.slice(-40);
+    const ahora = Date.now();
+    const ult = iaLeerUnaVez._dicho || { huella: "", ts: 0 };
+    if(ult.huella === huella && (ahora - ult.ts) < VENTANA){
+      m.dicho = true;                   /* que no vuelva a intentarlo ni por este camino */
+      try{ console.log("[voz] ya dije este mismo texto hace "+Math.round((ahora-ult.ts)/1000)+"s: NO lo repito"); }catch(_){}
+      try{ vozTrazaApunta("repetida-cortada", t.length); }catch(_){}
+      return;
+    }
+    iaLeerUnaVez._dicho = { huella: huella, ts: ahora };
     m.dicho = true;
     iaHablar(m.content, idx, false, prio);
   }catch(_){}
 }
 
+/* 📏 v7.384 — Y UNA TRAZA, PARA MEDIR DE DÓNDE SALE CADA VOZ.
+   Si después de esto Rey sigue oyéndolo dos veces, la segunda NO viene de `iaLeerUnaVez`
+   y hay que saber de dónde viene sin adivinarlo. Esto apunta las últimas 40 veces que algo
+   mandó hablar, con quién llamó. No cuesta nada y no llama a nadie: mirar lo que pasa no
+   puede costar ([[apex-auditar-es-ejecutar]]). Se lee con:
+     node herramientas/mirar-en-el-telefono.cjs "JSON.stringify(IA_VOZ_TRAZA)" */
+let IA_VOZ_TRAZA = [];
+function vozTrazaApunta(que, largo){
+  try{
+    let quien = "";
+    try{ quien = (new Error().stack||"").split("\n").slice(2,5)
+           .map(s=>(s.match(/at ([A-Za-z0-9_$.]+)/)||[])[1]||"?").join(" ← "); }catch(_){}
+    IA_VOZ_TRAZA.push({ h: new Date().toLocaleTimeString("es"), que: que, largo: largo||0, quien: quien });
+    if(IA_VOZ_TRAZA.length > 40) IA_VOZ_TRAZA.shift();
+  }catch(_){}
+}
+
 function iaHablar(texto, idx, yaLimpio, prio, deLaCola, emo){
+  try{ vozTrazaApunta(deLaCola?"cola":"habla", String(texto||"").length); }catch(_){}  /* 📏 v7.384 */
   const _prio = (typeof prio === "number") ? prio : VOZ_CHARLA;
   /* 🔂 el guardia del rebote NO se aplica a lo que SALE de la cola: esa frase es la misma que
      se encoló hace un instante, así que el guardia la mataría siempre. Esto no era teoría —

@@ -1,36 +1,39 @@
-APEX v7.384 — TRADING DESK
+APEX v7.385 — TRADING DESK
 =========================
 
-🧠 ROBERTO PIENSA CON UNA CABEZA MÁS GRANDE — Y TE CUESTA MENOS
+🕐 CUATRO AVISOS NUEVOS: LOS MEJORES MOMENTOS DEL MERCADO, MEDIDOS
 
-· Tu Roberto llevaba meses pensando con un modelo "lite". Ahora las 15 tareas
-  usan Claude Sonnet 5.6: razonamiento de verdad, para el chat y para todo lo
-  que calcula por detrás. Una sola cabeza, sin variación entre lo que te dice
-  y lo que piensa.
+Pediste calcular, con lo que ha hecho el mercado y no solo tus operaciones, los mejores
+horarios para buscar entrada en cada killzone. Medido en 180.000 velas M5 de TU bróker
+(14,5 meses, los dos pares). Avisan 5 minutos antes y vibran fuerte:
 
-🧊 LA CACHÉ LLEVABA TRES MESES PERDIDA
+   🌏 Asia             el momento es 19:45 NY   ·  te aviso 19:40
+   🌆 Pre-Londres                    01:45 NY   ·            01:40
+   🌍 Solape Londres-NY              08:15 NY   ·            08:10   ← el mejor del día
+   🇺🇸 Nueva York                    09:15 NY   ·            09:10
 
-· Su cerebro (101.000 caracteres) se repagaba ENTERO en cada pregunta tuya:
-  147.906 tokens por mensaje, y "en caché: 0". El traductor a OpenRouter
-  aplastaba las marcas de caché al traducir.
-· Arreglado: ahora se reutiliza lo que no cambia. Leer de caché cuesta 20
-  veces menos que volver a mandarlo. Eso es lo que hace que Sonnet quepa.
-· Y el panel "💰 Mi gasto" aprende a leerlo: antes no podía enseñar NUNCA una
-  escritura de caché, y habría contado el doble al encenderse.
+🇬🇧 LONDRES NO TIENE AVISO, Y ES A PROPÓSITO. Partiendo el periodo por la mitad, su mejor
+minuto cae del 1º al 6º puesto en EURUSD y al 7º en USDJPY: es ruido. La ventana de Londres
+sigue valiendo; el minuto exacto, no. No te pongo una alarma que no se sostiene.
 
-🎫 FUERA LA TARJETA DE "¿CON QUÉ CEREBRO TE CONTESTO?"
+Dos cosas que salieron del estudio y no esperaba:
+   · el solape Londres-NY gana al resto del día, por encima de Londres y de Nueva York
+   · las 05:00 NY son lo PEOR de Londres en los dos pares — y ahí acaba tu killzone
 
-· Con una sola cabeza te preguntaba entre dos opciones IDÉNTICAS, te costaba
-  un toque y te cortaba la conversación.
-· Ahora, mientras los dos cerebros sean el mismo modelo, no aparece: Roberto
-  contesta directo. Tampoco llama al "portero", que gastaba una llamada y
-  hasta 7 segundos antes de que abriera la boca.
-· El día que vuelvas a poner dos cabezas distintas, la tarjeta vuelve sola.
+📬 Y LO MÁS IMPORTANTE, QUE TÚ CAZASTE: TUS AVISOS ESTABAN CLAVADOS
 
-💰 Y EL CONTADOR DE GASTO DEJA DE MENTIR
+Tenías razón. Tu teléfono guardó la lista de avisos hace meses y desde entonces NINGÚN
+cambio llegaba: el código decía «el cupo de hoy es el de mi config» y a ti te llegaba
+«Máx 2 trades hoy». Un aviso nuevo tampoco habría aparecido nunca.
 
-· Los modelos nuevos no estaban en la tabla de precios, así que se cobraban
-  al precio de Sonnet-5: hasta 30 veces inflado en el panel.
+   · ahora un aviso nuevo SÍ te llega
+   · y lo que borraste NO resucita (comprobado con los que quitaste)
+   · los textos ya no llevan horas escritas: se escriben solos desde el reloj de Nueva York
+   · cuando EEUU cambie la hora, el texto se corregirá solo sin que nadie toque nada
+   · el Reset ya no dice «Riesgo 0.5%»: lee tu riesgo y tu cupo del Ejecutor
+   · y si ese dato está caducado, se calla antes que inventarse un número
+   · si mueves o reescribes un aviso, deja de ser mío y no vuelvo a tocarlo
+   · ninguno se pisa con otro: guardan 10 minutos como mínimo y se apartan solos
 
 NOVEDADES v7.18  (🕵️ COMPROBÉ LA AUDITORÍA DE ROBERTO)
 ========================================================
