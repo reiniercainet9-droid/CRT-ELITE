@@ -1,39 +1,33 @@
-APEX v7.385 — TRADING DESK
+APEX v7.386 — TRADING DESK
 =========================
 
-🕐 CUATRO AVISOS NUEVOS: LOS MEJORES MOMENTOS DEL MERCADO, MEDIDOS
+🎯 TU GATILLO SE GASTA CON EL STOP, NO AL ENTRAR
 
-Pediste calcular, con lo que ha hecho el mercado y no solo tus operaciones, los mejores
-horarios para buscar entrada en cada killzone. Medido en 180.000 velas M5 de TU bróker
-(14,5 meses, los dos pares). Avisan 5 minutos antes y vibran fuerte:
+Tus palabras de hoy: «si arriesgo el 1% o más es un solo gatillo detrás de un stop, no
+después de un TP o un BE; y si es 0,5 son dos gatillos».
 
-   🌏 Asia             el momento es 19:45 NY   ·  te aviso 19:40
-   🌆 Pre-Londres                    01:45 NY   ·            01:40
-   🌍 Solape Londres-NY              08:15 NY   ·            08:10   ← el mejor del día
-   🇺🇸 Nueva York                    09:15 NY   ·            09:10
+Hasta hoy, cualquier entrada te cerraba el día. Si al 1% tocabas el objetivo, Apex te
+decía que se había acabado — sin que hubieras perdido un céntimo. Eso ya no pasa:
+contra tu tope solo cuentan los stops y lo que tengas abierto, que todavía puede acabar
+en stop. Un TP o un break-even no te quitan nada.
 
-🇬🇧 LONDRES NO TIENE AVISO, Y ES A PROPÓSITO. Partiendo el periodo por la mitad, su mejor
-minuto cae del 1º al 6º puesto en EURUSD y al 7º en USDJPY: es ruido. La ventana de Londres
-sigue valiendo; el minuto exacto, no. No te pongo una alarma que no se sostiene.
+🔢 Y EL «2» DEL PANEL YA NO ESTÁ ESCRITO A MANO
 
-Dos cosas que salieron del estudio y no esperaba:
-   · el solape Londres-NY gana al resto del día, por encima de Londres y de Nueva York
-   · las 05:00 NY son lo PEOR de Londres en los dos pares — y ahí acaba tu killzone
+En la tarjeta de Hoy había cinco «2» metidos a pelo: «de 2 entradas», «/2», «margen
+para 2». El día que cambiaras tu riesgo al 1%, esa tarjeta te habría seguido diciendo
+«2» cuando la verdad era 1. Ahora el número sale de dividir tu tope del día entre tu
+riesgo por entrada, y cambia solo cuando tú cambies cualquiera de los dos.
 
-📬 Y LO MÁS IMPORTANTE, QUE TÚ CAZASTE: TUS AVISOS ESTABAN CLAVADOS
+💰 TU AVISO DE LAS 09:15 DEJA DE MENTIR
 
-Tenías razón. Tu teléfono guardó la lista de avisos hace meses y desde entonces NINGÚN
-cambio llegaba: el código decía «el cupo de hoy es el de mi config» y a ti te llegaba
-«Máx 2 trades hoy». Un aviso nuevo tampoco habría aparecido nunca.
+Decía «Ahora mismo Examen F1 tiene 2.5% y la Fondeada 1.3% — riesgo fijo 0.5%, solo A+,
+máx 1 trade/día». Ese «ahora mismo» era de hace meses, esas cuentas ya no son las tuyas,
+y el «máx 1» contradecía tu propia configuración, que dice 2. Ahora lo escribe un
+mecanismo con el colchón real de tus cuentas vivas y las reglas de tu panel. Si lo
+reescribes tú a mano, deja de ser mío y no lo vuelvo a tocar.
 
-   · ahora un aviso nuevo SÍ te llega
-   · y lo que borraste NO resucita (comprobado con los que quitaste)
-   · los textos ya no llevan horas escritas: se escriben solos desde el reloj de Nueva York
-   · cuando EEUU cambie la hora, el texto se corregirá solo sin que nadie toque nada
-   · el Reset ya no dice «Riesgo 0.5%»: lee tu riesgo y tu cupo del Ejecutor
-   · y si ese dato está caducado, se calla antes que inventarse un número
-   · si mueves o reescribes un aviso, deja de ser mío y no vuelvo a tocarlo
-   · ninguno se pisa con otro: guardan 10 minutos como mínimo y se apartan solos
+La reserva para Nueva York se queda como estaba: Londres nunca puede comerse el día
+entero, gane o pierda. Es una regla de reparto entre sesiones, aparte del gatillo.
 
 NOVEDADES v7.18  (🕵️ COMPROBÉ LA AUDITORÍA DE ROBERTO)
 ========================================================

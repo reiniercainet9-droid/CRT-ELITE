@@ -7353,6 +7353,51 @@ function avisoResetAlDia(){
     return true;
   }catch(_){ return false; }
 }
+/* 💰 SU AVISO DE LAS 09:15 LLEVABA MESES MINTIENDO — 28-12
+   Lo escribio el: «Ahora mismo Examen F1 tiene 2.5% y la Fondeada 1.3% — riesgo fijo 0.5%,
+   solo A+, max 1 trade/dia». Dos averias en una linea: ese «ahora mismo» era de hace meses
+   y esas cuentas ya no son las suyas, y el «max 1» contradecia su propia configuracion, que
+   dice 2. Preguntado el 28-12, Rey: manda su configuracion. Asi que el texto se escribe
+   solo, con el colchon REAL de sus cuentas vivas y las reglas de su panel. Si el lo
+   reescribe a mano, deja de ser mio y no se vuelve a tocar. */
+function avisoMargenAlDia(){
+  try{
+    if(corteCopiaVieja()) return false;
+    const r = (Array.isArray(REMINDERS) ? REMINDERS : []).find(x => x && x.id === "rmsuyrxwo");
+    if(!r) return false;
+    const colchones = [];
+    try{
+      (Array.isArray(CUENTAS) ? CUENTAS : []).filter(x => x && x.fase !== "Cerrada").forEach(x => {
+        const st = (typeof statsCuenta === "function") ? statsCuenta(x) : null;
+        const ddMax = +x.ddMaxPct || 0;
+        if(st && ddMax > 0 && isFinite(+st.progresoPct)){
+          const gastado = (+st.progresoPct < 0) ? Math.abs(+st.progresoPct) : 0;
+          const margen = Math.max(0, Math.round((ddMax - gastado) * 10) / 10);
+          colchones.push(String(x.alias || x.fase || "cuenta") + " " + margen + "%");
+        }
+      });
+    }catch(_){}
+    const reglas = [];
+    const g = load(K.ejeccfg, null);
+    const c = (g && g.cfg) ? g.cfg : null;
+    if(c){
+      if(c.riesgoPct != null && isFinite(+c.riesgoPct)) reglas.push("riesgo " + (+c.riesgoPct) + "%");
+      if(c.maxOpsDia != null && isFinite(+c.maxOpsDia)) reglas.push("máximo " + (+c.maxOpsDia) + " al día");
+      if(c.grado) reglas.push("solo " + String(c.grado));
+    }
+    if(!colchones.length && !reglas.length) return false;
+    const msg = (colchones.length ? ("Colchón que te queda ahora mismo: " + colchones.join(" · ") + ". ") : "")
+      + (reglas.length ? ("Tus reglas de hoy, de tu propio panel: " + reglas.join(" · ") + ".") : "");
+    const mio = (typeof r.margenTexto !== "string") || (r.msg === r.margenTexto);
+    if(!mio) return false;
+    if(r.msg === msg){ if(r.margenTexto !== msg){ r.margenTexto = msg; guardarReminders(); } return false; }
+    r.msg = msg; r.margenTexto = msg;
+    guardarReminders();
+    try{ robertoVigila("Su aviso del margen de las 09:15 ya no lleva los números de hace meses:"
+      + " los lee de sus cuentas vivas y de su Ejecutor."); }catch(_){}
+    return true;
+  }catch(_){ return false; }
+}
 /* ══════════════════════════════════════════════════════════════════════════════
    ⏰ LOS AVISOS QUE REY VE SON LOS QUE LA NUBE DISPARA — v7.25
    ═════════════════════════════════════════════════════════════════════════════
@@ -7432,7 +7477,7 @@ async function avisosAlRelojDelTelefono(){
         encontraba MI COMENTARIO antes que la función y leía 53 caracteres de prosa.
    Por eso aquí no se escribe esa cabecera de ninguna manera. Los bancos leen el TEXTO: un
    comentario mío en medio es un cambio de verdad ([[apex-mi-comentario-pone-rojo-un-banco]]). */
-function syncRemindersDeGuardia(){ try{ sembrarAvisosNuevos(); }catch(_){} try{ robAvisosNYaSuHora(); }catch(_){} try{ robAvisosCorteAlDia(); }catch(_){} try{ avisosDelEstudioAlDia(); }catch(_){} try{ avisoResetAlDia(); }catch(_){} try{ kegelApartarDeLosChoques(); }catch(_){} try{ syncReminders(false); }catch(_){} try{ avisosAlRelojDelTelefono(); }catch(_){}
+function syncRemindersDeGuardia(){ try{ sembrarAvisosNuevos(); }catch(_){} try{ robAvisosNYaSuHora(); }catch(_){} try{ robAvisosCorteAlDia(); }catch(_){} try{ avisosDelEstudioAlDia(); }catch(_){} try{ avisoResetAlDia(); }catch(_){} try{ avisoMargenAlDia(); }catch(_){} try{ kegelApartarDeLosChoques(); }catch(_){} try{ syncReminders(false); }catch(_){} try{ avisosAlRelojDelTelefono(); }catch(_){}
   /* 🕰️ y, por detrás, se pide su hora de corte DE VERDAD a la nube y se vuelve a colocar.
      Lo de aquí arriba corre con lo que haya guardado; esto lo corrige en cuanto llega. Sin
      esta línea, el freno de la copia vieja dejaría sus avisos parados para siempre
@@ -12163,8 +12208,17 @@ function renderHoy(){
   const _gan = _opsSem.filter(t=>esGanada(t)).length;
   const _dec = _gan + _opsSem.filter(t=>esPerdida(t)).length;
   const _pct = _dec ? Math.round(_gan/_dec*100) : null;
-  /* el riesgo del día: lo que ya se ha gastado de su tope de 2 operaciones */
+  /* el riesgo del día: lo gastado de su tope, que se CALCULA (no es un 2 fijo) */
   const _sl = _opsHoy.filter(t=>esPerdida(t)).length;   /* 🛡️ 20-10: un BE no es un stop */
+  /* 🎯 28-12 — EL «2» ESTABA ESCRITO A MANO EN CINCO SITIOS DE ESTA SOLA TARJETA.
+     Rey: «si arriesgo el 1% o mas es un solo gatillo, y si es 0,5 son dos». Su numero no
+     es fijo: sale de dividir su tope del dia entre su riesgo por entrada, y cambia solo el
+     dia que el cambie cualquiera de los dos. Aqui se pide al mecanismo que ya lo calcula.
+     Si algo falla se cae a su configuracion, nunca a un numero inventado. */
+  const _preHoy = (typeof presupuestoDia==="function") ? presupuestoDia(null, _hoyISO) : null;
+  const _cupo = (_preHoy && _preHoy.gatillosMax>0) ? _preHoy.gatillosMax
+              : (_preHoy && _preHoy.maxOps>0 ? _preHoy.maxOps : null);
+  const _quedan = (_preHoy && _preHoy.gatillos!=null) ? _preHoy.gatillos : null;
   /* 🔍 v7.359 (18-12) — «1 DE 2» Y «2 DE 7» ESTABAN PEGADOS Y NO SIGNIFICAN LO MISMO.
      Rey, con la pantalla delante: «ya estoy comenzando a dudar de mis métricas y datos en
      Apex». Y tenía motivo: bajo HOY, «1 de 2» son ENTRADAS (1 de las 2 que le caben con su
@@ -12179,13 +12233,13 @@ function renderHoy(){
   <div class="datos">
     <div class="dato"><span class="dato-k">Hoy</span>
       <span class="dato-v${_opsHoy.length?_clase(_rHoy):""}">${_opsHoy.length?_signo(_rHoy)+"R":"—"}</span>
-      <span class="dato-s">${_opsHoy.length?(_opsHoy.length+" de 2 entradas"):"sin operar"}</span></div>
+      <span class="dato-s">${_opsHoy.length?(_opsHoy.length+(_cupo?(" de "+_cupo+" entradas"):" entrada(s)")):"sin operar"}</span></div>
     <div class="dato"><span class="dato-k">Semana</span>
       <span class="dato-v${_opsSem.length?_clase(_rSem):""}">${_opsSem.length?_signo(_rSem)+"R":"—"}</span>
       <span class="dato-s">${_pct!=null?(_gan+" de "+_dec+" · "+_pct+"%"):(_opsSem.length?"sin ganar ni perder":"sin operar")}</span></div>
     <div class="dato"><span class="dato-k">Stops hoy</span>
-      <span class="dato-v${_sl>=2?" dn":""}">${_sl}<span style="font-size:15px;opacity:.5">/2</span></span>
-      <span class="dato-s">${_sl>=2?"para hasta mañana":"margen para "+(2-_sl)}</span></div>
+      <span class="dato-v${(_cupo&&_sl>=_cupo)?" dn":""}">${_sl}${_cupo?`<span style="font-size:15px;opacity:.5">/${_cupo}</span>`:""}</span>
+      <span class="dato-s">${(_quedan===0||(_cupo&&_sl>=_cupo))?"para hasta mañana":(_quedan!=null?("margen para "+_quedan):(_cupo?("margen para "+Math.max(0,_cupo-_sl)):"—"))}</span></div>
   </div>`;
 
   /* ── 1b. EL PANEL DEL GRÁFICO ──
@@ -14743,7 +14797,7 @@ function renderDiario(){
     const comoVa = pre ? (pre.usado+"% de "+pre.tope+"% usado"+(pre.estimado?" (estimado)":"")) : "";
     const quedan = pre && pre.gatillos!=null ? pre.gatillos : null;
     if(hoyT.length===0) hm.innerHTML=`<div class="empty"><div class="t">Sin trades aún</div><div class="s">${pre?`Tope del día: ${pre.tope}% de riesgo${pre.riesgoOp?` = ${quedan} gatillo(s) al ${pre.riesgoOp}%`:""}. 2 SL = cierre total.`:"2 SL = cierre total."}</div></div>`;
-    else if(sls>=2) hm.innerHTML=`<div class="verd no"><div class="t">⛔ 2 SL HOY — CIERRE TOTAL</div><div class="s">R7: prohibido abrir gráficos operativos hasta mañana.</div></div>`;
+    else if(pre && pre.gatillosMax>0 && sls>=pre.gatillosMax) hm.innerHTML=`<div class="verd no"><div class="t">⛔ ${sls} SL HOY — CIERRE TOTAL</div><div class="s">R7: prohibido abrir gráficos operativos hasta mañana.</div></div>`;
     else if(quedan===0) hm.innerHTML=`<div class="verd no"><div class="t">🚦 SIN GATILLOS HOY</div><div class="s">${comoVa} — cierra plataforma hasta mañana, gane o pierda.</div></div>`;
     else { const neto=hoyT.reduce((a,t)=>a+t.r,0);
       hm.innerHTML=`<div class="verd ${neto>=0?'go':''}"><div class="t">${neto>0?"+":""}${r1(neto)}R hoy</div><div class="s">${quedan!=null?`Te queda ${pre.queda}% = ${quedan} gatillo(s) al ${pre.riesgoOp}%`:comoVa}</div></div>`; }
@@ -19186,21 +19240,40 @@ function presupuestoDia(c, fecha){
     if(riesgoOp==null){ try{ const rv=riesgoVigente(); if(rv && rv.pct>0) riesgoOp=+rv.pct; }catch(_){} }
     const tope = topeRiesgoDia(cta);
     const maxOps = (cta && isFinite(+cta.maxTradesDia) && +cta.maxTradesDia>0) ? +cta.maxTradesDia : 2;
-    /* las de hoy, REALES, abiertas incluidas */
+    /* las de hoy, REALES, abiertas incluidas.
+       28-12 — PALABRAS DE REY: «si arriesgo el 1% o mas es un solo gatillo detras de un
+       stop, no despues de un TP o un BE; y si es 0,5 son dos gatillos». Lo que se gasta es
+       su presupuesto de PERDIDA del dia, no el numero de entradas: ganar no le cuesta
+       capital, asi que no le quita gatillo. Contra el tope cuentan solo
+       (a) lo que ya perdio y (b) lo que tiene abierto, que todavia puede acabar en stop.
+       Un TP o un break-even no restan nada. Su tope de entradas sigue mandando, pero
+       tambien sobre los disparos que GASTAN, nunca sobre los que gano. */
     const hechas = (Array.isArray(TRADES)?TRADES:[]).filter(t => t && t.fecha===f && t.modo==="real"
       && (!cta || !t.cuenta || String(t.cuenta)===String(cta.id)));
-    let usado = 0, estimado = false;
+    let usado = 0, estimado = false, gastaron = 0, enRiesgo = 0;
     hechas.forEach(t => {
+      const abierta = !!t.abierta;
+      const perdio  = (typeof esPerdida==="function") ? !!esPerdida(t) : ((parseFloat(t.r)||0) < 0);
+      if(!abierta && !perdio) return;
       const rp = parseFloat(t.riesgoPct);
-      if(isFinite(rp) && rp>0) usado += rp;
-      else if(riesgoOp>0){ usado += riesgoOp; estimado = true; }
+      let cuesta = null;
+      if(isFinite(rp) && rp>0) cuesta = rp;
+      else if(riesgoOp>0){ cuesta = riesgoOp; estimado = true; }
+      if(cuesta==null) return;
+      usado += cuesta; gastaron++;
+      if(abierta) enRiesgo += cuesta;
     });
     usado = Math.round(usado*100)/100;
+    enRiesgo = Math.round(enRiesgo*100)/100;
     const queda = (tope>0) ? Math.max(0, Math.round((tope-usado)*100)/100) : null;
-    const gatillos = (tope>0 && riesgoOp>0)
-      ? Math.max(0, Math.min(maxOps - hechas.length, Math.floor((queda + 0.0001)/riesgoOp)))
+    const gatillosMax = (tope>0 && riesgoOp>0)
+      ? Math.max(0, Math.min(maxOps, Math.floor((tope + 0.0001)/riesgoOp)))
       : null;
-    return { tope, riesgoOp, usado, queda, gatillos, hechas:hechas.length, maxOps, estimado };
+    const gatillos = (tope>0 && riesgoOp>0)
+      ? Math.max(0, Math.min(maxOps - gastaron, Math.floor((queda + 0.0001)/riesgoOp)))
+      : null;
+    return { tope, riesgoOp, usado, queda, gatillos, gatillosMax, enRiesgo, gastaron,
+             hechas:hechas.length, maxOps, estimado };
   }catch(_){ return null; }
 }
 function guardianRiesgo(){
