@@ -158,6 +158,12 @@ const NUBE_KEYS = ["crtelite_negocio_v1","crtelite_trades_v2",/* 📅 v7.272 —
      Y la POSICIÓN de su cuerpo (`crtelite_fabpos_v3`) ya viajaba: que viaje si está
      puesto o no es la otra mitad de lo mismo. */
   "crtelite_color", "crtelite_cuerpo",
+  /* ✨ v7.387 — Y LA PIEL, por el mismo motivo exacto que el color: es GUSTO, no aparato.
+     Si no viajara, al cambiar de teléfono o al abrir Apex en la PC tendría que volver a
+     elegirla, y ese es justo el fallo que su propio banco cazó el 19-10 con el color.
+     El comentario de arriba lo dejó escrito: «cuando se crea algo con datos SUYOS, sus
+     claves entran aquí el mismo día». Hoy es ese día. */
+  "crtelite_piel",
   /* 🏛️ v7.85 — EL TEMPLO ENTERO, QUE SE HABÍA QUEDADO FUERA. Rey (09-09): "lo de la sección
      nueva del templo no está subiendo… intenté actualizar la web y la sección se quedó
      intacta". No era la actualización: la web y la APK tienen almacenes SEPARADOS, y como
@@ -227,6 +233,8 @@ const NUBE_NOMBRES = {
   /* 🎨🚪 v7.284 — si salieran en crudo, el informe del respaldo diría «crtelite_color» y
      Rey no sabría qué está recuperando ([[apex-roberto-no-inventa]]). */
   "crtelite_color":"el color que elegiste para Apex (oro, naranja o esmeralda)",
+  "crtelite_piel":"la piel de Apex (la de siempre o la nueva)",
+  "crtelite_avisos_sembrados_v1":"la marca de qué avisos ya te sembró Apex (para no repetírtelos)",
   "crtelite_cuerpo":"si el cuerpo pequeño de Roberto está puesto en Apex o retirado",
   "crtelite_iaconvs_v3":"vuestros chats",
   "crtelite_limpiezas_v1":"las limpiezas de chats que mandaste",
@@ -1140,6 +1148,42 @@ function colorAplicar(c){
   return v;
 }
 /* ============================================================
+   ✨ v7.387 — LA PIEL NUEVA (Rey, 30-12, tras ver TradiBook: «el mismo Apex con las
+   mismas secciones, pero con un diseño renovado», y que nada de lo que funciona se rompa).
+
+   EJE APARTE, como el color y el tema: apagada, Apex es exactamente la de siempre —
+   no hay ni una regla vieja modificada en index.html, solo reglas nuevas que exigen
+   «data-visual="nueva"» y que sin el atributo no existen.
+
+   Pone DOS atributos. «data-piel="plana"» no es invento: en index.html hay 27 reglas
+   de relieve apagadas por «:not([data-piel="plana"])» y NADIE ponía nunca ese valor
+   (comprobado el 30-12: cero sitios en app.js, roberto.js, templo.js). Había un modo
+   plano entero escrito y sin interruptor. La piel nueva es plana, así que lo usa.
+
+   ⚠️ APAGADA POR DEFECTO. Rey decide si se queda después de verla en su teléfono.
+   [[apex-la-renovacion-visual-de-apex]] [[apex-nada-definitivo-ni-fijo]] */
+/* 🎨 LA PIEL NUEVA ES LA DE SERIE DESDE LA v7.390 — ORDEN DE REY, 30-12:
+   «Publica, deja la piel nueva encendida».
+
+   ⚠️ FÍJESE EN LA COMPARACIÓN: pregunta si vale "clasica", NO si vale "nueva".
+   Así, quien nunca haya tocado el interruptor se lleva la piel nueva, y quien la haya
+   APAGADO A MANO sigue con la de siempre — su elección guardada manda sobre mi
+   decisión por defecto. Escrito al revés (==="nueva") le habría pisado la elección a
+   cualquiera que la hubiera apagado, que es justo lo que no se hace con un ajuste
+   suyo ([[apex-ofrecer-no-es-exigir]]). */
+function pielActual(){
+  try{ return localStorage.getItem("crtelite_piel")==="clasica" ? "clasica" : "nueva"; }
+  catch(_){ return "nueva"; }
+}
+function pielAplicar(p){
+  const v = p==="nueva" ? "nueva" : "clasica";
+  try{ localStorage.setItem("crtelite_piel", v); }catch(_){}
+  const h = document.documentElement;
+  if(v==="nueva"){ h.setAttribute("data-visual","nueva"); h.setAttribute("data-piel","plana"); }
+  else           { h.removeAttribute("data-visual");      h.removeAttribute("data-piel"); }
+  return v;
+}
+/* ============================================================
    🚪 v7.284 — EL CUERPO PEQUEÑO DE ROBERTO, QUITABLE (Rey, 19-10).
    Gemelo del interruptor del cuerpo grande. Tres mandos (el ojo del menú, la mano de
    Roberto y lo que se ve en pantalla) y UN solo estado: no pueden contarse cosas
@@ -1249,6 +1293,9 @@ function temaAlternar(){
 }
 try{ temaAplicar(temaActual()); }catch(_){}
 try{ colorAplicar(colorActual()); }catch(_){}   /* 🎨 v7.284 — antes de pintar nada */
+try{ pielAplicar(pielActual()); }catch(_){}     /* ✨ v7.387 — y la piel, en la misma tanda:
+   si se pusiera después de pintar, Apex aparecería un instante con la piel vieja y daría
+   un parpadeo. Es el mismo motivo por el que el color va aquí y no más abajo. */
 document.addEventListener("DOMContentLoaded", ()=>{ try{ const b=document.getElementById("btnTema"); if(b) b.onclick=temaAlternar; }catch(_){} });
 /* 🎨 19-10 — el botón 🎨 se fue de la cabecera (no cabía en su teléfono) y vive en el pie
    del menú. Esto se queda por si algún día vuelve: si el botón no está, no pasa nada. */
@@ -9568,7 +9615,7 @@ function viewAjustes(){
 function renderAjustes(){
   const c=$("#ajBody"); if(!c) return;
   const g=guardiaCfg(), rp=repasoCfg();
-  const colAct=colorActual(), temaAct=temaActual();
+  const colAct=colorActual(), temaAct=temaActual(), pielAct=pielActual();
   const vozOn = !!(IA && IA.voz && IA.voz.on);
   const notifOn = !!(typeof NOTIF!=="undefined" && NOTIF.on);
   const cuerpoOn = fabPuesto();
@@ -9584,6 +9631,8 @@ function renderAjustes(){
   H.push(ajFila("tema","Claro u oscuro","Lo mismo, para el sol o para la noche",
     '<span class="aj-seg" id="ajTema"><button data-t="oscuro" class="'+(temaAct!=="claro"?"on":"")+'">🌙 Oscuro</button>'
     +'<button data-t="claro" class="'+(temaAct==="claro"?"on":"")+'">☀️ Claro</button></span>'));
+  H.push(ajFila("piel","Piel nueva","Negro más hondo, filo de luz en las tarjetas y respuesta al tacto. "
+    +(pielAct==="nueva"?"Puesta.":"Apagada — Apex se ve como siempre."), ajSw(pielAct==="nueva","ajPiel")));
   H.push('</div>');
 
   /* ── Roberto ──────────────────────────────────────────────────── */
@@ -9651,6 +9700,8 @@ function renderAjustes(){
   });
   const sw=(id,leer,poner)=>{ const e=$("#"+id); if(!e) return;
     e.onclick=()=>{ const v=!leer(); poner(v); e.classList.toggle("on",v); renderAjustes(); }; };
+  sw("ajPiel", ()=>pielActual()==="nueva",
+     (v)=>{ pielAplicar(v?"nueva":"clasica"); toast(v?"✨ Piel nueva puesta":"Apex como siempre"); });
   sw("ajCuerpo", fabPuesto, ()=>fabAlternar());
   sw("ajGuardia", ()=>guardiaCfg().on, (v)=>{ guardiaGuardar({on:v}); toast(v?"🛡️ Roberto volverá a exigirte":"🛡️ Roberto dejará de exigirte"); });
   sw("ajRepaso", ()=>repasoCfg().on, (v)=>{ repasoGuardar({on:v}); toast(v?"🌅 Repasos encendidos":"🌅 Repasos apagados"); });
@@ -11356,6 +11407,53 @@ function tabsOrdenadas(){
   }catch(_){ _tabsOrden = TABS.slice(); }
   return _tabsOrden;
 }
+/* 🎬 animarTarjetas — LA ENTRADA DE LAS TARJETAS, EN LAS ONCE SECCIONES.
+   ═══════════════════════════════════════════════════════════════════════════════════
+   Rey, 30-12: «que cada vez que abra una ventana veas la transformación». Hasta ahora
+   solo entraban animadas las tarjetas que yo marcaba a mano, y esas vivían únicamente
+   en Análisis. Esto lo hace en cualquier sección sin tocar ni una de las once vistas:
+   se engancha en irA(), que es por donde pasan todas.
+
+   ⚠️ LA REGLA DE ORO DE ESTA FUNCIÓN: NUNCA PUEDE DEJARLE UNA TARJETA INVISIBLE.
+   El CSS pone opacidad 0 solo a .card[data-ent="si"]. Una tarjeta sin esa marca se ve
+   siempre, pase lo que pase. Y además hay DOS seguros:
+     · solo se marcan las tarjetas de la vista ACTIVA y que ya están en pantalla o cerca
+     · un temporizador de 1,2 s las revela todas aunque el observador no dispare nunca
+       (pasa si la vista se oculta a mitad, o si el navegador no trae IntersectionObserver)
+   Prefiero perder la animación mil veces antes que dejarle una tarjeta en blanco con un
+   dato suyo dentro ([[apex-quitando-ruido-le-tape-el-aviso-que-importa]]).
+
+   Y si su teléfono tiene «reducir movimiento», no se marca nada: eso es un ajuste de
+   accesibilidad suyo, no una preferencia mía. */
+let ANIM_OB = null;
+function animarTarjetas(){
+  try{
+    if(typeof pielActual !== "function" || pielActual() !== "nueva") return;
+    if(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const vista = document.querySelector(".view.on");
+    if(!vista) return;
+    const nuevas = [...vista.querySelectorAll(".card")].filter(c => !c.dataset.ent);
+    if(!nuevas.length) return;
+
+    if(!("IntersectionObserver" in window)){ nuevas.forEach(c => c.dataset.ent = "ya"); return; }
+
+    if(!ANIM_OB){
+      ANIM_OB = new IntersectionObserver((ent) => {
+        ent.forEach(e => { if(e.isIntersecting){ e.target.dataset.ent = "ya"; ANIM_OB.unobserve(e.target); } });
+      }, { threshold:.08, rootMargin:"0px 0px -4% 0px" });
+    }
+    nuevas.forEach(c => { c.dataset.ent = "si"; ANIM_OB.observe(c); });
+
+    /* 🛟 EL SEGURO. Si en 1,2 s alguna sigue sin revelarse, se revela a la fuerza. */
+    setTimeout(() => {
+      try{ nuevas.forEach(c => { if(c.dataset.ent !== "ya"){ c.dataset.ent = "ya"; try{ ANIM_OB.unobserve(c); }catch(_){} } }); }catch(_){}
+    }, 1200);
+  }catch(_){
+    /* ante cualquier duda, todo visible */
+    try{ document.querySelectorAll('.card[data-ent="si"]').forEach(c => c.dataset.ent = "ya"); }catch(__){}
+  }
+}
 function irA(id){
   if(id!==TAB) atrasApilar(id);   /* ⬅️ v7.239: deja huella para el botón atrás */
   if(id!==TAB) tabApuntarUso(id); /* 🗂️ 13-12: así el menú aprende qué usa de verdad */
@@ -11363,6 +11461,11 @@ function irA(id){
   document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id==="v-"+id));
   document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.t===id));
   window.scrollTo({top:0,behavior:"instant"});
+  /* 🎬 la entrada de las tarjetas, en CUALQUIER sección. Va con un rAF doble porque
+     las render*() de abajo todavía no han pintado nada cuando se llega aquí: el
+     segundo fotograma es el primer momento en que el navegador ya tiene las tarjetas
+     con su tamaño. Sin eso, la transición no arranca y entran de golpe. */
+  requestAnimationFrame(() => requestAnimationFrame(() => { try{ animarTarjetas(); }catch(_){} }));
   if(id==="hoy")     { renderHoy(); if(!HOY_EV) hoyCargarNoticias(); }
   if(id==="arranque") renderArranque();
   if(id==="analisis") refrescarAnalisisCtx();   /* la cabecera también, no solo los números */
@@ -12178,10 +12281,27 @@ function renderHoy(){
       + '<div class="av-msg" style="margin:0;white-space:pre-line">'+esc(_ult)+'</div></div>';
   }catch(_){}
   try{
-    const _ant = (typeof parteAntesDeEntrar === "function") ? parteAntesDeEntrar() : null;
-    if(_ant) h+='<div class="card" style="border-color:#4a90d9;background:rgba(74,144,217,.06)">'
-      + '<div class="h2" style="margin:0 0 4px;font-size:13px">🎯 Antes de entrar</div>'
-      + '<div class="av-msg" style="margin:0;white-space:pre-line">'+esc(_ant)+'</div></div>';
+    /* 🎨 con la piel nueva puesta, esto se DIBUJA (dos barras por cuenta) en vez de
+       leerse como un párrafo. Apagada, sale el texto de siempre, letra por letra. */
+    const _dib = (typeof pielActual === "function" && pielActual() === "nueva"
+                  && typeof antesDeEntrarHTML === "function") ? antesDeEntrarHTML() : null;
+    if(_dib){
+      h += '<div class="card ae-card">'
+        + '<div class="card-h"><span class="ic">🎯</span><h2>Antes de entrar</h2></div>'
+        + _dib + '</div>';
+      /* las barras crecen en cuanto la tarjeta está pintada. No se usa el observador de
+         Análisis porque esta tarjeta está arriba del todo: cuando la portada se pinta,
+         ya se está viendo. Un rAF doble es el primer momento en que el navegador ya
+         calculó su tamaño, y sin eso la transición no arranca. */
+      requestAnimationFrame(()=>requestAnimationFrame(()=>{
+        try{ document.querySelectorAll(".ae-card .ae-c").forEach(x=>x.classList.add("ae-ya")); }catch(_){}
+      }));
+    } else {
+      const _ant = (typeof parteAntesDeEntrar === "function") ? parteAntesDeEntrar() : null;
+      if(_ant) h+='<div class="card" style="border-color:#4a90d9;background:rgba(74,144,217,.06)">'
+        + '<div class="h2" style="margin:0 0 4px;font-size:13px">🎯 Antes de entrar</div>'
+        + '<div class="av-msg" style="margin:0;white-space:pre-line">'+esc(_ant)+'</div></div>';
+    }
   }catch(_){}
 
   /* ── 1. SUS NÚMEROS ──
@@ -15738,6 +15858,140 @@ function dedujeLaSalida(o, objetivoRR){
   }catch(_){ return null; }
 }
 
+
+/* ═══════════════════════════════════════════════════════════════════════════════════
+   📊 v7.388 — LOS GRÁFICOS Y LAS BARRAS DE LA PIEL NUEVA
+   ───────────────────────────────────────────────────────────────────────────────────
+   Rey, 30-12: «quería Apex con la misma estructura pero con colores, nitidez, los
+   gráficos, las barras — eso fue lo que me dijiste entregarme».
+
+   Tenía razón y yo había entendido mal: pasé el día cambiando esquinas y sombras, que
+   es pintura, cuando lo que le enseñé en la muestra y le gustó eran ESTOS CUATRO
+   DIBUJOS. No existían en Apex; los dibujé yo en la maqueta y nunca los traje.
+
+   Aquí están, con sus datos de verdad y en su estructura de siempre:
+     · anillo    — acierto y factor de beneficio, de un vistazo
+     · curva     — su R acumulada con el área rellena
+     · barras    — por par, por día de la semana y por mes, en positivo y negativo
+     · histograma— dónde caen sus resultados en R
+
+   SIN LIBRERÍAS Y SIN CANVAS: SVG escrito a mano. Una librería de gráficos son cientos
+   de KB que su moto g54 tendría que bajar y arrancar, y aquí no hace falta ninguna.
+
+   ⚠️ NADA DE ESTO INVENTA UN NÚMERO. Todo sale de `metricas()` y `cortePor()`, que son
+   las que ya alimentan el resto de la sección: si un dibujo y una tabla dijeran cosas
+   distintas, el dibujo sobra ([[apex-una-sola-fuente]]).
+
+   ⚠️ VAN DETRÁS DEL INTERRUPTOR de la piel nueva. Apagada, la sección Análisis es
+   exactamente la de siempre, sin una tarjeta de más. */
+
+/* ── el anillo ──────────────────────────────────────────────────────────────────
+   `pct` es cuánto se rellena (0–100) y `txt` lo que va dentro, que NO tiene por qué
+   ser el mismo número: el factor de beneficio se escribe «0,99» pero se dibuja sobre
+   un objetivo de 3. Separarlos es lo que evita el dibujo que se mira a sí mismo
+   ([[apex-el-resultado-mirandose-al-espejo]]). */
+function gxAnillo(pct, txt, sub, color){
+  const R = 46, C = 2 * Math.PI * R;
+  const p = Math.max(0, Math.min(100, +pct || 0));
+  const lleno = (C * p / 100).toFixed(1);
+  return '<div class="gx-an">'
+    + '<svg viewBox="0 0 120 120" aria-hidden="true">'
+    +   '<circle cx="60" cy="60" r="' + R + '" fill="none" stroke="var(--card3)" stroke-width="11"></circle>'
+    +   '<circle cx="60" cy="60" r="' + R + '" fill="none" stroke="' + color + '" stroke-width="11"'
+    +     ' stroke-linecap="round" stroke-dasharray="' + lleno + ' ' + (C - lleno).toFixed(1) + '"'
+    +     ' transform="rotate(-90 60 60)"></circle>'
+    + '</svg>'
+    + '<div class="gx-an-v">' + txt + '</div>'
+    + '</div>'
+    + (sub ? '<div class="gx-sub">' + sub + '</div>' : '');
+}
+
+/* ── la curva, con el área rellena ──────────────────────────────────────────────
+   Se le pasa `m.curve`, que ya es la R acumulada operación a operación. */
+function gxCurva(curve, pos){
+  const v = (curve || []).map(Number).filter(isFinite);
+  if (v.length < 2) return '';
+  const W = 320, H = 110, P = 3;
+  const max = Math.max(...v), min = Math.min(...v);
+  const rango = (max - min) || 1;
+  const x = (i) => (P + i * (W - 2 * P) / (v.length - 1));
+  const y = (n) => (H - P - (n - min) * (H - 2 * P) / rango);
+  let d = "", a = "";
+  v.forEach((n, i) => { const c = (i ? "L" : "M") + x(i).toFixed(1) + " " + y(n).toFixed(1); d += c; a += c; });
+  a += "L" + x(v.length - 1).toFixed(1) + " " + H + "L" + x(0).toFixed(1) + " " + H + "Z";
+  /* el id del degradado lleva un contador, NO un número al azar: con Math.random dos
+     capturas del mismo dato salían distintas y un banco de imagen no podría compararlas */
+  gxCurva.n = (gxCurva.n || 0) + 1;
+  const id = "gxg" + gxCurva.n;
+  const col = pos ? "var(--green)" : "var(--red)";
+  return '<svg class="gx-cv" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" aria-hidden="true">'
+    + '<defs><linearGradient id="' + id + '" x1="0" y1="0" x2="0" y2="1">'
+    +   '<stop offset="0%" stop-color="' + col + '" stop-opacity=".40"/>'
+    +   '<stop offset="100%" stop-color="' + col + '" stop-opacity="0"/>'
+    + '</linearGradient></defs>'
+    + '<path d="' + a + '" fill="url(#' + id + ')"></path>'
+    + '<path d="' + d + '" fill="none" stroke="' + col + '" stroke-width="2"'
+    +   ' stroke-linejoin="round" stroke-linecap="round"></path>'
+    + '</svg>';
+}
+
+/* ── barras horizontales con signo ──────────────────────────────────────────────
+   filas: [{k:"EURUSD", v:-142}, …]. El cero queda a la izquierda y cada barra se mide
+   contra el MAYOR VALOR ABSOLUTO, para que una pérdida grande y una ganancia grande
+   se puedan comparar de un vistazo. */
+function gxBarras(filas, sufijo){
+  const f = (filas || []).filter((x) => x && isFinite(+x.v));
+  if (!f.length) return '';
+  const tope = Math.max(...f.map((x) => Math.abs(+x.v))) || 1;
+  return '<div class="gx-bs">' + f.map((x, i) => {
+    const v = +x.v, pos = v >= 0;
+    const w = Math.max(2, Math.abs(v) * 100 / tope);
+    return '<div class="gx-b" style="--i:' + i + '">'
+      + '<span class="gx-b-k">' + esc(String(x.k)) + '</span>'
+      + '<span class="gx-b-c"><i class="' + (pos ? "pos" : "neg") + '" style="width:' + w.toFixed(1) + '%"></i></span>'
+      /* ⚠️ UN DECIMAL, NO Math.round. Con el redondeo a entero la barra decía «+7 R»
+         y la tabla de debajo, en la MISMA tarjeta, «+6.7R». Dos números distintos para
+         el mismo dato a dos centímetros uno del otro: eso no es un detalle de estilo,
+         es que uno de los dos está mintiendo ([[apex-el-resultado-mirandose-al-espejo]]). */
+      + '<span class="gx-b-v ' + (pos ? "pos" : "neg") + '">' + (pos ? "+" : "") + (Math.round(v*10)/10).toFixed(1) + (sufijo || "") + '</span>'
+      + '</div>';
+  }).join('') + '</div>';
+}
+
+/* ── histograma de resultados en R ──────────────────────────────────────────────
+   Dónde caen sus operaciones. Los tramos NO son decorativos: el de −1 a −2 R es donde
+   se le va el dinero, y por eso tiene que verse como un bloque y no como un número
+   dentro de una tabla. */
+/* 📊 gxHisto — LA FORMA DE SUS RESULTADOS, CON LOS TRAMOS DE LA TARJETA.
+   ═══════════════════════════════════════════════════════════════════════════════════
+   ⚠️ ESTA FUNCIÓN TENÍA SUS PROPIOS TRAMOS Y SUS PROPIOS COLORES, y al ponerla encima
+   de las filas de «Distribución de resultados» se vio el problema en la captura: los
+   tramos «1 a 2» y «2 a 3» salían DORADOS arriba y VERDES abajo, en la misma tarjeta,
+   con los mismos trades dentro. Y los cortes tampoco coincidían: el histograma partía
+   en «< −2 / −2 a −1» donde las filas dicen «≤ −1R / −1 a 0».
+
+   Dos repartos distintos del mismo dato a dos centímetros uno del otro es lo mismo que
+   ya pasó con la barra que decía «+7 R» sobre una tabla que decía «+6.7R»
+   ([[apex-un-dibujo-que-contradice-al-numero-de-al-lado]]).
+
+   Así que ahora NO tiene tramos propios: recibe los de la tarjeta, con su etiqueta, su
+   prueba y su color. El dibujo y las filas no pueden discrepar porque leen lo mismo. */
+function gxHisto(rs, tramos){
+  const v = (rs || []).map(Number).filter(isFinite);
+  if (!v.length || !Array.isArray(tramos) || !tramos.length) return '';
+  const T = tramos.map((b) => ({
+    t: String(b.lbl != null ? b.lbl : b.t || ""),
+    c: b.c || "var(--txt3)",
+    n: v.filter((r) => { try { return (b.test || b.f)(r); } catch (_) { return false; } }).length,
+  }));
+  const tope = Math.max(...T.map((x) => x.n)) || 1;
+  return '<div class="gx-hs">' + T.map((x, i) =>
+      '<div class="gx-h" style="--i:' + i + '">'
+      + '<i style="height:' + (x.n * 100 / tope).toFixed(1) + '%;background:' + x.c + '"'
+      + ' title="' + x.n + ' operaciones"></i>'
+      + '<span>' + esc(x.t) + '</span></div>').join('')
+    + '</div>';
+}
 function metricas(list){
   /* 🧮 v7.247 (10-10) — AQUÍ LOS NÚMEROS SE LEEN COMO NÚMEROS, Y ANTES NO.
      ═══════════════════════════════════════════════════════════════════════════════════════
@@ -15940,6 +16194,75 @@ function renderAnalisis(){
   });
   body.appendChild(diag);
 
+  /* ---------- 1b. 📊 LOS GRÁFICOS DE LA PIEL NUEVA (v7.388) ----------
+     Rey, 30-12: «quería Apex con la misma estructura pero con colores, nitidez, los
+     gráficos, las barras». Estos cuatro dibujos son los que le enseñé en la muestra y
+     nunca traje a Apex. Misma sección, mismo sitio, mismos números: lo que cambia es
+     que ahora se VEN en vez de leerse en una tabla.
+
+     Detrás del interruptor de la piel: apagada, esta sección no tiene ni una tarjeta
+     de más que ayer. Y todo cuelga de un try — un dibujo NUNCA puede dejarle la
+     sección en blanco ([[apex-nada-le-deja-mudo]]). */
+  try{ if(typeof pielActual==="function" && pielActual()==="nueva"){
+    const gc=el("div","card gx-in");
+    /* ⚠️ `m.wr` ES UNA FRACCIÓN (0–1), NO UN PORCENTAJE. Lo escribí como si fuera
+       porcentaje y el anillo salió con «0.46%» y casi vacío teniendo 22 de 48 ganadas
+       (45,8%). Apex lo multiplica por 100 en todos los demás sitios; aquí también.
+       Se vio en la captura, no leyendo el código ([[apex-comprobar-de-verdad]]). */
+    const wr=(+m.wr||0)*100, pf=(m.pf===Infinity?3:(+m.pf||0));
+    gc.innerHTML='<div class="card-h"><span class="ic">🎯</span><h2>De un vistazo</h2></div>'
+      + '<div class="gx-g2">'
+      +   '<div><div class="lbl" style="text-align:center">Acierto</div>'
+      /* ⚠️ «X de Y» TIENE QUE SER LA MISMA CUENTA QUE EL PORCENTAJE DE ARRIBA.
+         Aquí ponía `m.wins + " de " + m.n`, y en el teléfono de Rey salió el anillo
+         diciendo «47.1%» sobre un «16 de 41» que da 39%. No fallaba el anillo: `m.wr`
+         se calcula SOBRE LAS DECISIVAS (`wins/decisivos`, las BE no cuentan, app.js
+         ~15958) y yo escribí debajo el total. 16 de 34 decisivas SÍ es 47,1%.
+         Mismo error que la barra «+7 R» sobre la tabla «+6.7R»: el número de al lado
+         contradecía al dibujo ([[apex-un-dibujo-que-contradice-al-numero-de-al-lado]]).
+         Y el banco no lo cazó porque sembraba operaciones sin una sola BE, así que
+         decisivos y total coincidían. Ya siembra BE. */
+      +     gxAnillo(wr, r1(wr)+"%", m.wins+" de "+m.decisivos+" decisivas", "var(--acc)")
+      +   '</div>'
+      +   '<div><div class="lbl" style="text-align:center">Factor</div>'
+      /* el factor se DIBUJA sobre 3, que es su objetivo, y se ESCRIBE tal cual: un
+         anillo lleno al 100% con un factor de 0,99 sería mentirle con un dibujo
+         ([[apex-el-resultado-mirandose-al-espejo]]) */
+      +     gxAnillo(Math.min(100, pf*100/3), fmtPF(m.pf), "objetivo 3", (m.pf>=1?"var(--green)":"var(--red)"))
+      +   '</div>'
+      + '</div>';
+    body.appendChild(gc);
+
+    /* ⚠️ AQUÍ NO VA UNA CURVA NI UNA DISTRIBUCIÓN NUEVAS, Y ES A PROPÓSITO.
+       Las puse, miré la sección entera y salían DOS de cada: Apex ya tiene abajo
+       «Curva de capital (R acumulada)» y «Distribución de resultados», y «Por par» y
+       «Por día de la semana» entre sus cortes. Duplicar una tarjeta no es renovar, es
+       ensuciar — y dos dibujos del mismo dato acaban diciendo cosas distintas
+       ([[apex-una-sola-fuente]]).
+       Lo que se hace en su lugar es MEJORAR las suyas: curvaSVG() dibuja con el área
+       rellena y animada, y las .distbar salen con relieve. Mismo sitio, mismos números,
+       otro aspecto. Aquí solo queda lo que NO existía: los dos anillos de un vistazo. */
+
+    /* 🎬 LAS ANIMACIONES SE DISPARAN CUANDO LA TARJETA ENTRA EN PANTALLA, no al pintar.
+       Si se animara todo de golpe al abrir la sección, lo de abajo terminaría su
+       animación sin que Rey lo haya visto: habría pagado el coste y perdido el efecto.
+       Y si su teléfono tiene «reducir movimiento», no se anima nada: eso es un ajuste
+       de accesibilidad suyo, no una preferencia mía. */
+    try{
+      const quieto = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const tarjetas = body.querySelectorAll(".gx-in");
+      if(quieto || !("IntersectionObserver" in window)){
+        tarjetas.forEach(x=>x.classList.add("gx-ya"));
+      }else{
+        const ob=new IntersectionObserver((ent)=>{
+          ent.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add("gx-ya"); ob.unobserve(e.target); } });
+        },{threshold:.18});
+        tarjetas.forEach(x=>ob.observe(x));
+      }
+    }catch(_){ body.querySelectorAll(".gx-in").forEach(x=>x.classList.add("gx-ya")); }
+  } }catch(_){}
+
+
   /* ---------- 1z. 🪞 EL ESPEJO: SUS PATRONES BUENOS Y MALOS (v7.378) ----------
      Rey, 25-12: «ese resumen de patrones repetitivos en general es muy importante» y «que
      tan solo con mirar ese resumen yo vaya viendo diariamente en que estoy mejorando».
@@ -16090,7 +16413,20 @@ function renderAnalisis(){
     {lbl:"≥ 3R", test:r=>r>=3, c:"var(--gold)"}
   ];
   const maxB=Math.max(...buckets.map(b=>list.filter(t=>b.test(t.r)).length),1);
-  dist.innerHTML=`<div class="card-h"><span class="ic">📊</span><h2>Distribución de resultados</h2></div>
+  /* 📊 EL HISTOGRAMA VA ENCIMA DE SUS FILAS, NO EN LUGAR DE ELLAS.
+     Rey vio este dibujo en la muestra y lo reclamó. Su tarjeta ya reparte los trades
+     por tramo de R en filas con barra — lo que no tenía es la forma de la
+     distribución de un golpe: si el bulto está a la izquierda (pérdidas) o si hay cola
+     a la derecha (ganadores grandes). Las filas se quedan con sus cuentas exactas.
+     Solo con la piel nueva; apagada, la tarjeta es la de siempre. */
+  let gxH = "";
+  try{
+    if(typeof pielActual==="function" && pielActual()==="nueva" && typeof gxHisto==="function"){
+      const rsD = list.map(x=>parseFloat(x.r)).filter(isFinite);
+      if(rsD.length){ gxH = gxHisto(rsD, buckets); dist.classList.add("gx-in"); }
+    }
+  }catch(_){ gxH = ""; }
+  dist.innerHTML=`<div class="card-h"><span class="ic">📊</span><h2>Distribución de resultados</h2></div>${gxH}
     <p class="desc">Cómo se reparten tus ${m.n} trades por tamaño de R. Una estrategia sana tiene pérdidas contenidas y algunos ganadores grandes que tiran del conjunto.</p>`;
   buckets.forEach(b=>{
     const c=list.filter(t=>b.test(t.r)).length;
@@ -16107,7 +16443,10 @@ function renderAnalisis(){
   cv.innerHTML=`<div class="card-h"><span class="ic">📉</span><h2>Curva de capital (R acumulada)</h2></div>`;
   cv.appendChild(curvaSVG(m.curve));
   cv.appendChild(el("div","legend",
-    `<span><i style="background:var(--gold)"></i>R acumulada: ${m.rNeto>0?"+":""}${r1(m.rNeto)}R</span>
+    /* 🎨 el cuadradito de la leyenda seguía en dorado fijo mientras la línea ya se
+       pinta verde o roja según el signo: la foto salía con un cuadro dorado al lado de
+       una curva verde. Una leyenda que no coincide con su dibujo es peor que no tenerla. */
+    `<span><i style="background:${m.rNeto>=0?"var(--green)":"var(--red)"}"></i>R acumulada: ${m.rNeto>0?"+":""}${r1(m.rNeto)}R</span>
      <span><i style="background:var(--red)"></i>Drawdown máx: −${r1(m.dd)}R</span>
      <span><i style="background:var(--txt3)"></i>Racha: ${m.maxW}W / ${m.maxL}L</span>`));
   body.appendChild(cv);
@@ -16134,7 +16473,21 @@ function renderAnalisis(){
   cortes.forEach(c=>{
     if(!c.d.length) return;
     const card=el("div","card");
-    let h=`<div class="card-h"><span class="ic">${c.ic}</span><h2>${c.t}</h2></div>
+    /* 📊 LA BARRA VA ENCIMA DE LA TABLA, Y LA TABLA SE QUEDA.
+       Rey pidió «los gráficos, las barras» — no pidió perder los números. Su tabla
+       lleva N, WR, esperanza y R neto por cada corte, y eso no cabe en un dibujo. Así
+       que el dibujo contesta de un golpe «¿qué par me está costando dinero?» y la
+       tabla sigue debajo para el porqué. Quitarla sería cambiarle información por
+       adorno ([[apex-quitando-ruido-le-tape-el-aviso-que-importa]]).
+       Solo con la piel nueva puesta: apagada, la tarjeta es la de siempre. */
+    let gx="";
+    try{
+      if(typeof pielActual==="function" && pielActual()==="nueva" && c.d.length>=2 && typeof gxBarras==="function"){
+        gx = gxBarras(c.d.map(x=>({ k:x.k, v:(+x.rNeto||0) }))," R");
+        card.classList.add("gx-in");
+      }
+    }catch(_){ gx=""; }
+    let h=`<div class="card-h"><span class="ic">${c.ic}</span><h2>${c.t}</h2></div>${gx}
       <div class="tw"><table class="tbl">
       <tr><th>${c.t.replace("Por ","").replace("¿","").replace("?","")}</th><th class="num">N</th><th class="num">WR</th><th class="num">Exp.</th><th class="num">R neto</th></tr>`;
     c.d.forEach(x=>{
@@ -16492,6 +16845,24 @@ function mostrarCriterio(t){
 }
 
 /* ---- Gráfica SVG de la curva ---- */
+/* 📉 curvaSVG — LA CURVA DE SU R ACUMULADA.
+   ═══════════════════════════════════════════════════════════════════════════════════
+   🎨 30-12 — ESTA CURVA LLEVABA LOS COLORES DE UNA PALETA QUE YA NO EXISTE.
+   Estaban escritos a mano: #F5C542 (el dorado VIEJO, antes de que el acento subiera a
+   #FFB300) y #2A3E66 (azul marino de cuando el fondo de Apex era azul). O sea que la
+   curva no seguía el acento que Rey eligiera —en Esmeralda, toda su app en verde-azulado
+   y la curva en dorado— ni cambiaba en modo claro, donde un #6B7EA3 sobre blanco casi no
+   se lee. No era una decisión de diseño: era un resto que nadie volvió a mirar
+   ([[apex-una-etiqueta-escrita-a-mano-no-la-compara-nadie]]).
+
+   Ahora usa las variables del tema, así que sigue sola su color y su modo. Y el color lo
+   decide el SIGNO: verde si su R acumulada está arriba, rojo si está abajo. Eso no es
+   decoración — es el dato más importante de la tarjeta dicho sin leer un número.
+
+   ⚠️ EL `id` DEL DEGRADADO ERA FIJO ("gr"). Dos curvas en la misma pantalla compartían
+   id y la segunda se pintaba con el degradado de la primera. Ahora lleva contador.
+   NO lleva Math.random: con un id al azar, dos capturas del mismo dato salen distintas y
+   ningún banco de imagen puede compararlas ([[apex-las-frases-salian-de-un-math-random]]). */
 function curvaSVG(curve){
   const W=600,H=190,P=26;
   const min=Math.min(...curve,0), max=Math.max(...curve,0);
@@ -16500,21 +16871,25 @@ function curvaSVG(curve){
   const y=v=>H-P-((v-min)/rng)*(H-P*2);
   const pts=curve.map((v,i)=>x(i)+","+y(v)).join(" ");
   const zero=y(0);
+  curvaSVG.n=(curvaSVG.n||0)+1;
+  const gid="crv"+curvaSVG.n;
+  const arriba=(curve[curve.length-1]||0)>=0;
+  const COL=arriba?"var(--green)":"var(--red)";
   const area=`M ${x(0)},${zero} `+curve.map((v,i)=>"L "+x(i)+","+y(v)).join(" ")+` L ${x(curve.length-1)},${zero} Z`;
   const s=document.createElementNS("http://www.w3.org/2000/svg","svg");
   s.setAttribute("viewBox","0 0 "+W+" "+H);
   s.setAttribute("class","chart");
   s.setAttribute("preserveAspectRatio","none");
   s.innerHTML=`
-    <defs><linearGradient id="gr" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#F5C542" stop-opacity=".28"/>
-      <stop offset="100%" stop-color="#F5C542" stop-opacity="0"/></linearGradient></defs>
-    <line x1="${P}" y1="${zero}" x2="${W-P}" y2="${zero}" stroke="#2A3E66" stroke-width="1.5" stroke-dasharray="4 4"/>
-    <path d="${area}" fill="url(#gr)"/>
-    <polyline points="${pts}" fill="none" stroke="#F5C542" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
-    <circle cx="${x(curve.length-1)}" cy="${y(curve[curve.length-1])}" r="4.5" fill="#F5C542"/>
-    <text x="${P}" y="14" fill="#6B7EA3" font-size="11" font-family="sans-serif">${r1(max)}R</text>
-    <text x="${P}" y="${H-6}" fill="#6B7EA3" font-size="11" font-family="sans-serif">${r1(min)}R</text>`;
+    <defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="${COL}" stop-opacity=".34"/>
+      <stop offset="100%" stop-color="${COL}" stop-opacity="0"/></linearGradient></defs>
+    <line x1="${P}" y1="${zero}" x2="${W-P}" y2="${zero}" stroke="var(--line2)" stroke-width="1.5" stroke-dasharray="4 4"/>
+    <path class="crv-area" d="${area}" fill="url(#${gid})"/>
+    <polyline class="crv-linea" points="${pts}" fill="none" stroke="${COL}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle class="crv-punta" cx="${x(curve.length-1)}" cy="${y(curve[curve.length-1])}" r="4.5" fill="${COL}"/>
+    <text x="${P}" y="14" fill="var(--txt3)" font-size="11" font-family="inherit">${r1(max)}R</text>
+    <text x="${P}" y="${H-6}" fill="var(--txt3)" font-size="11" font-family="inherit">${r1(min)}R</text>`;
   return s;
 }
 
@@ -18444,6 +18819,105 @@ function cuentasVivas(){
    una lista fija de nombres ni de palabras como «demo»: es la MEDICIÓN de si tiene
    operaciones cerradas ahí o dinero movido, así que una cuenta nueva empieza callada y pasa
    sola al parte entero en cuanto se mueva ([[apex-mecanismos-no-leyes]]). */
+/* 🎯 ANTES DE ENTRAR, DIBUJADO — v7.389.
+   ═══════════════════════════════════════════════════════════════════════════════════
+   Rey, 30-12, viendo su portada después de que yo le dijera que estaba renovada:
+   «la tercera imagen es lo mismo con lo mismo, misma letra, mismo gráfico, mismos
+   colores, mismo todo».
+
+   Tenía razón, y esta tarjeta era el ejemplo más claro. Lo que ve al abrir Apex, lo
+   primero, lo que mira ANTES DE TOMAR UNA OPERACIÓN, es esto:
+
+     🎯 FundedNext 6k exámen · Examen F1: -1.14% · te faltan 9.14% (+548.54 USD), unas
+     17 operaciones · 15 días a tu ritmo · hoy llevas -1.00% en 1 operación(es) · hoy
+     puedes perder 4.00% más · hasta romperla, 8.86%
+
+   Siete datos de dinero metidos en un párrafo, separados por puntos medios, tres
+   cuentas seguidas. Para saber cuánto le queda hasta romper la cuenta hay que LEER
+   hasta el final de la frase. Eso no es un problema de gusto: es que el número que le
+   impide reventar una cuenta fondeada está escondido en una coma.
+
+   Aquí cada cuenta es una tarjeta con DOS barras, que son las dos preguntas que se
+   hace antes de entrar:
+     · CUÁNTO LLEVO del objetivo  → barra de avance
+     · CUÁNTO ME QUEDA hasta romperla → barra de margen, que se pone roja al acercarse
+
+   Los números son EXACTAMENTE los mismos que el texto: salen de progresoCuenta(), sin
+   un solo cálculo nuevo. Lo único que cambia es que se ven.
+
+   ⚠️ Esto NO sustituye al texto si la piel nueva está apagada: ahí sigue el párrafo de
+   siempre, letra por letra. */
+function antesDeEntrarHTML(){
+  try{
+    if(typeof cuentasVivas !== "function" || typeof progresoCuenta !== "function") return null;
+    const filas = [];
+    const calladas = [];
+    cuentasVivas().forEach(c => {
+      const p = progresoCuenta(c);
+      if(!p) return;
+      if(!p.nOps && !p.pl){ calladas.push(p.nombre); return; }
+
+      const pct = +p.progresoPct || 0;
+      const obj = (p.target != null) ? +p.target : null;
+      /* avance hacia el objetivo: por debajo de cero no hay avance que enseñar, y una
+         barra negativa mentiría sobre lo andado. Se queda a cero y el número lo dice. */
+      const avance = (obj && obj > 0) ? Math.max(0, Math.min(100, pct * 100 / obj)) : null;
+
+      /* margen: lo que le queda hasta romperla. La barra se llena según lo GASTADO, no
+         lo que queda — una barra que se vacía se lee como «me estoy quedando sin», que
+         es justo la sensación correcta ([[apex-el-tope-del-dia-es-riesgo]]). */
+      const mT = (p.margenTot != null) ? Math.max(0, +p.margenTot) : null;
+      const mD = (p.margenDia != null) ? Math.max(0, +p.margenDia) : null;
+      const ddT = (p.ddTot != null) ? Math.abs(+p.ddTot) : null;
+      const gastado = (mT != null && ddT) ? Math.max(0, Math.min(100, (ddT - mT) * 100 / ddT)) : null;
+      /* 🔴 el rojo no es por gusto: por debajo de 2% de margen está a dos operaciones
+         de romper la cuenta con su riesgo al 1% ([[apex-el-riesgo-real-no-es-el-escrito]]). */
+      const apuro = (mT != null && mT <= 2);
+
+      let h = '<div class="ae-c' + (apuro ? " ae-apuro" : "") + '">';
+      h += '<div class="ae-h"><span class="ae-n">' + esc(p.nombre) + '</span>'
+        +  '<span class="ae-p ' + (pct >= 0 ? "pos" : "neg") + '">'
+        +  (pct >= 0 ? "+" : "") + pct.toFixed(2) + '%</span></div>';
+
+      /* 📉 UNA BARRA VACÍA NO DICE NADA, Y OCUPA LO MISMO QUE UNA LLENA.
+         En su teléfono las TRES cuentas salieron con la barra de objetivo a cero,
+         porque las tres están en negativo: no hay avance que enseñar. Tres barras
+         vacías seguidas no informan, solo hacen ruido y empujan hacia abajo la barra
+         que sí importa, la de «hasta romperla».
+         Con el progreso en cero o por debajo, se queda el renglón con el número y se
+         quita la barra. Cuando empiece a subir, vuelve sola. */
+      if(avance != null && pct > 0){
+        h += '<div class="ae-l"><span>objetivo ' + obj.toFixed(0) + '%</span>'
+          +  '<span>' + (p.faltaPct != null && p.faltaPct > 0
+                ? ("faltan " + p.faltaPct.toFixed(2) + "%" +
+                   (p.faltaOps ? " · ~" + p.faltaOps + " ops" : ""))
+                : "✅ alcanzado") + '</span></div>';
+        h += '<div class="ae-b"><i style="width:' + avance.toFixed(1) + '%"></i></div>';
+      } else if(obj && obj > 0){
+        h += '<div class="ae-l"><span>objetivo ' + obj.toFixed(0) + '%</span>'
+          +  '<span>' + (p.faltaPct != null ? ("faltan " + p.faltaPct.toFixed(2) + "%") : "") + '</span></div>';
+      }
+
+      if(gastado != null){
+        h += '<div class="ae-l"><span>hasta romperla</span>'
+          +  '<span class="' + (apuro ? "neg" : "") + '">' + mT.toFixed(2) + '% '
+          +  (mD != null ? ("· hoy " + mD.toFixed(2) + "%") : "") + '</span></div>';
+        h += '<div class="ae-b ae-r"><i style="width:' + gastado.toFixed(1) + '%"></i></div>';
+      }
+
+      if(p.opsHoy) h += '<div class="ae-hoy">hoy: ' + ((+p.pctHoy>=0?"+":"") + (+p.pctHoy).toFixed(2))
+        + '% en ' + p.opsHoy + ' operación' + (p.opsHoy===1?"":"es") + '</div>';
+      if(p.faltan && p.faltan.length) h += '<div class="ae-ojo">⚠️ sin ' + esc(p.faltan.join(" ni "))
+        + ' en la ficha: esto va a medias</div>';
+
+      h += '</div>';
+      filas.push(h);
+    });
+    if(!filas.length) return null;
+    if(calladas.length) filas.push('<div class="ae-sin">sin estrenar: ' + esc(calladas.join(" · ")) + '</div>');
+    return filas.join("");
+  }catch(_){ return null; }
+}
 function parteAntesDeEntrar(){
   const fuera = [], calladas = [];
   cuentasVivas().forEach(c => {

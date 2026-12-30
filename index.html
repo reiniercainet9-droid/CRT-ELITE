@@ -1517,6 +1517,534 @@ html:not([data-piel="plana"]) .hdr-ic{
 html:not([data-piel="plana"]) .hdr-ic:active{ transform:translateY(1px);
   box-shadow:inset 0 2px 5px rgba(0,0,0,.35) }
 
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+   ✨ v7.388 — PIEL NUEVA «TERMINAL». Rey, 30-12, tras ver TradiBook: «el mismo Apex
+   con las mismas secciones y ventanas, pero con un diseño gráfico renovado».
+
+   ⚠️ ESTA ES LA SEGUNDA VERSIÓN, Y LA PRIMERA FUE UN FRACASO QUE HAY QUE DEJAR ESCRITO.
+   ═════════════════════════════════════════════════════════════════════════════════
+   La v7.387 cambiaba `--card` de #121215 a #101014, `--r` de 16 a 18 y ponía un filo
+   de luz de 1px al 16%. Un banco de 20 comprobaciones la dio por buena… midiendo que
+   las VARIABLES cambiaban. Rey la instaló y dijo: «está exactamente igual, nada cambió
+   ni encendida ni apagada». Tenía razón. Medido después píxel a píxel: diferencia media
+   de 6,45 sobre 255 — un 2,5 %. Invisible en un teléfono.
+
+   Y encima dos de esos cambios no hacían NADA: `.card` tiene `border-radius:18px` fijo,
+   no `var(--r)`, así que tocar `--r` no movía una sola esquina.
+
+   LA LECCIÓN: «¿cambió la variable?» no es la pregunta. La pregunta es «¿se VE distinto?»,
+   y eso se mide comparando capturas, no leyendo `getComputedStyle`. Un banco verde que
+   mide lo que no importa es peor que ninguno ([[apex-un-banco-verde-puede-no-vigilar-nada]]).
+
+   QUÉ CAMBIA DE VERDAD AQUÍ, Y POR QUÉ ESO SÍ SE NOTA:
+     · esquinas de 18px a 7px — la app pasa de «burbujas» a «terminal». Es el cambio
+       que más se nota de todos y el que menos puede romper nada.
+     · negro PURO (#000) en vez de #0A0A0C — en la pantalla OLED del moto g54 el fondo
+       se apaga de verdad y las tarjetas flotan.
+     · los botones de acento pierden el degradado y pasan a color plano.
+     · las cabeceras de tarjeta van en VERSALITAS con tracking: cambia la textura de
+       toda la app de un vistazo, sin mover una sola palabra de sitio.
+
+   LO QUE NO SE TOCA, PASE LO QUE PASE:
+     · `--green` y `--red`: dicen si gana o pierde, no son decoración (Rey: «no toques
+       nada de las confirmaciones de colores»).
+     · ni una sección, ni un número, ni un texto. Esto es piel.
+     · apagada, Apex vuelve a ser byte por byte la de siempre: ninguna regla vieja
+       está modificada, solo hay reglas nuevas que exigen `data-visual="nueva"`.
+   ═══════════════════════════════════════════════════════════════════════════════ */
+
+html[data-visual="nueva"]{
+  --bg:#000000;
+  --bg2:#000000;
+  --card:#0D0D11;
+  --card2:#131319;
+  --card3:#1C1C23;
+  --line:rgba(255,255,255,.09);
+  --line2:rgba(255,255,255,.16);
+}
+
+/* ── 1 · LAS ESQUINAS ──────────────────────────────────────────────────────────
+   De 18px a 7px. Es UN número y cambia la cara de la app entera. */
+html[data-visual="nueva"] .card{
+  border-radius:7px;
+  background:var(--card);              /* plano: fuera el degradado */
+  box-shadow:0 1px 0 rgba(255,255,255,.045) inset, 0 16px 38px -30px #000;
+}
+html[data-visual="nueva"] .btn{ border-radius:7px }
+html[data-visual="nueva"] .chip,
+html[data-visual="nueva"] .seg,
+html[data-visual="nueva"] .inp,
+html[data-visual="nueva"] .fld,
+html[data-visual="nueva"] .aj-card,
+html[data-visual="nueva"] .modal{ border-radius:7px }
+
+/* ── 2 · EL FONDO SE APAGA ─────────────────────────────────────────────────────
+   El `body` de Apex lleva dos degradados radiales encima del fondo. Con negro puro
+   debajo siguen valiendo, pero el borde de la pantalla queda en negro OLED real. */
+html[data-visual="nueva"] body{ background-color:#000 }
+
+/* ── 3 · LOS BOTONES DE ACENTO, PLANOS ─────────────────────────────────────────
+   Un degradado en un botón es lo que más «app de 2015» hace ver a una interfaz. */
+html[data-visual="nueva"] .btn.gold{
+  background:var(--acc);
+  box-shadow:none;
+}
+html[data-visual="nueva"] .btn.gold:active{ background:var(--acc-3) }
+
+/* ── 4 · LAS CABECERAS, EN VERSALITAS ──────────────────────────────────────────
+   Mismo texto, misma posición, otra textura. `.aj-g` (los grupos de Ajustes) ya lo
+   hace así en Apex desde hace tiempo: esto lo extiende a las tarjetas, así que no es
+   un invento mío, es coherencia con lo que ya había.
+   ⚠️ `font-size` NO baja: con mayúsculas y texto más pequeño su panel se volvería
+   ilegible, que es el fallo del 27-12 ([[apex-las-letras-del-panel-eran-size-tiny]]). */
+html[data-visual="nueva"] .card-h > h2{
+  text-transform:uppercase;
+  letter-spacing:.075em;
+  font-size:.90em;
+}
+/* ⚠️ ES `h2`, Y LO SÉ PORQUE LO MIRÉ, NO PORQUE LO SUPUSIERA.
+   La primera versión de esta regla apuntaba a `.card-h > b`. Medido en la app viva:
+   hay 43 `.card-h` y CERO `b` o `strong` dentro — sus hijos son `span.ic`, `h2` y
+   `span.cnt`. La regla no pintaba nada y en la captura se veía exactamente igual.
+   Es el mismo fallo que con `.big`, `.kpi-v` y `.num-xl`, que tampoco existen en Apex:
+   clases traídas de mi propia muestra. Antes de escribir un selector, preguntarle a la
+   página qué hay ([[apex-comprobar-de-verdad]]). */
+
+/* ── 5 · SEPARADORES EN VEZ DE CAJAS DENTRO DE CAJAS ───────────────────────────
+   Una fila dentro de una tarjeta no necesita su propio marco: basta una línea. */
+html[data-visual="nueva"] .row{ border-radius:7px }
+
+/* ── 6 · SE TOCA Y RESPONDE ────────────────────────────────────────────────────
+   Rey: «las velas deben ser vivas, o sea al tacto, no solo dibujos». */
+html[data-visual="nueva"] .btn,
+html[data-visual="nueva"] .chip{
+  transition:transform .13s cubic-bezier(.22,1,.36,1), background .13s ease;
+}
+html[data-visual="nueva"] .btn:active,
+html[data-visual="nueva"] .chip:active{ transform:translateY(1px) scale(.992) }
+
+/* ── 7 · Y QUIEN PIDIÓ MENOS MOVIMIENTO NO RECIBE NINGUNO ──────────────────────
+   Ajuste de accesibilidad de su teléfono, no una preferencia que yo pueda ignorar. */
+@media (prefers-reduced-motion:reduce){
+  html[data-visual="nueva"] .btn,
+  html[data-visual="nueva"] .chip{ transition:none }
+  html[data-visual="nueva"] .btn:active,
+  html[data-visual="nueva"] .chip:active{ transform:none }
+}
+
+
+/* ── 8 · LAS BARRAS ────────────────────────────────────────────────────────────
+   Rey, 30-12: «quería Apex con la misma estructura pero con colores, nitidez, los
+   gráficos, las barras». Esto es eso, y es lo que yo no había tocado en todo el día.
+
+   Una barra de 7px de color plano sobre un carril plano no se lee: se adivina. Sube a
+   10px, el relleno lleva degradado del acento y un brillo que la despega del carril,
+   y el carril se hunde con una sombra interior. Mismo dato, misma posición, mismo
+   ancho — pero ahora se VE cuánto llevas. */
+html[data-visual="nueva"] .bar{
+  height:10px;
+  background:#07070B;
+  box-shadow:inset 0 1px 2px rgba(0,0,0,.9), inset 0 0 0 1px rgba(255,255,255,.05);
+  margin:11px 0 15px;
+}
+html[data-visual="nueva"] .bar i{
+  background:linear-gradient(90deg,var(--acc-3),var(--acc) 55%,var(--acc-2));
+  box-shadow:0 0 10px -1px rgb(var(--acc-rgb)/.55), inset 0 1px 0 rgba(255,255,255,.3);
+}
+/* el dinero manda sobre el acento: si la barra es de ganar o de perder, ese color
+   es el que tiene que gritar, no el de adorno (Rey: «no toques las confirmaciones
+   de colores»). Aquí no se cambian: se les da el mismo brillo que al acento. */
+html[data-visual="nueva"] .bar.green i{
+  background:linear-gradient(90deg,var(--green-dim),var(--green) 60%,#4DFFB4);
+  box-shadow:0 0 10px -1px rgba(0,224,138,.5), inset 0 1px 0 rgba(255,255,255,.3);
+}
+html[data-visual="nueva"] .bar.red i{
+  background:linear-gradient(90deg,var(--red-dim),var(--red) 60%,#FF7A92);
+  box-shadow:0 0 10px -1px rgba(255,59,92,.5), inset 0 1px 0 rgba(255,255,255,.3);
+}
+
+/* la barra de distribución (22px): mismo tratamiento, y con un filo arriba para que
+   cada tramo se separe del de al lado en vez de fundirse en una mancha */
+html[data-visual="nueva"] .distbar{
+  background:#07070B;
+  box-shadow:inset 0 1px 2px rgba(0,0,0,.85), inset 0 0 0 1px rgba(255,255,255,.05);
+}
+html[data-visual="nueva"] .distbar i{
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22), inset 0 -8px 12px -8px rgba(0,0,0,.45);
+}
+
+/* ── 9 · LOS GRÁFICOS ──────────────────────────────────────────────────────────
+   Sus barras se pintan con `fill="currentColor"` y sus rejillas con `opacity .12–.3`.
+   No se toca ni un número ni una posición: se les da relieve y se separa la rejilla
+   del dato, que es lo que hace que un gráfico se lea de un vistazo.
+
+   ⚠️ `will-change` NO se pone: en su moto g54 cada capa extra es memoria de vídeo, y
+   aquí no hay nada animándose que lo justifique. */
+html[data-visual="nueva"] .chart rect,
+html[data-visual="nueva"] svg rect:not(.rg-hi){
+  filter:drop-shadow(0 0 3px rgba(255,255,255,.14));
+}
+/* la rejilla, más atrás todavía: que no compita con las barras */
+html[data-visual="nueva"] .chart line{ opacity:.55 }
+/* y la banda de la columna elegida, que va DETRÁS de las barras a propósito, se nota
+   sin taparlas */
+html[data-visual="nueva"] svg .rg-hi{ opacity:.9 }
+
+/* ── 10 · NITIDEZ ──────────────────────────────────────────────────────────────
+   Lo que Rey llama «nitidez» es contraste. Sus textos de segundo y tercer nivel están
+   en #C4C4CE y #8A8A96: correctos sobre grafito, pero sobre el negro puro de esta piel
+   se quedan cortos y el texto parece velado. Suben los dos, y las líneas con ellos.
+
+   ⚠️ `--txt` (el blanco principal) NO se toca: ya es #FFFFFF, no hay a dónde subir, y
+   los tamaños TAMPOCO se tocan — achicar letra fue lo que le dejó el panel ilegible el
+   27-12 ([[apex-las-letras-del-panel-eran-size-tiny]]). Esto es contraste, no tamaño. */
+html[data-visual="nueva"]{
+  --txt2:#DCDCE6;
+  --txt3:#A2A2B0;
+}
+html[data-visual="nueva"] .desc,
+html[data-visual="nueva"] .note,
+html[data-visual="nueva"] .lbl{ -webkit-font-smoothing:antialiased }
+
+/* los separadores también: una línea al 9% sobre negro puro no se ve */
+html[data-visual="nueva"] .card{ border-color:rgba(255,255,255,.11) }
+
+/* ── 11 · LOS GRÁFICOS DE LA PIEL NUEVA ────────────────────────────────────────
+   Los cuatro dibujos que Rey vio en la muestra y pidió: anillos, curva con área,
+   barras con signo e histograma. Solo existen con la piel puesta. */
+.gx-g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.gx-an{position:relative;width:100%;max-width:140px;margin:2px auto 0;aspect-ratio:1}
+.gx-an svg{width:100%;height:100%;display:block}
+.gx-an-v{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  font-size:23px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.gx-sub{text-align:center;font-size:11.5px;color:var(--txt3);margin-top:7px;line-height:1.35}
+.gx-cv{width:100%;height:112px;display:block;margin:4px 0 2px}
+
+.gx-bs{display:flex;flex-direction:column;gap:7px;margin-top:4px}
+.gx-b{display:grid;grid-template-columns:62px 1fr 64px;align-items:center;gap:8px}
+.gx-b-k{font-size:12px;color:var(--txt2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gx-b-c{height:11px;background:var(--card3);border-radius:99px;overflow:hidden;display:block}
+.gx-b-c i{display:block;height:100%;border-radius:99px}
+.gx-b-c i.pos{background:linear-gradient(90deg,var(--green-dim),var(--green))}
+.gx-b-c i.neg{background:linear-gradient(90deg,var(--red-dim),var(--red))}
+.gx-b-v{font-size:12.5px;font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+.gx-b-v.pos{color:var(--green)} .gx-b-v.neg{color:var(--red)}
+
+.gx-hs{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;align-items:end;
+  height:96px;margin-top:6px}
+.gx-h{display:flex;flex-direction:column;justify-content:flex-end;height:100%;gap:5px}
+.gx-h i{display:block;width:100%;border-radius:4px 4px 0 0;min-height:3px}
+.gx-h i.pos{background:linear-gradient(180deg,var(--acc-2),var(--acc-3))}
+.gx-h i.neg{background:linear-gradient(180deg,var(--red),var(--red-dim))}
+.gx-h span{font-size:9.5px;color:var(--txt3);text-align:center;white-space:nowrap}
+
+
+/* ── 12 · LAS ANIMACIONES ──────────────────────────────────────────────────────
+   Rey, 30-12: «todo con animaciones, una cosa profesional bien hecha».
+
+   CÓMO ESTÁN HECHAS Y POR QUÉ ASÍ:
+   · Cada tarjeta arranca en su estado «vacío» (anillo sin rellenar, barra a cero,
+     curva sin trazar) y la clase `.gx-ya` —que pone un IntersectionObserver cuando la
+     tarjeta ENTRA EN PANTALLA— la lleva a su valor real. Animar al pintar haría que lo
+     de abajo terminara su animación sin que él la viera.
+   · Solo se animan `transform`, `opacity` y `stroke-dashoffset`: las tres cosas que
+     la GPU de su moto g54 mueve sin repintar. Animar `width` o `height` obliga al
+     navegador a recalcular la página en cada fotograma y es lo que hace que una app
+     se sienta barata en un teléfono de gama media.
+   · Escalonadas con `--i`: entran una detrás de otra, no todas a la vez.
+
+   ⚠️ CON «REDUCIR MOVIMIENTO» NO SE ANIMA NADA, y los valores salen puestos desde el
+   primer fotograma. Un ajuste de accesibilidad de su teléfono no se discute. */
+
+/* la tarjeta entra */
+html[data-visual="nueva"] .gx-in{
+  opacity:0; transform:translateY(14px);
+  transition:opacity .5s cubic-bezier(.22,1,.36,1), transform .5s cubic-bezier(.22,1,.36,1);
+}
+html[data-visual="nueva"] .gx-in.gx-ya{ opacity:1; transform:none }
+
+/* el anillo se rellena girando */
+html[data-visual="nueva"] .gx-an svg circle:last-child{
+  stroke-dashoffset:289;                      /* 2·π·46 ≈ 289: el círculo entero */
+  transition:stroke-dashoffset 1.15s cubic-bezier(.22,1,.36,1) .1s;
+}
+html[data-visual="nueva"] .gx-ya .gx-an svg circle:last-child{ stroke-dashoffset:0 }
+/* y la cifra de dentro aparece cuando el anillo ya va por la mitad */
+html[data-visual="nueva"] .gx-an-v{ opacity:0; transform:scale(.88);
+  transition:opacity .45s ease .45s, transform .45s cubic-bezier(.22,1,.36,1) .45s }
+html[data-visual="nueva"] .gx-ya .gx-an-v{ opacity:1; transform:none }
+
+/* las barras crecen desde la izquierda — con scaleX, no con width */
+html[data-visual="nueva"] .gx-b-c i{
+  transform:scaleX(0); transform-origin:left center;
+  transition:transform .8s cubic-bezier(.22,1,.36,1);
+  transition-delay:calc(var(--i,0) * 60ms);
+}
+html[data-visual="nueva"] .gx-ya .gx-b-c i{ transform:scaleX(1) }
+
+/* el histograma sube desde abajo */
+html[data-visual="nueva"] .gx-h i{
+  transform:scaleY(0); transform-origin:bottom center;
+  transition:transform .7s cubic-bezier(.34,1.3,.64,1);
+  transition-delay:calc(var(--i,0) * 70ms);
+}
+html[data-visual="nueva"] .gx-ya .gx-h i{ transform:scaleY(1) }
+
+/* la curva se dibuja sola, de izquierda a derecha */
+html[data-visual="nueva"] .gx-cv path:last-child{
+  stroke-dasharray:1400; stroke-dashoffset:1400;
+  transition:stroke-dashoffset 1.5s cubic-bezier(.33,.9,.5,1) .12s;
+}
+html[data-visual="nueva"] .gx-ya .gx-cv path:last-child{ stroke-dashoffset:0 }
+/* el área de debajo aparece detrás de la línea, no a la vez */
+html[data-visual="nueva"] .gx-cv path:first-of-type{ opacity:0; transition:opacity .9s ease .5s }
+html[data-visual="nueva"] .gx-ya .gx-cv path:first-of-type{ opacity:1 }
+
+@media (prefers-reduced-motion:reduce){
+  html[data-visual="nueva"] .gx-in,
+  html[data-visual="nueva"] .gx-an-v,
+  html[data-visual="nueva"] .gx-b-c i,
+  html[data-visual="nueva"] .gx-h i,
+  html[data-visual="nueva"] .gx-cv path,
+  html[data-visual="nueva"] .gx-an svg circle:last-child{
+    transition:none !important; opacity:1 !important; transform:none !important;
+    stroke-dashoffset:0 !important;
+  }
+}
+
+
+/* ── 13 · LA CURVA DE SIEMPRE, ANIMADA ─────────────────────────────────────────
+   La curva de Apex (`curvaSVG`) no se toca en su forma ni en sus números: solo se
+   dibuja sola al entrar en pantalla, en vez de aparecer de golpe ya hecha.
+   Solo con la piel nueva puesta, y nunca con «reducir movimiento». */
+html[data-visual="nueva"] .chart .crv-linea{
+  stroke-dasharray:2600; stroke-dashoffset:2600;
+  transition:stroke-dashoffset 1.6s cubic-bezier(.33,.9,.5,1) .1s;
+}
+html[data-visual="nueva"] .gx-ya .chart .crv-linea,
+html[data-visual="nueva"] .card:not(.gx-in) .chart .crv-linea{ stroke-dashoffset:0 }
+html[data-visual="nueva"] .chart .crv-area{ opacity:0; transition:opacity 1s ease .45s }
+html[data-visual="nueva"] .gx-ya .chart .crv-area,
+html[data-visual="nueva"] .card:not(.gx-in) .chart .crv-area{ opacity:1 }
+html[data-visual="nueva"] .chart .crv-punta{
+  opacity:0; transition:opacity .4s ease 1.35s;
+}
+html[data-visual="nueva"] .gx-ya .chart .crv-punta,
+html[data-visual="nueva"] .card:not(.gx-in) .chart .crv-punta{ opacity:1 }
+@media (prefers-reduced-motion:reduce){
+  html[data-visual="nueva"] .chart .crv-linea,
+  html[data-visual="nueva"] .chart .crv-area,
+  html[data-visual="nueva"] .chart .crv-punta{
+    transition:none !important; opacity:1 !important; stroke-dashoffset:0 !important;
+  }
+}
+
+
+/* ── 14 · ANTES DE ENTRAR, DIBUJADO ────────────────────────────────────────────
+   Rey, 30-12: su portada seguía siendo un párrafo de siete cifras separadas por
+   puntos medios. Cada cuenta es ahora una tarjeta con dos barras: lo que lleva del
+   objetivo, y lo que le queda hasta romperla. Mismos números, en otro formato. */
+html[data-visual="nueva"] .ae-card{ padding-bottom:13px }
+html[data-visual="nueva"] .ae-c{
+  background:var(--card2); border:1px solid var(--line);
+  border-radius:7px; padding:11px 12px 12px; margin-top:9px;
+}
+html[data-visual="nueva"] .ae-c:first-of-type{ margin-top:4px }
+/* la que está a punto de romperse se ve antes de leerla */
+html[data-visual="nueva"] .ae-c.ae-apuro{
+  border-color:var(--red); box-shadow:0 0 0 1px rgba(255,59,92,.22), 0 10px 26px -20px var(--red);
+}
+html[data-visual="nueva"] .ae-h{ display:flex; align-items:baseline; justify-content:space-between; gap:10px }
+html[data-visual="nueva"] .ae-n{ font-size:12.5px; color:var(--txt2); letter-spacing:.01em; line-height:1.25 }
+html[data-visual="nueva"] .ae-p{ font-size:19px; font-weight:800; letter-spacing:-.02em; white-space:nowrap }
+html[data-visual="nueva"] .ae-p.pos{ color:var(--green) }
+html[data-visual="nueva"] .ae-p.neg{ color:var(--red) }
+html[data-visual="nueva"] .ae-l{
+  display:flex; justify-content:space-between; gap:8px;
+  font-size:10.5px; color:var(--txt3); margin:9px 0 4px; letter-spacing:.015em;
+}
+html[data-visual="nueva"] .ae-l .neg{ color:var(--red); font-weight:700 }
+html[data-visual="nueva"] .ae-b{
+  height:7px; background:var(--card3); border-radius:99px; overflow:hidden;
+}
+html[data-visual="nueva"] .ae-b i{
+  display:block; height:100%; border-radius:99px;
+  background:linear-gradient(90deg, var(--acc-2,var(--acc)), var(--acc));
+  transform:scaleX(0); transform-origin:left center;
+  transition:transform .85s cubic-bezier(.22,1,.36,1) .1s;
+}
+html[data-visual="nueva"] .ae-b.ae-r i{ background:linear-gradient(90deg, var(--red-dim), var(--red)) }
+/* la barra crece cuando la portada ya está en pantalla */
+html[data-visual="nueva"] .ae-card.gx-ya .ae-b i,
+html[data-visual="nueva"] .ae-c.ae-ya .ae-b i{ transform:scaleX(1) }
+html[data-visual="nueva"] .ae-hoy{ font-size:11px; color:var(--txt3); margin-top:9px }
+html[data-visual="nueva"] .ae-ojo{ font-size:11px; color:var(--acc); margin-top:6px; line-height:1.35 }
+html[data-visual="nueva"] .ae-sin{ font-size:10.5px; color:var(--txt3); margin-top:10px; text-align:center }
+@media (prefers-reduced-motion:reduce){
+  html[data-visual="nueva"] .ae-b i{ transition:none !important; transform:scaleX(1) !important }
+}
+
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   15 · TODO APEX, NO SOLO ANÁLISIS — v7.389
+   ══════════════════════════════════════════════════════════════════════════════
+   Rey, 30-12, después de que yo le dijera dos veces que Apex estaba renovado:
+
+     «Cuando hablo de transformar hablo de TODO Apex por dentro, los gráficos
+      profesionales, los colores, la nitidez, las tarjetas; en todas sus secciones,
+      sus ventanas, que cada vez que abra una ventana veas la transformación.»
+
+   Tenía razón las dos veces. Lo que yo había hecho tocaba UNA sección de once
+   (Análisis) y unas variables de color que casi no se notaban. Su portada, su
+   Diario y las otras nueve seguían exactamente igual.
+
+   POR QUÉ ESTE BLOQUE ESTÁ ESCRITO ASÍ, Y NO SECCIÓN POR SECCIÓN:
+   las once secciones no tienen estilos propios — comparten seis componentes, y
+   están repetidos por toda la app: .card (210 veces), .btn (177), .inp (158),
+   .note/.desc (217), .card-h (76), .row/.seg/.bar/.tbl (104). Tocar el componente
+   cambia TODAS las ventanas a la vez y sin reescribir once vistas, que es lo que
+   de verdad puede romperle algo.
+
+   LO QUE NO SE TOCA, PASE LO QUE PASE:
+   · --green y --red (son su dinero: ORDEN DE REY, «no toques los colores»)
+   · ninguna estructura, ningún texto, ningún número, ningún botón de sitio
+   · nada fuera de html[data-visual="nueva"]: apagada, Apex es idéntico al de ayer
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+/* ── 15.1 · NITIDEZ ────────────────────────────────────────────────────────────
+   Sus grises secundarios estaban por debajo del contraste que un texto necesita
+   para leerse en un móvil a pleno día. --txt3 (#8A8A96) sobre #0D0D11 da 5,4:1; el
+   mínimo cómodo para texto pequeño es 7:1. No es una preferencia estética: él lee
+   esto en la calle, con el teléfono a media luz
+   ([[apex-las-letras-del-panel-eran-size-tiny]]). */
+html[data-visual="nueva"]{
+  --txt2:#DEDEE8;          /* era #C4C4CE */
+  --txt3:#A6A6B4;          /* era #8A8A96 */
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+}
+
+/* ── 15.2 · LAS TARJETAS, EN TODA LA APP ─────────────────────────────────────── */
+html[data-visual="nueva"] .card{
+  border-radius:9px;
+  background:linear-gradient(180deg, color-mix(in srgb, var(--card) 100%, #fff 2%), var(--card));
+  border:1px solid var(--line);
+  box-shadow:0 1px 0 rgba(255,255,255,.05) inset, 0 18px 40px -32px #000;
+}
+/* la cabecera manda: mayúscula espaciada y una línea que la separa del cuerpo */
+html[data-visual="nueva"] .card-h{
+  padding-bottom:9px; margin-bottom:10px;
+  border-bottom:1px solid var(--line);
+}
+html[data-visual="nueva"] .card-h > h2{
+  text-transform:uppercase; letter-spacing:.085em; font-size:.88em; font-weight:800;
+  color:var(--txt);
+}
+html[data-visual="nueva"] .card-h > .ic{ opacity:.9 }
+
+/* ── 15.3 · LOS TEXTOS ───────────────────────────────────────────────────────── */
+html[data-visual="nueva"] .desc{ line-height:1.5; color:var(--txt2) }
+html[data-visual="nueva"] .note{ line-height:1.45; color:var(--txt3) }
+/* ⚠️ AQUÍ HABÍA UN text-transform:uppercase PARA TODO .lbl, Y ESTABA MAL.
+   .lbl se usa en Apex para dos cosas distintas: la etiqueta de un campo («DIRECCIÓN»,
+   «% RIESGO») y el TÍTULO de una confluencia del Gatillo («Barrido de liquidez
+   (mecha)»). Poniéndolo todo en mayúscula de 10px, los títulos del Gatillo perdieron
+   su jerarquía y quedaron al mismo peso que su explicación: la captura mostraba
+   «BARRIDO DE LIQUIDEZ (MECHA)LA TRAMPA YA SE LIQUIDÓ» como un bloque ilegible.
+   Una regla global sobre una clase que significa dos cosas rompe una de las dos. */
+html[data-visual="nueva"] .fld > .lbl,
+html[data-visual="nueva"] .card > .lbl{
+  text-transform:uppercase; letter-spacing:.09em; font-size:10px;
+  color:var(--txt3); font-weight:700;
+}
+/* 🩹 EL SUBTÍTULO DE CADA CONFLUENCIA IBA PEGADO A SU TÍTULO, Y NO ES COSA DE LA PIEL:
+   pasa igual en el Apex de siempre. Está escrito como
+   <span class="lbl"><b>título</b><span class="sub">explicación</span></span>
+   y .sub es un span en línea, así que el navegador lo pega al final del <b> sin ni un
+   espacio: «Barrido de liquidez (mecha)La trampa ya se liquidó». Lleva así desde que
+   existe el Gatillo. Se arregla aquí porque es puro formato, sin tocar el texto. */
+html[data-visual="nueva"] .chk .lbl > b{ display:block; line-height:1.3 }
+html[data-visual="nueva"] .chk .lbl > .sub{ display:block; margin-top:3px; color:var(--txt3); font-size:11.5px; line-height:1.35 }
+
+/* ── 15.4 · LAS TABLAS ───────────────────────────────────────────────────────── */
+html[data-visual="nueva"] .tbl th{
+  text-transform:uppercase; letter-spacing:.07em; font-size:10px; font-weight:700;
+  color:var(--txt3); border-bottom:1px solid var(--line2); padding-bottom:7px;
+}
+html[data-visual="nueva"] .tbl td{ padding-top:9px; padding-bottom:9px }
+html[data-visual="nueva"] .tbl tr + tr td{ border-top:1px solid var(--line) }
+/* la fila que avisa de una fuga se ve sin leerla, pero sin gritar */
+html[data-visual="nueva"] .tbl tr.warnrow td{
+  background:linear-gradient(90deg, rgba(255,59,92,.09), transparent 62%);
+}
+
+/* ── 15.5 · LAS BARRAS DE PROGRESO ───────────────────────────────────────────── */
+html[data-visual="nueva"] .bar{ height:8px; background:var(--card3) }
+html[data-visual="nueva"] .bar i{
+  background:linear-gradient(90deg, var(--acc-2,var(--acc)), var(--acc));
+  box-shadow:0 0 12px -3px var(--acc);
+}
+html[data-visual="nueva"] .bar.green i{
+  background:linear-gradient(90deg, var(--green-dim), var(--green));
+  box-shadow:0 0 12px -3px var(--green);
+}
+html[data-visual="nueva"] .bar.red i{
+  background:linear-gradient(90deg, var(--red-dim), var(--red));
+  box-shadow:0 0 12px -3px var(--red);
+}
+/* las barras de la distribución, que son otras */
+html[data-visual="nueva"] .distbar{ height:24px; border-radius:7px; background:var(--card3) }
+html[data-visual="nueva"] .distbar i{ border-radius:7px; filter:saturate(1.08) }
+
+/* ── 15.6 · BOTONES, PASTILLAS Y SEGMENTOS ───────────────────────────────────── */
+html[data-visual="nueva"] .btn{
+  border-radius:9px; font-weight:700; letter-spacing:.01em;
+  transition:transform .12s ease, filter .12s ease, background .15s ease;
+}
+html[data-visual="nueva"] .btn:active{ transform:scale(.975); filter:brightness(1.1) }
+html[data-visual="nueva"] .seg, html[data-visual="nueva"] .pill, html[data-visual="nueva"] .chip{
+  border-radius:99px; letter-spacing:.015em;
+}
+html[data-visual="nueva"] .seg.on, html[data-visual="nueva"] .chip.on{
+  box-shadow:0 0 0 1px var(--acc) inset;
+}
+
+/* ── 15.7 · CAMPOS ───────────────────────────────────────────────────────────── */
+html[data-visual="nueva"] .inp, html[data-visual="nueva"] .fld{
+  border-radius:9px; transition:border-color .15s ease, box-shadow .15s ease;
+}
+html[data-visual="nueva"] .inp:focus, html[data-visual="nueva"] .fld:focus-within{
+  border-color:var(--acc); box-shadow:0 0 0 3px color-mix(in srgb, var(--acc) 22%, transparent);
+  outline:none;
+}
+
+/* ── 15.8 · LAS FILAS ────────────────────────────────────────────────────────── */
+html[data-visual="nueva"] .row{ border-radius:9px }
+html[data-visual="nueva"] .row:active{ background:var(--card3) }
+
+/* ── 15.9 · LA ANIMACIÓN DE ENTRADA, EN TODAS LAS SECCIONES ───────────────────
+   Antes solo entraban animadas las tarjetas que yo marcaba a mano con .gx-in, y
+   esas vivían únicamente en Análisis. Ahora la marca la pone un observador para
+   CUALQUIER tarjeta de CUALQUIER sección (app.js, animarTarjetas).
+
+   Se anima transform y opacity, nada más: son las dos cosas que la GPU de su moto
+   g54 mueve sin repintar la página. Animar altura o anchura obliga a recalcular en
+   cada fotograma y es lo que hace que una app se sienta barata en gama media. */
+html[data-visual="nueva"] .card[data-ent="si"]{
+  opacity:0; transform:translateY(10px) scale(.995);
+  transition:opacity .42s cubic-bezier(.22,1,.36,1), transform .42s cubic-bezier(.22,1,.36,1);
+}
+html[data-visual="nueva"] .card[data-ent="ya"]{ opacity:1; transform:none }
+
+@media (prefers-reduced-motion:reduce){
+  html[data-visual="nueva"] .card[data-ent="si"],
+  html[data-visual="nueva"] .card[data-ent="ya"]{
+    opacity:1 !important; transform:none !important; transition:none !important;
+  }
+  html[data-visual="nueva"] .btn{ transition:none !important }
+}
+
 </style>
 </head>
 <body>

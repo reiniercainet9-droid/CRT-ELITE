@@ -1,33 +1,40 @@
-APEX v7.386 — TRADING DESK
+APEX v7.390 — TRADING DESK
 =========================
 
-🎯 TU GATILLO SE GASTA CON EL STOP, NO AL ENTRAR
+APEX 7.390 — LA PIEL NUEVA, YA PUESTA
+======================================
+30 de diciembre de 2026
 
-Tus palabras de hoy: «si arriesgo el 1% o más es un solo gatillo detrás de un stop, no
-después de un TP o un BE; y si es 0,5 son dos gatillos».
+ORDEN DE REY: «Publica, deja la piel nueva encendida».
 
-Hasta hoy, cualquier entrada te cerraba el día. Si al 1% tocabas el objetivo, Apex te
-decía que se había acabado — sin que hubieras perdido un céntimo. Eso ya no pasa:
-contra tu tope solo cuentan los stops y lo que tengas abierto, que todavía puede acabar
-en stop. Un TP o un break-even no te quitan nada.
+QUÉ CAMBIA
+----------
+· La piel nueva viene PUESTA de serie. Todo lo de la 7.389 (los componentes de las
+  once secciones, las tarjetas de cuenta de la portada con sus dos barras, los
+  gráficos de Análisis) se ve sin tocar ningún interruptor.
+· El interruptor sigue en Ajustes: si la apaga, Apex queda EXACTAMENTE como antes,
+  atributo por atributo y color por color. Comprobado por banco, 25 verdes.
+· Su elección manda sobre la mía: quien la haya apagado a mano sigue con la de
+  siempre. La comprobación pregunta si vale "clasica", no si vale "nueva" —
+  al revés le habría pisado la elección a cualquiera que la hubiera apagado.
 
-🔢 Y EL «2» DEL PANEL YA NO ESTÁ ESCRITO A MANO
+ARREGLADO DE LA 7.389, VISTO EN SU PROPIO TELÉFONO
+---------------------------------------------------
+· Las tres cuentas salían con la barra de «objetivo» a cero, porque las tres están
+  en negativo: no hay avance que enseñar. Tres barras vacías seguidas no informan,
+  hacen ruido y empujan hacia abajo la que sí importa, la de «hasta romperla».
+  Con el progreso en cero o por debajo se queda el número y se quita la barra.
+  Vuelve sola en cuanto empiece a subir.
 
-En la tarjeta de Hoy había cinco «2» metidos a pelo: «de 2 entradas», «/2», «margen
-para 2». El día que cambiaras tu riesgo al 1%, esa tarjeta te habría seguido diciendo
-«2» cuando la verdad era 1. Ahora el número sale de dividir tu tope del día entre tu
-riesgo por entrada, y cambia solo cuando tú cambies cualquiera de los dos.
-
-💰 TU AVISO DE LAS 09:15 DEJA DE MENTIR
-
-Decía «Ahora mismo Examen F1 tiene 2.5% y la Fondeada 1.3% — riesgo fijo 0.5%, solo A+,
-máx 1 trade/día». Ese «ahora mismo» era de hace meses, esas cuentas ya no son las tuyas,
-y el «máx 1» contradecía tu propia configuración, que dice 2. Ahora lo escribe un
-mecanismo con el colchón real de tus cuentas vivas y las reglas de tu panel. Si lo
-reescribes tú a mano, deja de ser mío y no lo vuelvo a tocar.
-
-La reserva para Nueva York se queda como estaba: Londres nunca puede comerse el día
-entero, gane o pierda. Es una regla de reparto entre sesiones, aparte del gatillo.
+MEDIDO EN SU TELÉFONO, Y NO SE TOCA
+------------------------------------
+· Su Android tiene las animaciones APAGADAS a nivel de sistema:
+  animator_duration_scale = 0.0, transition_animation_scale = 0.0,
+  window_animation_scale = 0.0, y prefers-reduced-motion = true.
+  Apex lo respeta, así que no verá ninguna animación aunque estén bien hechas.
+  Eso se cambia en Ajustes de Android (Opciones de desarrollador → Escala de
+  animación, las tres), no en Apex. No se le salta un ajuste de accesibilidad suyo
+  sin que él lo pida.
 
 NOVEDADES v7.18  (🕵️ COMPROBÉ LA AUDITORÍA DE ROBERTO)
 ========================================================
