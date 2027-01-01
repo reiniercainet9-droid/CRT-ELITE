@@ -568,7 +568,26 @@ select.inp{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns
   opacity:0;visibility:hidden;pointer-events:none;
 }
 .toast.show{transform:translateX(-50%) translateY(0);opacity:1;visibility:visible}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* 🎬 v7.391 (31-12) — APEX YA NO SE QUEDA QUIETO POR UN AJUSTE QUE REY NO PUSO PARA APEX.
+   ═══════════════════════════════════════════════════════════════════════════════════════
+   Rey, hoy: «gráficos dibujados SIN ANIMACIÓN y barras, solo eso». Tenía razón, y la causa
+   estaba en esta línea.
+
+   MEDIDO en su moto g54: animator_duration_scale, transition_animation_scale y
+   window_animation_scale valen las TRES 0.0, y por eso el navegador contesta que sí a
+   `prefers-reduced-motion`. Con el `*` de aquí, eso apagaba TODA animación y TODA
+   transición de Apex. Él no veía ni una sola de las que se construyeron para él.
+
+   ⚠️ LO QUE ESTABA MAL ERA MI LECTURA, no la regla. Ese ajuste de Android es GLOBAL: lo
+   puso (o se lo puso el ahorro de batería) para el teléfono entero, no para decirme que en
+   SU app no quiere movimiento. Deducir de un ajuste del sistema una orden suya sobre Apex
+   es exactamente inventarme una intención que no me dio. Y encima se lo pregunté y me quedé
+   esperando una respuesta en vez de resolverlo ([[apex-ofrecer-no-es-exigir]]).
+
+   AHORA manda SU interruptor de Apex, no el del sistema: el movimiento va PUESTO, y si
+   alguna vez lo quiere quieto, lo apaga en Ajustes y esto vuelve a morder entero.
+   Por eso la regla ya no cuelga de la media query sino de `data-mov="no"`. */
+html[data-mov="no"] *{animation:none!important;transition:none!important}
 
 /* ===== CONTEXTO (Real/Backtest + estrategia) ===== */
 .ctxbar{border-color:var(--gold)}
@@ -893,7 +912,7 @@ html.rob-anim-min .fab.rob-cuerpo.alerta{animation:none!important}
 /* 🟢 v7.59 — y su nubecita en verde cuando el peligro pasó */
 .rob-globo.ok{border-color:var(--green);box-shadow:0 0 0 2px rgba(49,196,106,.3),0 10px 30px rgba(0,0,0,.55)}
 .rob-globo.ok b{color:var(--green)}
-@media (prefers-reduced-motion:reduce){html:not(.rob-anim-on) .fab.rob-cuerpo.alerta{animation:none!important}}
+html[data-mov="no"]:not(.rob-anim-on) .fab.rob-cuerpo.alerta{animation:none!important}
 
 /* ===== MENÚ DESPLEGABLE DE SECCIONES ===== */
 /* ═══════════════════════════════════════════════════════════════════════════════
@@ -1626,12 +1645,10 @@ html[data-visual="nueva"] .chip:active{ transform:translateY(1px) scale(.992) }
 
 /* ── 7 · Y QUIEN PIDIÓ MENOS MOVIMIENTO NO RECIBE NINGUNO ──────────────────────
    Ajuste de accesibilidad de su teléfono, no una preferencia que yo pueda ignorar. */
-@media (prefers-reduced-motion:reduce){
-  html[data-visual="nueva"] .btn,
-  html[data-visual="nueva"] .chip{ transition:none }
-  html[data-visual="nueva"] .btn:active,
-  html[data-visual="nueva"] .chip:active{ transform:none }
-}
+html[data-mov="no"][data-visual="nueva"] .btn,
+  html[data-mov="no"][data-visual="nueva"] .chip{ transition:none }
+  html[data-mov="no"][data-visual="nueva"] .btn:active,
+  html[data-mov="no"][data-visual="nueva"] .chip:active{ transform:none }
 
 
 /* ── 8 · LAS BARRAS ────────────────────────────────────────────────────────────
@@ -1801,17 +1818,15 @@ html[data-visual="nueva"] .gx-ya .gx-cv path:last-child{ stroke-dashoffset:0 }
 html[data-visual="nueva"] .gx-cv path:first-of-type{ opacity:0; transition:opacity .9s ease .5s }
 html[data-visual="nueva"] .gx-ya .gx-cv path:first-of-type{ opacity:1 }
 
-@media (prefers-reduced-motion:reduce){
-  html[data-visual="nueva"] .gx-in,
-  html[data-visual="nueva"] .gx-an-v,
-  html[data-visual="nueva"] .gx-b-c i,
-  html[data-visual="nueva"] .gx-h i,
-  html[data-visual="nueva"] .gx-cv path,
-  html[data-visual="nueva"] .gx-an svg circle:last-child{
+html[data-mov="no"][data-visual="nueva"] .gx-in,
+  html[data-mov="no"][data-visual="nueva"] .gx-an-v,
+  html[data-mov="no"][data-visual="nueva"] .gx-b-c i,
+  html[data-mov="no"][data-visual="nueva"] .gx-h i,
+  html[data-mov="no"][data-visual="nueva"] .gx-cv path,
+  html[data-mov="no"][data-visual="nueva"] .gx-an svg circle:last-child{
     transition:none !important; opacity:1 !important; transform:none !important;
     stroke-dashoffset:0 !important;
   }
-}
 
 
 /* ── 13 · LA CURVA DE SIEMPRE, ANIMADA ─────────────────────────────────────────
@@ -1832,13 +1847,11 @@ html[data-visual="nueva"] .chart .crv-punta{
 }
 html[data-visual="nueva"] .gx-ya .chart .crv-punta,
 html[data-visual="nueva"] .card:not(.gx-in) .chart .crv-punta{ opacity:1 }
-@media (prefers-reduced-motion:reduce){
-  html[data-visual="nueva"] .chart .crv-linea,
-  html[data-visual="nueva"] .chart .crv-area,
-  html[data-visual="nueva"] .chart .crv-punta{
+html[data-mov="no"][data-visual="nueva"] .chart .crv-linea,
+  html[data-mov="no"][data-visual="nueva"] .chart .crv-area,
+  html[data-mov="no"][data-visual="nueva"] .chart .crv-punta{
     transition:none !important; opacity:1 !important; stroke-dashoffset:0 !important;
   }
-}
 
 
 /* ── 14 · ANTES DE ENTRAR, DIBUJADO ────────────────────────────────────────────
@@ -1881,9 +1894,7 @@ html[data-visual="nueva"] .ae-c.ae-ya .ae-b i{ transform:scaleX(1) }
 html[data-visual="nueva"] .ae-hoy{ font-size:11px; color:var(--txt3); margin-top:9px }
 html[data-visual="nueva"] .ae-ojo{ font-size:11px; color:var(--acc); margin-top:6px; line-height:1.35 }
 html[data-visual="nueva"] .ae-sin{ font-size:10.5px; color:var(--txt3); margin-top:10px; text-align:center }
-@media (prefers-reduced-motion:reduce){
-  html[data-visual="nueva"] .ae-b i{ transition:none !important; transform:scaleX(1) !important }
-}
+html[data-mov="no"][data-visual="nueva"] .ae-b i{ transition:none !important; transform:scaleX(1) !important }
 
 
 /* ══════════════════════════════════════════════════════════════════════════════
@@ -2037,14 +2048,189 @@ html[data-visual="nueva"] .card[data-ent="si"]{
 }
 html[data-visual="nueva"] .card[data-ent="ya"]{ opacity:1; transform:none }
 
-@media (prefers-reduced-motion:reduce){
-  html[data-visual="nueva"] .card[data-ent="si"],
-  html[data-visual="nueva"] .card[data-ent="ya"]{
+html[data-mov="no"][data-visual="nueva"] .card[data-ent="si"],
+  html[data-mov="no"][data-visual="nueva"] .card[data-ent="ya"]{
     opacity:1 !important; transform:none !important; transition:none !important;
   }
-  html[data-visual="nueva"] .btn{ transition:none !important }
-}
+  html[data-mov="no"][data-visual="nueva"] .btn{ transition:none !important }
 
+/* ══════════════════════════════════════════════════════════════════════════════
+   16 · TUS VENTANAS, DIBUJADAS — v7.391 (31-12)
+   ══════════════════════════════════════════════════════════════════════════════
+   Rey, hoy, enseñándome otra app: «el mapa con la hora y el conteo de qué sesión
+   está abierta, cerrada, a qué hora abre, con el conteo».
+
+   Lo que tenía era UNA línea gris: «Fuera de ventana · Próxima: Asiática a las
+   8:00 PM NY». Siete palabras donde cabía un dibujo que se entiende de un golpe.
+
+   La barra NO es adorno: cada tramo está colocado en su sitio real dentro de las
+   24 h, así que de un vistazo ve CUÁNDO cae cada ventana y dónde está él ahora
+   (la rayita blanca). Eso un texto no lo dice.
+   ══════════════════════════════════════════════════════════════════════════════ */
+html[data-visual="nueva"] .ses{ padding:12px 13px 10px; margin:8px 0 2px }
+html[data-visual="nueva"] .ses-h{
+  display:flex; align-items:center; gap:7px; margin:0 0 11px; font-size:.95em;
+}
+html[data-visual="nueva"] .ses-ic{ opacity:.8 }
+html[data-visual="nueva"] .ses-rel{
+  margin-left:auto; font-size:.82em; opacity:.62; font-variant-numeric:tabular-nums;
+  letter-spacing:.02em;
+}
+html[data-visual="nueva"] .ses-f{
+  display:grid; grid-template-columns:minmax(92px,1.05fr) minmax(68px,1.5fr) minmax(84px,1fr);
+  align-items:center; gap:9px; padding:7px 0;
+  border-top:1px solid rgba(255,255,255,.045);
+}
+html[data-visual="nueva"] .ses-f:first-child{ border-top:none }
+html[data-visual="nueva"] .ses-n{ display:flex; align-items:center; gap:7px; min-width:0 }
+html[data-visual="nueva"] .ses-n i{
+  width:7px; height:7px; border-radius:50%; flex:0 0 7px;
+  background:rgba(255,255,255,.2); transition:background .35s ease, box-shadow .35s ease;
+}
+html[data-visual="nueva"] .ses-n span{ min-width:0; display:block; line-height:1.18 }
+html[data-visual="nueva"] .ses-n b{ display:block; font-size:.9em; font-weight:600 }
+html[data-visual="nueva"] .ses-n em{
+  display:block; font-style:normal; font-size:.72em; opacity:.5; margin-top:1px;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+html[data-visual="nueva"] .ses-barra{
+  position:relative; height:7px; border-radius:99px;
+  background:rgba(255,255,255,.055); overflow:hidden;
+}
+/* el tramo de la ventana sobre las 24 h. Al verlo en la foto estaba a .14 y las cerradas
+   casi no se distinguían del fondo: el dibujo no decía CUÁNDO cae cada ventana, que es
+   justo lo único que un texto no puede decir. Subido, y con un filo que lo separa. */
+html[data-visual="nueva"] .ses-barra u{
+  position:absolute; top:0; bottom:0; border-radius:99px; text-decoration:none;
+  background:rgba(255,255,255,.26);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.07);
+}
+html[data-visual="nueva"] .ses-barra u i{
+  position:absolute; left:0; top:0; bottom:0; border-radius:99px;
+  background:currentColor; width:0;
+  transition:width .9s cubic-bezier(.22,.9,.3,1);
+}
+html[data-visual="nueva"] .ses-barra s{
+  position:absolute; top:-2px; bottom:-2px; width:2px; margin-left:-1px;
+  background:rgba(255,255,255,.85); border-radius:2px; text-decoration:none;
+  box-shadow:0 0 5px rgba(255,255,255,.5); transition:left .6s ease;
+}
+html[data-visual="nueva"] .ses-e{ text-align:right; line-height:1.2 }
+html[data-visual="nueva"] .ses-e b{
+  display:block; font-size:.74em; font-weight:700; letter-spacing:.04em;
+  text-transform:uppercase; opacity:.55;
+}
+html[data-visual="nueva"] .ses-e span{
+  display:block; font-size:.78em; opacity:.62; font-variant-numeric:tabular-nums; margin-top:1px;
+  white-space:nowrap;   /* «21h 06m» jamás parte: una fila partida descuadra toda la tarjeta */
+}
+html[data-visual="nueva"] .ses-f[data-t="ok"]  .ses-barra u i{ color:var(--ok, #35c48a) }
+html[data-visual="nueva"] .ses-f[data-t="top"] .ses-barra u i{ color:var(--gold, #e3b341) }
+html[data-visual="nueva"] .ses-f[data-t="mal"] .ses-barra u i{ color:var(--bad, #e2574c) }
+html[data-visual="nueva"] .ses-f[data-t="top"] .ses-n b::after{ content:" ⭐"; font-size:.85em }
+html[data-visual="nueva"] .ses-f[data-on="si"] .ses-n b,
+html[data-visual="nueva"] .ses-f[data-on="si"] .ses-e b{ opacity:1 }
+html[data-visual="nueva"] .ses-f[data-on="no"] .ses-n b{ opacity:.78 }
+html[data-visual="nueva"] .ses-f[data-on="si"][data-t="ok"]  .ses-n i{ background:var(--ok, #35c48a);  box-shadow:0 0 8px var(--ok, #35c48a) }
+html[data-visual="nueva"] .ses-f[data-on="si"][data-t="top"] .ses-n i{ background:var(--gold, #e3b341); box-shadow:0 0 8px var(--gold, #e3b341) }
+html[data-visual="nueva"] .ses-f[data-on="si"][data-t="mal"] .ses-n i{ background:var(--bad, #e2574c);  box-shadow:0 0 8px var(--bad, #e2574c) }
+/* el latido SOLO en la ventana abierta: si latiera todo, no diría nada */
+html[data-visual="nueva"] .ses-f[data-on="si"] .ses-n i{ animation:sesLat 2.1s ease-in-out infinite }
+@keyframes sesLat{ 0%,100%{ transform:scale(1); opacity:1 } 50%{ transform:scale(1.35); opacity:.62 } }
+/* la escala hereda el MISMO grid que las filas para caer justo bajo la pista: antes iba a
+   lo ancho de la tarjeta y no se sabía de qué barra hablaba */
+html[data-visual="nueva"] .ses-esc{
+  display:grid; grid-template-columns:minmax(92px,1.05fr) minmax(68px,1.5fr) minmax(84px,1fr);
+  gap:9px; margin:6px 0 0;
+}
+html[data-visual="nueva"] .ses-esc u{
+  display:flex; justify-content:space-between; text-decoration:none;
+  font-size:.64em; opacity:.32; font-variant-numeric:tabular-nums;
+}
+html[data-visual="nueva"] .ses-esc b{ font-weight:400 }
+html[data-visual="nueva"] .ses-pie{
+  margin-top:9px; padding-bottom:1px; font-size:.68em; opacity:.33; text-align:center;
+}
+html[data-mov="no"][data-visual="nueva"] .ses-n i{ animation:none !important }
+html[data-mov="no"][data-visual="nueva"] .ses-barra u i,
+html[data-mov="no"][data-visual="nueva"] .ses-barra s{ transition:none !important }
+
+
+/* ════════════════════════════════════════════════════════════════════════════════════
+   17 · LAS TRES QUE FALTABAN — v7.391 (31-12)
+   Las últimas 4 semanas, las últimas operaciones y los retiros. Salen de la comparación
+   con TradiBook del 30-12; Apex no tenía ninguna de las tres.
+   Nacen PLEGADAS (son <details>), su ley del 18-12, con el dato en la cabecera visible.
+   ════════════════════════════════════════════════════════════════════════════════════ */
+html[data-visual="nueva"] .rv{ padding:13px 14px; margin-top:10px }
+html[data-visual="nueva"] .rv > summary{
+  list-style:none; cursor:pointer; display:flex; align-items:center; gap:10px;
+  justify-content:space-between;
+}
+html[data-visual="nueva"] .rv > summary::-webkit-details-marker{ display:none }
+html[data-visual="nueva"] .rv-t{ font-weight:600; font-size:.95em }
+html[data-visual="nueva"] .rv-r{ text-align:right; line-height:1.25; min-width:0 }
+html[data-visual="nueva"] .rv-r b{
+  display:block; font-size:1.02em; font-variant-numeric:tabular-nums;
+  letter-spacing:-.01em; white-space:nowrap;
+}
+html[data-visual="nueva"] .rv-r span{ display:block; font-size:.72em; opacity:.5 }
+/* ▸ gira al abrir: sin esto no se sabe que la tarjeta se abre */
+html[data-visual="nueva"] .rv > summary::after{
+  content:"▸"; opacity:.4; font-size:.8em; transition:transform .18s ease;
+}
+html[data-visual="nueva"] .rv[open] > summary::after{ transform:rotate(90deg) }
+html[data-mov="no"][data-visual="nueva"] .rv > summary::after{ transition:none }
+
+/* los colores de resultado, UNA sola vez para toda la pieza */
+html[data-visual="nueva"] .rv [data-s="g"]{ color:var(--green, #35c48a) }
+html[data-visual="nueva"] .rv [data-s="p"]{ color:var(--red,   #e5484d) }
+html[data-visual="nueva"] .rv [data-s="c"]{ opacity:.55 }
+
+/* 🗓️ la rejilla de 4 semanas */
+html[data-visual="nueva"] .rv-cab,
+html[data-visual="nueva"] .rv-rej{
+  display:grid; grid-template-columns:repeat(5, 1fr); gap:5px;
+}
+html[data-visual="nueva"] .rv-cab{ margin:11px 0 5px }
+html[data-visual="nueva"] .rv-cab b{
+  font-weight:500; font-size:.68em; opacity:.38; text-align:center;
+}
+html[data-visual="nueva"] .rv-d{
+  display:block; height:0; padding-bottom:84%; border-radius:6px;
+  background:rgba(255,255,255,.055);
+}
+/* --f es CUÁNTA R hizo ese día: el color dice el signo, la fuerza dice el tamaño */
+html[data-visual="nueva"] .rv-d[data-s="g"]{ background:color-mix(in srgb, var(--green,#35c48a) calc(var(--f,.5) * 100%), transparent) }
+html[data-visual="nueva"] .rv-d[data-s="p"]{ background:color-mix(in srgb, var(--red,#e5484d)   calc(var(--f,.5) * 100%), transparent) }
+html[data-visual="nueva"] .rv-d[data-s="c"]{ background:rgba(255,255,255,.2) }
+html[data-visual="nueva"] .rv-d[data-s="f"]{ background:rgba(255,255,255,.02) }
+html[data-visual="nueva"] .rv-d[data-hoy="si"]{ box-shadow:0 0 0 1.5px rgba(255,255,255,.55) }
+
+/* 📒 y 💰 las filas de dentro */
+html[data-visual="nueva"] .rv-op{
+  display:flex; align-items:center; gap:10px; justify-content:space-between;
+  padding:9px 0; border-top:1px solid rgba(255,255,255,.055);
+}
+html[data-visual="nueva"] .rv-op:first-of-type{ margin-top:9px }
+html[data-visual="nueva"] .rv-op-p{ min-width:0; flex:1 1 auto }
+html[data-visual="nueva"] .rv-op-p b{ font-size:.92em; font-weight:600 }
+html[data-visual="nueva"] .rv-op-p em{
+  display:block; font-style:normal; font-size:.7em; opacity:.45;
+}
+html[data-visual="nueva"] .rv-op-m{
+  font-size:.72em; opacity:.45; white-space:nowrap; flex:0 0 auto;
+}
+html[data-visual="nueva"] .rv-op-r{
+  font-size:.95em; font-weight:600; text-align:right; white-space:nowrap;
+  font-variant-numeric:tabular-nums; flex:0 0 auto;
+}
+html[data-visual="nueva"] .rv-op-r em{
+  display:block; font-style:normal; font-size:.68em; font-weight:400; opacity:.4;
+}
+html[data-visual="nueva"] .rv-pie{
+  margin:10px 0 0; font-size:.68em; opacity:.33; line-height:1.45;
+}
 </style>
 </head>
 <body>
@@ -2122,6 +2308,13 @@ html[data-visual="nueva"] .card[data-ent="ya"]{ opacity:1; transform:none }
     <div class="vent-s" id="ventS">Espera la próxima killzone</div>
     <button id="ventEdit" aria-label="Configurar ventanas" style="position:absolute;top:8px;right:10px;background:none;border:none;font-size:1.05em;opacity:.65;cursor:pointer;padding:4px">⚙️</button>
   </div>
+
+  <!-- 🌐 v7.391 — EL PANEL DE SUS VENTANAS. Rey, 31-12, enseñando otra app: «el mapa con la
+       hora y el conteo de qué sesión está abierta, cerrada, a qué hora abre, con el conteo».
+       Lo que tenía era UNA línea de texto gris: «Fuera de ventana · Próxima: Asiática».
+       Lo rellena sesionesPintar() con cada tic del reloj; vacío no ocupa nada. -->
+  <div id="sesiones"></div>
+  <div id="renov"></div>
 
   <div id="views"></div>
 </div>

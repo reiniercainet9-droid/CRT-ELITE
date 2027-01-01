@@ -1,40 +1,376 @@
-APEX v7.390 — TRADING DESK
+APEX v7.393 — TRADING DESK
 =========================
 
-APEX 7.390 — LA PIEL NUEVA, YA PUESTA
-======================================
-30 de diciembre de 2026
+═══════════════════════════════════════════════════════════════════════════════
+  APEX v7.393 — UNA CUENTA MALA YA NO DEJA MUDAS A LAS DEMÁS
+  1 de enero de 2027
+═══════════════════════════════════════════════════════════════════════════════
 
-ORDEN DE REY: «Publica, deja la piel nueva encendida».
+LO QUE DIJO REY
+───────────────
+  «Si, y arreglemos el bucle»
 
-QUÉ CAMBIA
-----------
-· La piel nueva viene PUESTA de serie. Todo lo de la 7.389 (los componentes de las
-  once secciones, las tarjetas de cuenta de la portada con sus dos barras, los
-  gráficos de Análisis) se ve sin tocar ningún interruptor.
-· El interruptor sigue en Ajustes: si la apaga, Apex queda EXACTAMENTE como antes,
-  atributo por atributo y color por color. Comprobado por banco, 25 verdes.
-· Su elección manda sobre la mía: quien la haya apagado a mano sigue con la de
-  siempre. La comprobación pregunta si vale "clasica", no si vale "nueva" —
-  al revés le habría pisado la elección a cualquiera que la hubiera apagado.
 
-ARREGLADO DE LA 7.389, VISTO EN SU PROPIO TELÉFONO
----------------------------------------------------
-· Las tres cuentas salían con la barra de «objetivo» a cero, porque las tres están
-  en negativo: no hay avance que enseñar. Tres barras vacías seguidas no informan,
-  hacen ruido y empujan hacia abajo la que sí importa, la de «hasta romperla».
-  Con el progreso en cero o por debajo se queda el número y se quita la barra.
-  Vuelve sola en cuanto empiece a subir.
+DE DÓNDE SALIÓ ESTO
+───────────────────
+No lo pidió él: apareció arreglando otra cosa. El banco del mayordomo se puso
+en rojo (6 de 27) con el mecanismo SANO, y la causa no era el mecanismo: era
+que un `try` estaba puesto FUERA del bucle en vez de dentro.
 
-MEDIDO EN SU TELÉFONO, Y NO SE TOCA
-------------------------------------
-· Su Android tiene las animaciones APAGADAS a nivel de sistema:
-  animator_duration_scale = 0.0, transition_animation_scale = 0.0,
-  window_animation_scale = 0.0, y prefers-reduced-motion = true.
-  Apex lo respeta, así que no verá ninguna animación aunque estén bien hechas.
-  Eso se cambia en Ajustes de Android (Opciones de desarrollador → Escala de
-  animación, las tres), no en Apex. No se le salta un ajuste de accesibilidad suyo
-  sin que él lo pida.
+
+EL AGUJERO, EN UNA FRASE
+────────────────────────
+Con el `try` fuera del `forEach`, la PRIMERA cuenta o posición que haga saltar
+cualquier error corta el bucle y se lleva por delante los avisos de TODAS las
+siguientes. Y se los lleva EN SILENCIO: el catch de fuera se traga el error y
+lo que queda es un hueco en blanco, que se lee como «está todo bien».
+
+Rey tiene CUATRO cuentas. Una ficha a medio rellenar, un balance que no es un
+número, y se queda sin saber que le quedan 2,8 stops — o sin saber que tiene
+una posición ABIERTA Y SIN STOP, que es el aviso más caro que tiene Apex, el
+único marcado `siempre:true` porque está perdiendo dinero mientras se lee.
+
+
+ESTABA EN CUATRO BUCLES, EN LAS DOS VÍAS
+────────────────────────────────────────
+  iaMayordomo()      → lo que Roberto le dice cuando Rey le habla
+     · las posiciones sin stop
+     · las cuentas al borde
+
+  mayordomoVigila()  → lo que le LLEGA AL TELÉFONO sin que abra nada
+     · las posiciones sin stop
+     · las cuentas al borde
+     · las órdenes pendientes en el par equivocado
+
+La vía del teléfono es la peor de las dos: si ese aviso se pierde, no hay nadie
+delante para notar que falta.
+
+
+Y AHORA NO SE CALLA
+───────────────────
+No basta con que un fallo en una pieza no mate a las otras: esa pieza también
+tiene que decir algo. Si no se pudo mirar una posición o medir una cuenta, sale
+su propio aviso, con el nombre si se puede leer y con su número de orden en MT5
+si no:
+
+  🟠 No he podido comprobar si EURUSD (la nº 2 de tu MT5) tiene el stop puesto.
+     Míralo tú en MT5 antes de nada.
+
+  🟠 No he podido medirle el riesgo a la cuenta «FundedNext 6k». Revisa su
+     ficha: puede tener el balance o el suelo sin poner.
+
+
+EL FALLO QUE COMETÍ ARREGLÁNDOLO
+────────────────────────────────
+Mi primera versión del catch ponía `p.sym` dentro para dar el nombre de la
+posición. Y si lo que había fallado era justamente leer `p.sym`, volvía a saltar
+DENTRO del catch, se escapaba al try de fuera, y cortaba el bucle igual que
+antes. El arreglo traía el agujero que venía a tapar.
+
+No lo vi leyéndolo. Lo vi EJECUTÁNDOLO con una posición de pega que falla al
+leer su símbolo. Ahora el número de orden va primero —ese no puede fallar— y el
+símbolo solo se intenta, con su propia red.
+
+
+BANCO NUEVO
+───────────
+  bancos/test-una-cuenta-mala-no-calla-a-las-otras.cjs   (10/10)
+
+No mira texto: recorta los bucles REALES del app.js y los pone a correr con dos
+cuentas y dos posiciones de pega, una de cada podrida a propósito. Comprueba que
+la sana sigue avisando, que de la rota se dice algo, y que el aviso de «no pude»
+no vuelve a tocar la pieza rota.
+
+PRUEBA DE MUTACIÓN — 4 DE 4 CAZADAS
+  · el catch vuelve a tocar la pieza rota (mi propio fallo)
+  · la red del bucle de cuentas del chat deja escapar el error
+  · la red del push de posiciones deja escapar el error
+  · deja de decir que no pudo medir una cuenta
+
+
+LO QUE NO SE HA TOCADO, Y QUEDA PROPUESTO
+─────────────────────────────────────────
+Buscando éste aparecieron 34 bucles con el try por fuera. La mayoría son de
+botones y pestañas, donde cortarse no cuesta nada. Dos más sí tocan dinero y NO
+se han tocado, porque él aprobó «el bucle» y estos son otras funciones:
+
+  · avisoMargenAlDia()   (línea 7466) — el aviso del margen diario
+  · renovRetirosHTML()   (línea 8371) — la suma de sus retiros
+
+Quedan medidos y dichos, sin tocar.
+
+
+═══════════════════════════════════════════════════════════════════════════════
+  Y LO QUE REY CAZÓ MIRANDO SU PROPIO PANEL
+═══════════════════════════════════════════════════════════════════════════════
+
+LO QUE DIJO
+───────────
+  «Mira un detalle aquí en este mapa: dice abre en 12 horas, en 13 horas, pero
+   hoy es viernes, así que creo que ese conteo regresivo está mal, de aquí al
+   domingo hay muchas más horas.»
+
+Tenía razón, y por 48 horas justas.
+
+
+MEDIDO CON LOS DATOS DE SU PROPIA FOTO (viernes 1-ene, 12:37 NY)
+────────────────────────────────────────────────────────────────
+  ventana              decía            de verdad            error
+  ─────────────────────────────────────────────────────────────────
+  Pre-Londres          12h 23m          60h 23m (lunes)      −48 h
+  Londres              13h 23m          61h 23m (lunes)      −48 h
+  Pre-NY Kill Zone     18h 53m          66h 53m (lunes)      −48 h
+  NY Apertura          20h 53m          68h 53m (lunes)      −48 h
+  Asiática              7h 23m          55h 23m (domingo)    −48 h
+  NY Lunch             cierra en 53m    igual                ✅
+
+Cinco de seis.
+
+
+LA CAUSA, EN UN OPERADOR
+────────────────────────
+      const faltaH = ((v.s - ahora + 24) % 24);
+
+Ese `% 24` calcula «la próxima vez que el reloj marque la 01:00» sin saber qué
+día es, así que la cuenta atrás nunca pasaba de 24 horas.
+
+Lo caro no es el número: es que le decía que pusiera el despertador para la
+madrugada del sábado, con el FX cerrado desde el viernes 17:00 NY hasta el
+domingo 17:00. Sus tareas de Windows sí lo sabían (disparan de lunes a viernes,
+comprobado). El panel era el único que mentía.
+
+
+EL SEGUNDO FALLO, MÍO, DEL 31-12
+────────────────────────────────
+      const abierto = (typeof fxAbierto === "function") ? !!fxAbierto(ny) : true;
+
+`fxAbierto` NO EXISTE en Apex. Ni en app.js ni en ningún sitio: una sola
+aparición en todo `app/`, que era esa llamada. La función se llama forexAbierto.
+Le puse mal el nombre y mi propia guarda `typeof === "function"` se lo tragó sin
+decir nada, dejando `abierto = true` PARA SIEMPRE.
+
+Consecuencia: ese panel no decía «Cerrado» ni en sábado. El camino del código
+que lo dice estaba muerto desde que lo escribí.
+
+Mismo patrón que los catch de los bucles, el mismo día: una guarda defensiva que
+en vez de protegerme me tapó el error.
+
+
+CÓMO SE VE AHORA
+────────────────
+  VIERNES 12:37 NY                      SÁBADO 10:00 NY
+  Pre-Londres   CERRADA lun 03:00 tuyas    Pre-Londres  Cerrado lun 03:00 tuyas
+  Londres       CERRADA lun 04:00 tuyas    Londres      Cerrado lun 04:00 tuyas
+  Pre-NY KZ     CERRADA lun 09:30 tuyas    Pre-NY KZ    Cerrado lun 09:30 tuyas
+  NY Apertura   CERRADA lun 11:30 tuyas    NY Apertura  Cerrado lun 11:30 tuyas
+  NY Lunch      ABIERTA cierra en 53 min   NY Lunch     Cerrado lun 14:30 tuyas
+  Asiática      CERRADA dom 22:00 tuyas    Asiática     Cerrado dom 22:00 tuyas
+
+Los días normales NO cambian: un martes a las 14:00 sigue diciendo
+«abre en 11h 00m». El día solo aparece cuando de verdad hay que cruzar el finde.
+
+Se eligió el día + la hora en SU reloj en vez de «2d 12h» porque lo que necesita
+saber es cuándo ponerse, no cuántas horas faltan. Y la hora lleva su huso, que
+es su ley. Ancho máximo 16 caracteres contra los 15 de antes: no se parte la
+fila, que ya pasó con «21 h 6 min».
+
+
+UN TERCER FALLO, VISTO EN LA PRUEBA DEL SÁBADO Y NO LEYENDO
+───────────────────────────────────────────────────────────
+      NY Apertura   Cerrado   11:30 tuyas      ← sin el día, y las otras sí
+
+Sábado 10:00 NY, con NY Apertura de 9:30 a 12:30: el reloj decía «dentro», así
+que no se calculaba la próxima apertura y la fila se quedaba sin día. Una ventana
+no está abierta por mucho que el horario cuadre si el mercado está cerrado.
+
+
+BANCO NUEVO
+───────────
+  bancos/test-el-conteo-salta-el-finde.cjs   (14/14)
+
+EJECUTA el panel de verdad con un DOM de mentira en CUATRO momentos de la semana:
+viernes 12:37 (su foto), martes 14:00, sábado 10:00 y domingo 18:00.
+
+PRUEBA DE MUTACIÓN — 4 DE 4 CAZADAS
+  · vuelve el % 24 y el viernes promete abrir esta madrugada
+  · vuelve fxAbierto y el sábado deja de decir Cerrado
+  · el fin de semana deja una hora suelta sin decir qué día
+  · salta días de más y estropea el domingo, que sí opera
+
+
+LO QUE SIGUE SIN TOCARSE
+────────────────────────
+El cartel rojo de arriba decía «Próxima: Asiática a las 8:00 PM NY» ese mismo
+viernes, y esa asiática tampoco ocurre. Es otra función (proximaVentana) y no se
+ha tocado. Queda dicho.
+
+
+═══════════════════════════════════════════════════════════════════════════════
+  ROBERTO DEJA DE GRITAR LO MISMO CADA DOCE HORAS
+═══════════════════════════════════════════════════════════════════════════════
+
+LO QUE PREGUNTÓ REY
+───────────────────
+  «Lo de Roberto diciéndome "oye van tres seguidas", ¿se arregló o lo dejaste, o
+   qué sucedió, porque me lo acaba de decir ahora mismo?»
+
+MEDIDO EN SU TELÉFONO, antes de tocar nada:
+
+    MAYORDOMO ya dicho: {"stops:FundedNext":{"ts":1798411476969,"val":2.85}, …}
+    ts  →  27-dic 22:44   ·   hace 116 horas
+
+Y el mayordomo le estaba metiendo a Roberto esto mismo:
+
+    🔴 FundedNext 6k: le quedan 2.85 stops hasta perderla.  🆕 ABRE TU RESPUESTA
+    🟠 FundedNext 6k exámen: riesgo de ruina 91.8%          🆕 ABRE TU RESPUESTA
+
+Lo que se arregló el 27-12 fue que el aviso NO MINTIERA: ahora lleva pegado que
+ese balance lo escribió él a mano y que nadie lo ha cuadrado con MT5.
+Lo que NO se arregló fue que dejara de gritárselo. Él tenía razón.
+
+
+LA CAUSA: UN FRENO PLANO
+────────────────────────
+El freno de la v7.325 es de 12 horas. Pasadas esas 12 horas vuelve a marcar el
+aviso 🆕 ABRE TU RESPUESTA. Y su cuenta «FundedNext 6k» está a 2,85 stops
+SIEMPRE —es un balance a mano que nadie cuadra—, así que el mismo grito volvía
+dos veces al día, para siempre.
+
+Un freno que frena 12 h y suelta no distingue «esto sigue igual» de «esto ha
+empeorado». Y eso es justo lo único que importa.
+
+
+LO QUE CAMBIA: EL FRENO ESCALA
+──────────────────────────────
+     veces    ventana          qué pasa
+     ─────────────────────────────────────────────────────────────
+       1       12 h      abre la respuesta (es nuevo, y es dinero)
+       2       24 h      todavía abre: pudo no haberlo visto
+       3       48 h      ya no abre
+       4+      nunca     sólo si EMPEORA de verdad
+
+MEDIDO ejecutando el freno real a lo largo de 400 horas con sus 2,85 stops:
+
+    mensaje          ¿abre?        lo que lee Roberto
+    ─────────────────────────────────────────────────────────────────────
+    +0h              🔴 SÍ ABRE    🆕 ABRE TU RESPUESTA con esto
+    +13h             🔴 SÍ ABRE    🆕 ABRE TU RESPUESTA con esto
+    +26h             ✅ no abre    ✔️ ya se lo dijiste (y van 2 veces)
+    +50h             ✅ no abre    ✔️ ya se lo dijiste (y van 3 veces)
+    +100h            ✅ no abre    ✔️ YA SE LO HAS DICHO 4 VECES
+    +200h            ✅ no abre    ✔️ YA SE LO HAS DICHO 5 VECES
+    +300h            ✅ no abre    ✔️ YA SE LO HAS DICHO 6 VECES
+    +400h (EMPEORA)  🔴 SÍ ABRE    📉 HA EMPEORADO (antes 2.85, ahora 2.1)
+
+
+LO QUE NO CAMBIA, A PROPÓSITO
+─────────────────────────────
+· EL AVISO NO DESAPARECE NUNCA del índice. Sigue viajando marcado ✔️ para que
+  Roberto sepa el estado de la cuenta. Lo que se apaga es que ABRA la respuesta.
+  Callar un aviso de dinero sería cambiar un fallo por otro peor.
+
+· «SIN STOP» NO SE FRENA NUNCA. Una posición sin stop es dinero vivo, no una
+  cifra estancada: puede costarle la cuenta entera hoy. Abre las 9 de 9 veces.
+
+· UN EMPEORAMIENTO DESPIERTA EL AVISO por muchas veces que lleve dicho, y
+  reinicia el contador: un valor nuevo es un aviso nuevo.
+
+· UNA MEJORA NO ABRE NADA. Más stops de margen es buena noticia, y abrir con
+  ella le gasta la atención que necesita para lo que sí importa.
+
+
+Y DE LA CUARTA VEZ EN ADELANTE, ROBERTO LEE OTRA COSA
+─────────────────────────────────────────────────────
+  «✔️ YA SE LO HAS DICHO 6 VECES y sigue EXACTAMENTE IGUAL: NO abras tu respuesta
+   con esto y NO le repitas el número. Esto ya no es un aviso, es una tarea suya
+   pendiente. Si lo sacas, que sea para proponerle lo que lo ARREGLA de raíz, una
+   sola vez y en una línea.»
+
+Repetirle la cifra no mueve nada. Lo que la mueve es cuadrar ese balance con MT5.
+
+
+BANCO NUEVO
+───────────
+  bancos/test-el-mayordomo-no-grita-lo-mismo-para-siempre.cjs   (13/13)
+
+EJECUTA el freno real y mayordomoApunta() real a lo largo de 400 horas simuladas.
+
+PRUEBA DE MUTACIÓN — 4 DE 4 CAZADAS
+  · el freno vuelve a ser plano de 12 h
+  · deja de contar las veces
+  · quita el aviso de «esto ya es una tarea»
+  · frena también «sin stop», que es dinero vivo
+
+
+═══════════════════════════════════════════════════════════════════════════════
+  EL CARTEL DE «LA PRÓXIMA» YA NO ANUNCIA FANTASMAS
+═══════════════════════════════════════════════════════════════════════════════
+
+Rey, cuando le dije que había visto este fallo y no lo había tocado:
+
+  «¿Por qué no la tocaste si está mal eso? Hoy es viernes y el mercado cierra,
+   y no va a ocurrir eso.»
+
+Tenía razón. «Es otra función» no es una razón para dejar algo roto delante de
+él.
+
+
+LO QUE DECÍA
+────────────
+  «Fuera de ventana · Próxima: Asiática a las 8:00 PM NY»   ← un viernes
+
+Esa asiática NO OCURRE: el FX cierra el viernes a las 17:00 NY, tres horas antes,
+y no vuelve hasta el domingo a las 17:00.
+
+
+DOS AGUJEROS, Y NO EN DOS SITIOS SINO EN CUATRO
+───────────────────────────────────────────────
+     for(const v of VENTANAS){ if(v.s!=null && !v.bad && v.s>ny.dec) return v; }
+     return null;
+
+  1) sólo miraba HOY, sin saber qué día es ni que el FX cierra el fin de semana
+  2) pasadas todas las del día devolvía null → «Espera la próxima killzone»,
+     sin decir cuándo, teniendo Pre-Londres a DOS horas
+
+Y el cartel que él vio llevaba su PROPIO BUCLE COPIADO. La función la usan además
+el veredicto de «¿puedo operar ahora?», el resumen del día y el panel del guardia.
+Los cuatro decían la ventana equivocada. Por eso se arregló la raíz y no el
+cartel: parchear lo que él vio habría dejado tres mintiendo.
+
+
+CÓMO SE VE AHORA
+────────────────
+  cuándo                  antes                      ahora
+  ─────────────────────────────────────────────────────────────────────────────
+  viernes 12:37 (su foto) Próxima: Asiática 20:00    Asiática EL DOMINGO 20:00 NY
+  viernes 18:00, cerrado  Próxima: Asiática 20:00    Asiática EL DOMINGO 20:00 NY
+  sábado                  Próxima: Asiática 20:00    Asiática EL DOMINGO 20:00 NY
+  martes 23:00            «Espera la próxima kz»     Pre-Londres EL MIÉRCOLES 01:00
+  martes 14:00 (normal)   Próxima: Asiática 20:00    Asiática 20:00 NY  (igual)
+
+
+BANCO NUEVO
+───────────
+  bancos/test-la-proxima-ventana-no-anuncia-fantasmas.cjs   (13/13)
+
+Barre LAS 168 HORAS de la semana y comprueba que ninguna se queda muda y que NY
+Lunch —su ventana trampa— no se anuncia ni una sola vez como próxima.
+
+PRUEBA DE MUTACIÓN — 2 DE 2 CAZADAS
+  · el cartel deja de decir el día
+  · NY Lunch, su ventana trampa, se anuncia como próxima
+
+
+UN BANCO SUYO QUE REPETÍA MI PROPIO ERROR
+─────────────────────────────────────────
+test-las-cuatro-de-tradibook-estan-y-no-mienten.cjs inyectaba en su entorno de
+mentira:
+
+     fxAbierto: () => true,
+
+el mismo nombre inventado que tenía el código. Por eso ese banco salía VERDE con
+el fallo puesto y el panel llevaba días sin poder decir «Cerrado» ni en sábado.
+Un entorno de prueba que inventa un nombre no prueba nada. Corregido.
 
 NOVEDADES v7.18  (🕵️ COMPROBÉ LA AUDITORÍA DE ROBERTO)
 ========================================================

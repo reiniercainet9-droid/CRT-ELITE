@@ -164,6 +164,9 @@ const NUBE_KEYS = ["crtelite_negocio_v1","crtelite_trades_v2",/* 📅 v7.272 —
      El comentario de arriba lo dejó escrito: «cuando se crea algo con datos SUYOS, sus
      claves entran aquí el mismo día». Hoy es ese día. */
   "crtelite_piel",
+  /* 🎬 y el movimiento viaja con ella: si solo viviera en el teléfono, Rey lo apagaría
+     en un aparato y en el otro seguiría puesto. Lo cazó su banco, no yo. */
+  "crtelite_mov",
   /* 🏛️ v7.85 — EL TEMPLO ENTERO, QUE SE HABÍA QUEDADO FUERA. Rey (09-09): "lo de la sección
      nueva del templo no está subiendo… intenté actualizar la web y la sección se quedó
      intacta". No era la actualización: la web y la APK tienen almacenes SEPARADOS, y como
@@ -234,6 +237,7 @@ const NUBE_NOMBRES = {
      Rey no sabría qué está recuperando ([[apex-roberto-no-inventa]]). */
   "crtelite_color":"el color que elegiste para Apex (oro, naranja o esmeralda)",
   "crtelite_piel":"la piel de Apex (la de siempre o la nueva)",
+  "crtelite_mov":"si Apex se mueve o sale quieta",
   "crtelite_avisos_sembrados_v1":"la marca de qué avisos ya te sembró Apex (para no repetírtelos)",
   "crtelite_cuerpo":"si el cuerpo pequeño de Roberto está puesto en Apex o retirado",
   "crtelite_iaconvs_v3":"vuestros chats",
@@ -1175,6 +1179,48 @@ function pielActual(){
   try{ return localStorage.getItem("crtelite_piel")==="clasica" ? "clasica" : "nueva"; }
   catch(_){ return "nueva"; }
 }
+
+/* 🎬 v7.391 (31-12) — EL MOVIMIENTO LO MANDA REY, NO SU ANDROID.
+   ═══════════════════════════════════════════════════════════════════════════════════════
+   Rey, hoy: «gráficos dibujados SIN ANIMACIÓN y barras, solo eso».
+
+   MEDIDO en su moto g54 (adb shell settings get global):
+       animator_duration_scale     = 0.0
+       transition_animation_scale  = 0.0
+       window_animation_scale      = 0.0
+   y por eso `prefers-reduced-motion` contestaba que sí. Todo Apex se quedaba quieto.
+
+   ⚠️ MI ERROR NO FUE TÉCNICO, FUE DE LECTURA. Ese ajuste es del TELÉFONO ENTERO — se lo
+   puso él para que Android vaya rápido, o se lo puso el ahorro de batería. Yo lo leí como
+   «Rey no quiere movimiento en Apex», que es una intención que nunca me dio. Y cuando lo
+   medí, en vez de resolverlo le ofrecí un interruptor y me quedé esperando su respuesta;
+   así es justo como se le juntan los pendientes ([[apex-ofrecer-no-es-exigir]]).
+
+   REGLA NUEVA: dentro de Apex manda lo que Rey elija EN APEX. De serie, movimiento. Si
+   alguna vez lo quiere quieto, lo apaga en Ajustes y entonces sí se para todo — el CSS
+   entero cuelga ahora de `data-mov="no"`, no de lo que diga el sistema operativo.
+   Fíjese en la comparación, igual que en pielActual(): pregunta si vale "no", no si vale
+   "si". Así quien nunca haya tocado el interruptor se lleva el movimiento, y quien lo haya
+   apagado A MANO sigue sin él: su elección guardada manda sobre mi valor por defecto. */
+function movActual(){
+  try{ return localStorage.getItem("crtelite_mov")==="no" ? "no" : "si"; }
+  catch(_){ return "si"; }
+}
+function movAplicar(m){
+  const v = m==="no" ? "no" : "si";
+  try{ localStorage.setItem("crtelite_mov", v); }catch(_){}
+  try{
+    /* solo se MARCA cuando está apagado: un atributo que no existe no puede pisar nada,
+       y así apagarlo y volverlo a encender no deja rastro en el documento */
+    if(v==="no") document.documentElement.setAttribute("data-mov","no");
+    else document.documentElement.removeAttribute("data-mov");
+  }catch(_){}
+  return v;
+}
+/* ¿hay que animar AHORA? Una sola puerta para todo el código: antes cada sitio preguntaba
+   por su cuenta al sistema operativo, y por eso el arreglo tenía que hacerse en tres sitios
+   distintos ([[apex-un-mecanismo-que-nadie-llama-no-existe]]). */
+function hayMovimiento(){ return movActual() !== "no"; }
 function pielAplicar(p){
   const v = p==="nueva" ? "nueva" : "clasica";
   try{ localStorage.setItem("crtelite_piel", v); }catch(_){}
@@ -1293,6 +1339,9 @@ function temaAlternar(){
 }
 try{ temaAplicar(temaActual()); }catch(_){}
 try{ colorAplicar(colorActual()); }catch(_){}   /* 🎨 v7.284 — antes de pintar nada */
+try{ movAplicar(movActual()); }catch(_){}      /* 🎬 v7.391 — y el movimiento, por el mismo
+   motivo: si se pusiera después de pintar, una tarjeta podría empezar su animación y
+   cortarse a medias al llegar el atributo. */
 try{ pielAplicar(pielActual()); }catch(_){}     /* ✨ v7.387 — y la piel, en la misma tanda:
    si se pusiera después de pintar, Apex aparecería un instante con la piel vieja y daría
    un parpadeo. Es el mismo motivo por el que el color va aquí y no más abajo. */
@@ -6028,7 +6077,7 @@ function resGraficaSVG(filas, dinero, id){
     '@keyframes rgTraza{from{stroke-dashoffset:var(--largo)}to{stroke-dashoffset:0}}'+
     '.rg-p{animation:rgPunto .3s ease-out 1s backwards}@keyframes rgPunto{from{r:0;opacity:0}to{opacity:1}}'+
     '.rg-b.rg-sel{opacity:1}'+
-    '@media (prefers-reduced-motion:reduce){.rg-b,.rg-l,.rg-p{animation:none}}'+
+    'html[data-mov="no"] .rg-b,html[data-mov="no"] .rg-l,html[data-mov="no"] .rg-p{animation:none}'+
   '</style>';
 
   return '<div class="rg-caja" data-id="'+esc(id||"")+'" style="margin:6px 0 2px">'+
@@ -8159,6 +8208,360 @@ function horaMedida(decNY){
   }catch(_){ return null; }
 }
 /* La frase que ve Rey. Devuelve null cuando no hay nada medido que decir. */
+/* ═══════════════════════════════════════════════════════════════════════════════════════
+   🌐 v7.391 (31-12) — EL PANEL DE SUS VENTANAS
+   ═══════════════════════════════════════════════════════════════════════════════════════
+   Rey, hoy, enseñándome otra app: «el mapa con la hora y el conteo de qué sesión está
+   abierta, cerrada, a qué hora abre, con el conteo».
+
+   LO QUE TENÍA, y por eso tenía razón al quejarse: UNA línea de texto gris que decía
+   «Fuera de ventana · Próxima: Asiática a las 8:00 PM NY». Le prometí transformar Apex y
+   eso seguía siendo un renglón.
+
+   ⚠️ NO ES UNA COPIA DE LA APP QUE ME ENSEÑÓ, Y ES A PROPÓSITO. Aquélla lista BOLSAS —
+   Sídney, Tokio, LSE, NYSE. Rey opera FOREX: la campana de la NYSE no es su killzone.
+   Copiarlo tal cual sería bonito y le serviría de poco. Así que lleva SUS CINCO ventanas,
+   las que su sistema ya usa y que salieron de medir sus 135 operaciones reales.
+
+   ⚠️ Y LAS DOS HORAS, SIEMPRE. Orden suya del 29-12: ninguna hora se dice sin decir de qué
+   reloj es ([[apex-toda-hora-lleva-su-huso]]). Maneja tres relojes y una hora suelta le
+   planta delante del gráfico con dos horas de diferencia. El desfase se MIDE con
+   desfaseNYaBR(), nunca se escribe a mano ([[apex-ny-no-esta-a-menos-cinco-todo-el-ano]]).
+
+   NY Lunch aparece marcada como trampa, no como oportunidad: v5.338 arregló que se pisara
+   con NY Apertura, y lo medido dice que ahí pierde. */
+/* ════════════════════════════════════════════════════════════════════════════════════
+   LAS TRES QUE FALTABAN — v7.391 (31-12-2026)
+   ════════════════════════════════════════════════════════════════════════════════════
+   Rey, hoy: «revisa el código del enlace de la aplicación de ejemplo y compara, ya esa
+   comparación la habías hecho y de ahí sacaste unas cosas que Apex no tenía».
+
+   Tenía razón y las tenía yo guardadas. En `muestra-visual/apex-renovada-muestra.html`
+   —la muestra que saqué de TradiBook el 30-12 y que él aprobó— hay cinco cosas. Medido
+   hoy contra `app.js`:
+
+     🌐 Sesiones de mercado ........ NO estaba → el panel «Tus ventanas», hecho hoy
+     🗓️ Tus últimas 4 semanas ...... NO estaba → aquí
+     📒 Últimas operaciones ........ NO estaba → aquí
+     💰 Tus retiros ................ solo un CAMPO suelto (`ac_retiros`) → aquí
+     📅 Calendario económico ....... ya estaba (📰 Noticias), no se toca
+
+   Las tres nacen PLEGADAS con `<details>`, que es su ley del 18-12 («las ventanas se
+   encojan todas, yo soy el que las despliega»), pero el dato que importa va en la
+   cabecera VISIBLE: plegado no puede significar que tenga que abrir para enterarse.
+
+   ⚠️ NO INVENTAN NADA. Los retiros salen de lo que él escribe en la ficha de la cuenta.
+   TradiBook enseñaba «1.200 $ → te llegan 1.020 $» aplicando el reparto de la prop; yo no
+   sé su porcentaje y no me lo voy a suponer, así que enseño lo que hay y digo de dónde
+   sale ([[apex-una-etiqueta-escrita-a-mano-no-la-compara-nadie]]). */
+
+/* operaciones de verdad: mismo filtro que opsDelDiario (ni abiertas, ni backtest, ni
+   demos), pero conservando el par y la dirección, que aquel traductor no manda. */
+function renovOps(){
+  try{
+    return (Array.isArray(TRADES)?TRADES:[])
+      .filter(t=>t && !t.abierta && t.modo!=="backtest"
+               && !(typeof cuentaEsDemo === "function" && cuentaEsDemo(t.cuenta)))
+      .map(t=>({
+        ts: t.tsOut ? +t.tsOut : (t.fecha ? new Date(t.fecha+"T12:00:00").getTime() : 0),
+        r:  (t.r!=null && !isNaN(parseFloat(t.r))) ? parseFloat(t.r) : null,
+        par: t.par||"", dir: t.dir||"", res: t.res||"", motivo: t.motivo||""
+      }))
+      .filter(o=>o.ts>0)
+      .sort((a,b)=>b.ts-a.ts);
+  }catch(_){ return []; }
+}
+function renovSignoR(r){ return r>0.0001 ? "g" : (r<-0.0001 ? "p" : "c"); }
+function renovR(r){ return (r>0?"+":"") + r1(r) + "R"; }
+
+/* 🗓️ LAS ÚLTIMAS 4 SEMANAS, lun–vie. No es el Almanaque: el Almanaque es una sección
+   entera a la que hay que ir; esto son 20 cuadritos en la portada que le dicen de un
+   golpe si viene caliente o frío. El sábado y el domingo no salen porque su mercado está
+   cerrado — y «el finde no es sábado y domingo» a secas, pero para pintar días operados
+   lun–vie basta: una operación suya jamás cae fuera. */
+function renovSemanas(ops){
+  const hoy = new Date(); hoy.setHours(0,0,0,0);
+  const lunes = new Date(hoy); lunes.setDate(hoy.getDate() - ((hoy.getDay()+6)%7));
+  const ini = new Date(lunes); ini.setDate(lunes.getDate()-21);   /* 4 semanas con ésta */
+  const celdas = {};
+  ops.forEach(o=>{
+    if(o.ts < ini.getTime() || o.r==null) return;
+    const d = new Date(o.ts); d.setHours(0,0,0,0);
+    const k = d.getTime();
+    if(!celdas[k]) celdas[k] = { r:0, n:0 };
+    celdas[k].r += o.r; celdas[k].n++;
+  });
+  const sem = [];
+  for(let w=0; w<4; w++){
+    const fila = [];
+    for(let d=0; d<5; d++){
+      const f = new Date(ini); f.setDate(ini.getDate() + w*7 + d);
+      const k = f.getTime();
+      fila.push({ ts:k, fut: k>hoy.getTime(), hoy: k===hoy.getTime(),
+                  dat: celdas[k]||null,
+                  et: String(f.getDate()).padStart(2,"0")+"/"+String(f.getMonth()+1).padStart(2,"0") });
+    }
+    sem.push(fila);
+  }
+  let tot=0, dias=0, ops4=0;
+  Object.keys(celdas).forEach(k=>{ tot += celdas[k].r; dias++; ops4 += celdas[k].n; });
+  return { sem, tot, dias, ops4 };
+}
+function renovSemanasHTML(ops){
+  const s = renovSemanas(ops);
+  const cab = ["L","M","X","J","V"].map(d=>'<b>'+d+'</b>').join("");
+  let rej = "";
+  s.sem.forEach(fila=>{
+    fila.forEach(c=>{
+      if(c.fut){ rej += '<i class="rv-d" data-s="f"></i>'; return; }
+      const cl = c.dat ? renovSignoR(c.dat.r) : "v";
+      /* la intensidad dice CUÁNTO, no solo de qué color: 1R llena el cuadro */
+      const fza = c.dat ? Math.min(1, Math.abs(c.dat.r)/1.5) : 0;
+      const tit = c.et + (c.dat ? (" · " + renovR(c.dat.r) + " en " + c.dat.n + " op.") : " · sin operar");
+      rej += '<i class="rv-d" data-s="'+cl+'"'+(c.hoy?' data-hoy="si"':'')
+           + ' style="--f:'+(0.18 + fza*0.82).toFixed(2)+'" title="'+esc(tit)+'"></i>';
+    });
+  });
+  const res = s.dias
+    ? '<b data-s="'+renovSignoR(s.tot)+'">'+renovR(s.tot)+'</b><span>'+s.dias+' días · '+s.ops4+' op.</span>'
+    : '<span>sin operar estas 4 semanas</span>';
+  return '<details class="card rv"><summary><span class="rv-t">🗓️ Tus últimas 4 semanas</span>'
+    + '<span class="rv-r">'+res+'</span></summary>'
+    + '<div class="rv-cab">'+cab+'</div><div class="rv-rej">'+rej+'</div>'
+    + '<p class="rv-pie">Lunes a viernes · cuanto más fuerte el color, más R ese día · '
+    + 'el cuadro con filo eres tú hoy</p></details>';
+}
+
+/* 📒 LAS ÚLTIMAS OPERACIONES. En TradiBook ponía «de tu MT5» y aquí también sale de ahí:
+   son las fichas ya cuadradas con el bróker, no lo que yo crea. */
+function renovUltimasHTML(ops){
+  const u = ops.filter(o=>o.r!=null).slice(0,5);
+  if(!u.length){
+    return '<details class="card rv"><summary><span class="rv-t">📒 Últimas operaciones</span>'
+      + '<span class="rv-r"><span>ninguna cerrada</span></span></summary>'
+      + '<p class="rv-pie">Cuando cierres una, aparece aquí sola — sale de MT5, no hay que apuntarla.</p></details>';
+  }
+  const hoy = new Date(); hoy.setHours(0,0,0,0);
+  let L = "";
+  u.forEach(o=>{
+    const d = new Date(o.ts);
+    const dd = Math.round((hoy - new Date(d.getFullYear(),d.getMonth(),d.getDate()))/86400000);
+    const cua = dd<=0 ? "hoy" : (dd===1 ? "ayer" : ("hace "+dd+" d"));
+    const puerta = /tp|objetivo/i.test(o.motivo+o.res) ? "objetivo"
+                 : /sl|stop/i.test(o.motivo+o.res)     ? "stop"
+                 : /be/i.test(o.res)                   ? "a la par"
+                 : (o.motivo ? o.motivo : "a mano");
+    L += '<div class="rv-op" data-s="'+renovSignoR(o.r)+'">'
+      +   '<span class="rv-op-p"><b>'+esc(o.par||"—")+'</b>'
+      +     (o.dir ? '<em>'+esc(String(o.dir).toLowerCase())+'</em>' : '')+'</span>'
+      +   '<span class="rv-op-m">'+esc(puerta)+'</span>'
+      +   '<span class="rv-op-r">'+renovR(o.r)+'<em>'+cua+'</em></span></div>';
+  });
+  const p = u[0];
+  return '<details class="card rv"><summary><span class="rv-t">📒 Últimas operaciones</span>'
+    + '<span class="rv-r"><b data-s="'+renovSignoR(p.r)+'">'+renovR(p.r)+'</b>'
+    + '<span>'+esc(p.par||"—")+', la última</span></span></summary>'
+    + L + '<p class="rv-pie">Las 5 últimas ya cerradas y cuadradas con tu bróker</p></details>';
+}
+
+/* 💰 TUS RETIROS. El dinero que ya sacaste, que es el único número que al final cuenta. */
+function renovRetirosHTML(){
+  let filas = [], total = 0;
+  try{
+    (Array.isArray(CUENTAS)?CUENTAS:[]).forEach(c=>{
+      const v = parseFloat(c && c.retiros);
+      if(!(v > 0)) return;
+      total += v;
+      filas.push({ n: (c.nombre || c.empresa || "cuenta"), e: (c.empresa||""), v: v });
+    });
+  }catch(_){}
+  filas.sort((a,b)=>b.v-a.v);
+  if(!total){
+    return '<details class="card rv"><summary><span class="rv-t">💰 Tus retiros</span>'
+      + '<span class="rv-r"><span>aún no has cobrado</span></span></summary>'
+      + '<p class="rv-pie">En cuanto apuntes un retiro en la ficha de la cuenta '
+      + '(Cuentas › Retirado), lo ves aquí con el total de lo que llevas sacado. '
+      + 'Es el único número que no se puede discutir.</p></details>';
+  }
+  const L = filas.map(f=>'<div class="rv-op"><span class="rv-op-p"><b>'+esc(f.n)+'</b>'
+    + (f.e ? '<em>'+esc(f.e)+'</em>' : '')+'</span>'
+    + '<span class="rv-op-r" data-s="g">'+r0(f.v)+' $</span></div>').join("");
+  return '<details class="card rv"><summary><span class="rv-t">💰 Tus retiros</span>'
+    + '<span class="rv-r"><b data-s="g">'+r0(total)+' $</b><span>'+filas.length
+    + (filas.length===1?' cuenta':' cuentas')+'</span></span></summary>'
+    + L + '<p class="rv-pie">Lo que escribiste en «Retirado» de cada ficha. '
+    + 'Esto es lo cobrado, no el beneficio en pantalla.</p></details>';
+}
+
+function renovPintar(){
+  const caja = document.getElementById("renov");
+  if(!caja) return;
+  try{
+    if(typeof pielActual === "function" && pielActual() !== "nueva"){
+      if(caja.innerHTML){ caja.innerHTML = ""; caja.dataset.firma = ""; }
+      return;
+    }
+    const ops = renovOps();
+    const H = renovSemanasHTML(ops) + renovUltimasHTML(ops) + renovRetirosHTML();
+    /* 🔒 NO SE REPINTA SI NO CAMBIÓ, y aquí no es por las animaciones: reescribir el HTML
+       cerraría de golpe el <details> que él acabara de abrir. Con el reloj llamando cada
+       segundo, abrir una tarjeta sería imposible. */
+    if(caja.dataset.firma !== H){ caja.dataset.firma = H; caja.innerHTML = H; }
+  }catch(_){ try{ caja.innerHTML = ""; caja.dataset.firma = ""; }catch(__){} }
+}
+
+/* ⏱️ CORTO A PROPÓSITO. Lo vi en la foto antes de entregarlo: «abre en 21 h 6 min» no
+   cabía en la columna y partía «min» a una tercera línea, dejando la fila descuadrada.
+   «21h 06m» dice lo mismo en la mitad de sitio y nunca parte. */
+function sesDur(min){
+  const m = Math.max(0, Math.round(min));
+  const h = Math.floor(m/60), r = m%60;
+  return h ? (h+"h "+String(r).padStart(2,"0")+"m") : (r+" min");
+}
+function sesHHMM(dec){
+  const t = ((dec % 24) + 24) % 24;
+  const h = Math.floor(t), m = Math.round((t-h)*60);
+  return String(m===60?h+1:h).padStart(2,"0")+":"+String(m===60?0:m).padStart(2,"0");
+}
+/* 📅 LA PRÓXIMA APERTURA DE VERDAD — SALTANDO EL FIN DE SEMANA DEL FX — 01-01-2027
+   ═══════════════════════════════════════════════════════════════════════════════════
+   Rey, 01-01-2027, mirando su propio panel un VIERNES:
+     «dice abre en 12 horas, en 13 horas, pero hoy es viernes, así que creo que ese
+      conteo regresivo está mal, de aquí al domingo hay muchas más horas».
+
+   Tenía razón, y por 48 horas justas. La cuenta atrás era:
+
+       const faltaH = ((v.s - ahora + 24) % 24);
+
+   Ese `% 24` nunca pasa de un día: calcula «la próxima vez que el reloj marque la 01:00»,
+   sin saber qué día es. MEDIDO con los datos de su foto (viernes, 12:37 NY):
+
+       Pre-Londres       decía 12h 23m   →  de verdad 60h 23m (lunes)
+       Londres           decía 13h 23m   →  de verdad 61h 23m (lunes)
+       Pre-NY Kill Zone  decía 18h 53m   →  de verdad 66h 53m (lunes)
+       NY Apertura       decía 20h 53m   →  de verdad 68h 53m (lunes)
+       Asiática          decía  7h 23m   →  de verdad 55h 23m (domingo)
+
+   Cinco de seis. Y lo caro no es el número: es que le decía que pusiera el despertador
+   para la madrugada del sábado, con el FX cerrado desde el viernes 17:00 NY hasta el
+   domingo 17:00. Sus tareas de Windows sí lo saben (disparan de lunes a viernes); el
+   panel era el único que mentía.
+
+   Se apoya en forexAbierto(), que ya existía y ya sabía del finde: no se reescribe la
+   regla, se consulta la que manda ([[apex-el-finde-no-es-sabado-y-domingo]]). */
+function sesProxApertura(v, ny){
+  const DIAS = ["dom","lun","mar","mié","jue","vie","sáb"];
+  const LARGOS = ["domingo","lunes","martes","miércoles","jueves","viernes","sábado"];
+  /* si hoy ya pasó esa hora, el candidato es mañana; y desde ahí se avanza día a día
+     hasta caer en uno en que el mercado esté abierto A ESA HORA. El tope de 14 vueltas
+     es para que un festivo largo o una regla rara no deje esto girando para siempre. */
+  let dias = (v.s > ny.dec) ? 0 : 1;
+  let d = (ny.wd + dias) % 7, guarda = 0;
+  while(typeof forexAbierto === "function" && !forexAbierto({ wd:d, dec:v.s }) && guarda++ < 14){
+    dias++; d = (ny.wd + dias) % 7;
+  }
+  return { horas: dias*24 + v.s - ny.dec, dia: DIAS[d], diaLargo: LARGOS[d], dias: dias };
+}
+
+function sesionesPintar(){
+  const caja = document.getElementById("sesiones");
+  if(!caja) return;
+  try{
+    if(typeof pielActual === "function" && pielActual() !== "nueva"){ caja.innerHTML = ""; return; }
+    const ny = horaNY();
+    const ahora = ny.dec;                       /* decimal, hora de Nueva York */
+    let desf = 0; try{ desf = desfaseNYaBR()/60; }catch(_){ desf = 0; }
+
+    /* ⚠️ 01-01-2027 — AQUÍ PONÍA `fxAbierto` Y ESA FUNCIÓN NO EXISTE.
+       Ni en app.js ni en ningún sitio de Apex: una sola aparición en todo `app/`, que era
+       esta llamada. Le puse mal el nombre el 31-12 (se llama forexAbierto) y mi propia
+       guarda `typeof === "function"` se lo tragó sin decir nada, dejando `abierto = true`
+       PARA SIEMPRE. O sea, este panel no decía «Cerrado» ni en sábado: seguía enseñando
+       cuentas atrás como si el mercado estuviera vivo.
+       Mismo patrón que los catch de los bucles del mayordomo, el mismo día: una guarda
+       defensiva que en vez de protegerme me tapó el error. */
+    const abierto = forexAbierto(ny);
+    /* 🌟 LA ⭐ NO LA DECIDE UNA ETIQUETA ESCRITA, LA DECIDE EL DINERO.
+       Lo escribí con `v.cls === "hl"` y su banco test-la-estrella-la-decide-el-dinero lo
+       cazó: esa etiqueta está puesta a mano en VENTANAS y no se mueve nunca. La de verdad
+       sale de estrellaActual(), que mide lo que gana cada ventana y la cambia de sitio
+       sola ([[apex-una-etiqueta-escrita-a-mano-no-la-compara-nadie]]). */
+    const estrellaSegura = (typeof estrellaActual === "function") ? estrellaActual() : null;
+    const filas = (Array.isArray(VENTANAS)?VENTANAS:[]).filter(v => v && v.s != null && v.e != null);
+    if(!filas.length){ caja.innerHTML = ""; return; }
+
+    let H = '<div class="card ses" data-ent="si"><div class="ses-h">'
+      + '<span class="ses-ic">🌐</span><b>Tus ventanas</b>'
+      + '<span class="ses-rel">Timbó ' + sesHHMM(ahora + desf) + ' · NY ' + sesHHMM(ahora) + '</span>'
+      + '</div><div class="ses-body">';
+
+    filas.forEach(v => {
+      const dentro = ahora >= v.s && ahora < v.e;
+      /* ⚠️ «dentro» es SOLO por el reloj. Con el FX cerrado una ventana no está abierta
+         por mucho que el horario cuadre, y si no se cruzan las dos cosas aquí pasa esto,
+         que lo vi en la prueba del sábado y no leyéndolo:
+             NY Apertura · Cerrado · 11:30 tuyas      ← sin el día, y las otras sí lo traían
+         Era el sábado a las 10:00 NY, con NY Apertura de 9:30 a 12:30: el reloj decía
+         «dentro», así que no se calculaba la próxima apertura y se quedaba sin día. */
+      const dentroReal = dentro && abierto;
+      /* cuánto queda de la que está abierta, y cuándo abre la siguiente DE VERDAD */
+      const faltaH = dentroReal ? (v.e - ahora) : 0;
+      const prox = dentroReal ? null : sesProxApertura(v, ny);
+      const pct = dentro ? Math.max(0, Math.min(100, ((ahora - v.s)/(v.e - v.s))*100)) : 0;
+      const izq = (v.s/24)*100, ancho = ((v.e - v.s)/24)*100;
+      const tipo = v.bad ? "mal" : (v.n === estrellaSegura ? "top" : "ok");
+      const estado = !abierto ? "Cerrado" : (dentro ? (v.bad ? "ABIERTA · trampa" : "ABIERTA") : "Cerrada");
+
+      H += '<div class="ses-f" data-t="' + tipo + '" data-on="' + (dentro && abierto ? "si" : "no") + '">'
+        +   '<div class="ses-n"><i></i><span><b>' + esc(v.n) + '</b>'
+        +     (v.sub ? '<em>' + esc(v.sub) + '</em>' : '') + '</span></div>'
+        +   '<div class="ses-barra"><u style="left:' + izq.toFixed(2) + '%;width:' + ancho.toFixed(2) + '%">'
+        +     '<i style="width:' + pct.toFixed(1) + '%"></i></u>'
+        +     '<s style="left:' + ((ahora/24)*100).toFixed(2) + '%"></s></div>'
+        /* 📅 01-01 — QUÉ SE LEE DEBAJO DEL ESTADO:
+             · la que está abierta ahora  → «cierra en 53 min»
+             · la que abre hoy o mañana   → «abre en 11h 00m», como siempre
+             · la que cae tras el finde   → «lun 03:00 tuyas», con el DÍA y SU reloj
+           El día hace falta porque «60h 23m» hay que traducirlo mentalmente y «lun 03:00»
+           no; y la hora va en su huso porque ninguna hora se dice sin decir de qué reloj
+           es ([[apex-toda-hora-lleva-su-huso]]). Con el mercado cerrado se usa la misma
+           línea: el sábado tiene que poder leer «lun 03:00 tuyas» y no una hora suelta
+           que no dice qué día. */
+        +   '<div class="ses-e"><b>' + estado + '</b><span>'
+        +     (dentroReal ? ('cierra en ' + sesDur(faltaH*60))
+               : (abierto && prox && prox.horas < 24) ? ('abre en ' + sesDur(prox.horas*60))
+               : ((prox ? prox.dia + ' ' : '') + sesHHMM(v.s + desf) + ' tuyas'))
+        +   '</span></div></div>';
+    });
+
+    /* la escala va DENTRO del mismo grid que las filas, con las celdas de los lados vacías:
+       así los 00:00 / 12:00 / 24:00 caen justo debajo de la pista y no a lo ancho de la
+       tarjeta, que era como estaban y no decían de qué barra hablaban. */
+    H += '</div><div class="ses-esc"><span></span>'
+      +  '<u><b>00:00</b><b>12:00</b><b>24:00</b></u><span></span></div>'
+      +  '<div class="ses-pie">Tramos en hora de Nueva York · la rayita blanca eres tú ahora</div></div>';
+
+    /* solo se repinta si CAMBIÓ: con el reloj llamando cada segundo, reescribir el HTML
+       entero mataría las animaciones de las barras en cada tic. */
+    if(caja.dataset.firma !== H){
+      caja.dataset.firma = H;
+      caja.innerHTML = H;
+      /* 🪄 Y SE ENCIENDE AQUÍ MISMO, QUE SI NO SE QUEDA INVISIBLE.
+         Lo vi en la foto antes de entregarlo: un hueco negro del tamaño exacto del panel.
+         `data-ent="si"` es el estado de ARRANQUE de una tarjeta (opacity:0, bajada), y
+         quien lo pasa a "ya" es animarTarjetas()… que solo mira dentro de `.view.on`.
+         Este panel vive FUERA de las vistas, en la cabecera, así que su observador no lo
+         alcanzaba nunca y se quedaba a oscuras para siempre.
+         Dos cuadros de espera para que el navegador vea el estado inicial y la transición
+         ocurra de verdad; con uno solo, pinta directamente el estado final y no se anima. */
+      const t = caja.querySelector(".ses");
+      if(t) requestAnimationFrame(()=>requestAnimationFrame(()=>{
+        try{ t.setAttribute("data-ent","ya"); }catch(_){}
+      }));
+    }
+  }catch(_){ try{ caja.innerHTML = ""; }catch(__){} }
+}
+
 function horaMedidaTexto(decNY){
   const m = horaMedida(decNY);
   if(!m) return null;
@@ -8187,6 +8590,11 @@ function tickRelojes(){
      revisa con sus datos de ahora. `ventanaMejorMedida()` lleva caché propia, así que
      repetirlo no cuesta. Y `estrellaMover()` ya decide solo si toca o no. */
   try{ if(typeof estrellaMover === "function") estrellaMover(); }catch(_){}
+  /* 🌐 v7.391 — el panel de sus ventanas, en el mismo tic que el cartel: así nunca pueden
+     decir cosas distintas, que es como nacen las contradicciones que Rey caza
+     ([[apex-un-dibujo-que-contradice-al-numero-de-al-lado]]). */
+  try{ sesionesPintar(); }catch(_){}
+  try{ renovPintar(); }catch(_){}
   box.className="vent "+(activa ? (esMejorVentana(activa)?"best":"on") : "off");
   notifChequearKillzone(activa);
   if(activa){
@@ -8201,9 +8609,14 @@ function tickRelojes(){
     s.textContent=fxCerradoMotivo(ny);
   }else{
     t.textContent="Fuera de ventana";
-    let prox=null;
-    for(const v of VENTANAS){ if(v.s!=null && !v.bad && v.s>ny.dec){ prox=v; break; } }
-    s.textContent = prox ? "Próxima: "+prox.n+" a las "+prox.h.split("−")[0]+" NY" : "Espera la próxima killzone";
+    /* 📅 01-01 — ESTE CARTEL TENÍA SU PROPIO BUCLE COPIADO de proximaVentana(), con el mismo
+       fallo: sólo miraba HOY. Es el que Rey vio diciendo «Próxima: Asiática a las 8:00 PM NY»
+       un viernes, con el FX cerrando a las 17:00. Ahora pregunta a la función, que es una. */
+    /* ⚠️ sin guarda `typeof`: hoy me ha costado el día descubrir que una de ésas tapaba un
+       nombre mal escrito (`fxAbierto`) y dejaba el panel mudo en silencio. Si esta función
+       desaparece, que reviente y se vea. */
+    const _pt = proximaVentanaTexto();
+    s.textContent = _pt ? ("Próxima: " + _pt) : "Espera la próxima killzone";
     /* 42 de sus 135 operaciones caen FUERA de toda ventana suya y suman +212,91 USD:
        estar fuera de ventana no es estar a ciegas, así que aquí también se le mide. */
     try{ const hm = horaMedidaTexto(ny.dec); if(hm) s.textContent += "  " + hm; }catch(_){}
@@ -8513,19 +8926,39 @@ function mayordomoVigila(){
     try{
       const d = (typeof HOY_MT5 !== "undefined") ? HOY_MT5 : null;
       if(d && d.ok && Array.isArray(d.posiciones)){
-        d.posiciones.filter(p => p && p.deRey && p.sl == null).forEach(p => {
-          cola.push({ clave: hoy + "|sinstop|" + p.ticket,
-            titulo: "🔴 " + (p.sym || "Tu posición") + " SIN STOP",
-            cuerpo: "Tienes " + (p.dir || "") + " " + (p.sym || "") + " abierta y sin stop en el broker"
-              + (p.pl != null ? (" (P/L " + p.pl + ")") : "") + ". Ponle el stop.",
-            tag: "sinstop" + p.ticket });
+        d.posiciones.filter(p => p && p.deRey && p.sl == null).forEach((p, iPos) => {
+          /* 🛡️ 01-01-2027 — UN TRY POR POSICIÓN. Este es el gemelo del de iaMayordomo(),
+             pero en la vía del PUSH: aquí un aviso que se pierde es uno que Rey NO VE,
+             porque no hace falta que esté hablando con Roberto para que le llegue.
+             Con el try solo por fuera, una posición con un campo raro cortaba el bucle y
+             se llevaba la notificación de TODAS las demás posiciones sin stop. */
+          try{
+            cola.push({ clave: hoy + "|sinstop|" + p.ticket,
+              titulo: "🔴 " + (p.sym || "Tu posición") + " SIN STOP",
+              cuerpo: "Tienes " + (p.dir || "") + " " + (p.sym || "") + " abierta y sin stop en el broker"
+                + (p.pl != null ? (" (P/L " + p.pl + ")") : "") + ". Ponle el stop.",
+              tag: "sinstop" + p.ticket });
+          }catch(_){
+            /* el nombre se intenta con su propia red: si lo que falló fue leerlo, pedirlo
+               otra vez aquí volvería a saltar y cortaría el bucle igual que antes. */
+            let cual = "una posición"; try{ if(p && p.sym) cual = String(p.sym); }catch(__){}
+            cola.push({ clave: hoy + "|nomirada|" + (iPos + 1),
+              titulo: "🟠 No pude mirar " + cual,
+              cuerpo: "No he podido comprobar si " + cual + " (la nº " + (iPos + 1)
+                + " de tu MT5) tiene el stop puesto. Míralo tú en el bróker.",
+              tag: "nomirada" + (iPos + 1) });
+          }
         });
       }
     }catch(_){}
 
     /* 2️⃣ y 3️⃣ las cuentas, con el motor de ruina ya hecho */
     try{
-      (Array.isArray(CUENTAS) ? CUENTAS : []).filter(c => c && c.fase !== "Cerrada").forEach(c => {
+      (Array.isArray(CUENTAS) ? CUENTAS : []).filter(c => c && c.fase !== "Cerrada").forEach((c, iCta) => {
+       /* 🛡️ 01-01-2027 — UN TRY POR CUENTA, igual que en iaMayordomo(). Cuatro cuentas
+          tiene: una ficha a medio rellenar cortaba el bucle y las otras tres se quedaban
+          sin su notificación de stops, en silencio. */
+       try{
         const v = ruinaDeCuenta(c);
         if(!v) return;
         const nom = c.alias || c.firma || "Cuenta";
@@ -8534,7 +8967,12 @@ function mayordomoVigila(){
           cola.push({ clave: hoy + "|dd|" + c.id,
             titulo: "🔴 " + nom + ": te quedan " + (Math.round(v.stopsQuedan * 10) / 10) + " stops",
             cuerpo: "Hasta el suelo te quedan " + (Math.round(v.margen * 100) / 100) + " USD, que son "
-              + (Math.round(v.stopsQuedan * 10) / 10) + " stops completos al " + v.riesgoPct + "%. Protégela: para o baja el riesgo.",
+              + (Math.round(v.stopsQuedan * 10) / 10) + " stops completos al " + v.riesgoPct + "%"
+              /* 🏷️ 01-01 — y DE DÓNDE sale ese balance. Sin esto, un número que él mismo
+                 escribió hace semanas le llegaba al teléfono con la cara de venir de MT5. */
+              + ruinaAvisoFuente(v, true)
+              + (v.balanceFirme ? ". Protégela: para o baja el riesgo."
+                                : ". Comprueba ese balance antes de decidir nada."),
             tag: "dd" + c.id });
         } else if(v.suelo95 && v.suelo95.muere >= 0.3){
           cola.push({ clave: hoy + "|ruina|" + c.id,
@@ -8544,6 +8982,15 @@ function mayordomoVigila(){
               + (Math.round(v.medido.muere * 1000) / 10) + "%. Piensa en bajarle el riesgo.",
             tag: "ruina" + c.id });
         }
+       }catch(_){
+        let cual = "una de tus cuentas";
+        try{ if(c && (c.alias || c.firma)) cual = String(c.alias || c.firma); }catch(__){}
+        cola.push({ clave: hoy + "|nomedida|" + (iCta + 1),
+          titulo: "🟠 No pude medir «" + cual + "»",
+          cuerpo: "No he podido calcularle el riesgo a esa cuenta. Revisa su ficha: puede tener"
+            + " el balance o el suelo sin poner.",
+          tag: "nomedida" + (iCta + 1) });
+       }
       });
     }catch(_){}
 
@@ -8562,10 +9009,13 @@ function mayordomoVigila(){
     try{
       const d = (typeof HOY_MT5 !== "undefined") ? HOY_MT5 : null;
       ((d && d.pendientes) || []).filter(o => o && o.deRey && o.sospechosa).forEach(o => {
-        cola.push({ clave: hoy + "|parraro|" + o.ticket,
-          titulo: "🟠 Tu orden de " + (o.sym || "?") + " parece estar en el par equivocado",
-          cuerpo: String(o.sospecha || "La entrada está lejísimos del mercado de ese símbolo."),
-          tag: "parraro" + o.ticket });
+        /* 🛡️ 01-01-2027 — y una orden rara tampoco se lleva por delante a las otras. */
+        try{
+          cola.push({ clave: hoy + "|parraro|" + o.ticket,
+            titulo: "🟠 Tu orden de " + (o.sym || "?") + " parece estar en el par equivocado",
+            cuerpo: String(o.sospecha || "La entrada está lejísimos del mercado de ese símbolo."),
+            tag: "parraro" + o.ticket });
+        }catch(_){}
       });
     }catch(_){}
 
@@ -8799,7 +9249,38 @@ function calTextoDe(rel){
   }).join("\n");
 }
 /* Próxima ventana operativa (para el parte del día) */
-function proximaVentana(){ const ny=horaNY(); for(const v of VENTANAS){ if(v.s!=null && !v.bad && v.s>ny.dec) return v; } return null; }
+/* 📅 01-01-2027 — «PRÓXIMA VENTANA» TAMPOCO SABÍA QUÉ DÍA ERA. Antes ponía:
+       for(const v of VENTANAS){ if(v.s!=null && !v.bad && v.s>ny.dec) return v; } return null;
+   Dos agujeros. Sólo miraba HOY (`v.s > ny.dec`), así que un viernes al mediodía anunciaba
+   «Próxima: Asiática a las 8:00 PM NY» y esa asiática no ocurre: el FX cierra a las 17:00 NY.
+   Y pasadas todas las del día devolvía null, que en pantalla era «Espera la próxima killzone»
+   —sin decir cuándo— teniendo Pre-Londres a dos horas.
+   Rey, hoy, cuando le dije que lo había visto y no lo había tocado: «¿por qué no la tocaste
+   si está mal eso? Hoy es viernes y el mercado cierra, y no va a ocurrir eso». Tenía razón:
+   «es otra función» no es una razón para dejar algo roto delante de él.
+   Lo arreglado son CUATRO sitios de golpe, no sólo el cartel que él vio: el cartel tenía su
+   propio bucle copiado, y esta función la usan además el veredicto de «¿puedo operar ahora?»,
+   el resumen del día y el panel del guardia. Los cuatro decían la ventana equivocada, así que
+   se arregla la raíz y no el cartel ([[apex-un-mecanismo-que-nadie-llama-no-existe]]). */
+function proximaVentanaCuando(){
+  const ny = horaNY();
+  let mejor = null;
+  (Array.isArray(VENTANAS) ? VENTANAS : []).forEach(v => {
+    if(v.s == null || v.bad) return;
+    const p = sesProxApertura(v, ny);
+    if(!mejor || p.horas < mejor.horas)
+      mejor = { v:v, horas:p.horas, dia:p.dia, diaLargo:p.diaLargo, dias:p.dias };
+  });
+  return mejor;
+}
+/* devuelve la ventana TAL CUAL está en VENTANAS, sin copiarla: quien ya la usaba sigue igual */
+function proximaVentana(){ const r = proximaVentanaCuando(); return r ? r.v : null; }
+/* y el texto, en UN SOLO SITIO, para que los cuatro digan lo mismo */
+function proximaVentanaTexto(){
+  const r = proximaVentanaCuando();
+  if(!r) return "";
+  return r.v.n + (r.dias ? (" el " + r.diaLargo) : "") + " " + String(r.v.h || "").split("−")[0] + " NY";
+}
 /* Resumen rápido de cuentas: total, en negativo, en peligro (cerca del DD) */
 function cuentasResumen(){
   let peligro=0, negativo=0;
@@ -8816,7 +9297,7 @@ function verdictoOperar(rel){
   }
   const v=ventanaActiva();
   if(v) motivos.push({ic:"✅", t:"En ventana operativa: "+v.n});
-  else { ok=false; const p=proximaVentana(); motivos.push({ic:"⛔", t:"Fuera de ventana"+(p?" · próxima "+p.n+" "+p.h.split("−")[0]+" NY":"")}); }
+  else { ok=false; const p=proximaVentana(); motivos.push({ic:"⛔", t:"Fuera de ventana"+(p?" · próxima "+proximaVentanaTexto():"")}); }
   const now=Date.now();
   const cerca=(rel||[]).map(e=>({e,m:Math.round((Date.parse(e.date)-now)/60000)})).filter(x=>!isNaN(x.m)&&Math.abs(x.m)<=15);
   if(cerca.length){ ok=false; const c=cerca.sort((a,b)=>Math.abs(a.m)-Math.abs(b.m))[0]; const imp=/High/i.test(c.e.impact)?"🔴":"🟠";
@@ -8836,7 +9317,7 @@ function renderBrief(rel){
   const v=ventanaActiva(), prox=proximaVentana();
   const ventTxt = !fxOn ? ("🔒 "+fxCerradoMotivo(nyB))
                 : v ? ("✅ "+v.n+" · ACTIVA")
-                : ("⛔ Fuera de ventana"+(prox?" · próxima "+prox.n+" "+prox.h.split("−")[0]+" NY":""));
+                : ("⛔ Fuera de ventana"+(prox?" · próxima "+proximaVentanaTexto():""));
   const noticiasTxt = hoyEv.length ? ((alto?("🔴 "+alto+"  "):"")+(medio?("🟠 "+medio+"  "):"")+"hoy en tus pares") : "Sin noticias de impacto hoy en tus pares";
   const res=cuentasResumen();
   const ctaTxt = res.total ? (res.peligro?("⚠️ "+res.peligro+" en peligro"):(res.negativo?(res.negativo+" en negativo"):"todas OK"))+" · "+res.total+" cuenta(s)" : "";
@@ -9633,6 +10114,14 @@ function renderAjustes(){
     +'<button data-t="claro" class="'+(temaAct==="claro"?"on":"")+'">☀️ Claro</button></span>'));
   H.push(ajFila("piel","Piel nueva","Negro más hondo, filo de luz en las tarjetas y respuesta al tacto. "
     +(pielAct==="nueva"?"Puesta.":"Apagada — Apex se ve como siempre."), ajSw(pielAct==="nueva","ajPiel")));
+  /* 🎬 v7.391 — EL MOVIMIENTO, Y POR QUÉ ESTE INTERRUPTOR EXISTE.
+     Su Android trae las tres escalas de animación en 0.0, y hasta hoy Apex lo obedecía: no
+     veía ni una de las animaciones que se construyeron para él. Ese ajuste es del teléfono
+     entero, no una orden suya sobre Apex. Ahora manda esto. */
+  H.push(ajFila("mov","Movimiento", hayMovimiento()
+      ? "Las tarjetas aparecen, las barras crecen y las curvas se dibujan. Puesto."
+      : "Apagado — todo sale ya quieto y en su sitio, sin animación.",
+    ajSw(hayMovimiento(),"ajMov")));
   H.push('</div>');
 
   /* ── Roberto ──────────────────────────────────────────────────── */
@@ -9702,6 +10191,10 @@ function renderAjustes(){
     e.onclick=()=>{ const v=!leer(); poner(v); e.classList.toggle("on",v); renderAjustes(); }; };
   sw("ajPiel", ()=>pielActual()==="nueva",
      (v)=>{ pielAplicar(v?"nueva":"clasica"); toast(v?"✨ Piel nueva puesta":"Apex como siempre"); });
+  /* 🎬 v7.391 — su interruptor de movimiento. Existe para que la decisión sea SUYA y no de
+     un ajuste de Android que puso para otra cosa. De serie: encendido. */
+  sw("ajMov", ()=>hayMovimiento(),
+     (v)=>{ movAplicar(v?"si":"no"); toast(v?"🎬 Movimiento puesto":"⏸️ Apex quieto"); });
   sw("ajCuerpo", fabPuesto, ()=>fabAlternar());
   sw("ajGuardia", ()=>guardiaCfg().on, (v)=>{ guardiaGuardar({on:v}); toast(v?"🛡️ Roberto volverá a exigirte":"🛡️ Roberto dejará de exigirte"); });
   sw("ajRepaso", ()=>repasoCfg().on, (v)=>{ repasoGuardar({on:v}); toast(v?"🌅 Repasos encendidos":"🌅 Repasos apagados"); });
@@ -11429,7 +11922,8 @@ let ANIM_OB = null;
 function animarTarjetas(){
   try{
     if(typeof pielActual !== "function" || pielActual() !== "nueva") return;
-    if(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    /* 🎬 v7.391 — se le pregunta a REY (su interruptor de Apex), no a Android */
+    if(typeof hayMovimiento === "function" && !hayMovimiento()) return;
 
     const vista = document.querySelector(".view.on");
     if(!vista) return;
@@ -16249,7 +16743,8 @@ function renderAnalisis(){
        Y si su teléfono tiene «reducir movimiento», no se anima nada: eso es un ajuste
        de accesibilidad suyo, no una preferencia mía. */
     try{
-      const quieto = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+      /* 🎬 v7.391 — manda su interruptor de Apex, no el ajuste global de su Android */
+      const quieto = (typeof hayMovimiento === "function") ? !hayMovimiento() : false;
       const tarjetas = body.querySelectorAll(".gx-in");
       if(quieto || !("IntersectionObserver" in window)){
         tarjetas.forEach(x=>x.classList.add("gx-ya"));
@@ -19205,7 +19700,12 @@ function ruinaDeCuenta(c, opts){
     /* 🗃️ cacheado: esto corre en su teléfono y en CADA mensaje a Roberto. Se recalcula sólo
        cuando cambia algo que importa, no por el reloj ([[apex-mis-trabajos-dejan-ciego-al-puente]]). */
     const firma = [c.id, n, Math.round(st.balance * 100), cap, riesgoPct, c.ddMaxPct, c.ddDailyPct,
-                   c.targetPct, c.ddTipo, c.fase, opts.vueltas || ""].join("|");
+                   c.targetPct, c.ddTipo, c.fase, opts.vueltas || "",
+                   /* 🔗 01-01 — la FUENTE entra en la firma. Si no, el día que el balance pase
+                      de «lo pusiste tú» a «real de MT5» sin cambiar de número, la caché
+                      devolvería el veredicto viejo y el aviso seguiría con la advertencia
+                      puesta para siempre. El mismo número puede ser otra cosa. */
+                   st.fuente || ""].join("|");
     if(!opts.sinCache && _ruinaCache[c.id] && _ruinaCache[c.id].firma === firma) return _ruinaCache[c.id].val;
 
     const exp = R.reduce((a, b) => a + b, 0) / n;
@@ -19252,10 +19752,54 @@ function ruinaDeCuenta(c, opts){
       medido: medido, suelo95: suelo95, ts: Date.now(),
       maxOps: base.maxOps, opsDia: base.opsDia, alias: (c.alias || c.nombre || "su cuenta"),
       firma: c.firma || "", fase: c.fase || "", trailing: base.trailing,
+      /* 🔗 v7.392 (01-01) — DE DÓNDE SALE EL BALANCE CON EL QUE SE CALCULA ESTO.
+         ═══════════════════════════════════════════════════════════════════════════════════
+         Rey, hoy: «Roberto me dice a cada rato "son tres ST", ¿de dónde saca eso?».
+         MEDIDO dentro de su moto g54, ejecutando su propio `ruinaDeCuenta`:
+           · «FundedNext 6k exámen» (MT5 13679261) .. 8,96 stops · balance 5931,46 · fuente mt5
+           · «FundedNext 6k» Fondeada (MT5 13679260)  2,85 stops · balance 5477,93 · fuente MANUAL
+         El 2,8 que le grita NO es de la cuenta que opera: es de la otra, y su balance lo
+         escribió él a mano y NO se ha cuadrado con MT5 ni una sola vez (`balanceTs` vacío).
+         El Puente sólo lee la cuenta abierta en MT5, que es la 13679261.
+         `statsCuenta()` YA sabía distinguirlo (fuente: mt5 / mt5viejo / manual / est) y la
+         tarjeta de la cuenta ya lo dice en pantalla — «Balance (lo pusiste tú)». Lo que no lo
+         miraba era el aviso, así que un número a mano salía con la autoridad de MT5.
+         El dato estaba escrito; faltaba LEERLO, otra vez ([[apex-la-firma-escrita-a-mano-es-el-agujero]]).
+         ⚠️ No se calla el aviso: un aviso de ruina callado es peor. Se le pone la etiqueta. */
+      balanceDe: st.fuente || "est",
+      balanceTs: +st.balanceTs || 0,
+      balanceFirme: (st.fuente === "mt5"),
     };
     _ruinaCache[c.id] = { firma: firma, val: val };
     return val;
   }catch(_){ return null; }
+}
+
+/* 🏷️ v7.392 (01-01) — LA COLETILLA DE UN NÚMERO QUE NO ES DE MT5.
+   ═══════════════════════════════════════════════════════════════════════════════════════
+   UNA sola frase, en UN solo sitio, para los TRES que avisan de los stops: el push del
+   teléfono, el índice del mayordomo y el bloque de ruina del cerebro de Roberto. Escrita
+   tres veces acabaría diciendo tres cosas distintas — que es justo como se le rompió antes
+   la firma de sus operaciones ([[apex-una-etiqueta-escrita-a-mano-no-la-compara-nadie]]).
+   Devuelve "" cuando el balance SÍ viene de MT5 vivo, que es el caso bueno y no necesita
+   disculpa ninguna. `corta:true` para el push, donde no caben matices. */
+function ruinaAvisoFuente(v, corta){
+  try{
+    if(!v || v.balanceFirme) return "";
+    const dias = v.balanceTs ? Math.floor((Date.now() - v.balanceTs) / 86400000) : null;
+    if(v.balanceDe === "mt5viejo")
+      return corta ? " (balance de MT5 de hace " + (dias == null ? "?" : dias) + " d)"
+        : " ⚠️ OJO: ese balance lo trajo MT5 hace " + (dias == null ? "?" : dias)
+          + " días y desde entonces no se ha vuelto a cuadrar, así que el número puede haberse movido.";
+    if(v.balanceDe === "manual")
+      return corta ? " (balance escrito a mano, sin cuadrar con MT5)"
+        : " ⚠️ OJO, Y ESTO ES LO PRIMERO QUE HAY QUE DECIRLE: ese balance lo escribió ÉL a mano y NO se ha"
+          + " cuadrado con MT5 ni una vez, así que los stops que quedan pueden no ser los de verdad."
+          + " El Puente sólo lee la cuenta que tenga abierta en MT5. Antes de que pare nada ni baje el riesgo,"
+          + " dile que mire el balance real de esa cuenta y lo corrija en su ficha — o que te lo diga y lo apuntas tú.";
+    return corta ? " (balance estimado)"
+      : " ⚠️ OJO: ese balance es una ESTIMACIÓN a partir de sus operaciones, no un dato de MT5 ni suyo.";
+  }catch(_){ return ""; }
 }
 
 /* 💵 EL ROI DE LA CUENTA COMO NEGOCIO, y el riesgo que lo maximiza.
@@ -28382,7 +28926,19 @@ function mayordomoApunta(){
   try{
     const d = _mayordomoDicho();
     const t = Date.now();
-    (_mayordomoPend || []).forEach(it => { if(it && it.id) d[it.id] = { ts:t, val:(it.val == null ? null : it.val) }; });
+    /* 🔢 01-01-2027 — SE CUENTAN LAS VECES, no sólo la última. Sin este contador el freno
+       es plano: frena 12 h y suelta, así que un aviso que NO CAMBIA NUNCA vuelve a abrir la
+       respuesta cada 12 h para siempre. Rey lo cazó hoy: «lo de Roberto diciéndome oye van
+       tres seguidas… me lo acaba de decir ahora mismo».
+       Si el valor es el mismo, es la MISMA vez otra vez y el contador sube. Si cambió, el
+       aviso es otro y el contador vuelve a empezar desde uno. */
+    (_mayordomoPend || []).forEach(it => {
+      if(!it || !it.id) return;
+      const ant = d[it.id];
+      const v = (it.val == null ? null : it.val);
+      const mismo = !!ant && String(ant.val) === String(v);
+      d[it.id] = { ts:t, val:v, veces: mismo ? ((+ant.veces || 1) + 1) : 1 };
+    });
     localStorage.setItem("crtelite_mayordicho_v1", JSON.stringify(d));
   }catch(_){}
 }
@@ -28396,23 +28952,64 @@ function iaMayordomo(){
     try{
       const d = (typeof HOY_MT5 !== "undefined") ? HOY_MT5 : null;
       if(d && d.ok && Array.isArray(d.posiciones)){
-        d.posiciones.filter(p => p && p.deRey).forEach(p => {
-          if(p.sl == null) urg.push({ id:"sinstop:" + p.sym + ":" + p.dir, siempre:true,
-            /* 🔁 v7.325 — éste SÍ se repite siempre, a propósito: una posición sin stop
-               está perdiendo dinero AHORA y se arregla en un toque. Lo que no puede
-               repetirse para siempre es un ESTADO que no cambia. */
-            txt:"🔴 " + p.sym + " " + p.dir + " está ABIERTA Y SIN STOP. Eso es lo primero que le dices, antes que nada." });
-          if(p.tp == null && p.sl != null) cas.push("· " + p.sym + " no tiene objetivo puesto en el broker.");
+        d.posiciones.filter(p => p && p.deRey).forEach((p, iPos) => {
+          /* 🛡️ 01-01-2027 — UN TRY POR POSICIÓN, NO UNO PARA TODAS.
+             ─────────────────────────────────────────────────────────────────────────
+             Antes el try envolvía el BUCLE ENTERO: si la primera posición hacía saltar
+             cualquier error, el forEach se cortaba ahí y NINGUNA de las demás llegaba a
+             `urg`. O sea, una posición rara podía borrar el aviso de otra que está
+             ABIERTA Y SIN STOP — el aviso más caro que tiene Apex, el único marcado
+             `siempre:true` porque está perdiendo dinero mientras se lee.
+             Y se perdía sin ruido: el catch de fuera se lo tragaba entero.
+             Ahora un fallo en una posición solo se lleva esa, y además SE DICE. */
+          try{
+            if(p.sl == null) urg.push({ id:"sinstop:" + p.sym + ":" + p.dir, siempre:true,
+              /* 🔁 v7.325 — éste SÍ se repite siempre, a propósito: una posición sin stop
+                 está perdiendo dinero AHORA y se arregla en un toque. Lo que no puede
+                 repetirse para siempre es un ESTADO que no cambia. */
+              txt:"🔴 " + p.sym + " " + p.dir + " está ABIERTA Y SIN STOP. Eso es lo primero que le dices, antes que nada." });
+            if(p.tp == null && p.sl != null) cas.push("· " + p.sym + " no tiene objetivo puesto en el broker.");
+          }catch(_){
+            /* 🔇→🔊 un fallo callado en una posición es peor que el fallo: si no se puede
+               mirar si tiene stop, hay que decirlo, no dejar el hueco en blanco.
+
+               ⚠️ Y EL AVISO NO VUELVE A TOCAR LA POSICIÓN ROTA SIN RED. La primera versión
+               de este mismo catch ponía `p.sym` aquí dentro para dar el nombre — y si lo
+               que falló fue justamente leer `p.sym`, volvía a saltar DENTRO del catch, se
+               escapaba al try de fuera y cortaba el bucle igual que antes. Mi propio
+               arreglo tenía el agujero que venía a tapar; lo vi ejecutándolo con una
+               posición de pega, no leyéndolo. Por eso el número de orden va primero (ese
+               no puede fallar) y el símbolo solo se intenta, con su propia red. */
+            let cual = "una posición abierta";
+            try{ if(p && p.sym) cual = String(p.sym); }catch(__){}
+            urg.push({ id:"nomirada:" + (iPos + 1), siempre:true,
+              txt:"🟠 No he podido comprobar si " + cual + " (la nº " + (iPos + 1)
+                + " de tu MT5) tiene el stop puesto. Míralo tú en MT5 antes de nada." });
+          }
         });
         (d.pendientes || []).filter(o => o && o.deRey && o.sospechosa).forEach(o => {
-          rot.push("🟠 su orden pendiente de " + o.sym + " parece estar en el par equivocado: " + (o.sospecha || ""));
+          try{
+            rot.push("🟠 su orden pendiente de " + o.sym + " parece estar en el par equivocado: " + (o.sospecha || ""));
+          }catch(_){}
         });
       }
     }catch(_){}
 
     /* 2️⃣ cuentas al borde, con el número ya hecho por el motor de ruina */
     try{
-      (Array.isArray(CUENTAS) ? CUENTAS : []).filter(c => c && c.fase !== "Cerrada").forEach(c => {
+      (Array.isArray(CUENTAS) ? CUENTAS : []).filter(c => c && c.fase !== "Cerrada").forEach((c, iCta) => {
+       /* 🛡️ 01-01-2027 — UN TRY POR CUENTA, NO UNO PARA TODAS.
+          ──────────────────────────────────────────────────────────────────────────────
+          Mismo agujero que arriba y lo encontré por el camino largo: el banco del
+          mayordomo se puso en rojo (6 de 27) con el mecanismo SANO, porque dentro de su
+          caja faltaba `ruinaAvisoFuente` y el ReferenceError se lo tragaba ESTE catch,
+          el de fuera del bucle. El aviso de los stops desaparecía ENTERO y sin ruido.
+
+          En su teléfono esa función existe, así que el caso del banco no le pasa a él.
+          Pero la forma del agujero sí es suya: cualquier cuenta con un campo raro —una
+          ficha a medio rellenar, un balance que no es número— corta el bucle y se lleva
+          por delante los avisos de TODAS las demás cuentas. Cuatro tiene. */
+       try{
         const v = ruinaDeCuenta(c);
         if(!v) return;
         const nom = (c.alias || c.firma);
@@ -28421,10 +29018,25 @@ function iaMayordomo(){
            empeorado, o si es lo mismo que ya le dijiste. */
         if(v.stopsQuedan != null && v.stopsQuedan < 3)
           urg.push({ id:"stops:" + (c.firma || nom), val:(Math.round(v.stopsQuedan * 100) / 100), peorSi:"menor",
-            txt:"🔴 " + nom + ": le quedan " + (Math.round(v.stopsQuedan * 100) / 100) + " stops hasta perderla." });
+            txt:"🔴 " + nom + ": le quedan " + (Math.round(v.stopsQuedan * 100) / 100) + " stops hasta perderla."
+              /* 🏷️ 01-01 — con la fuente pegada, que es lo que convierte un grito en una
+                 acción: «compruébalo» se puede hacer, «para la cuenta» no, si el número
+                 no es de fiar. */
+              + ruinaAvisoFuente(v, false) });
         else if(v.suelo95 && v.suelo95.muere >= 0.3)
           urg.push({ id:"ruina:" + (c.firma || nom), val:(Math.round(v.suelo95.muere * 1000) / 10), peorSi:"mayor",
             txt:"🟠 " + nom + ": riesgo de ruina " + (Math.round(v.suelo95.muere * 1000) / 10) + "% en el escenario malo. Propónle bajar el riesgo de esa cuenta." });
+       }catch(_){
+        /* 🔇→🔊 y aquí tampoco se calla: si no se le pudo medir el riesgo a una cuenta,
+           eso se dice con su nombre. Un hueco en blanco se lee como «está bien».
+           Con la misma red que arriba: leer el nombre de una ficha rota puede volver a
+           fallar dentro del propio catch y cortar el bucle que se viene a proteger. */
+        let cual = "una de tus cuentas";
+        try{ if(c && (c.alias || c.firma)) cual = String(c.alias || c.firma); }catch(__){}
+        urg.push({ id:"nomedida:" + (iCta + 1), siempre:true,
+          txt:"🟠 No he podido medirle el riesgo a la cuenta «" + cual
+            + "». Revisa su ficha: puede tener el balance o el suelo sin poner." });
+       }
       });
     }catch(_){}
 
@@ -28504,6 +29116,21 @@ function iaMayordomo(){
        viaja igual —Roberto tiene que saber el estado— pero marcado para que NO abra con él.
        ⚠️ Lo de «sin stop» queda fuera de esto a propósito: eso sí se repite siempre. */
     const VENTANA_H = 12;
+    /* 🔇 01-01-2027 — EL FRENO ESCALA. Rey, hoy: «lo de Roberto diciéndome oye van tres
+       seguidas, se arregló o lo dejaste, porque me lo acaba de decir ahora mismo».
+       MEDIDO en su teléfono: la marca de «ya se lo dije» era del 27-dic a las 22:44, 116
+       horas antes, y el aviso volvía a salir con 🆕 ABRE TU RESPUESTA. El freno de 12 h de
+       la v7.325 funcionaba, pero es PLANO: frena doce horas y suelta. Y como su cuenta
+       «FundedNext 6k» está a 2,85 stops SIEMPRE —es un balance escrito a mano que nadie
+       cuadra con MT5—, el mismo grito volvía cada doce horas, para siempre.
+       Lo que cambia: la ventana crece con las veces. 12 h, 24 h, 48 h, y de la cuarta en
+       adelante SÓLO si empeora de verdad.
+       ⚠️ El aviso NO DESAPARECE nunca del índice: sigue viajando marcado ✔️ para que Roberto
+       sepa el estado. Lo que se apaga es que ABRA la respuesta. Callar un aviso de dinero
+       sería cambiar un fallo por otro peor ([[apex-quitando-ruido-le-tape-el-aviso-que-importa]]).
+       ⚠️ Y lo de «sin stop» sigue fuera de esto con `siempre:true`: eso se repite siempre,
+       porque es dinero vivo y no una cifra estancada. */
+    const ventanaDe = (veces) => (veces <= 1 ? VENTANA_H : veces === 2 ? 24 : veces === 3 ? 48 : Infinity);
     const yaDicho = _mayordomoDicho();
     const ahoraMs = Date.now();
     _mayordomoPend = [];
@@ -28512,16 +29139,28 @@ function iaMayordomo(){
       if(it.id) _mayordomoPend.push(it);
       if(it.siempre || !it.id) return { abre:true, txt:it.txt + "  🆕 ABRE TU RESPUESTA con esto." };
       const ant = yaDicho[it.id];
+      const veces = (ant && +ant.veces) || (ant ? 1 : 0);
       const horas = (ant && ant.ts) ? ((ahoraMs - ant.ts) / 3600000) : null;
-      if(horas == null || horas >= VENTANA_H)
-        return { abre:true, txt:it.txt + "  🆕 ABRE TU RESPUESTA con esto, y después contesta lo suyo." };
-      const empeoro = (it.val != null && ant.val != null)
+      /* ⚠️ el EMPEORAMIENTO se mira SIEMPRE y ANTES que el reloj: si la cuenta va a peor,
+         eso abre la respuesta por muchas veces que se haya dicho ya. Es el único camino que
+         queda abierto cuando el contador llega al tope. */
+      const empeoro = (ant && it.val != null && ant.val != null)
         && (it.peorSi === "menor" ? (+it.val < +ant.val) : (+it.val > +ant.val));
       if(empeoro)
         return { abre:true, txt:it.txt + "  📉 HA EMPEORADO (antes " + ant.val + ", ahora " + it.val
           + "): ABRE TU RESPUESTA con esto, y después contesta lo suyo." };
+      if(horas == null || horas >= ventanaDe(veces))
+        return { abre:true, txt:it.txt + "  🆕 ABRE TU RESPUESTA con esto, y después contesta lo suyo." };
+      /* 🔁 a partir de la cuarta vez el aviso deja de ser un aviso y pasa a ser una tarea
+         suya pendiente. Decírselo otra vez no la mueve: lo que la mueve es proponerle lo que
+         la ARREGLA de raíz. Si no, Roberto se convierte en un cartel repetido y aprende a
+         mirarse al espejo ([[apex-el-resultado-mirandose-al-espejo]]). */
+      if(veces >= 4)
+        return { abre:false, txt:it.txt + "  ✔️ YA SE LO HAS DICHO " + veces
+          + " VECES y sigue EXACTAMENTE IGUAL: NO abras tu respuesta con esto y NO le repitas el\n      número. Esto ya no es un aviso, es una tarea suya pendiente. Si lo sacas, que sea para\n      proponerle lo que lo ARREGLA de raíz, una sola vez y en una línea." };
       return { abre:false, txt:it.txt + "  ✔️ YA SE LO DIJISTE hace "
         + (horas < 1 ? (Math.round(horas * 60) + " min") : (Math.round(horas) + " h"))
+        + (veces > 1 ? (" (y van " + veces + " veces)") : "")
         + " y NO ha cambiado: NO abras tu respuesta con esto. Sólo si viene a cuento o si él pregunta." };
     });
     const abren = lineas.filter(l => l.abre).length;
@@ -28814,12 +29453,23 @@ function iaRuina(){
       hayAlguna = true;
       const l = [];
       l.push("  ▸ " + (c.alias || c.nombre || "cuenta") + (c.firma ? (" · " + c.firma) : "")
-        + " · " + (c.fase || "") + " · capital " + v.cap + " · balance " + r2(v.balance));
+        + " · " + (c.fase || "") + " · capital " + v.cap + " · balance " + r2(v.balance)
+        /* 🏷️ 01-01 — la fila dice de dónde sale su propio balance. Dos fichas con el mismo
+           nombre («FundedNext 6k exámen» y «FundedNext 6k») y una con el balance a mano:
+           sin esta marca Roberto no tenía forma de saber cuál de las dos es de fiar. */
+        + (v.balanceFirme ? " (🔗 de MT5)"
+           : v.balanceDe === "mt5viejo" ? " (🔗 de MT5, pero VIEJO)"
+           : v.balanceDe === "manual"   ? " (✍️ LO ESCRIBIÓ ÉL A MANO, nunca cuadrado con MT5)"
+                                        : " (≈ estimado de sus operaciones)"));
       if(v.margen != null){
         l.push("     SUELO que la rompe: " + r2(v.suelo) + " → le quedan " + r2(v.margen) + " USD = "
           + (v.stopsQuedan != null ? (r2(v.stopsQuedan) + " stops completos") : "?")
           + (v.perdidasQuedan != null ? (" (≈ " + r2(v.perdidasQuedan) + " pérdidas de las suyas, que promedian " + r2(v.perdMedia) + "R)") : "")
-          + ". Cada operación arriesga " + r2(v.porOp) + " USD al " + v.riesgoPct + "%.");
+          + ". Cada operación arriesga " + r2(v.porOp) + " USD al " + v.riesgoPct + "%."
+          /* 🏷️ 01-01 — AQUÍ sale el «2,85» que Roberto le repetía. La fila de arriba ya dice
+             si el balance es de MT5; esta coletilla es la que le dice QUÉ HACER cuando no lo
+             es: mandar comprobarlo, no mandar parar la cuenta. */
+          + ruinaAvisoFuente(v, false));
       }
       l.push("     " + (v.esExamen
           ? ("PASAR el examen: " + pct1(v.medido.pasa) + " si su ventaja medida es la de verdad · "
@@ -28859,8 +29509,28 @@ function iaRuina(){
       + cab
       + "⛔ CÓMO SE USA ESTO, que es lo que Rey pidió: AVÍSALE TÚ, no esperes a que pregunte. Si el riesgo de\n"
       + "ruina del escenario malo pasa del 30%, DÍSELO en cuanto venga a cuento y propón bajar el % de riesgo\n"
-      + "o parar esa cuenta. Si le quedan menos de 3 stops, eso es lo PRIMERO que le dices, antes que cualquier\n"
-      + "análisis. Y nunca le des sólo el número bueno: los dos escenarios o ninguno — el de abajo existe porque\n"
+      + "o parar esa cuenta.\n"
+      /* 🔕 v7.392 (01-01) — AQUÍ ESTABA EL «SON TRES ST» DE CADA FRASE.
+         ═══════════════════════════════════════════════════════════════════════════════════
+         Rey, hoy: «Roberto me dice a cada rato "son tres ST", ¿de dónde saca eso?».
+         Lo que había escrito aquí era: «Si le quedan menos de 3 stops, eso es lo PRIMERO que
+         le dices, antes que cualquier análisis.» Sin caducidad y sin condición: su cuenta
+         lleva a 2,85 stops desde hace semanas, así que se cumplía en CADA mensaje y la orden
+         se disparaba en CADA mensaje, para siempre.
+         Lo peor es que esto YA se había arreglado. El 30-11 ([[apex-un-aviso-que-no-caduca-es-ruido]])
+         se le puso freno de verdad al mismo aviso en el índice del mayordomo: identidad,
+         valor y ventana de 12 h, de modo que abre la respuesta sólo si es NUEVO, si ha
+         EMPEORADO o si hace medio día que no se dice. Pero la orden vivía DUPLICADA aquí, y
+         esta copia no se tocó. Roberto recibía las dos a la vez —«no abras con esto» arriba y
+         «eso es lo PRIMERO que le dices» abajo— y obedecía a la más tajante.
+         Un arreglo en un sitio no arregla la copia que hay en otro.
+         Ahora esta copia NO manda: manda el índice del mayordomo, que es quien mide. */
+      + "🔕 El aviso de «le quedan menos de 3 stops» NO lo decides desde aquí ni lo sueltas por tu cuenta en\n"
+      + "cada mensaje: quien manda sobre eso es el índice 🤵 de arriba, que ya sabe si es nuevo, si ha empeorado\n"
+      + "o si se lo dijiste hace un rato. Si el índice te dice que ABRAS con ello, abres. Si te dice que YA se lo\n"
+      + "dijiste y no ha cambiado, lo sabes y punto: no abres la respuesta con eso, y sólo lo mencionas si viene a\n"
+      + "cuento o si él pregunta. Repetírselo en cada frase no le protege la cuenta, le tapa lo que te pidió.\n"
+      + "Y nunca le des sólo el número bueno: los dos escenarios o ninguno — el de abajo existe porque\n"
       + "su muestra todavía es corta, y eso también hay que decírselo sin dramatizar.\n"
       + filas.join("\n") + "]\n";
   }catch(_){ return ""; }
