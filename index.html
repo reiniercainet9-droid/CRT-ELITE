@@ -2076,6 +2076,15 @@ html[data-visual="nueva"] .ses-rel{
   margin-left:auto; font-size:.82em; opacity:.62; font-variant-numeric:tabular-nums;
   letter-spacing:.02em;
 }
+/* 📅 01-01-2027 — el aviso de día festivo. Sólo aparece los días «flojo» o «medio», que son
+   los traicioneros: el mercado cotiza y nada más en pantalla dice que la plaza está de
+   fiesta. Los días de cierre total ya los canta el estado «Cerrado» de cada fila. */
+html[data-visual="nueva"] .ses-fest{
+  margin:0 0 9px; padding:7px 9px; border-radius:8px; font-size:.84em; line-height:1.35;
+  background:rgba(245,158,11,.10); border:1px solid rgba(245,158,11,.22); color:#fcd9a0;
+}
+/* ⚠️ con el aviso puesto, el primer .ses-f ya no es :first-child y le salía una raya de más */
+html[data-visual="nueva"] .ses-fest + .ses-f{ border-top:none }
 html[data-visual="nueva"] .ses-f{
   display:grid; grid-template-columns:minmax(92px,1.05fr) minmax(68px,1.5fr) minmax(84px,1fr);
   align-items:center; gap:9px; padding:7px 0;

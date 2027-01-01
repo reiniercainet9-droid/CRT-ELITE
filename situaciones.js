@@ -693,16 +693,41 @@ function robFinVentanaNY() {
   return (((ROB_FIN_VENTANA_REY - robDesfaseNYaBR()) % 1440) + 1440) % 1440;
 }
 
-function robMercadoAbierto(wd, dec) {
+function robMercadoAbierto(wd, dec, fecha) {
   try {
     if (wd == null || dec == null) {
       var f = new Date();
       var ny = new Date(f.toLocaleString("en-US", { timeZone: "America/New_York" }));
       wd = ny.getDay(); dec = ny.getHours() + ny.getMinutes() / 60;
+      fecha = fecha || { y: ny.getFullYear(), mo: ny.getMonth() + 1, d: ny.getDate() };
     }
     if (wd === 6) return false;                 /* sábado: cerrado todo el día */
     if (wd === 0 && dec < 17) return false;     /* domingo: abre a las 17:00 NY */
     if (wd === 5 && dec >= 17) return false;    /* viernes: cierra a las 17:00 NY */
+    /* 📅 01-01-2027 — Y LOS FESTIVOS. Va aquí dentro y no en app.js a propósito: éste es el
+       único fichero que cargan LOS TRES (la página, el cuerpo flotante y el vigilante de
+       avisos), así que poniéndolo aquí los tres lo saben a la vez y no pueden volver a
+       contestar cosas distintas. Sólo el nivel `cerrado` apaga el mercado; «flojo» y «medio»
+       avisan y le dejan decidir, porque el stop lo pone Rey. */
+    /* ⚠️⚠️ EL FESTIVO SÓLO SE APLICA SI LA FECHA VIENE. Y esto NO lo vi yo: lo cazó su banco
+       test-un-solo-roberto ejecutando la función, con este rojo:
+
+           ❌ se equivoca con domingo 17:30 NY, ya abrió: dice cerrado
+
+       Yo lo había escrito así, «por si acaso»:
+           robFestivoCierra(fecha && fecha.y, ...)
+       Con `fecha` vacía eso llama a robFestivoCierra(undefined...), que al no recibir fecha
+       coge la de HOY. Resultado: hoy, 1 de enero, CUALQUIER pregunta sin fecha —«¿estará
+       abierto el domingo a las 17:30?»— contestaba «cerrado», porque le aplicaba el Año Nuevo
+       de hoy a un día cualquiera. Y hay 16 llamadas a forexAbierto() y robFranja() pregunta
+       sin fecha, así que el día de Año Nuevo esto le habría apagado el mercado entero.
+
+       Sin fecha = pregunta por un día de la semana en abstracto → sólo manda la regla del
+       finde. Con fecha = pregunta por un día concreto → también el festivo. Quien pregunte
+       por HOY que pase la fecha de hoy, que es lo que hacen forexAbierto() y el bloque de
+       arriba ([[apex-un-banco-verde-puede-no-vigilar-nada]] al revés: aquí el banco ganó). */
+    if (fecha && fecha.y && typeof robFestivoCierra === "function"
+        && robFestivoCierra(fecha.y, fecha.mo, fecha.d)) return false;
     return true;
   } catch (_) { return true; }                  /* ante la duda, NO se le silencia el sistema */
 }
@@ -716,7 +741,10 @@ function robFranja(opts) {
     var d = ny.getDay(), h = ny.getHours() * 60 + ny.getMinutes();
     /* 🕒 v7.37 — con el mercado cerrado es FINDE, y punto: nada de anunciar ventanas que no
        existen. Y se decide con la MISMA regla que usa el cartel de Apex, no con otra. */
-    if (!robMercadoAbierto(d, h / 60)) return "finde";
+    /* 📅 01-01 — con la FECHA de hoy: sin ella esta pregunta no ve los festivos y el día de
+       Año Nuevo decía «día normal» mientras el panel decía «cerrado». Los tres lados tienen
+       que contestar lo mismo, que es para lo que existe este fichero. */
+    if (!robMercadoAbierto(d, h / 60, { y: ny.getFullYear(), mo: ny.getMonth() + 1, d: ny.getDate() })) return "finde";
     if (o.killzone) return "killzone";          /* lo que sepa la app manda sobre el reloj */
     if (o.faltanKz != null && o.faltanKz <= 30) return "cerca";
     if (h < 120) return "madrugada";            /* 0:00–2:00 */
@@ -999,4 +1027,149 @@ function robTocaHablar(marca) {
     m.n++; m.ts = Date.now();
     return { toca: true, marca: m };
   } catch (_) { return { toca: false, marca: marca || {} }; }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════════════
+   📅 LOS FESTIVOS — CALCULADOS, NO UNA LISTA QUE CADUCA — 01-01-2027
+   ───────────────────────────────────────────────────────────────────────────────────
+   El 1 de enero de 2027 el panel de Rey decía «NY Lunch · ABIERTA · TRAMPA» y el reloj
+   «FX ABIERTO». Era el día de Año Nuevo. Apex no tenía NI UN mecanismo de festivos:
+   cero `esFestivo`, cero lista de feriados, ni en la app ni en el worker. El 25 de
+   diciembre había pasado exactamente lo mismo.
+
+   POR QUÉ IMPORTA Y NO ES COSMÉTICO: le sienta delante del gráfico un día en que los
+   bancos de Nueva York y Londres están cerrados. El precio se mueve, los niveles se
+   barren, y nada de eso significa lo que su estrategia lee, porque no hay nadie detrás.
+   Es la misma familia de fallo que [[apex-sus-ventanas-buenas-eran-las-malas]]: operar
+   una hora que parece buena y no lo es.
+
+   ⚠️ SE CALCULAN, NO SE ESCRIBEN. Una lista de fechas a mano caduca el 31 de diciembre y
+   vuelve a dejarle el sistema mudo en enero, y entonces nadie se acuerda de por qué. Las
+   reglas («el cuarto jueves de noviembre») no caducan nunca, y eso es lo que pidió Rey:
+   mecanismos, no cosas escritas sueltas ([[apex-mecanismos-no-leyes]]).
+
+   TRES NIVELES, porque «festivo» no es una sola cosa:
+     · cerrado  → los bancos cierran de verdad. No hay precio real. No se opera.
+     · medio    → media sesión: cierran temprano y la tarde se vacía.
+     · flojo    → el mercado cotiza pero la plaza está de fiesta: sin volumen ni seguimiento.
+   Sólo `cerrado` apaga el mercado. Los otros dos AVISAN y le dejan decidir a él, porque en
+   su sistema nada es definitivo ni fijo y el stop lo pone Rey.
+   ═══════════════════════════════════════════════════════════════════════════════════ */
+
+/* el domingo de Pascua (algoritmo de Gauss/Meeus). De él cuelgan Viernes Santo y el Lunes
+   de Pascua, que son los dos festivos móviles que cierran Londres y la bolsa de NY. */
+function robPascua(anio) {
+  var a = anio % 19, b = Math.floor(anio / 100), c = anio % 100;
+  var d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25);
+  var g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30;
+  var i = Math.floor(c / 4), k = c % 4;
+  var l = (32 + 2 * e + 2 * i - h - k) % 7;
+  var m = Math.floor((a + 11 * h + 22 * l) / 451);
+  var mes = Math.floor((h + l - 7 * m + 114) / 31);      /* 3=marzo 4=abril */
+  var dia = ((h + l - 7 * m + 114) % 31) + 1;
+  return new Date(Date.UTC(anio, mes - 1, dia));
+}
+/* el n-ésimo <diaSemana> de un mes; n negativo = el último */
+function robNesimo(anio, mes0, diaSem, n) {
+  if (n > 0) {
+    var p = new Date(Date.UTC(anio, mes0, 1));
+    var salto = (diaSem - p.getUTCDay() + 7) % 7;
+    return new Date(Date.UTC(anio, mes0, 1 + salto + (n - 1) * 7));
+  }
+  var u = new Date(Date.UTC(anio, mes0 + 1, 0));         /* último día del mes */
+  var atras = (u.getUTCDay() - diaSem + 7) % 7;
+  return new Date(Date.UTC(anio, mes0, u.getUTCDate() - atras));
+}
+function robISO(d) {
+  return d.getUTCFullYear() + "-" + String(d.getUTCMonth() + 1).padStart(2, "0")
+    + "-" + String(d.getUTCDate()).padStart(2, "0");
+}
+/* un festivo de fecha fija que cae en fin de semana lo observan el viernes o el lunes */
+function robObservado(anio, mes0, dia) {
+  var d = new Date(Date.UTC(anio, mes0, dia));
+  if (d.getUTCDay() === 6) return new Date(Date.UTC(anio, mes0, dia - 1));
+  if (d.getUTCDay() === 0) return new Date(Date.UTC(anio, mes0, dia + 1));
+  return d;
+}
+
+/* TODOS los festivos de un año, por fecha ISO. Se calcula una vez por año y se guarda. */
+var _robFestCache = {};
+function robFestivos(anio) {
+  if (_robFestCache[anio]) return _robFestCache[anio];
+  var F = {};
+  /* si dos plazas caen el mismo día, manda el nivel MÁS GRAVE y se juntan las plazas.
+     ⚠️ las plazas se guardan en una LISTA y se pegan al final. Con cadenas salía
+     «NY+NY+LON» el 24-dic-2027 (la Navidad del sábado 25 se observa el viernes 24 y ese
+     día es además Nochebuena), porque buscar "NY+LON" dentro de "NY" no lo encuentra. */
+  var peso = { flojo: 1, medio: 2, cerrado: 3 };
+  var pon = function (d, nombre, nivel, plazas) {
+    var k = robISO(d);
+    var nuevas = String(plazas).split("+");
+    if (!F[k]) F[k] = { n: nombre, nivel: nivel, plazas: nuevas.slice() };
+    else {
+      nuevas.forEach(function (p) { if (F[k].plazas.indexOf(p) < 0) F[k].plazas.push(p); });
+      if (peso[nivel] > peso[F[k].nivel]) { F[k].n = nombre; F[k].nivel = nivel; }
+    }
+    F[k].plaza = F[k].plazas.join("+");
+  };
+  var pascua = robPascua(anio);
+  var masDias = function (d, n) { return new Date(d.getTime() + n * 86400000); };
+
+  /* ── NUEVA YORK (NYSE y bancos de EE. UU.) ── */
+  pon(robObservado(anio, 0, 1), "Año Nuevo", "cerrado", "NY+LON");
+  pon(robNesimo(anio, 0, 1, 3), "Martin Luther King", "flojo", "NY");
+  pon(robNesimo(anio, 1, 1, 3), "Presidents' Day", "flojo", "NY");
+  pon(masDias(pascua, -2), "Viernes Santo", "cerrado", "NY+LON");
+  pon(robNesimo(anio, 4, 1, -1), "Memorial Day", "flojo", "NY");
+  pon(robObservado(anio, 5, 19), "Juneteenth", "flojo", "NY");
+  pon(robObservado(anio, 6, 4), "4 de Julio", "flojo", "NY");
+  pon(robNesimo(anio, 8, 1, 1), "Labor Day", "flojo", "NY");
+  var accion = robNesimo(anio, 10, 4, 4);                /* 4º jueves de noviembre */
+  pon(accion, "Acción de Gracias", "flojo", "NY");
+  pon(masDias(accion, 1), "Viernes negro (media sesión)", "medio", "NY");
+  pon(robObservado(anio, 11, 25), "Navidad", "cerrado", "NY+LON");
+
+  /* ── LONDRES (bank holidays) ── */
+  pon(masDias(pascua, 1), "Lunes de Pascua", "flojo", "LON");
+  pon(robNesimo(anio, 4, 1, 1), "Early May", "flojo", "LON");
+  pon(robNesimo(anio, 7, 1, -1), "Summer Bank Holiday", "flojo", "LON");
+  pon(robObservado(anio, 11, 26), "Boxing Day", "cerrado", "LON");
+
+  /* ── medias sesiones de fin de año, que él opera de madrugada ── */
+  var nb = new Date(Date.UTC(anio, 11, 24));
+  if (nb.getUTCDay() !== 0 && nb.getUTCDay() !== 6) pon(nb, "Nochebuena (media sesión)", "medio", "NY+LON");
+  var nv = new Date(Date.UTC(anio, 11, 31));
+  if (nv.getUTCDay() !== 0 && nv.getUTCDay() !== 6) pon(nv, "Nochevieja (media sesión)", "medio", "NY+LON");
+
+  /* ⚠️ EL AÑO NUEVO QUE SE OBSERVA HACIA ATRÁS. Si el 1 de enero cae en sábado, los bancos
+     lo cierran el VIERNES ANTERIOR, que es del año pasado. Sin esto, el mapa de 2028 metía
+     un «2027-12-31» que nadie iba a consultar nunca (robFestivoDe mira el mapa del año de la
+     fecha), y ese día quedaba como simple media sesión en vez de cerrado. Pasa en 2028. */
+  var nuevoSig = robObservado(anio + 1, 0, 1);
+  if (nuevoSig.getUTCFullYear() === anio) pon(nuevoSig, "Año Nuevo (se cierra antes)", "cerrado", "NY+LON");
+
+  /* y fuera lo que se haya ido a otro año, para que cada mapa sólo hable del suyo */
+  Object.keys(F).forEach(function (k) { if (k.slice(0, 4) !== String(anio)) delete F[k]; });
+
+  _robFestCache[anio] = F;
+  return F;
+}
+
+/* el festivo de una fecha concreta, o null. `ny` es {y,m,d} en hora de Nueva York. */
+function robFestivoDe(y, m, d) {
+  try {
+    if (y == null) {
+      var f = new Date();
+      var n = new Date(f.toLocaleString("en-US", { timeZone: "America/New_York" }));
+      y = n.getFullYear(); m = n.getMonth() + 1; d = n.getDate();
+    }
+    var k = y + "-" + String(m).padStart(2, "0") + "-" + String(d).padStart(2, "0");
+    return robFestivos(y)[k] || null;
+  } catch (_) { return null; }          /* ante la duda NO se le inventa un festivo */
+}
+
+/* ¿hoy el mercado está apagado por fiesta? Sólo el nivel `cerrado` apaga. */
+function robFestivoCierra(y, m, d) {
+  var f = robFestivoDe(y, m, d);
+  return !!(f && f.nivel === "cerrado");
 }

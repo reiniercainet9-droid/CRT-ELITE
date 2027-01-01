@@ -1,376 +1,246 @@
-APEX v7.393 — TRADING DESK
+APEX v7.394 — TRADING DESK
 =========================
 
 ═══════════════════════════════════════════════════════════════════════════════
-  APEX v7.393 — UNA CUENTA MALA YA NO DEJA MUDAS A LAS DEMÁS
-  1 de enero de 2027
+  APEX v7.394 — «arregla todos los problemas, una sola entrega»
 ═══════════════════════════════════════════════════════════════════════════════
 
-LO QUE DIJO REY
-───────────────
-  «Si, y arreglemos el bucle»
-
-
-DE DÓNDE SALIÓ ESTO
-───────────────────
-No lo pidió él: apareció arreglando otra cosa. El banco del mayordomo se puso
-en rojo (6 de 27) con el mecanismo SANO, y la causa no era el mecanismo: era
-que un `try` estaba puesto FUERA del bucle en vez de dentro.
-
-
-EL AGUJERO, EN UNA FRASE
-────────────────────────
-Con el `try` fuera del `forEach`, la PRIMERA cuenta o posición que haga saltar
-cualquier error corta el bucle y se lleva por delante los avisos de TODAS las
-siguientes. Y se los lleva EN SILENCIO: el catch de fuera se traga el error y
-lo que queda es un hueco en blanco, que se lee como «está todo bien».
-
-Rey tiene CUATRO cuentas. Una ficha a medio rellenar, un balance que no es un
-número, y se queda sin saber que le quedan 2,8 stops — o sin saber que tiene
-una posición ABIERTA Y SIN STOP, que es el aviso más caro que tiene Apex, el
-único marcado `siempre:true` porque está perdiendo dinero mientras se lee.
-
-
-ESTABA EN CUATRO BUCLES, EN LAS DOS VÍAS
-────────────────────────────────────────
-  iaMayordomo()      → lo que Roberto le dice cuando Rey le habla
-     · las posiciones sin stop
-     · las cuentas al borde
-
-  mayordomoVigila()  → lo que le LLEGA AL TELÉFONO sin que abra nada
-     · las posiciones sin stop
-     · las cuentas al borde
-     · las órdenes pendientes en el par equivocado
-
-La vía del teléfono es la peor de las dos: si ese aviso se pierde, no hay nadie
-delante para notar que falta.
-
-
-Y AHORA NO SE CALLA
-───────────────────
-No basta con que un fallo en una pieza no mate a las otras: esa pieza también
-tiene que decir algo. Si no se pudo mirar una posición o medir una cuenta, sale
-su propio aviso, con el nombre si se puede leer y con su número de orden en MT5
-si no:
-
-  🟠 No he podido comprobar si EURUSD (la nº 2 de tu MT5) tiene el stop puesto.
-     Míralo tú en MT5 antes de nada.
-
-  🟠 No he podido medirle el riesgo a la cuenta «FundedNext 6k». Revisa su
-     ficha: puede tener el balance o el suelo sin poner.
-
-
-EL FALLO QUE COMETÍ ARREGLÁNDOLO
-────────────────────────────────
-Mi primera versión del catch ponía `p.sym` dentro para dar el nombre de la
-posición. Y si lo que había fallado era justamente leer `p.sym`, volvía a saltar
-DENTRO del catch, se escapaba al try de fuera, y cortaba el bucle igual que
-antes. El arreglo traía el agujero que venía a tapar.
-
-No lo vi leyéndolo. Lo vi EJECUTÁNDOLO con una posición de pega que falla al
-leer su símbolo. Ahora el número de orden va primero —ese no puede fallar— y el
-símbolo solo se intenta, con su propia red.
-
-
-BANCO NUEVO
-───────────
-  bancos/test-una-cuenta-mala-no-calla-a-las-otras.cjs   (10/10)
-
-No mira texto: recorta los bucles REALES del app.js y los pone a correr con dos
-cuentas y dos posiciones de pega, una de cada podrida a propósito. Comprueba que
-la sana sigue avisando, que de la rota se dice algo, y que el aviso de «no pude»
-no vuelve a tocar la pieza rota.
-
-PRUEBA DE MUTACIÓN — 4 DE 4 CAZADAS
-  · el catch vuelve a tocar la pieza rota (mi propio fallo)
-  · la red del bucle de cuentas del chat deja escapar el error
-  · la red del push de posiciones deja escapar el error
-  · deja de decir que no pudo medir una cuenta
-
-
-LO QUE NO SE HA TOCADO, Y QUEDA PROPUESTO
-─────────────────────────────────────────
-Buscando éste aparecieron 34 bucles con el try por fuera. La mayoría son de
-botones y pestañas, donde cortarse no cuesta nada. Dos más sí tocan dinero y NO
-se han tocado, porque él aprobó «el bucle» y estos son otras funciones:
-
-  · avisoMargenAlDia()   (línea 7466) — el aviso del margen diario
-  · renovRetirosHTML()   (línea 8371) — la suma de sus retiros
-
-Quedan medidos y dichos, sin tocar.
+Rey eligió: «comienza con todas, una sola entrega completa, elige tú por dónde
+comenzar». Y a mitad de camino cazó dos cosas más mirando su propia pantalla.
 
 
 ═══════════════════════════════════════════════════════════════════════════════
-  Y LO QUE REY CAZÓ MIRANDO SU PROPIO PANEL
+  1. ROBERTO LE HABLABA TRES VECES SEGUIDAS · Y UNA CITA PEGADA DETRÁS
 ═══════════════════════════════════════════════════════════════════════════════
 
-LO QUE DIJO
-───────────
-  «Mira un detalle aquí en este mapa: dice abre en 12 horas, en 13 horas, pero
-   hoy es viernes, así que creo que ese conteo regresivo está mal, de aquí al
-   domingo hay muchas más horas.»
+  «Ahora mismo me habló tres seguidas, detrás una cita de Piter Blin.»
+  «La cita es distinta siempre… es molesto escuchar eso, siempre, a cada rato lo
+   hace, desde el teléfono… vienen pegadas seguidas de lo que me dice.»
 
-Tenía razón, y por 48 horas justas.
+EL FRENO DE ESTA MAÑANA NO ARREGLABA ESTO. Aquél evita que el MISMO aviso vuelva
+mensaje tras mensaje. Éste es otro fallo: CUATRO avisos DISTINTOS salían marcados
+🆕 ABRE TU RESPUESTA en el MISMO mensaje, y Roberto obedecía los cuatro. El
+teléfono se los lee en voz alta — de ahí «es molesto escuchar».
 
+MEDIDO en su teléfono:
 
-MEDIDO CON LOS DATOS DE SU PROPIA FOTO (viernes 1-ene, 12:37 NY)
-────────────────────────────────────────────────────────────────
-  ventana              decía            de verdad            error
-  ─────────────────────────────────────────────────────────────────
-  Pre-Londres          12h 23m          60h 23m (lunes)      −48 h
-  Londres              13h 23m          61h 23m (lunes)      −48 h
-  Pre-NY Kill Zone     18h 53m          66h 53m (lunes)      −48 h
-  NY Apertura          20h 53m          68h 53m (lunes)      −48 h
-  Asiática              7h 23m          55h 23m (domingo)    −48 h
-  NY Lunch             cierra en 53m    igual                ✅
+    ANTES                                   AHORA
+    🔴 ABRE  ruina 91.8%                        ....  ruina 91.8%  ⏸️ no ahora
+    🔴 ABRE  le quedan 2.85 stops            🔴 ABRE  le quedan 2.85 stops
+    🔴 ABRE  ruina 66.9%                        ....  ruina 66.9%  ⏸️ no ahora
+    🔴 ABRE  Pepperstone 32.9%                  ....  Pepperstone  ⏸️ no ahora
 
-Cinco de seis.
+La definición estaba escrita desde el principio, tres líneas más arriba en el
+propio bloque: «un mayordomo es el que entra y dice: señor, LO PRIMERO es esto».
+Lo primero, en singular. Escribí la frase y dejé que abrieran todos.
 
+Y PROBÁNDOLO SALIÓ OTRO: abría con el 91.8% y dejaba enterrado detrás el de «2.85
+stops», que es el accionable. Cogía el PRIMERO de la lista, no el más grave. El
+orden de esa lista lo decide quien la construye, no la gravedad. Ahora el 🔴 abre
+por delante del 🟠.
 
-LA CAUSA, EN UN OPERADOR
-────────────────────────
-      const faltaH = ((v.s - ahora + 24) % 24);
+LO QUE NO SE TOCA
+  · una posición SIN STOP manda sobre todo: es dinero vivo
+  · si hay DOS sin stop, abren LAS DOS — el tope de «uno» no puede tapar una
+    segunda cuenta desprotegida
+  · ningún aviso desaparece: los que no abren siguen viajando con su cifra
 
-Ese `% 24` calcula «la próxima vez que el reloj marque la 01:00» sin saber qué
-día es, así que la cuenta atrás nunca pasaba de 24 horas.
+LA CITA
+En el cerebro de Roberto está escrito desde el 22-12, literal: «una frase célebre
+soltada al aire es ruido, y él ya te lo dijo». Está escrito. Y lo incumple.
 
-Lo caro no es el número: es que le decía que pusiera el despertador para la
-madrugada del sábado, con el FX cerrado desde el viernes 17:00 NY hasta el
-domingo 17:00. Sus tareas de Windows sí lo sabían (disparan de lunes a viernes,
-comprobado). El panel era el único que mentía.
+Esa ley vive en la línea 30 de un encargo de 105.000 caracteres. No se ha escrito
+otra ley más fuerte: la orden va ahora PEGADA AL AVISO y SÓLO cuando hay aviso,
+que es exactamente cuando ocurre. Sin avisos no se le dice nada de citas.
 
-
-EL SEGUNDO FALLO, MÍO, DEL 31-12
-────────────────────────────────
-      const abierto = (typeof fxAbierto === "function") ? !!fxAbierto(ny) : true;
-
-`fxAbierto` NO EXISTE en Apex. Ni en app.js ni en ningún sitio: una sola
-aparición en todo `app/`, que era esa llamada. La función se llama forexAbierto.
-Le puse mal el nombre y mi propia guarda `typeof === "function"` se lo tragó sin
-decir nada, dejando `abierto = true` PARA SIEMPRE.
-
-Consecuencia: ese panel no decía «Cerrado» ni en sábado. El camino del código
-que lo dice estaba muerto desde que lo escribí.
-
-Mismo patrón que los catch de los bucles, el mismo día: una guarda defensiva que
-en vez de protegerme me tapó el error.
-
-
-CÓMO SE VE AHORA
-────────────────
-  VIERNES 12:37 NY                      SÁBADO 10:00 NY
-  Pre-Londres   CERRADA lun 03:00 tuyas    Pre-Londres  Cerrado lun 03:00 tuyas
-  Londres       CERRADA lun 04:00 tuyas    Londres      Cerrado lun 04:00 tuyas
-  Pre-NY KZ     CERRADA lun 09:30 tuyas    Pre-NY KZ    Cerrado lun 09:30 tuyas
-  NY Apertura   CERRADA lun 11:30 tuyas    NY Apertura  Cerrado lun 11:30 tuyas
-  NY Lunch      ABIERTA cierra en 53 min   NY Lunch     Cerrado lun 14:30 tuyas
-  Asiática      CERRADA dom 22:00 tuyas    Asiática     Cerrado dom 22:00 tuyas
-
-Los días normales NO cambian: un martes a las 14:00 sigue diciendo
-«abre en 11h 00m». El día solo aparece cuando de verdad hay que cruzar el finde.
-
-Se eligió el día + la hora en SU reloj en vez de «2d 12h» porque lo que necesita
-saber es cuándo ponerse, no cuántas horas faltan. Y la hora lleva su huso, que
-es su ley. Ancho máximo 16 caracteres contra los 15 de antes: no se parte la
-fila, que ya pasó con «21 h 6 min».
-
-
-UN TERCER FALLO, VISTO EN LA PRUEBA DEL SÁBADO Y NO LEYENDO
-───────────────────────────────────────────────────────────
-      NY Apertura   Cerrado   11:30 tuyas      ← sin el día, y las otras sí
-
-Sábado 10:00 NY, con NY Apertura de 9:30 a 12:30: el reloj decía «dentro», así
-que no se calculaba la próxima apertura y la fila se quedaba sin día. Una ventana
-no está abierta por mucho que el horario cuadre si el mercado está cerrado.
-
-
-BANCO NUEVO
-───────────
-  bancos/test-el-conteo-salta-el-finde.cjs   (14/14)
-
-EJECUTA el panel de verdad con un DOM de mentira en CUATRO momentos de la semana:
-viernes 12:37 (su foto), martes 14:00, sábado 10:00 y domingo 18:00.
-
-PRUEBA DE MUTACIÓN — 4 DE 4 CAZADAS
-  · vuelve el % 24 y el viernes promete abrir esta madrugada
-  · vuelve fxAbierto y el sábado deja de decir Cerrado
-  · el fin de semana deja una hora suelta sin decir qué día
-  · salta días de más y estropea el domingo, que sí opera
-
-
-LO QUE SIGUE SIN TOCARSE
-────────────────────────
-El cartel rojo de arriba decía «Próxima: Asiática a las 8:00 PM NY» ese mismo
-viernes, y esa asiática tampoco ocurre. Es otra función (proximaVentana) y no se
-ha tocado. Queda dicho.
+  bancos/test-el-mayordomo-dice-una-cosa-no-tres.cjs   (13/13)
+  Mutación: 7 de 7 cazadas — incluidas «que el tope se trague la segunda posición
+  sin stop» y «que silencie hasta el único aviso que haya», el mismo fallo al revés.
 
 
 ═══════════════════════════════════════════════════════════════════════════════
-  ROBERTO DEJA DE GRITAR LO MISMO CADA DOCE HORAS
+  2. APEX NO CONOCÍA LOS FESTIVOS · CERO MECANISMO
 ═══════════════════════════════════════════════════════════════════════════════
 
-LO QUE PREGUNTÓ REY
-───────────────────
-  «Lo de Roberto diciéndome "oye van tres seguidas", ¿se arregló o lo dejaste, o
-   qué sucedió, porque me lo acaba de decir ahora mismo?»
+El 1 de enero, día de Año Nuevo, su panel decía «NY Lunch · ABIERTA · TRAMPA» y el
+reloj «FX ABIERTO». MEDIDO antes de tocar nada:
 
-MEDIDO EN SU TELÉFONO, antes de tocar nada:
+    grep -cE 'esFestivo|FESTIVOS|feriado|holiday'  app.js   →  0
+    grep -cE 'esFestivo|FESTIVOS|feriado|holiday'  worker   →  0
 
-    MAYORDOMO ya dicho: {"stops:FundedNext":{"ts":1798411476969,"val":2.85}, …}
-    ts  →  27-dic 22:44   ·   hace 116 horas
+Ni uno. El 25 de diciembre había pasado lo mismo.
 
-Y el mayordomo le estaba metiendo a Roberto esto mismo:
+NO ES COSMÉTICO: le sienta delante del gráfico un día en que los bancos de Nueva
+York y Londres están cerrados. El precio se mueve, los niveles se barren, y nada
+de eso significa lo que su estrategia lee, porque no hay nadie detrás.
 
-    🔴 FundedNext 6k: le quedan 2.85 stops hasta perderla.  🆕 ABRE TU RESPUESTA
-    🟠 FundedNext 6k exámen: riesgo de ruina 91.8%          🆕 ABRE TU RESPUESTA
+SE CALCULAN, NO SE ESCRIBEN
+Una lista de fechas a mano caduca el 31 de diciembre y le deja el sistema mudo
+otra vez en enero, cuando nadie se acuerda de por qué. Las reglas («el cuarto
+jueves de noviembre») no caducan nunca. Incluye el cálculo del domingo de Pascua,
+del que cuelgan Viernes Santo y el Lunes de Pascua.
 
-Lo que se arregló el 27-12 fue que el aviso NO MINTIERA: ahora lleva pegado que
-ese balance lo escribió él a mano y que nadie lo ha cuadrado con MT5.
-Lo que NO se arregló fue que dejara de gritárselo. Él tenía razón.
+COMPROBADO contra el calendario real: la Pascua sale bien los 7 años de 2024 a
+2030, y en 11 años ninguna fecha queda guardada en el año que no le toca.
 
+TRES NIVELES, porque «festivo» no es una sola cosa
+  · cerrado → los bancos cierran. No hay precio real. Sólo esto apaga el mercado.
+  · medio   → media sesión: cierran temprano y la tarde se vacía.
+  · flojo   → cotiza, pero la plaza está de fiesta. AVISA, no apaga.
+Thanksgiving o el 4 de julio NO se apagan: quitarle la sesión sería peor. Se le
+dice y decide él, porque el stop lo pone Rey.
 
-LA CAUSA: UN FRENO PLANO
-────────────────────────
-El freno de la v7.325 es de 12 horas. Pasadas esas 12 horas vuelve a marcar el
-aviso 🆕 ABRE TU RESPUESTA. Y su cuenta «FundedNext 6k» está a 2,85 stops
-SIEMPRE —es un balance a mano que nadie cuadra—, así que el mismo grito volvía
-dos veces al día, para siempre.
+2027 ENTERO, calculado:
+  01-01 vie  cerrado NY+LON  Año Nuevo          18-01 lun  flojo   Martin Luther King
+  15-02 lun  flojo   Presidents' Day            26-03 vie  cerrado NY+LON Viernes Santo
+  29-03 lun  flojo   Lunes de Pascua            03-05 lun  flojo   Early May
+  31-05 lun  flojo   Memorial Day               18-06 vie  flojo   Juneteenth
+  05-07 lun  flojo   4 de Julio                 30-08 lun  flojo   Summer Bank Holiday
+  06-09 lun  flojo   Labor Day                  25-11 jue  flojo   Acción de Gracias
+  26-11 vie  medio   Viernes negro              24-12 vie  cerrado NY+LON Navidad
+  27-12 lun  cerrado LON Boxing Day             31-12 vie  medio   Nochevieja
 
-Un freno que frena 12 h y suelta no distingue «esto sigue igual» de «esto ha
-empeorado». Y eso es justo lo único que importa.
+DÓNDE VIVE: en situaciones.js, no en app.js. Es el único fichero que cargan LOS
+TRES (la página, el cuerpo flotante y el vigilante de avisos), así que los tres lo
+saben a la vez y no pueden volver a contestar cosas distintas.
 
+Y LO SABE TAMBIÉN ROBERTO: iaFestivo() va en el contexto de cada mensaje. De nada
+sirve que el panel lo pinte si el que le aconseja le dice «buena ventana para
+entrar» un 4 de julio.
 
-LO QUE CAMBIA: EL FRENO ESCALA
-──────────────────────────────
-     veces    ventana          qué pasa
-     ─────────────────────────────────────────────────────────────
-       1       12 h      abre la respuesta (es nuevo, y es dinero)
-       2       24 h      todavía abre: pudo no haberlo visto
-       3       48 h      ya no abre
-       4+      nunca     sólo si EMPEORA de verdad
+DOS FALLOS FINOS QUE SALIERON PROBANDO, NO LEYENDO
+  · la plaza salía «NY+NY+LON» el 24-dic-2027 (la Navidad del sábado 25 se observa
+    el viernes 24, que es además Nochebuena): buscar "NY+LON" dentro de "NY" no lo
+    encuentra. Ahora las plazas van en lista, no en cadena.
+  · cuando el 1 de enero cae en sábado se cierra el VIERNES ANTERIOR, que es del
+    año pasado. Esa fecha acababa en el mapa del año siguiente, donde nadie la
+    consulta, y el 31-dic-2027 quedaba como simple media sesión. Pasa en 2028.
 
-MEDIDO ejecutando el freno real a lo largo de 400 horas con sus 2,85 stops:
-
-    mensaje          ¿abre?        lo que lee Roberto
-    ─────────────────────────────────────────────────────────────────────
-    +0h              🔴 SÍ ABRE    🆕 ABRE TU RESPUESTA con esto
-    +13h             🔴 SÍ ABRE    🆕 ABRE TU RESPUESTA con esto
-    +26h             ✅ no abre    ✔️ ya se lo dijiste (y van 2 veces)
-    +50h             ✅ no abre    ✔️ ya se lo dijiste (y van 3 veces)
-    +100h            ✅ no abre    ✔️ YA SE LO HAS DICHO 4 VECES
-    +200h            ✅ no abre    ✔️ YA SE LO HAS DICHO 5 VECES
-    +300h            ✅ no abre    ✔️ YA SE LO HAS DICHO 6 VECES
-    +400h (EMPEORA)  🔴 SÍ ABRE    📉 HA EMPEORADO (antes 2.85, ahora 2.1)
-
-
-LO QUE NO CAMBIA, A PROPÓSITO
-─────────────────────────────
-· EL AVISO NO DESAPARECE NUNCA del índice. Sigue viajando marcado ✔️ para que
-  Roberto sepa el estado de la cuenta. Lo que se apaga es que ABRA la respuesta.
-  Callar un aviso de dinero sería cambiar un fallo por otro peor.
-
-· «SIN STOP» NO SE FRENA NUNCA. Una posición sin stop es dinero vivo, no una
-  cifra estancada: puede costarle la cuenta entera hoy. Abre las 9 de 9 veces.
-
-· UN EMPEORAMIENTO DESPIERTA EL AVISO por muchas veces que lleve dicho, y
-  reinicia el contador: un valor nuevo es un aviso nuevo.
-
-· UNA MEJORA NO ABRE NADA. Más stops de margen es buena noticia, y abrir con
-  ella le gasta la atención que necesita para lo que sí importa.
-
-
-Y DE LA CUARTA VEZ EN ADELANTE, ROBERTO LEE OTRA COSA
-─────────────────────────────────────────────────────
-  «✔️ YA SE LO HAS DICHO 6 VECES y sigue EXACTAMENTE IGUAL: NO abras tu respuesta
-   con esto y NO le repitas el número. Esto ya no es un aviso, es una tarea suya
-   pendiente. Si lo sacas, que sea para proponerle lo que lo ARREGLA de raíz, una
-   sola vez y en una línea.»
-
-Repetirle la cifra no mueve nada. Lo que la mueve es cuadrar ese balance con MT5.
-
-
-BANCO NUEVO
-───────────
-  bancos/test-el-mayordomo-no-grita-lo-mismo-para-siempre.cjs   (13/13)
-
-EJECUTA el freno real y mayordomoApunta() real a lo largo de 400 horas simuladas.
-
-PRUEBA DE MUTACIÓN — 4 DE 4 CAZADAS
-  · el freno vuelve a ser plano de 12 h
-  · deja de contar las veces
-  · quita el aviso de «esto ya es una tarea»
-  · frena también «sin stop», que es dinero vivo
+  bancos/test-apex-conoce-los-festivos.cjs   (17/17)
+  Mutación: 7 de 7 cazadas.
+  ⚠️ Y UNA COMPROBACIÓN MÍA QUE SIEMPRE PASABA: terminaba en `|| /horaNY/.test(A)`.
+  Un banco que no puede fallar no vigila nada. Quitada el mismo día que la escribí.
+  Otras dos fallaban por mis regex: `festivoAviso(ny)` también encaja con
+  `function festivoAviso(ny)`, así que pasaban con la llamada borrada. Corregidas.
 
 
 ═══════════════════════════════════════════════════════════════════════════════
-  EL CARTEL DE «LA PRÓXIMA» YA NO ANUNCIA FANTASMAS
+  3. LOS DOS ÚLTIMOS BUCLES QUE TOCABAN DINERO
 ═══════════════════════════════════════════════════════════════════════════════
 
-Rey, cuando le dije que había visto este fallo y no lo había tocado:
+renovRetirosHTML() y avisoMargenAlDia() seguían con el `catch` POR FUERA del bucle.
+Se los presenté esta mañana con los otros cuatro y dijo que fueran todos juntos.
 
-  «¿Por qué no la tocaste si está mal eso? Hoy es viernes y el mercado cierra,
-   y no va a ocurrir eso.»
+MEDIDO con cuatro de sus cuentas y UNA podrida en medio:
 
-Tenía razón. «Es otra función» no es una razón para dejar algo roto delante de
-él.
+    concepto                  ANTES                            AHORA
+    ────────────────────────────────────────────────────────────────────
+    💰 Tus retiros            «aún no has cobrado» (600 $)      600 $ + aviso
+    📏 Colchones de margen    1 de 3 cuentas sanas              3 de 3
 
+Lo de los retiros es lo grave: él llama a ese número «el único que no se puede
+discutir», y una sola ficha mal escrita se lo ponía a CERO sin decir nada.
 
-LO QUE DECÍA
-────────────
-  «Fuera de ventana · Próxima: Asiática a las 8:00 PM NY»   ← un viernes
+Y si NINGUNA ficha se puede leer, ya no dice «aún no has cobrado»: eso sería
+mentirle. Un cero por no poder leer no es un cero, es un «no lo sé».
 
-Esa asiática NO OCURRE: el FX cierra el viernes a las 17:00 NY, tres horas antes,
-y no vuelve hasta el domingo a las 17:00.
-
-
-DOS AGUJEROS, Y NO EN DOS SITIOS SINO EN CUATRO
-───────────────────────────────────────────────
-     for(const v of VENTANAS){ if(v.s!=null && !v.bad && v.s>ny.dec) return v; }
-     return null;
-
-  1) sólo miraba HOY, sin saber qué día es ni que el FX cierra el fin de semana
-  2) pasadas todas las del día devolvía null → «Espera la próxima killzone»,
-     sin decir cuándo, teniendo Pre-Londres a DOS horas
-
-Y el cartel que él vio llevaba su PROPIO BUCLE COPIADO. La función la usan además
-el veredicto de «¿puedo operar ahora?», el resumen del día y el panel del guardia.
-Los cuatro decían la ventana equivocada. Por eso se arregló la raíz y no el
-cartel: parchear lo que él vio habría dejado tres mintiendo.
+  bancos/test-el-dinero-no-se-calla-por-una-ficha.cjs   (12/12)
+  Mutación: 4 de 4 cazadas.
 
 
-CÓMO SE VE AHORA
-────────────────
-  cuándo                  antes                      ahora
-  ─────────────────────────────────────────────────────────────────────────────
-  viernes 12:37 (su foto) Próxima: Asiática 20:00    Asiática EL DOMINGO 20:00 NY
-  viernes 18:00, cerrado  Próxima: Asiática 20:00    Asiática EL DOMINGO 20:00 NY
-  sábado                  Próxima: Asiática 20:00    Asiática EL DOMINGO 20:00 NY
-  martes 23:00            «Espera la próxima kz»     Pre-Londres EL MIÉRCOLES 01:00
-  martes 14:00 (normal)   Próxima: Asiática 20:00    Asiática 20:00 NY  (igual)
+═══════════════════════════════════════════════════════════════════════════════
+  4. UNA FICHA DE CUENTA QUE SE CONTRADICE A SÍ MISMA
+═══════════════════════════════════════════════════════════════════════════════
+
+MEDIDO leyendo sus cuatro fichas en el teléfono:
+
+    FundedNext 6k exámen     fase = Examen F1      ✅ coherente
+    FundedNext 6k            fase = Fondeada       ✅ coherente
+    Backtesting Demo         fase = Examen F1      ← SE CONTRADICE
+    Pepperstone Demo         fase = Demo           ✅ coherente
+
+Una cuenta que se llama «Backtesting Demo» marcada como examen de verdad. Y la
+fase NO es decorativa: de ella cuelgan el riesgo de ruina, el colchón de margen y
+los stops que le quedan — los números con los que Roberto le abre la respuesta.
+
+⚠️ NO SE LE CAMBIA EL DATO. Sus fichas son suyas. El mecanismo la CANTA, explica
+POR QUÉ importa, y le dice a Roberto que NO se la toque: propone y decide Rey.
+
+Reconoce también «prueba», «paper», «simulador» y «backtest», no sólo «demo». Y
+con sus cuatro fichas reales canta exactamente UNA: ni un falso positivo.
+
+  bancos/test-una-ficha-que-se-contradice-se-canta.cjs   (13/13)
+  Mutación: 4 de 5 cazadas. La quinta resultó ser una mutación EQUIVALENTE (esa
+  guarda es redundante y quitarla no cambia el comportamiento), así que no cuenta
+  como fallo del banco — se dice en vez de maquillarlo.
 
 
-BANCO NUEVO
-───────────
-  bancos/test-la-proxima-ventana-no-anuncia-fantasmas.cjs   (13/13)
+═══════════════════════════════════════════════════════════════════════════════
+  LO QUE QUEDA FUERA DE ESTA ENTREGA, Y POR QUÉ
+═══════════════════════════════════════════════════════════════════════════════
 
-Barre LAS 168 HORAS de la semana y comprueba que ninguna se queda muda y que NY
-Lunch —su ventana trampa— no se anuncia ni una sola vez como próxima.
+· EL REPASO CON LOS OJOS de Diario, Almanaque, Noticias, Avisos, Galería,
+  Arranque, Mi templo y Ajustes. No es un arreglo: es mirar ocho secciones una por
+  una buscando números que se contradigan. Cabe en la siguiente.
 
-PRUEBA DE MUTACIÓN — 2 DE 2 CAZADAS
-  · el cartel deja de decir el día
-  · NY Lunch, su ventana trampa, se anuncia como próxima
+· LAS 8 OPERACIONES SIN MAE/MFE. NO LAS HE PODIDO MEDIR: sus operaciones no están
+  en el teléfono (`OPS` devolvió 0 ahí), viven en la nube. Queda por medir antes
+  de tocar nada.
+
+· EL RIESGO REAL POR OPERACIÓN. Medido el 30-12: 0,75% de verdad, 0,5% escrito en
+  el Ejecutor (confirmado hoy en su teléfono: riesgoPct = 0.5) y 1% en la cuenta.
+  Tres números para la misma cosa. Hace falta un mecanismo que compare lo escrito
+  con lo medido y lo cante, y eso es trabajo propio, no un parche.
+
+· EL AVISO DUPLICADO SIN VEREDICTO (id tvmyb9qqd02r0), que sigue en su nube.
 
 
-UN BANCO SUYO QUE REPETÍA MI PROPIO ERROR
-─────────────────────────────────────────
-test-las-cuatro-de-tradibook-estan-y-no-mienten.cjs inyectaba en su entorno de
-mentira:
+═══════════════════════════════════════════════════════════════════════════════
+  5. UN FALLO GORDO QUE CAZÓ UN BANCO SUYO, NO YO
+═══════════════════════════════════════════════════════════════════════════════
 
-     fxAbierto: () => true,
+Con los festivos ya puestos, la regresión sacó este rojo en
+bancos/test-un-solo-roberto.cjs — un banco que vigila OTRA cosa:
 
-el mismo nombre inventado que tenía el código. Por eso ese banco salía VERDE con
-el fallo puesto y el panel llevaba días sin poder decir «Cerrado» ni en sábado.
-Un entorno de prueba que inventa un nombre no prueba nada. Corregido.
+    ❌ se equivoca con domingo 17:30 NY, ya abrió: dice cerrado
+
+LA CAUSA. Yo lo había escrito «por si acaso»:
+
+    robFestivoCierra(fecha && fecha.y, fecha && fecha.mo, fecha && fecha.d)
+
+Con la fecha vacía eso llama a robFestivoCierra(undefined…), que al no recibir
+fecha coge la de HOY. Resultado: el 1 de enero, CUALQUIER pregunta sin fecha
+—«¿estará abierto el domingo a las 17:30?»— contestaba «cerrado», aplicándole el
+Año Nuevo de hoy a un día cualquiera.
+
+Hay DIECISÉIS llamadas a forexAbierto(). El día de Año Nuevo esto le habría
+apagado el mercado entero, y yo acababa de entregárselo como un arreglo.
+
+Otro «por si acaso» defensivo que, en vez de protegerme, fabricó el fallo. El
+tercero hoy, con el `typeof fxAbierto` y los `catch` de los bucles.
+
+LA REGLA AHORA
+  · sin fecha  = pregunta por un día de la semana en abstracto → sólo el finde
+  · con fecha  = pregunta por un día concreto → también el festivo
+
+Y DE PASO, DOS LLAMADORES QUE NO PASABAN LA FECHA
+  · robFranja() preguntaba por HOY sin fecha: el día de Año Nuevo decía «día
+    normal» mientras el panel decía «cerrado». Los tres lados tienen que contestar
+    lo mismo, que es justo para lo que existe situaciones.js.
+  · los despertadores de killzone de los PRÓXIMOS 4 DÍAS tampoco la pasaban: le
+    habría sonado la alarma de Pre-Londres a la 01:00 de un 25 de diciembre.
+    nyDe() ahora devuelve también la fecha de ese instante futuro.
+
+Y SE LE AÑADIÓ LA COMPROBACIÓN AL BANCO DE LOS FESTIVOS (ahora 20/20): que lo
+cazara un banco que vigila otra cosa fue suerte, y la suerte no es un mecanismo.
+
+DOS BANCOS SUYOS ACTUALIZADOS, NO RELAJADOS
+  · test-el-tramo-medido comprobaba la cadena literal «iaReloj()+iaTramo()» y se
+    puso rojo al meter iaFestivo() entre medias. Ahora mira que iaTramo() VIAJE en
+    el contexto, que es lo que debe vigilar, y no quién va pegado delante.
+  · test-un-solo-roberto exigía la firma exacta robMercadoAbierto(wd, dec). Ahora
+    acepta el tercer parámetro. Lo que vigila —que la regla viva en un solo
+    fichero— no cambia.
 
 NOVEDADES v7.18  (🕵️ COMPROBÉ LA AUDITORÍA DE ROBERTO)
 ========================================================

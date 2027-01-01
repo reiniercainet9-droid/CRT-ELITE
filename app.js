@@ -7462,8 +7462,16 @@ function avisoMargenAlDia(){
     const r = (Array.isArray(REMINDERS) ? REMINDERS : []).find(x => x && x.id === "rmsuyrxwo");
     if(!r) return false;
     const colchones = [];
-    try{
-      (Array.isArray(CUENTAS) ? CUENTAS : []).filter(x => x && x.fase !== "Cerrada").forEach(x => {
+    /* 🛡️ 01-01-2027 — UN TRY POR CUENTA, NO UNO PARA TODAS. Antes el try envolvía el bucle
+       entero: una sola ficha con el balance o el suelo sin poner tiraba la excepción y se
+       perdían LOS COLCHONES DE TODAS LAS DEMÁS, calladamente. Es el mismo agujero que arreglé
+       hoy en cuatro sitios del mayordomo ([[apex-una-cuenta-mala-no-calla-a-las-otras]]) y que
+       se vio EJECUTANDO, no leyendo: con una ficha podrida salían 0 avisos de 4.
+       ⚠️ El símbolo va con su propia red: si lo que falló fue leer `x.alias`, ponerlo dentro
+       del catch volvería a lanzar y el bucle se cortaría igual. Ese error lo cometí esta
+       misma mañana en el primer intento. */
+    (Array.isArray(CUENTAS) ? CUENTAS : []).filter(x => x && x.fase !== "Cerrada").forEach((x, iCta) => {
+      try{
         const st = (typeof statsCuenta === "function") ? statsCuenta(x) : null;
         const ddMax = +x.ddMaxPct || 0;
         if(st && ddMax > 0 && isFinite(+st.progresoPct)){
@@ -7471,8 +7479,12 @@ function avisoMargenAlDia(){
           const margen = Math.max(0, Math.round((ddMax - gastado) * 10) / 10);
           colchones.push(String(x.alias || x.fase || "cuenta") + " " + margen + "%");
         }
-      });
-    }catch(_){}
+      }catch(_){
+        let cual = "cuenta nº" + (iCta + 1);
+        try{ if(x && x.alias) cual = String(x.alias); }catch(__){}
+        colchones.push(cual + " ⚠️ sin medir");
+      }
+    });
     const reglas = [];
     const g = load(K.ejeccfg, null);
     const c = (g && g.cfg) ? g.cfg : null;
@@ -7917,7 +7929,16 @@ function horaNY(){
   /* día de la semana en NY (0=Dom … 6=Sáb) para saber si el mercado está abierto */
   const w=new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",weekday:"short"}).format(now);
   const WD={Sun:0,Mon:1,Tue:2,Wed:3,Thu:4,Fri:5,Sat:6}; const wd=WD[w]!=null?WD[w]:0;
-  return { h, m, wd, dec:h+m/60, txt:String(h).padStart(2,"0")+":"+String(m).padStart(2,"0"),
+  /* 📅 01-01-2027 — LA FECHA EN NY, no sólo el día de la semana. Hacía falta para saber si
+     hoy es festivo: el día de Año Nuevo este panel decía «NY Lunch · ABIERTA» porque nadie
+     podía preguntar qué DÍA era, sólo que era viernes. Va con su propio try porque un
+     Intl que falle no puede tumbar el reloj entero. */
+  let y=null, mo=null, d=null;
+  try{
+    const fe=new Intl.DateTimeFormat("en-CA",{timeZone:"America/New_York",year:"numeric",month:"2-digit",day:"2-digit"}).format(now);
+    const tr=String(fe).split("-"); y=+tr[0]; mo=+tr[1]; d=+tr[2];
+  }catch(_){}
+  return { h, m, wd, y, mo, d, dec:h+m/60, txt:String(h).padStart(2,"0")+":"+String(m).padStart(2,"0"),
            dia:p.weekday.charAt(0).toUpperCase()+p.weekday.slice(1) };
 }
 /* 🗓️ 12-12 — EL RELOJ DE NY DE UN INSTANTE QUE TODAVÍA NO HA LLEGADO.
@@ -7929,7 +7950,16 @@ function nyDe(ts){
   const f=new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",hour:"2-digit",minute:"2-digit",hour12:false,weekday:"short"});
   const p={}; f.formatToParts(new Date(ts)).forEach(x=>p[x.type]=x.value);
   const WD={Sun:0,Mon:1,Tue:2,Wed:3,Thu:4,Fri:5,Sat:6};
-  return { wd: (WD[p.weekday]!=null?WD[p.weekday]:0), dec: ((+p.hour)%24)+(+p.minute)/60 };
+  /* 📅 01-01-2027 — TAMBIÉN LA FECHA DE ESE INSTANTE FUTURO. Sin ella, los despertadores de
+     killzone de los próximos 4 días se programan sin saber si alguno cae en festivo: le
+     sonaría la alarma de Pre-Londres a las 01:00 de un 25 de diciembre. Es el mismo dato que
+     le faltaba a horaNY() y por el que el panel decía «ABIERTA» el día de Año Nuevo. */
+  let y=null, mo=null, d=null;
+  try{
+    const fe=new Intl.DateTimeFormat("en-CA",{timeZone:"America/New_York",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date(ts));
+    const tr=String(fe).split("-"); y=+tr[0]; mo=+tr[1]; d=+tr[2];
+  }catch(_){}
+  return { wd: (WD[p.weekday]!=null?WD[p.weekday]:0), dec: ((+p.hour)%24)+(+p.minute)/60, y, mo, d };
 }
 /* ¿Está el mercado FOREX abierto? Cerrado sábado todo el día, domingo hasta las
    17:00 NY, y viernes desde las 17:00 NY. (El indicador y sus killzones son de
@@ -7940,7 +7970,9 @@ function forexAbierto(ny){
      (la página, el cuerpo flotante y el vigilante de avisos). Aquí solo se consulta, para
      que Apex y Roberto no puedan volver a contestar cosas distintas — que es lo que Rey
      cazó el sábado: "Pre-NY abierta" con el cartel de "Forex cerrado" justo debajo. */
-  if(typeof robMercadoAbierto === "function") return robMercadoAbierto(ny.wd, ny.dec);
+  /* 📅 01-01 — le va la FECHA, no sólo el día de la semana: sin ella no puede saber que hoy
+     es Año Nuevo y el panel decía «NY Lunch · ABIERTA» con los bancos cerrados. */
+  if(typeof robMercadoAbierto === "function") return robMercadoAbierto(ny.wd, ny.dec, { y:ny.y, mo:ny.mo, d:ny.d });
   const d=ny.wd, hd=ny.dec;
   if(d===6) return false;            // Sábado
   if(d===0 && hd<17) return false;   // Domingo antes de 17:00 NY
@@ -7952,7 +7984,28 @@ function fxCerradoMotivo(ny){
   ny=ny||horaNY();
   if(ny.wd===6 || (ny.wd===0 && ny.dec<17)) return "Fin de semana · Forex cerrado hasta el domingo 17:00 NY";
   if(ny.wd===5 && ny.dec>=17) return "Forex cerrado (viernes tarde) · abre el domingo 17:00 NY";
+  /* 📅 01-01 — el motivo DE VERDAD cuando es fiesta. «Mercado cerrado» a secas el día de
+     Año Nuevo no le dice nada: tiene que leer POR QUÉ, o se quedará mirando el gráfico
+     pensando que se ha roto algo ([[apex-el-mercado-parado-no-es-averia]]). */
+  const fe = (typeof robFestivoDe === "function") ? robFestivoDe(ny.y, ny.mo, ny.d) : null;
+  if(fe && fe.nivel === "cerrado")
+    return fe.n + " · " + (fe.plaza === "LON" ? "Londres cerrado" : fe.plaza === "NY" ? "Nueva York cerrada" : "Nueva York y Londres cerradas") + " · hoy no se opera";
   return "Mercado cerrado";
+}
+/* 📅 01-01 — LO QUE HAY QUE DECIRLE UN DÍA FLOJO. No apaga nada: el mercado cotiza, pero la
+   plaza está de fiesta y su estrategia lee barridos de liquidez que hoy no significan lo
+   mismo. Devuelve "" los días normales, que son casi todos. */
+function festivoAviso(ny){
+  try{
+    ny = ny || horaNY();
+    if(typeof robFestivoDe !== "function") return "";
+    const fe = robFestivoDe(ny.y, ny.mo, ny.d);
+    if(!fe || fe.nivel === "cerrado") return "";
+    const quien = fe.plaza === "LON" ? "Londres" : fe.plaza === "NY" ? "Nueva York" : "Nueva York y Londres";
+    if(fe.nivel === "medio")
+      return "🟠 " + fe.n + ": " + quien + " cierra antes y la tarde se vacía. Los niveles se barren sin nadie detrás.";
+    return "🟡 " + fe.n + ": " + quien + " está de fiesta. El precio se mueve, pero sin volumen ni seguimiento.";
+  }catch(_){ return ""; }
 }
 /* ── ⏰ VENTANAS CONFIGURABLES (v6.16, pedido de Rey 27-08: "que sean configurables para
    sincronizarlas con el indicador y el Ejecutor") ── Las horas de VENTANAS (data.js) son
@@ -8366,16 +8419,30 @@ function renovUltimasHTML(ops){
 
 /* 💰 TUS RETIROS. El dinero que ya sacaste, que es el único número que al final cuenta. */
 function renovRetirosHTML(){
-  let filas = [], total = 0;
-  try{
-    (Array.isArray(CUENTAS)?CUENTAS:[]).forEach(c=>{
+  let filas = [], total = 0, sinLeer = 0;
+  /* 🛡️ 01-01-2027 — UN TRY POR CUENTA. Antes el try envolvía el bucle entero, así que una
+     sola ficha podrida dejaba el total de retiros a CERO y la tarjeta decía «aún no has
+     cobrado» teniendo dinero sacado. Y éste es el número que Rey llama «el único que no se
+     puede discutir»: enseñárselo mal es peor que no enseñárselo
+     ([[apex-una-cuenta-mala-no-calla-a-las-otras]]). */
+  (Array.isArray(CUENTAS)?CUENTAS:[]).forEach(c=>{
+    try{
       const v = parseFloat(c && c.retiros);
       if(!(v > 0)) return;
       total += v;
       filas.push({ n: (c.nombre || c.empresa || "cuenta"), e: (c.empresa||""), v: v });
-    });
-  }catch(_){}
+    }catch(_){ sinLeer++; }
+  });
   filas.sort((a,b)=>b.v-a.v);
+  /* ⚠️ si NINGUNA ficha se pudo leer, «aún no has cobrado» sería MENTIRA: puede tener dinero
+     sacado y yo no haber podido sumarlo. Se dice lo que pasa, no el cero por defecto. */
+  if(!total && sinLeer){
+    return '<details class="card rv"><summary><span class="rv-t">💰 Tus retiros</span>'
+      + '<span class="rv-r"><span data-s="m">no he podido leerlos</span></span></summary>'
+      + '<p class="rv-pie">No he podido leer ' + sinLeer + (sinLeer === 1 ? ' ficha de cuenta' : ' fichas de cuenta')
+      + ', así que NO te digo que no has cobrado: puede que sí y que yo no haya podido sumarlo. '
+      + 'Mira en Cuentas › Retirado que el número esté bien escrito.</p></details>';
+  }
   if(!total){
     return '<details class="card rv"><summary><span class="rv-t">💰 Tus retiros</span>'
       + '<span class="rv-r"><span>aún no has cobrado</span></span></summary>'
@@ -8390,7 +8457,10 @@ function renovRetirosHTML(){
     + '<span class="rv-r"><b data-s="g">'+r0(total)+' $</b><span>'+filas.length
     + (filas.length===1?' cuenta':' cuentas')+'</span></span></summary>'
     + L + '<p class="rv-pie">Lo que escribiste en «Retirado» de cada ficha. '
-    + 'Esto es lo cobrado, no el beneficio en pantalla.</p></details>';
+    + 'Esto es lo cobrado, no el beneficio en pantalla.'
+    + (sinLeer ? (' ⚠️ Y ' + sinLeer + (sinLeer === 1 ? ' ficha no la he podido leer, así que este total puede quedarse corto.'
+                                                      : ' fichas no las he podido leer, así que este total puede quedarse corto.')) : '')
+    + '</p></details>';
 }
 
 function renovPintar(){
@@ -8494,6 +8564,16 @@ function sesionesPintar(){
       + '<span class="ses-ic">🌐</span><b>Tus ventanas</b>'
       + '<span class="ses-rel">Timbó ' + sesHHMM(ahora + desf) + ' · NY ' + sesHHMM(ahora) + '</span>'
       + '</div><div class="ses-body">';
+
+    /* 📅 01-01-2027 — EL AVISO DEL DÍA FESTIVO, ARRIBA DEL TODO.
+       Los días `cerrado` ya los cubre el estado «Cerrado» de cada fila y el motivo del reloj.
+       Esto es para los otros dos, que son los traicioneros: el mercado SÍ cotiza, las seis
+       ventanas salen con su cuenta atrás normal, y nada en pantalla le dice que Nueva York
+       está de fiesta. Sus barridos de liquidez no significan lo mismo sin nadie detrás.
+       Va dentro del cuerpo y no en un sitio propio para que no le añada otra tarjeta que
+       desplegar ([[apex-ofrecer-no-es-exigir]]). */
+    const avFest = (typeof festivoAviso === "function") ? festivoAviso(ny) : "";
+    if(avFest) H += '<div class="ses-fest">' + esc(avFest) + '</div>';
 
     filas.forEach(v => {
       const dentro = ahora >= v.s && ahora < v.e;
@@ -8862,7 +8942,7 @@ function notifProgramarKillzones(){
         if(deltaH<=0.03) return;
         const when=now+deltaH*3600000, t=nyDe(when);
         const abierto = (typeof robMercadoAbierto==="function")
-          ? robMercadoAbierto(t.wd, t.dec)
+          ? robMercadoAbierto(t.wd, t.dec, { y:t.y, mo:t.mo, d:t.d })
           : !(t.wd===6 || (t.wd===0&&t.dec<17) || (t.wd===5&&t.dec>=17));
         if(!abierto) return;
         try{ reg.showNotification("⏰ "+z.n, { body:(z.best?"Tu MEJOR ventana. ":"")+"Entraste en ventana operativa. Repasa el checklist antes de operar.",
@@ -28860,6 +28940,32 @@ const TRAMOS_MEDIDOS = [
   { kz:"ASIA", de:1290, a:1320, ops:10, r:0.35, nota:"pocas operaciones medidas." },
 ];
 
+/* 📅 01-01-2027 — QUE ROBERTO SEPA QUE HOY ES FIESTA.
+   De nada sirve que el panel lo pinte si el que le aconseja no lo sabe: le diría «buena
+   ventana para entrar» un 4 de julio. Va al contexto de cada mensaje, como el reloj, y se
+   calla los días normales, que son casi todos ([[apex-un-aviso-que-no-caduca-es-ruido]]). */
+function iaFestivo(){
+  try{
+    if(typeof robFestivoDe !== "function") return "";
+    const ny = horaNY();
+    const fe = robFestivoDe(ny.y, ny.mo, ny.d);
+    if(!fe) return "";
+    const quien = fe.plaza === "LON" ? "Londres" : fe.plaza === "NY" ? "Nueva York" : "Nueva York y Londres";
+    let s = "[📅 HOY ES FESTIVO: " + fe.n + " — " + quien + ".\n";
+    if(fe.nivel === "cerrado")
+      s += "Los bancos están CERRADOS: no hay precio real y hoy NO SE OPERA. Si te pregunta por una\n"
+         + "entrada, dile esto antes que nada. No le propongas ningún nivel ni ninguna ventana de hoy.\n";
+    else if(fe.nivel === "medio")
+      s += "Es MEDIA SESIÓN: cierran temprano y la tarde se queda vacía. El precio se mueve, pero los\n"
+         + "barridos de liquidez que lee su estrategia no significan lo mismo sin nadie detrás.\n"
+         + "Díselo UNA vez y en una línea si va a operar. No se lo repitas ni decidas por él.\n";
+    else
+      s += "El mercado cotiza, pero esa plaza está de fiesta: menos volumen y menos seguimiento de los\n"
+         + "niveles. Díselo UNA vez y en una línea si va a operar. El stop y la decisión son suyos.\n";
+    s += "⛔ NO le digas que el sistema está roto ni que falta un dato: es fiesta, y es normal.]\n";
+    return s;
+  }catch(_){ return ""; }
+}
 function iaTramo(){
   try{
     const now = new Date();
@@ -29040,6 +29146,42 @@ function iaMayordomo(){
       });
     }catch(_){}
 
+    /* 🏷️ 01-01-2027 — UNA FICHA QUE SE CONTRADICE A SÍ MISMA.
+       ══════════════════════════════════════════════════════════════════════════════════
+       MEDIDO en su teléfono hoy:
+
+           Backtesting Demo     fase = Examen F1     ddMax = 10
+
+       Una cuenta que se llama «Backtesting Demo» marcada como examen de verdad. Y la fase no
+       es una etiqueta decorativa: de ella cuelga el riesgo de ruina, el colchón de margen y
+       los stops que le quedan. Una cuenta de pruebas contada como dinero real le ensucia
+       TODOS esos números, y son los que Roberto le abre con 🆕.
+
+       ⚠️ NO SE LE CAMBIA EL DATO. Sus fichas son suyas y nadie las toca por su cuenta
+       ([[apex-nada-suyo-se-borra-sin-lapida]]). Lo que se hace es CANTARLO: el sistema
+       detecta la contradicción y se la dice, y corrige él si quiere. Una etiqueta escrita a
+       mano que nadie compara con nada es justo lo que lleva fallando desde el 11-12
+       ([[apex-una-etiqueta-escrita-a-mano-no-la-compara-nadie]]). */
+    try{
+      (Array.isArray(CUENTAS) ? CUENTAS : []).forEach((c, iC) => {
+        try{
+          if(!c) return;
+          const nom = String(c.nombre || c.alias || "");
+          const fase = String(c.fase || "");
+          if(!nom || !fase) return;
+          const pruebas = /backtest|prueba|demo|papel|paper|simul/i.test(nom);
+          const deVerdad = /examen|fondead|funded|f1|f2|fase/i.test(fase) && !/demo/i.test(fase);
+          if(pruebas && deVerdad)
+            rot.push("🟠 la ficha «" + nom + "» se contradice: el nombre dice que es de pruebas y la fase dice «"
+              + fase + "». De esa fase cuelgan su riesgo de ruina, su colchón de margen y los stops que "
+              + "le quedan, así que esos números salen sucios. Propónle cambiarla a Demo — pero NO se la "
+              + "toques tú: la ficha es suya.");
+        }catch(_){
+          rot.push("🟠 no he podido revisar la ficha de cuenta nº" + (iC + 1) + ": míralo en Cuentas.");
+        }
+      });
+    }catch(_){}
+
     /* 3️⃣ lo que Apex le tocó sola y él no ha leído */
     try{
       const p = (typeof mt5CambiosPendientes === "function") ? mt5CambiosPendientes() : null;
@@ -29163,6 +29305,56 @@ function iaMayordomo(){
         + (veces > 1 ? (" (y van " + veces + " veces)") : "")
         + " y NO ha cambiado: NO abras tu respuesta con esto. Sólo si viene a cuento o si él pregunta." };
     });
+    /* ══════════════════════════════════════════════════════════════════════════════════
+       🤵 01-01-2027 — UN MAYORDOMO DICE UNA COSA, NO TRES.
+       ══════════════════════════════════════════════════════════════════════════════════
+       Rey, hoy, después de que le entregara el freno escalado:
+         «ahora mismo me habló tres seguidas, detrás una cita… es molesto escuchar eso,
+          siempre, a cada rato lo hace, desde el teléfono».
+
+       El freno de esta mañana evita que el MISMO aviso vuelva mensaje tras mensaje. No
+       evitaba esto: que CUATRO avisos distintos salgan marcados 🆕 ABRE TU RESPUESTA en el
+       MISMO mensaje. MEDIDO en su teléfono: 4 abriendo a la vez (2,85 stops, 91,8% de
+       ruina, y dos más). Roberto obedece y le suelta tres párrafos seguidos, que es lo que
+       él oye, porque el teléfono se los lee en voz alta.
+
+       Y la definición estaba escrita desde el principio, tres líneas más arriba: «un
+       mayordomo es el que entra y dice: señor, LO PRIMERO es esto». Lo primero, en singular.
+       Yo escribí la frase y luego dejé que abrieran todos.
+
+       ⚠️ LO QUE NO SE TOCA: «sin stop» (`siempre:true`). Si hay dinero vivo sin proteger,
+       eso abre aunque sean dos, porque puede costarle la cuenta hoy. Y cuando hay uno de
+       ésos, manda él y TODO lo demás se calla detrás.
+       ⚠️ Y NADA DESAPARECE: los degradados siguen viajando con su cifra, marcados para que
+       no abran ([[apex-quitando-ruido-le-tape-el-aviso-que-importa]]). */
+    /* ⚠️ el que abre es EL MÁS GRAVE, no el primero de la lista. Lo vi ejecutando con sus
+       cuatro avisos de verdad: abría «riesgo de ruina 91.8%» y dejaba detrás «le quedan 2.85
+       stops hasta perderla», que es el que le dice qué hacer. El orden de esta lista lo
+       decide quién la construye, no la gravedad. El 🔴 frente al 🟠 ya lo pone quien crea el
+       aviso, así que se usa eso y no una tabla nueva que habría que mantener aparte
+       ([[apex-una-etiqueta-escrita-a-mano-no-la-compara-nadie]]). */
+    const gravedad = (l, i) => {
+      const u = urg[i];
+      if(u && typeof u === "object" && u.siempre) return 3;   /* dinero vivo sin proteger */
+      return /🔴/.test(String(l.txt)) ? 2 : 1;
+    };
+    const hayVivo = lineas.some((l, i) => l.abre && urg[i] && typeof urg[i] === "object" && urg[i].siempre);
+    let elQueAbre = -1, mejor = -1;
+    lineas.forEach((l, i) => { if(l.abre){ const g = gravedad(l, i); if(g > mejor){ mejor = g; elQueAbre = i; } } });
+    lineas.forEach((l, i) => {
+      if(!l.abre) return;
+      const esVivo = urg[i] && typeof urg[i] === "object" && urg[i].siempre;
+      if(hayVivo){ if(esVivo) return; }            /* el dinero sin stop manda y no se toca */
+      else if(i === elQueAbre){ return; }          /* y si no lo hay, abre el más grave */
+      /* los demás bajan a segundo plano, con su aviso intacto */
+      l.abre = false;
+      l.txt = String(l.txt)
+        .replace(/\s*🆕 ABRE TU RESPUESTA con esto(, y después contesta lo suyo)?\./, "")
+        .replace(/\s*📉 HA EMPEORADO/, "  📉 HA EMPEORADO")
+        + "  ⏸️ ESTO TAMBIÉN, PERO NO AHORA: ya hay algo más grave abriendo. Guárdatelo para\n"
+        + "      después de eso y de lo que él te pregunte, y dilo en UNA línea.";
+    });
+
     const abren = lineas.filter(l => l.abre).length;
     let s = "[🤵 LO QUE HAY QUE MIRAR AHORA, POR ORDEN — esto es el ÍNDICE, el detalle está en los\n"
       + "bloques de abajo. Rey pidió un mayordomo: el que entra y dice «señor, lo primero es esto».\n"
@@ -29170,7 +29362,19 @@ function iaMayordomo(){
         ? "⛔ Lo marcado 🆕 o 📉 ABRE TU RESPUESTA, aunque él te haya preguntado otra cosa — y\ndespués contestas lo suyo.\n"
         : "✅ NADA DE ESTO ES NUEVO: ya se lo dijiste y no ha cambiado. CONTESTA LO QUE TE PREGUNTA\ny nada más. Un mayordomo no repite el mismo aviso cada vez que su señor entra en la sala.\n")
       + "Lo marcado ✔️ no abre nada. Lo demás, cuando venga a cuento y en una línea. No lo sueltes\n"
-      + "todo de golpe ni se lo repitas si ya te dijo que lo vio.\n";
+      + "todo de golpe ni se lo repitas si ya te dijo que lo vio.\n"
+      /* 🚫 01-01-2027 — LA CITA PEGADA DETRÁS DEL AVISO.
+         Rey: «la cita es distinta siempre, después de que cada vez me dice tres seguidas…
+         vienen pegadas seguidas de lo que me dice». En su cerebro YA está escrito, desde el
+         22-12: «una frase célebre soltada al aire es ruido, y él ya te lo dijo». Está escrito
+         y lo incumple igual — porque esa ley vive en la línea 30 de un encargo de 105.000
+         caracteres y esto le llega pegado a la respuesta.
+         Así que la orden se repite AQUÍ y SÓLO cuando hay aviso, que es cuando ocurre: una
+         ley global que no se cumple no se arregla escribiéndola más fuerte, se arregla
+         poniéndola donde y cuando hace falta ([[apex-mecanismos-no-leyes]]). */
+      + (urg.length
+        ? "🚫 Y NO CIERRES CON UNA FRASE CÉLEBRE NI UNA CITA. Ni aquí ni pegada detrás del aviso.\nÉl te lo ha pedido dos veces: le suena a relleno justo cuando le estás hablando de su dinero.\nSi tienes algo que decirle, dilo con TUS palabras.\n"
+        : "");
     if(urg.length) s += " DINERO:\n   " + lineas.map(l => l.txt).join("\n   ") + "\n";
     if(rot.length) s += " ROTO O DUDOSO:\n   " + rot.join("\n   ") + "\n";
     if(cas.length) s += " DE CASA:\n   " + cas.join("\n   ") + "\n";
@@ -33719,7 +33923,7 @@ async function iaEnviar(textoForzado, promptExtra){
     + "Decir «no puedo» sobre algo que sí tienes le hace dudar de ti, y con razón." + NL;
   /* 🤵 v7.319 — el índice del mayordomo va DELANTE de todo lo demás, que para eso es el
      índice: si Roberto lo leyera al final, ya habría decidido con qué abrir. */
-  const inj=_cabecera+iaMayordomo()+entTxt+dondeTxt+"\n"+climaTxt+iaReloj()+iaTramo()+"\n"+grafTxt+calTxt+iaSusPares()+iaContexto()+"\n"+iaEstrategiaDef()+"\n"+guardianRiesgo()+iaRuina()+iaBaches()+iaLapidas()+iaMedido()+iaExtractoVivo()+"\n"+iaPlan()+"\n"+iaAciertos()+"\n"+(estadoRecuperacionFreno().block||"")+iaFugas()+"\n"+iaRacha()+"\n"+iaPatrones()+"\n"+iaDatosSueltos()+"\n"+iaHitos()+"\n"+iaChats()+"\n"+iaPendientes()+"\n"+iaPlanSemanal()+"\n"+iaPlanDia()+"\n"+iaPlanFijado()+"\n"+iaMT5Cambios()+"\n"+iaPatron()+"\n"+iaAvisos()+"\n"+iaPosicionesVivas()+iaMT5Vivo()+iaCierresRecientes()+iaEntradasAbiertas()+iaEjecutorArchivo()+iaEjecutorHoy()+iaTemplo()+iaLeyes(texto)+marco+iaEjecutorCfgTxt()+pcTxtVivo()+iaNovedadesTxt()+"\n=== FIN DEL CONTEXTO — responde al mensaje de Rey del bloque anterior ===";
+  const inj=_cabecera+iaMayordomo()+entTxt+dondeTxt+"\n"+climaTxt+iaReloj()+iaFestivo()+iaTramo()+"\n"+grafTxt+calTxt+iaSusPares()+iaContexto()+"\n"+iaEstrategiaDef()+"\n"+guardianRiesgo()+iaRuina()+iaBaches()+iaLapidas()+iaMedido()+iaExtractoVivo()+"\n"+iaPlan()+"\n"+iaAciertos()+"\n"+(estadoRecuperacionFreno().block||"")+iaFugas()+"\n"+iaRacha()+"\n"+iaPatrones()+"\n"+iaDatosSueltos()+"\n"+iaHitos()+"\n"+iaChats()+"\n"+iaPendientes()+"\n"+iaPlanSemanal()+"\n"+iaPlanDia()+"\n"+iaPlanFijado()+"\n"+iaMT5Cambios()+"\n"+iaPatron()+"\n"+iaAvisos()+"\n"+iaPosicionesVivas()+iaMT5Vivo()+iaCierresRecientes()+iaEntradasAbiertas()+iaEjecutorArchivo()+iaEjecutorHoy()+iaTemplo()+iaLeyes(texto)+marco+iaEjecutorCfgTxt()+pcTxtVivo()+iaNovedadesTxt()+"\n=== FIN DEL CONTEXTO — responde al mensaje de Rey del bloque anterior ===";
   const last=msgs[msgs.length-1];
   const textoMsg=c.msgs[c.msgs.length-1].content;   /* EXACTAMENTE lo guardado (texto + nota del doc) */
   let bloquesMsg = Array.isArray(last.content) ? last.content.filter(b=>b.type==="image") : [];   /* la foto va delante */
